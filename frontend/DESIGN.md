@@ -308,8 +308,9 @@ kept as published below. Where these notes and the rest differ, these notes win.
   `data-theme="light"` on a sheet of paper. Dark values are in `app/design-tokens.css`.
 - **Motion, landing page.** The paper is the one big moment: it follows the scroll through five
   shapes. Headings, steps and cards move once as they arrive. Three.js and GSAP are used only here.
-- **Intro and ending.** The highlighter opens the landing page (it marks the name, floods the screen
-  and lifts) and closes it (the big name in the footer, inked by the cursor).
+- **Five pens.** Yellow, coral, mint, peach and the info blue, as `--pen-…` tokens that are the same in
+  both themes. They are for play: the intro, the big name at the end of the page, the loading bar and
+  the 404 game. Each letter of the name keeps its pen. Interface text and buttons never use them.
 - **Motion, app.** CSS only, short, and always an answer to something: a message is sent, a file is
   read, a button is pressed. Reduced motion is respected everywhere.
 - Tokens live in `app/design-tokens.css`.

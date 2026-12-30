@@ -1,0 +1,45 @@
+# Flows in the website
+
+## Opening the landing page
+
+1. `HEAD_SCRIPT` in `lib/theme-script.ts` runs before the first paint. It sets `data-theme`, and
+   `data-intro` if `/` itself was loaded and motion is allowed.
+2. `data-intro` shows the intro, which is CSS in `app/globals.css`. `intro.tsx` removes the attribute
+   when it ends, or when someone clicks, scrolls or presses a key.
+3. `story.tsx` loads the 3D scene. It measures the chapters on scroll and writes a number like 1.5 into
+   a ref. On each frame `paper-stage.ts` asks `blendAt` which two shapes each sheet is between, blends
+   their pose and bend, and adds the turning and lifting of the active page. React state changes only
+   when the chapter or the active page changes.
+
+## Going to another page
+
+1. Next.js calls `onRouterTransitionStart` in `instrumentation-client.ts` for links, `router.push` and
+   the back button. It sends a `pagestart` event.
+2. `components/page-progress.tsx` starts the bar. The number is an estimate, because no browser tells
+   how much is left.
+3. When `usePathname` changes, the bar runs to 100% and fades. It gives up after 15 seconds.
+
+A link to a section of the same page does not start it.
+
+## A request to the API
+
+1. Components use the hooks in `lib/queries.ts`, which call `api()` in `lib/api.ts`.
+2. The browser asks its own address, `/api/v1/…`. `next.config.ts` passes that on to the API, so the
+   session cookie stays first-party.
+3. An error becomes an `ApiError` with a message that can be shown as it is. Changes go through
+   `useAction`, which refreshes the lists they touch.
+
+## A question
+
+1. `start-chat.tsx` creates a thread, keeps the question with `holdFirstQuestion` and opens the chat.
+   `chat.tsx` sends it. In an existing chat, `chat.tsx` sends directly.
+2. The text streams in through `useChat`. Then the `data-answer` part arrives with the checked text and
+   its citations, and replaces the streamed text.
+3. A source number opens `passage-panel.tsx`, which loads the passage and highlights the sentence.
+
+What the API does in between: [backend flows](../../../backend/docs/agents/flows.md).
+
+## Who may see the app
+
+`gate.tsx` asks for the account and sends signed-out people to `/sign-in?next=…`. `shell.tsx` sends new
+people to `/onboarding`. This only decides what is shown. The API checks every request itself.

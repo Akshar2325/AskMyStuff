@@ -16,9 +16,39 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
+## The project
+
+The website of AskMyStuff, a chatbot that answers only from the user's uploaded files. Next.js 16,
+React 19, Tailwind 4 and pnpm. The API in `../backend` does the work. Run every command from this folder.
+
+Read first:
+
+- [docs/agents/map.md](docs/agents/map.md): what every page, component and helper does
+- [docs/agents/flows.md](docs/agents/flows.md): the landing page, a page change, a request, a question
+- [docs/agents/recipes.md](docs/agents/recipes.md): how to add a page, public text, a request or motion
+
+## Rules that must hold
+
+1. **Three.js and GSAP stay on the landing page.** The app uses CSS for motion.
+2. **Everything works with reduced motion**, in light and dark, and on a phone 375 pixels wide.
+3. **Public words live in `lib/content.ts` only.** The Markdown and the structured data read them too.
+4. **The browser never talks to the API's own address.** Requests go to `/api/v1` through `lib/api.ts`.
+5. **Hiding something is not security.** The API checks every request. Never add a secret or a key here.
+6. `lib/theme-script.ts` stays free of React hooks, because the server layout imports it.
+7. No refs while rendering and no state set directly in effects. The lint rules check it.
+
 ## Design system
 
 - Follow `DESIGN.md` in this folder for color, type, spacing, shapes and components. Its project notes come first.
 - Use the tokens in `app/design-tokens.css` through Tailwind classes. Never hard-code hex, px or font values.
 - Read a finished page before building another, and reuse its header, buttons and components.
 - Set words that come from a user's file in `font-file`, and everything else in `font-sans`.
+
+## Before you say it is done
+
+```bash
+pnpm lint && pnpm format:check && pnpm typecheck && pnpm test
+```
+
+For anything a user can see, also run `pnpm test:e2e` ([how](docs/guide/develop.md)). Update the page in
+`docs/` that describes what you changed.

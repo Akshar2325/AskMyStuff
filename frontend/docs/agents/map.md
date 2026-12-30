@@ -1,0 +1,101 @@
+# Map of the website
+
+Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths start at `frontend/`. Read
+`DESIGN.md` before changing looks.
+
+## Pages
+
+| Path                                                                   | File                                         |
+| ---------------------------------------------------------------------- | -------------------------------------------- |
+| `/`, `/privacy`, `/terms`                                              | `app/(site)/`                                |
+| `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`          | `app/(auth)/`                                |
+| `/onboarding`                                                          | `app/onboarding/page.tsx`                    |
+| `/app` (new chat)                                                      | `app/app/page.tsx`                           |
+| `/app/chat/[id]`, `/app/files`, `/app/files/[id]`                      | `app/app/…`                                  |
+| `/app/projects/[id]`, `/app/memory`, `/app/settings`                   | `app/app/…`                                  |
+| `/index.md`, `/privacy.md`, `/terms.md`, `/llms.txt`, `/llms-full.txt` | Route handlers in `app/`                     |
+| Any other address                                                      | `app/not-found.tsx`                          |
+| `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`                 | `app/robots.ts`, `sitemap.ts`, `manifest.ts` |
+
+## The app: `components/app/`
+
+| File                                               | Does                                                                                 |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `gate.tsx`                                         | Shows its children only to a signed-in user                                          |
+| `shell.tsx`                                        | Sidebar, phone header, and `Page` (title, intro, action)                             |
+| `sidebar.tsx`                                      | Navigation, projects, chats, account menu                                            |
+| `chat.tsx`                                         | One chat: `useChat`, sending, stopping, dropping files                               |
+| `start-chat.tsx`                                   | The question box that opens a new chat, on `/app` and on a project                   |
+| `composer.tsx`                                     | The question box, file picker for the scope, attached files                          |
+| `message.tsx`                                      | A question, an answer with source numbers, copy, retry, rating, "Reading your files" |
+| `tool-activity.tsx`                                | The steps above an answer                                                            |
+| `passage-panel.tsx`                                | A source with its sentence highlighted                                               |
+| `uploads.tsx`, `file-list.tsx`, `file-actions.tsx` | Upload zone, file rows, file menu                                                    |
+| `project-dialogs.tsx`                              | New project and rename                                                               |
+
+## Landing page: `components/marketing/`
+
+| File                                                                             | Does                                                                                      |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `story.tsx`                                                                      | The five chapters. Turns scroll position into a chapter number, and holds the active page |
+| `paper-scene.tsx`                                                                | The React Three Fiber canvas, light and camera. Loaded lazily                             |
+| `paper-stage.ts`                                                                 | The 15 sheets: materials, highlighter, turning and lifting                                |
+| `paper-shapes.ts`                                                                | Pure math of the five shapes and the blend between them                                   |
+| `paper-texture.ts`                                                               | Draws a page onto a texture                                                               |
+| `paper-sheet.tsx`                                                                | Flat page for browsers without 3D                                                         |
+| `pile-content.ts`                                                                | The five readable pages with question and answer                                          |
+| `scroll-effects.tsx`                                                             | GSAP effects, chosen in the markup with `data-fx`: title, words, count, rows, grow, fan   |
+| `intro.tsx`                                                                      | The intro on load. The CSS is in `globals.css`, and `lib/theme-script.ts` switches it on  |
+| `ink-wordmark.tsx`                                                               | The big name at the end of the page that the cursor inks (2D canvas)                      |
+| `letters.ts`                                                                     | The letters of the name and the pen of each, for the intro and the big name               |
+| `inside.tsx`, `questions.tsx`, `legal.tsx`, `site-header.tsx`, `site-footer.tsx` | The other sections                                                                        |
+
+## 404 page: `components/not-found/`
+
+| File           | Does                                                                  |
+| -------------- | --------------------------------------------------------------------- |
+| `run.ts`       | The rules of the game, without drawing. Tested in `tests/run.test.ts` |
+| `draw.ts`      | Draws the page, the desk and the scraps                               |
+| `page-run.tsx` | Keys and taps, the loop, the words and buttons                        |
+
+## Shared
+
+| File                                                                                       | Does                                                                                     |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `components/ui/`                                                                           | Button, dialog, field, menu, small parts. Reuse them                                     |
+| `components/auth-form.tsx`, `auth-paper.tsx`, `google-sign-in.tsx`                         | Account pages                                                                            |
+| `components/theme-toggle.tsx`, `install-button.tsx`, `service-worker.tsx`, `providers.tsx` | Theme, install, offline page, query client                                               |
+| `components/page-progress.tsx`, `instrumentation-client.ts`                                | The bar at the top while a page loads, and the event that starts it                      |
+| `lib/api.ts`                                                                               | `api()`, `uploadFile()`, `ApiError`                                                      |
+| `lib/queries.ts`                                                                           | Every query, plus `useAction` for changes and `useUpload`                                |
+| `lib/types.ts`                                                                             | Types of API answers                                                                     |
+| `lib/chat.ts`, `citations.ts`, `files.ts`                                                  | Pure helpers, tested in `tests/`                                                         |
+| `lib/content.ts`                                                                           | All public words. The page, the Markdown and the JSON-LD read it                         |
+| `lib/seo.ts`, `lib/markdown.ts`                                                            | Metadata, JSON-LD, Markdown versions, llms.txt                                           |
+| `lib/theme-script.ts`                                                                      | Runs before the first paint. Must stay free of React hooks: the server layout imports it |
+| `lib/theme.ts`, `lib/install.ts`                                                           | Theme and install state, client only                                                     |
+| `next.config.ts`                                                                           | Rewrite to the API, Markdown rewrites, security headers                                  |
+| `public/sw.js`                                                                             | Stores only the offline page                                                             |
+
+## Styling
+
+- Tokens are in `app/design-tokens.css`. Dark values are under `[data-theme="dark"]`, so most components
+  need no `dark:` classes. Put `data-theme="light"` on paper that stays light in the dark.
+- The five `--pen-…` colors are the same in both themes.
+- Motion helpers in `app/globals.css`: `enter`, `stagger`, `pop`, `sent`, `shake`, `chip-in`,
+  `reading-line`, `hover-highlight`, `highlight-draw`. Animations are switched off for reduced motion.
+- Words from a user's file use `font-file` (Newsreader). Everything else uses Schibsted Grotesk.
+
+## Traps
+
+- `useChat` stops its request on unmount, and React mounts twice in development. `chat.tsx` sends the
+  first question from a timeout for this reason.
+- The React compiler lint rules forbid reading refs while rendering and setting state in effects.
+- Only the address in `WEB_URL` may change data, so tests must use port 3000.
+- `FEATURES` in `lib/content.ts` is unpacked by position in `inside.tsx`. Keep the order in step.
+
+## Tests
+
+`tests/` is Vitest for pure helpers. `e2e/` is Playwright with accessibility checks: `public.spec.ts`
+(themes, story, intro, footer, loading bar, 404 game, SEO, agents, install, offline), `journey.spec.ts` (upload to sign out, memory),
+`projects.spec.ts` (project scope, dark pages).

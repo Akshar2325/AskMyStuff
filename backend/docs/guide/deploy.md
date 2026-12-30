@@ -1,7 +1,7 @@
-# Deploy
+# Deploy the API
 
-The website goes to Vercel, the API to Render, and the database and files to Supabase. All three have
-a free plan. Vercel's free plan does not allow commercial use.
+The API goes to Render, and the database and files to Supabase. Both have a free plan. The website
+comes after this: [Deploy the website](../../../frontend/docs/guide/deploy.md).
 
 Nobody has done these steps with this project yet, so follow the checks.
 
@@ -24,34 +24,24 @@ project URL and the secret key at hand.
 
 Run **one** copy of the API. The worker that reads files and the rate limits live inside it.
 
-## 3. Website on Vercel
-
-1. Import the repository and set the root directory to `frontend`.
-2. Add two environment variables before the first build, because they are read during the build:
-   - `API_URL`: `https://<your-api>.onrender.com`
-   - `NEXT_PUBLIC_SITE_URL`: the website's own address
-3. Deploy. If the address is not what you put in `WEB_URL`, change it in Render.
-4. For Google sign-in, add `https://<your-site>/api/v1/auth/google/callback` in Google's console.
-
-## 4. Keep it awake
+## 3. Keep it awake
 
 Free databases pause when nobody uses them. In GitHub, add a repository **variable** `API_URL` with the
 API's address. `.github/workflows/keep-alive.yml` then calls it once a day. The free Render plan still
 sleeps between visits, so the first request after a pause takes about a minute.
 
-## 5. Check the real thing
+## 4. Check the real thing
+
+After the website is online too:
 
 - Sign up, upload a PDF, wait for "Ready", ask about it and open a citation.
 - Ask something the file does not say. It should refuse.
 - Make a project and check that its chat does not see files outside it.
-- Install the site on a phone.
-- Open `/robots.txt`, `/sitemap.xml` and `/llms.txt`, and check they show your domain.
-- Submit the sitemap in Google Search Console and Bing Webmaster Tools.
 - Delete the test account.
 
 ## Your own server instead
 
-`docker compose up --build -d` runs everything on one machine. Then:
+`docker compose up --build -d` runs everything on one machine, the website included. Then:
 
 - Put a proxy with HTTPS (Caddy or nginx) in front of port 3000.
 - Set `WEB_URL` in `.env` to your https address.

@@ -1,8 +1,10 @@
-# Flows
+# Flows in the backend
+
+What the browser does before and after: [website flows](../../../frontend/docs/agents/flows.md).
 
 ## Upload
 
-1. `useUpload` in `lib/queries.ts` checks type and size, then `uploadFile` in `lib/api.ts` makes three
+1. The website checks type and size (`useUpload` in `frontend/lib/queries.ts`), then makes three
    requests: `upload-url`, `content`, `complete`.
 2. `api/documents.py` stores a `documents` row, then the bytes with `storage.save`. `complete` checks the
    real type and adds a `jobs` row, then calls `worker.wake()`.
@@ -12,8 +14,7 @@
 
 ## A question
 
-1. `start-chat.tsx` creates a thread, keeps the question with `holdFirstQuestion` and opens the chat.
-   `chat.tsx` sends it. In an existing chat, `chat.tsx` sends directly.
+1. A new chat starts with `POST /threads`.
 2. `POST /chat` with `thread_id`, `text` and `document_ids`. In `api/chat.py`:
    - rate limit and daily limit
    - `own_thread`, then `own_document_ids` drops ids that are not the user's or not in the project
@@ -50,10 +51,3 @@ Pressing stop ends the stream. `_Turn.watch` saves what was written so far.
   user, and calls `start_session`. Any failure goes to `/sign-in?error=google`.
 - Each request: `get_current` finds the session. A request that changes something must come from an
   address in `Settings.origins`.
-
-## Paper on the landing page
-
-`story.tsx` measures the chapters on scroll and writes a number like 1.5 into a ref. On each frame
-`paper-stage.ts` asks `blendAt` which two shapes each sheet is between, blends their pose and bend, and
-adds the turning and lifting of the active page. React state changes only when the chapter or the
-active page changes.

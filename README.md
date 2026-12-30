@@ -41,11 +41,12 @@ send to improve its products, so keep private documents out.
 
 | You want to | Go to |
 |---|---|
-| Change the code | [Work on the code](docs/guide/develop.md) |
-| Connect Gemini, Supabase, Google sign-in or email | [Connect your keys](docs/guide/connect-keys.md) |
-| Put it online | [Deploy](docs/guide/deploy.md) |
-| Know what each feature does | [Features](docs/guide/features/README.md) |
-| Fix a problem | [Troubleshooting](docs/guide/troubleshooting.md) |
+| Change the API | [Work on the API](backend/docs/guide/develop.md) |
+| Change the website | [Work on the website](frontend/docs/guide/develop.md) |
+| Connect Gemini, Supabase, Google sign-in or email | [Connect your keys](backend/docs/guide/connect-keys.md) |
+| Put it online | [The API](backend/docs/guide/deploy.md), then [the website](frontend/docs/guide/deploy.md) |
+| Know what each feature does | [Backend docs](backend/docs/README.md) and [frontend docs](frontend/docs/README.md) |
+| Fix a problem | [The API](backend/docs/guide/troubleshooting.md) or [the website](frontend/docs/guide/troubleshooting.md) |
 | Let an AI agent work on it | [AGENTS.md](AGENTS.md) |
 
 Built with Next.js, FastAPI, Pydantic AI and Postgres with pgvector.

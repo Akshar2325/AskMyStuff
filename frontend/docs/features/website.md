@@ -1,0 +1,50 @@
+# Landing page and website
+
+## Light and dark
+
+It follows the device until you choose one with the sun or moon button, or in Settings. The choice is
+kept in the browser.
+
+## Landing page
+
+The sheets of paper follow the scroll: a pile, an open book, paper planes, a spiral and a ring. Turn the
+pages with the arrows or by dragging. Scrolling through the questions turns to the page with each
+answer. Three.js and GSAP load only on this page. People who ask their device for less motion get no
+scroll effects, and browsers without 3D get a flat page.
+
+**Intro.** When the page is loaded or reloaded, ten colored cards tumble in, line up as the name, grow
+until they cover the screen and slide apart. It takes two and a half seconds. A click, a key or
+scrolling skips it. It does not play when you come back by a link or open a section directly.
+
+**The end of the page.** The name of the app fills the width, sunk into the bottom edge so that 70% of
+the letters shows (`SHOWN` in `components/marketing/ink-wordmark.tsx`). The cursor or a finger inks each
+letter with its own color, the letters climb out to meet it, and the ink dries. The maker's name and
+links are `MAKER` in `lib/content.ts`.
+
+## Loading bar
+
+Going to another page draws a bar along the top. Every fifth of the way is another pen color, and a
+small page at the tip carries the percentage. Browsers do not tell how much of a page is left, so the
+number is an estimate until the page is there.
+
+## Install as an app
+
+"Install app" is at the bottom of the landing page, in the phone menu and in Settings. In Chrome and Edge it installs right
+away. In Safari it explains the steps. The app needs a connection. Without one it shows a short offline
+page, and no files or chats are stored on the device.
+
+## Search engines and AI agents
+
+| Address                                 | What it is                        |
+| --------------------------------------- | --------------------------------- |
+| `/llms.txt` (also `/llm.txt`)           | Short index for AI agents         |
+| `/llms-full.txt`                        | All public pages in one text file |
+| `/index.md`, `/privacy.md`, `/terms.md` | Each public page as Markdown      |
+| `/robots.txt`, `/sitemap.xml`           | For search engines                |
+
+A request for a public page with `Accept: text/markdown` gets the Markdown version. The home page has
+structured data (site, app, how-to and questions). Password reset, onboarding and the app
+itself are kept out of search results.
+
+All public words live in `lib/content.ts`, so the page, the Markdown and the structured data
+always say the same. Set `NEXT_PUBLIC_SITE_URL` before building, or links point to localhost.

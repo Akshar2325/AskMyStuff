@@ -1,0 +1,36 @@
+# The app
+
+What people see after signing in. How each part works inside is described in
+[backend/docs](../../../backend/docs/README.md).
+
+| Page              | What it is for                                            |
+| ----------------- | --------------------------------------------------------- |
+| `/app`            | Ask a new question                                        |
+| `/app/chat/…`     | One chat. Drop files on it to add them                    |
+| `/app/files`      | Upload, rename, move, process again, delete               |
+| `/app/files/…`    | One file: summary, outline and state                      |
+| `/app/projects/…` | One project: its files, its chats, a new question         |
+| `/app/memory`     | Read, add, edit, delete or switch off what is remembered  |
+| `/app/settings`   | Theme, installing, which AI is used, deleting the account |
+
+## Chat
+
+- The files button in the question box limits a chat to some files.
+- Each yellow number opens the source next to the chat, with its sentence highlighted.
+- The steps above an answer show what was searched and read, and how long it took.
+- An answer can be stopped, copied, asked again and rated.
+
+## Projects
+
+A project is a folder for one topic. Its chats use only its files. Make one with the plus next to
+"Projects" in the sidebar. Files dropped into a project chat go into that project.
+
+## Accounts
+
+Sign-up, sign-in, forgotten password and, once its keys are set, "Continue with Google". On these pages
+the sheet of paper turns face down while a password is typed. New people see `/onboarding` once.
+
+## Motion
+
+Small and always an answer to something: a question flies up from its box, a source number stamps in,
+a tick pops. It is all CSS. Three.js and GSAP are never loaded here.

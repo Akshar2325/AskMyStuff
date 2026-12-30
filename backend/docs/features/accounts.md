@@ -1,7 +1,7 @@
 # Accounts
 
 - **Email and password.** Passwords are stored scrambled (Argon2) and need at least 8 characters.
-- **Google**, once its keys are set. See [Connect your keys](../connect-keys.md#google-sign-in).
+- **Google**, once its keys are set. See [Connect your keys](../guide/connect-keys.md#google-sign-in).
 - **Forgot password** sends a link that works for one hour. Using it signs you out everywhere.
 - **Sign-in lasts 30 days** in one cookie that scripts cannot read.
 - **Delete account** in Settings removes files, chats, projects and memory at once. People with a

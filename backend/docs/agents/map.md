@@ -1,6 +1,33 @@
-# Backend
+# Map of the backend
 
-Python 3.13, uv, FastAPI, SQLAlchemy async, Pydantic AI. Run commands from `backend/`.
+Python 3.13, uv, FastAPI, SQLAlchemy async, Pydantic AI. Paths start at `backend/`.
+
+## Shape of the system
+
+```
+browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ── Postgres + pgvector :5433
+                                                    │  └─ worker (same process) reads new files
+                                                    ├─ file storage: local disk or Supabase
+                                                    └─ AI: Gemini, then Groq, or the offline model
+```
+
+- The browser only talks to the website's address, so the session cookie is first-party.
+- The API is one process on purpose. The worker, the rate limits and the wake-up signal are in memory.
+- With no `GEMINI_API_KEY`, `app/agent/offline.py` and a local embedder replace the AI. The rest of the
+  path is the same. All tests run this way.
+
+## Where to look
+
+| Question | File |
+|---|---|
+| Why did it cite, or refuse? | `app/agent/grounding.py`, `app/agent/agent.py` (RULES) |
+| Why did search return this? | `app/rag/search.py` |
+| Why is the offline answer odd? | `app/agent/offline.py` |
+| Why did a file fail? | `app/ingestion/worker.py`, `app/ingestion/parse.py` |
+| Which files may a chat see? | `chat_scope` in `app/api/threads.py` |
+| Who is signed in? | `get_current` in `app/api/deps.py` |
+| Every setting | `app/core/config.py` |
+| Every table | `app/db/models.py` |
 
 ## Files
 
