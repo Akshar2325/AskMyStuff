@@ -40,6 +40,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/core/errors.py` | `AppError(status, code, message)`. The message is shown to users |
 | `app/core/logging.py` | JSON logs, request ids, `event(...)` |
 | `app/core/mail.py` | Password reset email, or a log line without SMTP |
+| `app/core/mail_assets/` | Password reset HTML and the inline animated paper mark |
 | `app/core/ratelimit.py` | `check_rate(key, per_minute)`, in memory |
 | `app/core/security.py` | Password hashes, random tokens |
 | `app/db/models.py` | Every table |

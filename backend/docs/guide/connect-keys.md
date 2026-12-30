@@ -69,4 +69,5 @@ password stops working. Sign-up does not check who owns an email, so this keeps 
 ## Email
 
 Any SMTP service works. Set `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASSWORD` and
-`SMTP_FROM`. Check with "Forgot it?" on the sign-in page.
+`SMTP_FROM`. Check with "Forgot it?" on the sign-in page. The reset email includes HTML and plain-text
+versions. Its paper mark is an inline GIF. The reset link works with images turned off.

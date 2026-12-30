@@ -1,9 +1,17 @@
 import asyncio
 import smtplib
 from email.message import EmailMessage
+from email.utils import make_msgid
+from html import escape
+from pathlib import Path
+from string import Template
 
 from app.core.config import get_settings
 from app.core.logging import log
+
+_ASSETS = Path(__file__).with_name("mail_assets")
+_RESET_TEMPLATE = Template((_ASSETS / "password-reset.html").read_text(encoding="utf-8"))
+_RESET_MARK = (_ASSETS / "paper-mark.gif").read_bytes()
 
 
 async def send_reset_link(to: str, link: str) -> None:
@@ -18,7 +26,25 @@ async def send_reset_link(to: str, link: str) -> None:
     message["To"] = to
     message.set_content(
         f"Open this link to choose a new password:\n\n{link}\n\n"
-        "It works for one hour. If you did not ask for it, ignore this email."
+        "This link is valid for one hour. If you did not request a reset, ignore this email.\n\n"
+        "Built by Akshar Bhesaniya\n"
+        f"AskMyStuff: {settings.web_url}/\n"
+        "Portfolio: https://www.aksharbhesaniya.com/\n"
+        "GitHub: https://github.com/Akshar2325\n"
+        f"Privacy: {settings.web_url}/privacy"
+    )
+    mark_cid = make_msgid(domain="askmystuff.mail")
+    message.add_alternative(
+        _RESET_TEMPLATE.substitute(
+            mark_cid=mark_cid[1:-1],
+            reset_url=escape(link),
+            project_url=escape(f"{settings.web_url}/"),
+            privacy_url=escape(f"{settings.web_url}/privacy"),
+        ),
+        subtype="html",
+    )
+    message.get_body(preferencelist=("html",)).add_related(
+        _RESET_MARK, maintype="image", subtype="gif", cid=mark_cid, disposition="inline"
     )
 
     def send() -> None:
