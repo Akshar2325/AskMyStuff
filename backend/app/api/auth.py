@@ -57,7 +57,7 @@ class AccountUpdate(BaseModel):
 
 
 class DeleteAccount(BaseModel):
-    password: str
+    password: str = ""
 
 
 def account_out(user: User) -> dict:
@@ -67,11 +67,12 @@ def account_out(user: User) -> dict:
         "name": user.name,
         "memory_enabled": user.memory_enabled,
         "onboarded": user.onboarded,
+        "has_password": user.password_hash is not None,
         "ai_mode": get_settings().ai_mode,
     }
 
 
-async def _start_session(db: Db, user: User, response: Response) -> None:
+async def start_session(db: Db, user: User, response: Response) -> None:
     settings = get_settings()
     token, life = new_token(), dt.timedelta(days=settings.session_days)
     db.add(
@@ -92,13 +93,13 @@ async def _start_session(db: Db, user: User, response: Response) -> None:
     )
 
 
-def _limit(request: Request) -> None:
+def limit_auth(request: Request) -> None:
     check_rate(f"auth:{client_ip(request)}", get_settings().auth_per_minute)
 
 
 @router.post("/auth/sign-up", status_code=201)
 async def sign_up(body: SignUp, request: Request, response: Response, db: Db) -> dict:
-    _limit(request)
+    limit_auth(request)
     user = User(email=body.email, name=body.name, password_hash=hash_password(body.password))
     db.add(user)
     try:
@@ -109,13 +110,15 @@ async def sign_up(body: SignUp, request: Request, response: Response, db: Db) ->
             409, "email_taken", "An account with this email already exists. Sign in instead."
         ) from None
     db.add(Workspace(owner_id=user.id, name="Personal"))
-    await _start_session(db, user, response)
+    await start_session(db, user, response)
     return account_out(user)
 
 
 @router.post("/auth/sign-in")
 async def sign_in(body: SignIn, request: Request, response: Response, db: Db) -> dict:
-    _limit(request)
+    limit_auth(request)
+    # Also per account, so many addresses together cannot guess one password.
+    check_rate(f"sign-in:{body.email}", get_settings().auth_per_minute)
     user = await db.scalar(select(User).where(User.email == body.email))
     if not verify_password(body.password, user.password_hash if user else None):
         raise AppError(401, "bad_credentials", "That email and password do not match.")
@@ -124,7 +127,7 @@ async def sign_in(body: SignIn, request: Request, response: Response, db: Db) ->
             AuthSession.user_id == user.id, AuthSession.expires_at < dt.datetime.now(dt.UTC)
         )
     )
-    await _start_session(db, user, response)
+    await start_session(db, user, response)
     return account_out(user)
 
 
@@ -139,7 +142,7 @@ async def sign_out(current: CurrentUser, response: Response, db: Db) -> None:
 async def forgot_password(
     body: Forgot, request: Request, background: BackgroundTasks, db: Db
 ) -> dict:
-    _limit(request)
+    limit_auth(request)
     user = await db.scalar(select(User).where(User.email == body.email))
     if user:
         token = new_token()
@@ -154,7 +157,7 @@ async def forgot_password(
 
 @router.post("/auth/reset-password", status_code=204)
 async def reset_password(body: Reset, request: Request, db: Db) -> None:
-    _limit(request)
+    limit_auth(request)
     reset = await db.get(PasswordReset, hash_token(body.token))
     if not reset or reset.expires_at < dt.datetime.now(dt.UTC):
         raise AppError(400, "bad_link", "This reset link has expired. Ask for a new one.")
@@ -191,7 +194,8 @@ async def _delete_files(db: Db, current: Current) -> None:
 async def delete_account(
     body: DeleteAccount, current: CurrentUser, response: Response, db: Db
 ) -> None:
-    if not verify_password(body.password, current.user.password_hash):
+    has_password = current.user.password_hash is not None
+    if has_password and not verify_password(body.password, current.user.password_hash):
         raise AppError(403, "bad_credentials", "That password is not right.")
     await _delete_files(db, current)
     await db.delete(current.user)  # everything else goes with it

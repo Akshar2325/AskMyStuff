@@ -1,6 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -15,9 +16,17 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+asyncpg://askmystuff:askmystuff@localhost:5433/askmystuff"
     storage_dir: Path = BACKEND_DIR / "data" / "files"
-    cors_origins: str = "http://localhost:3000"
     web_url: str = "http://localhost:3000"
-    cookie_secure: bool = False
+    cors_origins: str = ""  # other sites that may use the API, besides web_url
+
+    # Set both to keep files in Supabase Storage. Otherwise they go to storage_dir.
+    supabase_url: str = ""
+    supabase_secret_key: str = ""
+    supabase_bucket: str = "documents"
+    # Set both to offer "Continue with Google".
+    google_client_id: str = ""
+    google_client_secret: str = ""
+
     session_days: int = 30
 
     gemini_api_key: str = ""
@@ -43,9 +52,34 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_from: str = ""
 
+    @field_validator("database_url")
+    @classmethod
+    def _async_driver(cls, url: str) -> str:
+        """Accept the address as hosts such as Supabase show it."""
+        _, separator, rest = url.partition("://")
+        return f"postgresql+asyncpg{separator}{rest}".replace("sslmode=", "ssl=")
+
+    @field_validator("web_url", "supabase_url")
+    @classmethod
+    def _no_slash(cls, url: str) -> str:
+        return url.rstrip("/")
+
     @property
     def origins(self) -> list[str]:
-        return [o.strip().rstrip("/") for o in self.cors_origins.split(",") if o.strip()]
+        others = [o.strip().rstrip("/") for o in self.cors_origins.split(",") if o.strip()]
+        return [self.web_url, *others]
+
+    @property
+    def cookie_secure(self) -> bool:
+        return self.web_url.startswith("https://")
+
+    @property
+    def cloud_storage(self) -> bool:
+        return bool(self.supabase_url and self.supabase_secret_key)
+
+    @property
+    def google_sign_in(self) -> bool:
+        return bool(self.google_client_id and self.google_client_secret)
 
     @property
     def ai_mode(self) -> str:

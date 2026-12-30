@@ -54,7 +54,8 @@ class User(Base):
     id: Mapped[uuid.UUID] = _pk()
     email: Mapped[str] = mapped_column(unique=True)
     name: Mapped[str]
-    password_hash: Mapped[str]
+    password_hash: Mapped[str | None]  # empty for people who sign in with Google
+    google_id: Mapped[str | None] = mapped_column(unique=True)
     memory_enabled: Mapped[bool] = mapped_column(server_default="true", default=True)
     onboarded: Mapped[bool] = mapped_column(server_default="false", default=False)
     created_at: Mapped[dt.datetime] = _now()

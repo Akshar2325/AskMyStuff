@@ -1,0 +1,137 @@
+"""Sign in with Google: the OAuth code flow with state and PKCE, offered when its keys are set."""
+
+import base64
+import hashlib
+import logging
+import secrets
+from typing import Annotated
+from urllib.parse import urlencode
+
+import httpx
+from fastapi import APIRouter, Request
+from fastapi.responses import RedirectResponse
+from pydantic import BaseModel, StringConstraints, ValidationError
+from sqlalchemy import delete, select
+
+from app.api.auth import limit_auth, start_session
+from app.api.deps import Db
+from app.core.config import get_settings
+from app.core.errors import not_found
+from app.core.security import new_token
+from app.db.models import AuthSession, User, Workspace
+
+router = APIRouter(prefix="/auth", tags=["auth"])
+log = logging.getLogger(__name__)
+
+AUTHORIZE = "https://accounts.google.com/o/oauth2/v2/auth"
+TOKEN = "https://oauth2.googleapis.com/token"  # noqa: S105 (an address, not a secret)
+PROFILE = "https://openidconnect.googleapis.com/v1/userinfo"
+COOKIE = "ams_google"
+
+
+class Profile(BaseModel):
+    sub: Annotated[str, StringConstraints(min_length=1)]
+    email: Annotated[str, StringConstraints(to_lower=True, min_length=3)]
+    email_verified: bool = False
+    name: str = ""
+
+
+def _callback() -> str:
+    # Through the website, so the cookies belong to the website.
+    return f"{get_settings().web_url}/api/v1/auth/google/callback"
+
+
+@router.get("/options")
+async def options() -> dict:
+    """Which ways to sign in this server offers."""
+    return {"google": get_settings().google_sign_in}
+
+
+@router.get("/google")
+async def start(request: Request) -> RedirectResponse:
+    settings = get_settings()
+    if not settings.google_sign_in:
+        raise not_found("Google sign-in")
+    limit_auth(request)
+    state, verifier = new_token(), secrets.token_urlsafe(64)
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
+    query = {
+        "client_id": settings.google_client_id,
+        "redirect_uri": _callback(),
+        "response_type": "code",
+        "scope": "openid email profile",
+        "state": state,
+        "code_challenge": challenge.rstrip(b"=").decode(),
+        "code_challenge_method": "S256",
+        "prompt": "select_account",
+    }
+    response = RedirectResponse(f"{AUTHORIZE}?{urlencode(query)}", 302)
+    response.set_cookie(
+        COOKIE,
+        f"{state}.{verifier}",
+        max_age=600,
+        httponly=True,
+        samesite="lax",
+        secure=settings.cookie_secure,
+    )
+    return response
+
+
+async def _profile(code: str, verifier: str) -> Profile:
+    settings = get_settings()
+    async with httpx.AsyncClient(timeout=15) as client:
+        form = {
+            "client_id": settings.google_client_id,
+            "client_secret": settings.google_client_secret,
+            "code": code,
+            "code_verifier": verifier,
+            "grant_type": "authorization_code",
+            "redirect_uri": _callback(),
+        }
+        tokens = (await client.post(TOKEN, data=form)).raise_for_status().json()
+        headers = {"Authorization": f"Bearer {tokens['access_token']}"}
+        answer = (await client.get(PROFILE, headers=headers)).raise_for_status()
+        return Profile.model_validate(answer.json())
+
+
+async def _user_for(db: Db, profile: Profile) -> User:
+    user = await db.scalar(select(User).where(User.google_id == profile.sub))
+    if user:
+        return user
+    user = await db.scalar(select(User).where(User.email == profile.email))
+    if user:
+        # Sign-up does not check who owns an email, so someone else may have made this account.
+        # Google says this person owns it: the old password and sessions stop working.
+        user.google_id, user.password_hash = profile.sub, None
+        await db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+        return user
+    name = " ".join(profile.name.split())[:80] or profile.email.partition("@")[0][:80]
+    user = User(email=profile.email, name=name, google_id=profile.sub)
+    db.add(user)
+    await db.flush()
+    db.add(Workspace(owner_id=user.id, name="Personal"))
+    return user
+
+
+@router.get("/google/callback")
+async def callback(request: Request, db: Db, code: str = "", state: str = "") -> RedirectResponse:
+    web = get_settings().web_url
+    expected, _, verifier = request.cookies.get(COOKIE, "").partition(".")
+    failed = RedirectResponse(f"{web}/sign-in?error=google", 302)
+    failed.delete_cookie(COOKIE)
+    if not get_settings().google_sign_in or not code or not verifier:
+        return failed
+    if not secrets.compare_digest(state.encode(), expected.encode()):
+        return failed
+    try:
+        profile = await _profile(code, verifier)
+    except (httpx.HTTPError, ValidationError, KeyError, ValueError):
+        log.exception("google sign-in failed")
+        return failed
+    if not profile.email_verified:
+        return failed
+    user = await _user_for(db, profile)
+    response = RedirectResponse(f"{web}/app", 302)
+    response.delete_cookie(COOKIE)
+    await start_session(db, user, response)
+    return response
