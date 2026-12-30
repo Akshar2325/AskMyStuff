@@ -1,0 +1,99 @@
+# Backend
+
+Python 3.13, uv, FastAPI, SQLAlchemy async, Pydantic AI. Run commands from `backend/`.
+
+## Files
+
+| File | Does |
+|---|---|
+| `app/main.py` | Builds the app, adds the routers under `/api/v1`, starts and stops the worker |
+| `app/storage.py` | `save`, `load`, `delete` for file bytes: Supabase if its keys are set, else disk |
+| `app/seed.py` | Makes the demo account |
+| `app/core/config.py` | All settings, read from `.env`. `get_settings()` is cached |
+| `app/core/errors.py` | `AppError(status, code, message)`. The message is shown to users |
+| `app/core/logging.py` | JSON logs, request ids, `event(...)` |
+| `app/core/mail.py` | Password reset email, or a log line without SMTP |
+| `app/core/ratelimit.py` | `check_rate(key, per_minute)`, in memory |
+| `app/core/security.py` | Password hashes, random tokens |
+| `app/db/models.py` | Every table |
+| `app/db/session.py` | Engine, `SessionLocal`, `get_db` |
+| `app/api/deps.py` | `Db`, `CurrentUser`, the session cookie and the Origin check |
+| `app/api/auth.py` | Sign-up, sign-in, sign-out, reset, account |
+| `app/api/google.py` | Google sign-in (code flow with state and PKCE) and `/auth/options` |
+| `app/api/documents.py` | Upload in three steps, list, rename, move, delete, retry, one passage |
+| `app/api/projects.py` | Projects, `own_project` |
+| `app/api/threads.py` | Chats, `own_thread`, `own_document_ids`, `chat_scope` |
+| `app/api/chat.py` | One chat turn: limits, history, streaming, saving, follow-up work |
+| `app/api/memories.py` | Memory and answer ratings |
+| `app/agent/agent.py` | The agent: RULES and tools. `_run` adds the cache, call limit, timeout and trace |
+| `app/agent/deps.py` | `ChatDeps`: everything one turn may touch, and the passages it found |
+| `app/agent/grounding.py` | `REFUSAL`, `check_citations` |
+| `app/agent/models.py` | Which AI to use, fallbacks, `ask_utility` for small jobs, error texts |
+| `app/agent/offline.py` | The rule-based stand-in for an AI |
+| `app/rag/embed.py` | Vectors: Gemini or local word hashing, both 768 long |
+| `app/rag/search.py` | `hybrid_search`: vectors and full text, merged by rank |
+| `app/rag/summary.py` | File summaries |
+| `app/rag/text.py` | Words, sentences, `best_quote` |
+| `app/ingestion/parse.py` | File bytes to blocks with page and heading level |
+| `app/ingestion/chunk.py` | Blocks to passages, and the outline |
+| `app/ingestion/worker.py` | The job queue in Postgres: parse, embed, save |
+| `app/memory/service.py` | Save, find and extract memories. Refuses secrets |
+| `evals/` | Sample files, questions and `run.py`, which scores answers |
+| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in |
+
+## Tables
+
+`users` own one `workspaces` row, which owns `projects`, `documents` and `threads`.
+
+| Table | Notes |
+|---|---|
+| `users` | `password_hash` is null for Google users. `google_id` is unique |
+| `auth_sessions`, `password_resets` | Hold only hashes of tokens |
+| `projects` | Deleting one deletes its threads and sets `documents.project_id` to null |
+| `documents` | `status`: uploaded, parsing, indexing, ready, failed. `sha256` stays null until the bytes arrive |
+| `chunks` | One passage: text, section, pages, vector, `embed_model`, and a generated `tsv` |
+| `doc_trees` | The outline as JSON |
+| `jobs` | Queue for the worker |
+| `threads` | `project_id`, `scope_document_ids` (the user's pick), rolling `summary` |
+| `messages`, `tool_calls` | Messages in AI SDK format, with checked `citations` |
+| `memories`, `usage_daily`, `feedback` | Preferences, daily counters, ratings |
+
+Row level security is on for every table with no policies. The API connects as the owner, so this only
+shuts out other ways in, such as Supabase's public API.
+
+## API
+
+All under `/api/v1`. Errors look like `{"error": {"code", "message"}}`.
+
+| Method and path | Does |
+|---|---|
+| `GET /health` | Status and AI mode |
+| `POST /auth/sign-up`, `/auth/sign-in`, `/auth/sign-out` | Sessions |
+| `POST /auth/forgot-password`, `/auth/reset-password` | Reset |
+| `GET /auth/options`, `/auth/google`, `/auth/google/callback` | Google sign-in |
+| `GET`, `PATCH`, `DELETE /account` | The signed-in user |
+| `POST /documents/upload-url` | Step 1: name, size, optional `project_id` |
+| `PUT /documents/{id}/content` | Step 2: the bytes |
+| `POST /documents/{id}/complete` | Step 3: queue it |
+| `GET /documents`, `GET`, `PATCH`, `DELETE /documents/{id}` | `PATCH` takes `name` and `project_id` (null takes it out) |
+| `POST /documents/{id}/retry` | Process again |
+| `GET /documents/{id}/passages/{chunk_id}` | A passage with the text around it |
+| `GET`, `POST /projects`, `PATCH`, `DELETE /projects/{id}` | Projects |
+| `GET`, `POST /threads`, `GET`, `DELETE /threads/{id}` | Chats. `POST` takes `project_id` |
+| `POST /chat` | One question. Streams the AI SDK UI message protocol |
+| `GET`, `POST`, `DELETE /memories`, `PATCH`, `DELETE /memories/{id}` | Memory |
+| `POST /feedback` | Rate an answer |
+
+## Tests
+
+| File | Covers |
+|---|---|
+| `test_api.py` | Accounts, files, chat, memory, limits |
+| `test_isolation.py` | One user can never reach another's data |
+| `test_projects.py` | Project scope, moving, deleting |
+| `test_production.py` | Google sign-in and Supabase Storage against fakes, hosted settings |
+| `test_models_and_offline.py` | Model choice, fallback, offline answers |
+| `test_text_units.py` | Parsing, chunking, quotes, citations |
+
+`conftest.py` gives a signed-in `client` and `make_client` with helpers: `upload`, `upload_sample`,
+`thread`, `ask`. Tests use the database `askmystuff_test` and empty it. Never point them at another.

@@ -1,0 +1,19 @@
+# Files
+
+**What you can do:** add files on the Files page, in a project, or in the middle of a chat by dropping
+them on it. Rename, move to a project, process again, ask about one file, or delete.
+
+**What happens to a file**
+
+1. The browser asks for an upload, sends the bytes, and says it is done.
+2. The API checks the real content, not only the name, and refuses a file you already have.
+3. A worker inside the API reads the text, splits it at its headings into passages of about 600
+   tokens, and builds an outline of the sections.
+4. Each passage gets a vector (for meaning) and a word index (for exact terms).
+5. The file shows "Ready". If the API restarts in between, the work starts again by itself.
+
+**Scanned PDFs** have no text. With a Gemini key those pages are read by the AI. Without one, the file
+fails and says why.
+
+**Deleting** a file removes its bytes, passages, vectors and outline. Quotes in old chats stay until
+the chat is deleted.

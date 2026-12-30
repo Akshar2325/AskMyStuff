@@ -1,0 +1,19 @@
+# Troubleshooting
+
+| You see | Do this |
+|---|---|
+| "The server isn't answering" | The API is not running. Start it and look at its log. |
+| `port is already allocated` or `address already in use` | Another copy is running on port 3000, 5433 or 8000. Stop it, or run `docker compose down`. |
+| `docker-credential-desktop: executable file not found` | Docker's settings mention Docker Desktop, which is not installed. Remove the `credsStore` line from `~/.docker/config.json`. |
+| `relation "projects" does not exist` | Run `cd backend && uv run alembic upgrade head`. |
+| "This request came from an unknown site" | Open the site at the address in `WEB_URL`. `127.0.0.1` and `localhost` count as different. |
+| Answers are only quoted sentences | Offline mode. Set `GEMINI_API_KEY` in `.env` and restart the API. |
+| Poor answers after adding a Gemini key | Choose "Process again" on the older files. |
+| "The free AI quota is used up for now" | Wait a minute, or add `GROQ_API_KEY`. |
+| A file says "Failed" | Open the file to read why. Scanned PDFs need a Gemini key. |
+| No password reset email | Without SMTP settings, the link is printed in the API log. |
+| "Google sign-in did not finish" | The redirect address in Google's console must match exactly. See [Connect your keys](connect-keys.md#google-sign-in). |
+| No "Install app" prompt | Installing needs https or localhost, and a production build. |
+| The 3D paper does not show | The browser has no WebGL 2, or data saver is on. A flat page is shown instead. |
+
+The API log is one JSON object per line. All lines of one request share a request id.

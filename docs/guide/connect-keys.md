@@ -1,0 +1,70 @@
+# Connect your keys
+
+Copy `.env.example` to `.env` in the main folder, fill in what you have, and restart the API. Each
+part works by itself, so you can add them one at a time. Never commit `.env`. Git already ignores it.
+
+| What | Without it | With it |
+|---|---|---|
+| Gemini | Answers are sentences quoted from the files | Written answers, search by meaning, scanned PDFs |
+| Groq | Nothing to fall back on | A second AI when Gemini is busy or over its limit |
+| Supabase database | Postgres in Docker | A hosted database |
+| Supabase storage | Files on the local disk | Files in a private bucket |
+| Google | Email and password only | "Continue with Google" |
+| SMTP | Reset links are printed in the API log | Reset links arrive by email |
+
+> **Not tried yet:** the code for Gemini, Groq, Supabase Storage and Google sign-in is tested against
+> stand-ins, not the real services. Do the check at the end of each part.
+
+## Gemini
+
+1. Create a key at https://aistudio.google.com/apikey
+2. Set `GEMINI_API_KEY`.
+3. Check: Settings shows "Google Gemini", and a new question gets a written answer.
+
+Choose "Process again" on files you uploaded earlier. Their search index was made without Gemini, so
+they cannot be searched by meaning until then.
+
+If Google renames a model, change `CHAT_MODEL`, `UTILITY_MODEL` or `EMBED_MODEL`. A different
+`EMBED_MODEL` must be able to return 768 numbers, and every file must be processed again.
+
+## Groq
+
+1. Create a key at https://console.groq.com
+2. Set `GROQ_API_KEY`. It is used only when Gemini answers with a quota or server error.
+
+## Supabase database
+
+1. Create a project at https://supabase.com
+2. Open Connect and copy the **session pooler** address. The direct address needs IPv6.
+3. Set `DATABASE_URL` to it, with your database password filled in.
+4. Create the tables: `cd backend && uv run alembic upgrade head`
+5. Check: http://localhost:8000/api/v1/health says `"status":"ok"`.
+
+`docker-compose.yml` always uses its own database. To use Supabase, run the API as in
+[Work on the code](develop.md), or deploy it.
+
+## Supabase storage
+
+1. In Storage, create a **private** bucket named `documents`.
+2. Set `SUPABASE_URL` (like `https://abcd.supabase.co`) and `SUPABASE_SECRET_KEY` (starts with
+   `sb_secret_`). The secret key opens everything in the project: only the API may have it.
+3. Check: upload a file and see it appear in the bucket, then delete it and see it go.
+
+Files that were already on the local disk are not moved.
+
+## Google sign-in
+
+1. In https://console.cloud.google.com open "APIs & Services", set up the consent screen, then create
+   an OAuth client of type **Web application**.
+2. Add this redirect address, and one more for your real domain:
+   `http://localhost:3000/api/v1/auth/google/callback`
+3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+4. Check: the sign-in page shows "Continue with Google".
+
+If someone already has an account with the same email, Google sign-in opens that account and its old
+password stops working. Sign-up does not check who owns an email, so this keeps strangers out.
+
+## Email
+
+Any SMTP service works. Set `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASSWORD` and
+`SMTP_FROM`. Check with "Forgot it?" on the sign-in page.

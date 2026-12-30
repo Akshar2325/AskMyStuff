@@ -299,12 +299,17 @@ kept as published below. Where these notes and the rest differ, these notes win.
 - **Scale.** The hero runs larger than the source (up to 84px) at weight 500 with tight tracking.
   Marketing body text is 18px and app text is 14 to 16px, because people read long answers here.
 - **Signature cards.** Coral carries the "not in your files" promise, forest carries tool activity.
-  Peach, mint, yellow and cream frame pieces of the product.
+  Mustard carries projects. Peach, mint, yellow and cream frame pieces of the product.
 - **Muted text** is `#5c616b` (`text-quiet`), 6 to 1 on white. The token is renamed from `muted`.
 - **Errors** use coral. There is no separate red.
 - **Not used:** the pricing sub-system, the rainbow stripe hero and the logo strip.
-- **Motion.** One moment on load (the page rising out of the pile) and one scroll sequence (how a
-  file becomes passages). Everything else only answers a user action. Reduced motion is respected.
+- **Dark theme: the same desk at night.** Canvas and surfaces are steps of the ink color and the
+  signature cards deepen. Paper and the highlighter stay light in both themes, so put
+  `data-theme="light"` on a sheet of paper. Dark values are in `app/design-tokens.css`.
+- **Motion, landing page.** The paper is the one big moment: it follows the scroll through five
+  shapes. Headings, steps and cards move once as they arrive. Three.js and GSAP are used only here.
+- **Motion, app.** CSS only, short, and always an answer to something: a message is sent, a file is
+  read, a button is pressed. Reduced motion is respected everywhere.
 - Tokens live in `app/design-tokens.css`.
 
 ## Overview
