@@ -35,7 +35,8 @@ number is an estimate until the page is there.
 
 "Install app" is at the bottom of the landing page, in the phone menu and in Settings. In Chrome and Edge it installs right
 away. In Safari it explains the steps. The app needs a connection. Without one it shows a short offline
-page, and no files or chats are stored on the device.
+page, which loads the real page again when the connection is back. No files or chats are stored on the
+device. After a change to `public/offline.html`, raise the number in `public/sw.js`.
 
 ## Search engines and AI agents
 

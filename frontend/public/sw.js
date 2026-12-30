@@ -1,5 +1,5 @@
 // Only the offline page is stored. Files, chats and accounts are never cached on the device.
-const CACHE = "offline-v1";
+const CACHE = "offline-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.add("/offline.html")));

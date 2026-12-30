@@ -316,4 +316,7 @@ test("the site can be installed and explains itself offline", async ({
   await context.setOffline(true);
   await page.goto("/privacy");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/offline|connection/i);
+  // It comes back by itself.
+  await context.setOffline(false);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What happens to your files");
 });
