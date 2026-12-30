@@ -43,8 +43,13 @@ export function setTheme(choice: ThemeChoice, from?: Element) {
   if (from) {
     const box = from.getBoundingClientRect();
     const { style } = document.documentElement;
-    style.setProperty("--reveal-x", `${box.left + box.width / 2}px`);
-    style.setProperty("--reveal-y", `${box.top + box.height / 2}px`);
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    // Just far enough to reach the farthest corner, so the circle is seen moving to the end.
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    style.setProperty("--reveal-x", `${x}px`);
+    style.setProperty("--reveal-y", `${y}px`);
+    style.setProperty("--reveal-reach", `${reach}px`);
   }
   document.startViewTransition(change);
 }
