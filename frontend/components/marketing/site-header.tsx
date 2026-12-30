@@ -1,0 +1,60 @@
+"use client";
+
+import { Menu as MenuIcon } from "lucide-react";
+import Link from "next/link";
+import { Logo } from "@/components/logo";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+
+const LINKS = [
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#whats-inside", label: "What’s inside" },
+  { href: "/#questions", label: "Questions" },
+];
+
+export function SiteHeader() {
+  return (
+    <header className="sticky top-0 z-30 bg-canvas">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
+        <Logo />
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          {LINKS.map((link) => (
+            <Button key={link.href} asChild variant="ghost">
+              <Link href={link.href}>{link.label}</Link>
+            </Button>
+          ))}
+        </nav>
+        <div className="hidden items-center gap-1 md:flex">
+          <Button asChild variant="ghost">
+            <Link href="/sign-in">Sign in</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/sign-up">Create account</Link>
+          </Button>
+        </div>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
+              <MenuIcon className="!size-5" />
+            </Button>
+          </DialogTrigger>
+          <DialogContent title="Menu" side="right" className="flex w-72 flex-col gap-1 p-4">
+            {LINKS.map((link) => (
+              <DialogClose key={link.href} asChild>
+                <Button asChild variant="ghost" size="lg" className="justify-start px-4">
+                  <Link href={link.href}>{link.label}</Link>
+                </Button>
+              </DialogClose>
+            ))}
+            <Button asChild variant="ghost" size="lg" className="justify-start px-4">
+              <Link href="/sign-in">Sign in</Link>
+            </Button>
+            <Button asChild size="lg" className="mt-4">
+              <Link href="/sign-up">Create account</Link>
+            </Button>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </header>
+  );
+}

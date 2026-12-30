@@ -1,0 +1,158 @@
+@import "tailwindcss";
+@import "./design-tokens.css";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-body);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button:not(:disabled),
+  [role="button"],
+  label[for] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-yellow);
+    color: var(--color-ink);
+  }
+}
+
+/* The signature: a highlighter stroke over words from a file. */
+@utility highlight {
+  background: linear-gradient(var(--color-yellow), var(--color-yellow)) 0 62% / 100% 82% no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: var(--color-ink);
+  padding: 0 0.12em;
+  margin: 0 -0.12em;
+  border-radius: 2px;
+}
+
+@utility highlight-draw {
+  animation: highlight-draw 700ms var(--ease-out) both;
+  animation-delay: var(--draw-delay, 0ms);
+}
+
+@keyframes highlight-draw {
+  from {
+    background-size: 0% 82%;
+  }
+  to {
+    background-size: 100% 82%;
+  }
+}
+
+@utility enter {
+  animation: enter 280ms var(--ease-out) both;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Markdown answers */
+@layer components {
+  .answer {
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .answer > * + * {
+    margin-top: 0.75em;
+  }
+  .answer :is(h1, h2, h3, h4) {
+    font-size: 1.125rem;
+    font-weight: 500;
+    margin-top: 1.25em;
+  }
+  .answer :is(ul, ol) {
+    padding-left: 1.25rem;
+  }
+  .answer ul {
+    list-style: disc;
+  }
+  .answer ol {
+    list-style: decimal;
+  }
+  .answer li + li {
+    margin-top: 0.35em;
+  }
+  .answer li::marker {
+    color: var(--color-quiet);
+  }
+  .answer a {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .answer blockquote {
+    border-left: 2px solid var(--color-hairline);
+    padding-left: 1rem;
+    font-family: var(--font-file);
+  }
+  .answer code {
+    font-size: 0.9em;
+    background: var(--color-surface-soft);
+    border: 1px solid var(--color-hairline);
+    border-radius: 4px;
+    padding: 0.1em 0.3em;
+  }
+  .answer pre {
+    overflow-x: auto;
+    padding: 1rem;
+    background: var(--color-surface-soft);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
+  }
+  .answer pre code {
+    border: 0;
+    padding: 0;
+  }
+  .answer :is(th, td) {
+    padding: 0.5rem 1rem 0.5rem 0;
+    border-bottom: 1px solid var(--color-hairline);
+    text-align: left;
+  }
+}

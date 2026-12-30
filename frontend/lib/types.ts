@@ -1,0 +1,90 @@
+import type { UIMessage } from "ai";
+
+export type Account = {
+  id: string;
+  email: string;
+  name: string;
+  memory_enabled: boolean;
+  onboarded: boolean;
+  ai_mode: "gemini" | "offline";
+};
+
+export type FileStatus = "uploaded" | "parsing" | "indexing" | "ready" | "failed";
+
+export type StoredFile = {
+  id: string;
+  name: string;
+  mime: string;
+  size: number;
+  pages: number | null;
+  status: FileStatus;
+  error: string | null;
+  created_at: string;
+};
+
+export type OutlineNode = {
+  title: string;
+  page_start: number;
+  page_end: number;
+  children: OutlineNode[];
+};
+
+export type FileDetail = StoredFile & {
+  outline: OutlineNode[];
+  passages: number;
+  summary: string | null;
+};
+
+export type Citation = {
+  id: string;
+  number: number;
+  document_id: string;
+  chunk_id: string;
+  document_name: string;
+  page_start: number | null;
+  page_end: number | null;
+  section: string | null;
+  quotes: string[];
+};
+
+export type Passage = {
+  chunk_id: string;
+  document_id: string;
+  document_name: string;
+  page_start: number | null;
+  page_end: number | null;
+  section: string | null;
+  content: string;
+  before: string | null;
+  after: string | null;
+};
+
+export type Rating = "up" | "down" | null;
+
+export type AnswerData = {
+  messageId: string;
+  citations: Citation[];
+  model: string | null;
+  latencyMs: number | null;
+  rating: Rating;
+};
+
+export type ToolData = {
+  toolCallId: string;
+  status: "done" | "failed";
+  preview: string;
+  durationMs: number;
+};
+
+export type ChatMessage = UIMessage<unknown, { answer: AnswerData; tool: ToolData }>;
+
+export type ThreadSummary = {
+  id: string;
+  title: string;
+  document_ids: string[];
+  updated_at: string;
+};
+
+export type Thread = ThreadSummary & { messages: ChatMessage[] };
+
+export type Memory = { id: string; content: string; updated_at: string };

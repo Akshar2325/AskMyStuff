@@ -1,0 +1,134 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import { Page } from "@/components/app/shell";
+import { useSignOut } from "@/components/app/sidebar";
+import { textLink } from "@/components/auth-form";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
+import { api } from "@/lib/api";
+import { keys, useAccount, useAction } from "@/lib/queries";
+import type { Account } from "@/lib/types";
+
+export default function SettingsPage() {
+  const { data: account } = useAccount();
+  const client = useQueryClient();
+  const signOut = useSignOut();
+  const save = useAction(
+    async (name: string) => {
+      const updated = await api<Account>("/account", { method: "PATCH", body: { name } });
+      client.setQueryData(keys.account, updated);
+    },
+    { done: "Name saved" },
+  );
+  const remove = useAction(async (password: string) => {
+    await api("/account", { method: "DELETE", body: { password } });
+    client.clear();
+    // A full page load, so nothing of this account stays in memory.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/");
+  });
+  if (!account) return null;
+
+  return (
+    <Page title="Settings">
+      <Section title="Profile" text={`Signed in as ${account.email}`}>
+        <form
+          className="flex items-end gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            save.mutate(String(new FormData(event.currentTarget).get("name")));
+          }}
+        >
+          <div className="flex-1">
+            <Field label="Name" name="name" defaultValue={account.name} maxLength={80} required />
+          </div>
+          <Button type="submit" className="h-11" disabled={save.isPending}>
+            Save
+          </Button>
+        </form>
+        <Button variant="secondary" className="mt-6" onClick={signOut}>
+          Sign out
+        </Button>
+      </Section>
+
+      <Section title="AI provider" text="Where your questions and passages are sent">
+        {account.ai_mode === "offline" ? (
+          <p className="leading-relaxed">
+            Offline mode. No API key is set, so nothing leaves this server and answers are sentences
+            quoted from your files. Add <code>GEMINI_API_KEY</code> to the <code>.env</code> file
+            and restart the API to get written answers. Then use “Process again” on your files.
+          </p>
+        ) : (
+          <p className="leading-relaxed">
+            Google Gemini. On its free tier, Google can use what you send to improve its products,
+            so keep private and client documents out.{" "}
+            <Link href="/privacy" className={textLink}>
+              Read the privacy notice
+            </Link>
+          </p>
+        )}
+      </Section>
+
+      <Section title="Delete account" text="This cannot be undone">
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="secondary" className="text-danger">
+              Delete my account
+            </Button>
+          </DialogTrigger>
+          <DialogContent
+            title="Delete your account?"
+            description="Your files, chats and memory will be removed for good."
+          >
+            <form
+              className="mt-6 grid gap-6"
+              onSubmit={(event) => {
+                event.preventDefault();
+                remove.mutate(String(new FormData(event.currentTarget).get("password")));
+              }}
+            >
+              <Field
+                label="Your password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+              />
+              <div className="flex justify-end gap-2">
+                <DialogClose asChild>
+                  <Button variant="secondary">Cancel</Button>
+                </DialogClose>
+                <Button type="submit" variant="danger" disabled={remove.isPending}>
+                  Delete account
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </Section>
+    </Page>
+  );
+}
+
+function Section({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="grid gap-5 border-t border-hairline py-8 lg:grid-cols-[2fr_3fr]">
+      <div>
+        <h2 className="text-title-sm">{title}</h2>
+        <p className="mt-1 text-sm break-words text-quiet">{text}</p>
+      </div>
+      <div>{children}</div>
+    </section>
+  );
+}

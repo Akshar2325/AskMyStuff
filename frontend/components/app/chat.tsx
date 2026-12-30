@@ -1,0 +1,212 @@
+"use client";
+
+import { useChat } from "@ai-sdk/react";
+import { useQueryClient } from "@tanstack/react-query";
+import { DefaultChatTransport } from "ai";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useDropzone } from "react-dropzone";
+import { Button } from "@/components/ui/button";
+import { api, ApiError, errorFrom } from "@/lib/api";
+import { takeFirstQuestion, textOf } from "@/lib/chat";
+import { keys, useUpload } from "@/lib/queries";
+import type { ChatMessage, Citation, Thread } from "@/lib/types";
+import { Composer } from "./composer";
+import { AssistantMessage, UserMessage } from "./message";
+import { PassagePanel, type OpenPassage } from "./passage-panel";
+
+/** The API explains a refused request (limits, deleted chat) in a JSON body. */
+async function fetchChat(input: RequestInfo | URL, init?: RequestInit) {
+  const response = await fetch(input, init);
+  if (!response.ok) throw errorFrom(response.status, await response.text());
+  return response;
+}
+
+export function Chat({ thread }: { thread: Thread }) {
+  const client = useQueryClient();
+  const upload = useUpload();
+  const [text, setText] = useState("");
+  const [scope, setScope] = useState(thread.document_ids);
+  const [added, setAdded] = useState<string[]>([]);
+  const [open, setOpen] = useState<OpenPassage | null>(null);
+
+  const transport = useMemo(
+    () =>
+      new DefaultChatTransport<ChatMessage>({
+        api: "/api/v1/chat",
+        fetch: fetchChat,
+        // The server has the history, so only the new question is sent.
+        prepareSendMessagesRequest: ({ messages, trigger, body }) => ({
+          body: {
+            thread_id: thread.id,
+            trigger,
+            text: trigger === "submit-message" ? textOf(messages.at(-1)!) : "",
+            ...body,
+          },
+        }),
+      }),
+    [thread.id],
+  );
+  const { messages, setMessages, sendMessage, regenerate, stop, status, error, clearError } =
+    useChat<ChatMessage>({
+      id: thread.id,
+      messages: thread.messages,
+      transport,
+      onFinish: () => client.invalidateQueries({ queryKey: keys.threads, exact: true }),
+    });
+  const busy = status === "submitted" || status === "streaming";
+
+  const send = useCallback(
+    (question: string) => {
+      clearError();
+      setText("");
+      setAdded([]);
+      sendMessage({ text: question }, { body: { document_ids: scope } });
+    },
+    [clearError, scope, sendMessage],
+  );
+
+  // A new chat starts on the page before this one. Send its question once. useChat stops its
+  // request on unmount, so wait until React's development double mount is over.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const question = takeFirstQuestion(thread.id);
+      if (question)
+        sendMessage({ text: question }, { body: { document_ids: thread.document_ids } });
+    });
+    return () => clearTimeout(timer);
+  }, [sendMessage, thread.id, thread.document_ids]);
+
+  // A refused question was never stored, so put it back in the box.
+  const refused = error instanceof ApiError;
+  useEffect(() => {
+    if (!refused) return;
+    setMessages((current) => {
+      const last = current.at(-1);
+      if (last?.role !== "user") return current;
+      setText((typed) => typed || textOf(last));
+      return current.slice(0, -1);
+    });
+  }, [refused, setMessages]);
+
+  const onStop = async () => {
+    await stop();
+    // Give the server a moment to save what was written so far, then show its checked version.
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const saved = await api<Thread>(`/threads/${thread.id}`).catch(() => null);
+    if (saved) setMessages(saved.messages);
+  };
+
+  const addFiles = (ids: string[]) => {
+    setAdded(ids);
+    if (scope.length) setScope([...new Set([...scope, ...ids])]);
+  };
+  const { getRootProps, isDragActive } = useDropzone({
+    noClick: true,
+    noKeyboard: true,
+    onDrop: async (files) => {
+      const done = await upload(files);
+      addFiles([...added, ...done.map((file) => file.id)]);
+    },
+  });
+
+  const openCitation = useCallback((citations: Citation[], id: string) => {
+    setOpen({ citations, index: citations.findIndex((citation) => citation.id === id) });
+  }, []);
+  const again = useCallback(() => {
+    clearError();
+    setOpen(null);
+    regenerate({ body: { document_ids: scope } });
+  }, [clearError, regenerate, scope]);
+
+  const scroller = useStickToBottom(messages);
+  const last = messages.at(-1);
+
+  return (
+    <div className="flex h-full">
+      <div {...getRootProps()} className="relative flex min-w-0 flex-1 flex-col">
+        {isDragActive && (
+          <div className="absolute inset-3 z-20 grid place-items-center rounded-lg border border-ink bg-yellow/90 text-title-lg text-ink">
+            Drop to add to this chat
+          </div>
+        )}
+        <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
+          <div className="mx-auto grid max-w-3xl gap-10 px-5 py-10 sm:px-8" role="log">
+            <h1 className="sr-only">{thread.title}</h1>
+            {messages.map((message) =>
+              message.role === "user" ? (
+                <UserMessage key={message.id} message={message} />
+              ) : (
+                <AssistantMessage
+                  key={message.id}
+                  message={message}
+                  live={busy && message === last}
+                  openChunk={open ? open.citations[open.index].chunk_id : null}
+                  onOpen={openCitation}
+                  onRegenerate={message === last && !busy ? again : undefined}
+                />
+              ),
+            )}
+            {status === "submitted" && last?.role === "user" && (
+              <p role="status" className="text-quiet">
+                Reading your files
+              </p>
+            )}
+            {error && (
+              <div
+                role="alert"
+                className="flex items-center gap-4 rounded-md bg-cream p-4 text-ink"
+              >
+                <p className="flex-1">{error.message}</p>
+                {!refused && (
+                  <Button variant="secondary" size="sm" onClick={again}>
+                    Try again
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="mx-auto w-full max-w-3xl px-3 pb-3 sm:px-8">
+          <Composer
+            text={text}
+            onText={setText}
+            scope={scope}
+            onScope={setScope}
+            added={added}
+            onAdded={addFiles}
+            onSend={send}
+            busy={busy}
+            onStop={onStop}
+          />
+        </div>
+      </div>
+      {open && (
+        <PassagePanel
+          open={open}
+          onMove={(index) => setOpen({ ...open, index })}
+          onClose={() => setOpen(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Follow the answer as it grows, unless the reader has scrolled up. */
+function useStickToBottom(messages: ChatMessage[]) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const following = useRef(true);
+  useEffect(() => {
+    const element = scroller.current!;
+    const onScroll = () => {
+      following.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80;
+    };
+    element.addEventListener("scroll", onScroll, { passive: true });
+    return () => element.removeEventListener("scroll", onScroll);
+  }, []);
+  const last = messages.at(-1);
+  useEffect(() => {
+    const element = scroller.current!;
+    if (following.current || last?.role === "user") element.scrollTop = element.scrollHeight;
+  }, [last]);
+  return scroller;
+}
