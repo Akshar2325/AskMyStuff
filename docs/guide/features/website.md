@@ -12,6 +12,12 @@ pages with the arrows or by dragging. Scrolling through the questions turns to t
 answer. Three.js and GSAP load only on this page. People who ask their device for less motion get no
 scroll effects, and browsers without 3D get a flat page.
 
+When the page is loaded or reloaded, a two-second intro writes the name, marks it and lifts to show the
+page. It does not play when you come back by a link or open a section directly.
+
+At the very bottom, the name of the app fills the page. The cursor (or a finger) inks it like a
+highlighter, and the ink dries. The maker's name and links are `MAKER` in `frontend/lib/content.ts`.
+
 ## Install as an app
 
 "Install app" is at the bottom of the landing page, in the phone menu and in Settings. In Chrome and Edge it installs right

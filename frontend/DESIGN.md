@@ -308,6 +308,8 @@ kept as published below. Where these notes and the rest differ, these notes win.
   `data-theme="light"` on a sheet of paper. Dark values are in `app/design-tokens.css`.
 - **Motion, landing page.** The paper is the one big moment: it follows the scroll through five
   shapes. Headings, steps and cards move once as they arrive. Three.js and GSAP are used only here.
+- **Intro and ending.** The highlighter opens the landing page (it marks the name, floods the screen
+  and lifts) and closes it (the big name in the footer, inked by the cursor).
 - **Motion, app.** CSS only, short, and always an answer to something: a message is sent, a file is
   read, a button is pressed. Reduced motion is respected everywhere.
 - Tokens live in `app/design-tokens.css`.

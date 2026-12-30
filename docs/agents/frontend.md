@@ -44,6 +44,8 @@ Read `frontend/AGENTS.md` before writing Next.js code, and `frontend/DESIGN.md` 
 | `paper-sheet.tsx` | Flat page for browsers without 3D |
 | `pile-content.ts` | The five readable pages with question and answer |
 | `scroll-effects.tsx` | GSAP effects, chosen in the markup with `data-fx`: title, words, count, rows, grow, fan |
+| `intro.tsx` | The intro on load. The CSS is in `globals.css`, and `lib/theme-script.ts` switches it on |
+| `ink-wordmark.tsx` | The big name in the footer that the cursor inks (2D canvas) |
 | `inside.tsx`, `questions.tsx`, `legal.tsx`, `site-header.tsx`, `site-footer.tsx` | The other sections |
 
 ## Shared
@@ -83,5 +85,5 @@ Read `frontend/AGENTS.md` before writing Next.js code, and `frontend/DESIGN.md` 
 ## Tests
 
 `tests/` is Vitest for pure helpers. `e2e/` is Playwright with accessibility checks: `public.spec.ts`
-(themes, story, SEO, agents, install, offline), `journey.spec.ts` (upload to sign out, memory),
+(themes, story, intro, footer, SEO, agents, install, offline), `journey.spec.ts` (upload to sign out, memory),
 `projects.spec.ts` (project scope, dark pages).

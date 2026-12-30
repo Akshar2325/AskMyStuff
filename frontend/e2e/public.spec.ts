@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./helpers";
 
 for (const colorScheme of ["light", "dark"] as const) {
@@ -33,7 +33,7 @@ test("the chosen theme stays after a reload", async ({ page }) => {
 
 test.describe("the paper story", () => {
   // The scroll effects are off for people who ask for less motion, so ask for all of it here.
-  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+  test.use({ reducedMotion: "no-preference" });
 
   test("pages turn by button and by dragging", async ({ page }) => {
     const errors: string[] = [];
@@ -79,6 +79,64 @@ test.describe("the paper story", () => {
   });
 });
 
+test.describe("intro and footer", () => {
+  test.use({ reducedMotion: "no-preference" });
+  const html = (page: Page) => page.locator("html");
+
+  test("the intro plays on load and reload, then gets out of the way", async ({ page }) => {
+    for (const open of [() => page.goto("/"), () => page.reload()]) {
+      await open();
+      await expect(html(page)).toHaveAttribute("data-intro", "");
+      await expect(html(page)).not.toHaveAttribute("data-intro", "", { timeout: 6000 });
+    }
+    // Not when coming back by a link, and not on the way to a section.
+    await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).click();
+    await page.waitForURL("**/privacy");
+    await page.getByRole("banner").getByRole("link", { name: "AskMyStuff" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Ask your files");
+    await expect(html(page)).not.toHaveAttribute("data-intro", "");
+    await page.goto("/privacy");
+    await page.goto("/#questions");
+    await expect(html(page)).not.toHaveAttribute("data-intro", "");
+  });
+
+  test("the cursor inks the name at the bottom, and the ink dries", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto("/privacy");
+    const name = page.getByTestId("wordmark");
+    const yellow = () =>
+      name.evaluate((canvas: HTMLCanvasElement) => {
+        const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+        let count = 0;
+        for (let i = 0; i < data.length; i += 4)
+          if (data[i] > 220 && data[i + 1] > 190 && data[i + 2] < 130) count++;
+        return count;
+      });
+    await name.scrollIntoViewIfNeeded();
+    await expect.poll(yellow).toBeGreaterThan(500); // the stroke that is drawn by itself
+    await expect.poll(yellow, { timeout: 8000 }).toBe(0);
+    const box = (await name.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.55);
+    await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.55, { steps: 8 });
+    await expect.poll(yellow).toBeGreaterThan(500);
+    await expect.poll(yellow, { timeout: 8000 }).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("the footer names the maker and links to them", async ({ page }) => {
+    await page.goto("/privacy");
+    const footer = page.getByRole("contentinfo");
+    await expect(footer).toContainText("Akshar Bhesaniya");
+    for (const [name, href] of [
+      ["Portfolio", "https://www.aksharbhesaniya.com/"],
+      ["GitHub", "https://github.com/Akshar2325"],
+      ["LinkedIn", "https://www.linkedin.com/in/akshar-bhesaniya/"],
+    ])
+      await expect(footer.getByRole("link", { name })).toHaveAttribute("href", href);
+  });
+});
+
 test("search engines find what they need", async ({ page, request }) => {
   for (const path of ["/", "/privacy", "/terms"]) {
     await page.goto(path);
@@ -93,7 +151,7 @@ test("search engines find what they need", async ({ page, request }) => {
   await page.goto("/");
   const facts = await page.locator('script[type="application/ld+json"]').innerText();
   const types = JSON.parse(facts)["@graph"].map((item: { "@type": string }) => item["@type"]);
-  expect(types).toEqual(["WebSite", "WebApplication", "HowTo", "FAQPage"]);
+  expect(types).toEqual(["Person", "WebSite", "WebApplication", "HowTo", "FAQPage"]);
 
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Sitemap:");
