@@ -13,6 +13,17 @@ export const DESCRIPTION =
 export const SUMMARY =
   "Upload PDFs, Word files and notes, then ask in plain words. AskMyStuff answers only from what you uploaded and takes you to the exact sentence.";
 
+/** Who made this. Shown in the footer and told to search engines and AI agents. */
+export const MAKER = {
+  name: "Akshar Bhesaniya",
+  url: "https://www.aksharbhesaniya.com/",
+  links: [
+    { label: "Portfolio", href: "https://www.aksharbhesaniya.com/" },
+    { label: "GitHub", href: "https://github.com/Akshar2325" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/akshar-bhesaniya/" },
+  ],
+};
+
 export const STEPS_TITLE = "From a file you never finished to a straight answer";
 export const STEPS = [
   {

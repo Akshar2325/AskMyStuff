@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DESCRIPTION, NAME, QUESTIONS, SITE_URL, STEPS, TAGLINE } from "./content";
+import { DESCRIPTION, MAKER, NAME, QUESTIONS, SITE_URL, STEPS, TAGLINE } from "./content";
 
 /** Metadata for a page that search engines and AI agents should find. */
 export function publicPage(path: string, title: string | null, description: string): Metadata {
@@ -35,12 +35,20 @@ export const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#maker`,
+      name: MAKER.name,
+      url: MAKER.url,
+      sameAs: MAKER.links.map((link) => link.href),
+    },
+    {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       url: `${SITE_URL}/`,
       name: NAME,
       description: DESCRIPTION,
       inLanguage: "en",
+      author: { "@id": `${SITE_URL}/#maker` },
     },
     {
       "@type": "WebApplication",
@@ -51,6 +59,7 @@ export const structuredData = {
       applicationCategory: "ProductivityApplication",
       operatingSystem: "Any",
       browserRequirements: "Requires JavaScript",
+      author: { "@id": `${SITE_URL}/#maker` },
       image: `${SITE_URL}/icons/icon-512.png`,
       featureList: [
         "Answers only from uploaded files",

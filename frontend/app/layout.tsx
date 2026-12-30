@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Providers } from "@/components/providers";
 import { ServiceWorker } from "@/components/service-worker";
-import { DESCRIPTION, NAME, SITE_URL } from "@/lib/content";
+import { DESCRIPTION, MAKER, NAME, SITE_URL } from "@/lib/content";
 import { BAR, HEAD_SCRIPT } from "@/lib/theme-script";
 import "./globals.css";
 
@@ -22,6 +22,8 @@ const newsreader = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: NAME,
+  authors: [{ name: MAKER.name, url: MAKER.url }],
+  creator: MAKER.name,
   title: {
     default: `${NAME}: ask your files, get the line that proves it`,
     template: `%s | ${NAME}`,

@@ -2,6 +2,7 @@ import {
   type Article,
   DESCRIPTION,
   FEATURES,
+  MAKER,
   NAME,
   QUESTIONS,
   SITE_URL,
@@ -24,6 +25,7 @@ export const homeMarkdown = () =>
     ...QUESTIONS.map((item) => `### ${item.question}\n\n${item.answer}`),
     "## Start",
     `- [Create an account](${SITE_URL}/sign-up)\n- [Sign in](${SITE_URL}/sign-in)`,
+    `Made by [${MAKER.name}](${MAKER.url}).`,
   ]);
 
 export const articleMarkdown = (article: Article, path: string) =>
@@ -37,7 +39,7 @@ export const llmsTxt = () => `# ${NAME}
 
 > ${DESCRIPTION}
 
-${NAME} is a web app. It does not search the web, and it tells the user when their files do not cover a question. It reads PDF, DOCX, TXT and MD files up to 10 MB and 200 pages. Using it needs an account, and everything under ${SITE_URL}/app is private to that account.
+${NAME} is a web app. It does not search the web, and it tells the user when their files do not cover a question. It reads PDF, DOCX, TXT and MD files up to 10 MB and 200 pages. Using it needs an account, and everything under ${SITE_URL}/app is private to that account. It was made by [${MAKER.name}](${MAKER.url}).
 
 ## Pages
 
