@@ -15,7 +15,7 @@ export function MenuContent({
       <Primitive.Content
         sideOffset={6}
         className={cn(
-          "enter z-50 min-w-44 rounded-md border border-hairline bg-canvas p-1 shadow-lg",
+          "enter z-50 origin-(--radix-dropdown-menu-content-transform-origin) min-w-44 rounded-md border border-hairline bg-canvas p-1 shadow-lg",
           className,
         )}
         {...props}

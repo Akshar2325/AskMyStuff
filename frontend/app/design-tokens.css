@@ -5,6 +5,8 @@
 @theme {
   --color-primary: #181d26;
   --color-primary-active: #0d1218;
+  --color-on-primary: #ffffff;
+  --color-bubble: #181d26;
   --color-ink: #181d26;
   --color-body: #333840;
   --color-quiet: #5c616b;
@@ -13,13 +15,14 @@
   --color-canvas: #ffffff;
   --color-surface-soft: #f8fafc;
   --color-surface-strong: #e0e2e6;
-  --color-surface-dark: #181d26;
   --color-coral: #aa2d00;
   --color-forest: #0a2e0e;
   --color-cream: #f5e9d4;
   --color-peach: #fcab79;
   --color-mint: #a8d8c4;
   --color-yellow: #f4d35e;
+  --color-on-yellow: #181d26;
+  --color-paper: #ffffff;
   --color-mustard: #d9a441;
   --color-link: #1b61c9;
   --color-link-active: #1a3866;
@@ -57,4 +60,46 @@
   --radius-lg: 12px;
 
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Dark theme: the same desk at night. Canvas and surfaces are steps of the ink colour, the card
+   colours deepen, and paper and the highlighter stay as they are. Components only use the names. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary: #f0f2f6;
+  --color-primary-active: #ffffff;
+  --color-on-primary: #181d26;
+  --color-bubble: #313a4a;
+  --color-ink: #f0f2f6;
+  --color-body: #c6cbd4;
+  --color-quiet: #9aa2b0;
+  --color-hairline: #2c3441;
+  --color-border-strong: #67707f;
+  --color-canvas: #11151c;
+  --color-surface-soft: #181d26;
+  --color-surface-strong: #29313d;
+  --color-coral: #8f2805;
+  --color-forest: #123a18;
+  --color-cream: #3a3020;
+  --color-peach: #6a3517;
+  --color-mint: #1d4a3b;
+  --color-mustard: #5f4513;
+  --color-paper: #eef0f3;
+  --color-link: #8bb8ff;
+  --color-link-active: #b5d1ff;
+  --color-focus: #6ea8ff;
+  --color-success: #6fce87;
+  --color-danger: #ff9d7c;
+}
+
+/* A sheet of paper is light in both themes, so everything on it uses the light values again. */
+[data-theme="light"] {
+  color-scheme: light;
+  --color-primary: #181d26;
+  --color-on-primary: #ffffff;
+  --color-ink: #181d26;
+  --color-body: #333840;
+  --color-quiet: #5c616b;
+  --color-hairline: #dddddd;
+  color: var(--color-body);
 }

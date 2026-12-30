@@ -5,6 +5,7 @@ import { Tooltip } from "radix-ui";
 import { useState } from "react";
 import { Toaster } from "sonner";
 import { ApiError } from "@/lib/api";
+import { useTheme } from "@/lib/theme";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(
@@ -20,14 +21,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
         },
       }),
   );
+  const theme = useTheme();
   return (
     <QueryClientProvider client={client}>
       <Tooltip.Provider delayDuration={300}>{children}</Tooltip.Provider>
       <Toaster
+        theme={theme}
         position="top-center"
         toastOptions={{
           classNames: {
-            toast: "!rounded-lg !border-hairline !font-sans !text-ink !shadow-md",
+            toast: "!rounded-lg !border-hairline !bg-canvas !font-sans !text-ink !shadow-md",
             description: "!text-body",
           },
         }}

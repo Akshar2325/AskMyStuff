@@ -25,14 +25,14 @@ export function DialogContent({
 }) {
   return (
     <Primitive.Portal>
-      <Primitive.Overlay className="fixed inset-0 z-40 bg-ink/40 data-[state=open]:animate-[enter_150ms_ease-out]" />
+      <Primitive.Overlay className="fixed inset-0 z-40 bg-black/55 data-[state=open]:animate-[enter_150ms_ease-out]" />
       <Primitive.Content
         aria-describedby={description ? undefined : ""}
         className={cn(
           "fixed z-50 bg-canvas focus-visible:outline-none",
           side
             ? "enter inset-y-0 w-[min(88vw,440px)] overflow-y-auto"
-            : "enter inset-x-4 top-[max(16px,18vh)] mx-auto max-h-[80vh] max-w-md overflow-y-auto rounded-lg p-6 shadow-xl",
+            : "enter inset-x-4 top-[max(16px,18vh)] mx-auto max-h-[80vh] max-w-md overflow-y-auto rounded-lg p-6 shadow-xl dark:border dark:border-hairline",
           side === "left" && "left-0 w-72",
           side === "right" && "right-0",
           className,

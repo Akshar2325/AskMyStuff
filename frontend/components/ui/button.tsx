@@ -7,10 +7,10 @@ const button = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-white hover:bg-primary-active",
+        primary: "bg-primary text-on-primary hover:bg-primary-active",
         secondary: "border border-hairline bg-canvas text-ink hover:border-border-strong",
         ghost: "text-body hover:bg-ink/5 hover:text-ink",
-        danger: "bg-danger text-white hover:bg-danger/90",
+        danger: "bg-danger text-on-primary hover:bg-danger/90",
       },
       size: {
         lg: "h-13 rounded-lg px-6 text-base",

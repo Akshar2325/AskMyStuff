@@ -13,7 +13,7 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Swit
       )}
       {...props}
     >
-      <SwitchPrimitive.Thumb className="block size-5 rounded-full bg-white transition-transform duration-150 data-[state=checked]:translate-x-5" />
+      <SwitchPrimitive.Thumb className="block size-5 rounded-full bg-canvas transition-transform duration-150 data-[state=checked]:translate-x-5" />
     </SwitchPrimitive.Root>
   );
 }
@@ -25,7 +25,7 @@ export function Tip({ label, children }: { label: string; children: React.ReactN
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content
           sideOffset={6}
-          className="enter z-50 max-w-64 rounded-sm bg-ink px-2 py-1 text-xs text-white"
+          className="enter z-50 max-w-64 rounded-sm bg-ink px-2 py-1 text-xs text-canvas"
         >
           {label}
         </TooltipPrimitive.Content>
