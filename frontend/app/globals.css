@@ -170,6 +170,104 @@
   }
 }
 
+/* The intro of the landing page: the name is written, marked, and the ink floods the screen and
+   lifts to show the page. lib/theme-script.ts turns it on by setting data-intro on <html>. */
+.intro {
+  display: none;
+}
+[data-intro] .intro {
+  --intro: 2000ms;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-size: clamp(2.75rem, 9vw, 7.5rem);
+  animation: intro-sheet var(--intro) linear both;
+}
+.intro-ink {
+  position: absolute;
+  inset: 0;
+  background: var(--color-yellow);
+  animation: intro-ink var(--intro) both;
+}
+.intro-word {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  padding: 0.12em 0.1em 0.2em;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  animation: intro-word var(--intro) both;
+}
+.intro-word > span {
+  animation: intro-letter 620ms var(--ease-out) both;
+  animation-delay: calc(sibling-index() * 32ms);
+}
+[data-intro] .intro-rise {
+  animation: intro-rise 900ms var(--ease-out) 1380ms both;
+}
+@keyframes intro-sheet {
+  0%,
+  69% {
+    background: var(--color-canvas);
+  }
+  70%,
+  100% {
+    background: transparent;
+  }
+}
+@keyframes intro-letter {
+  from {
+    transform: translateY(125%) rotate(8deg);
+  }
+}
+@keyframes intro-ink {
+  0%,
+  26% {
+    clip-path: inset(calc(50% - 0.46em) calc(50% + 2.75em) calc(50% - 0.4em) calc(50% - 2.75em));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  48%,
+  53% {
+    clip-path: inset(calc(50% - 0.46em) calc(50% - 2.75em) calc(50% - 0.4em) calc(50% - 2.75em));
+    animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  70% {
+    clip-path: inset(0);
+    animation-timing-function: cubic-bezier(0.7, 0, 0.15, 1);
+  }
+  100% {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes intro-word {
+  0%,
+  26% {
+    color: var(--color-ink);
+  }
+  44%,
+  70% {
+    color: var(--color-on-yellow);
+    opacity: 1;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.15, 1);
+  }
+  88%,
+  100% {
+    color: var(--color-on-yellow);
+    opacity: 0;
+    transform: translateY(-45vh);
+  }
+}
+@keyframes intro-rise {
+  from {
+    transform: translateY(72px);
+  }
+}
+
 /* Highlighter strokes on the landing page are drawn as they scroll into view. */
 @utility highlight-scroll {
   @supports (animation-timeline: view()) {

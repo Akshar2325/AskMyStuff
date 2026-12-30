@@ -114,7 +114,7 @@ export function Story() {
     >
       <section
         data-chapter-text
-        className="flex flex-col justify-center py-12 lg:col-start-1 lg:min-h-[calc(100dvh-64px)] lg:py-6"
+        className="intro-rise flex flex-col justify-center py-12 lg:col-start-1 lg:min-h-[calc(100dvh-64px)] lg:py-6"
       >
         <h1 className="text-hero">{TAGLINE}</h1>
         <p className="mt-6 max-w-[34rem] text-lg leading-relaxed">{SUMMARY}</p>
@@ -145,6 +145,7 @@ export function Story() {
             "relative h-full touch-pan-y overflow-hidden rounded-lg transition-colors duration-700 select-none",
             readable && "cursor-grab active:cursor-grabbing",
             BACKDROPS[chapter],
+            "intro-rise",
           )}
         >
           <div

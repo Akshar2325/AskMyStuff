@@ -1,4 +1,5 @@
 import { Refusal, WhatsInside } from "@/components/marketing/inside";
+import { Intro } from "@/components/marketing/intro";
 import { Closing, Questions } from "@/components/marketing/questions";
 import { ScrollEffects } from "@/components/marketing/scroll-effects";
 import { Story } from "@/components/marketing/story";
@@ -16,6 +17,7 @@ export default function LandingPage() {
           __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
+      <Intro />
       <Story />
       <Refusal />
       <WhatsInside />
