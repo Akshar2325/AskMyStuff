@@ -42,6 +42,10 @@
   --text-display-xl--line-height: 1.06;
   --text-display-xl--letter-spacing: -0.022em;
   --text-display-xl--font-weight: 500;
+  --text-display-lg: clamp(1.75rem, 3vw, 2.5rem);
+  --text-display-lg--line-height: 1.12;
+  --text-display-lg--letter-spacing: -0.018em;
+  --text-display-lg--font-weight: 500;
   --text-display-md: 2rem;
   --text-display-md--line-height: 1.15;
   --text-display-md--letter-spacing: -0.015em;

@@ -9,7 +9,7 @@ import { InstallButton } from "@/components/install-button";
 import { ThemePicker } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { Field } from "@/components/ui/field";
+import { Field, PasswordField } from "@/components/ui/field";
 import { api } from "@/lib/api";
 import { keys, useAccount, useAction } from "@/lib/queries";
 import type { Account } from "@/lib/types";
@@ -97,16 +97,17 @@ export default function SettingsPage() {
               className="mt-6 grid gap-6"
               onSubmit={(event) => {
                 event.preventDefault();
-                remove.mutate(String(new FormData(event.currentTarget).get("password")));
+                remove.mutate(String(new FormData(event.currentTarget).get("password") ?? ""));
               }}
             >
-              <Field
-                label="Your password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-              />
+              {account.has_password && (
+                <PasswordField
+                  label="Your password"
+                  name="password"
+                  autoComplete="current-password"
+                  required
+                />
+              )}
               <div className="flex justify-end gap-2">
                 <DialogClose asChild>
                   <Button variant="secondary">Cancel</Button>

@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthForm, textLink } from "@/components/auth-form";
+import { GoogleSignIn } from "@/components/google-sign-in";
 import { Field, PasswordField } from "@/components/ui/field";
 import { api } from "@/lib/api";
 import { keys } from "@/lib/queries";
@@ -18,6 +19,7 @@ export default function SignUpPage() {
       title="Create your account"
       intro="Then add a file and ask it something. It takes about a minute."
       action="Create account"
+      before={<GoogleSignIn />}
       onSubmit={async (values) => {
         const account = await api<Account>("/auth/sign-up", { method: "POST", body: values });
         client.clear();

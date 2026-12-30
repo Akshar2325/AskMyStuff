@@ -12,6 +12,7 @@ export function AuthForm({
   action,
   onSubmit,
   children,
+  before,
   footer,
 }: {
   title: string;
@@ -19,6 +20,8 @@ export function AuthForm({
   action: string;
   onSubmit: (values: Record<string, string>) => Promise<void>;
   children: React.ReactNode;
+  /** Other ways to sign in, above the fields. */
+  before?: React.ReactNode;
   footer?: React.ReactNode;
 }) {
   const { mutate, isPending, isSuccess, error } = useMutation({ mutationFn: onSubmit });
@@ -26,6 +29,7 @@ export function AuthForm({
     <>
       <h1 className="text-display-xl">{title}</h1>
       {intro && <p className="mt-3 leading-relaxed">{intro}</p>}
+      {before}
       <form
         className="stagger mt-8 grid gap-5"
         onSubmit={(event) => {

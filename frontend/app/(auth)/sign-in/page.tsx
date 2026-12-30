@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthForm, textLink } from "@/components/auth-form";
+import { GoogleSignIn } from "@/components/google-sign-in";
 import { Field, PasswordField } from "@/components/ui/field";
 import { api } from "@/lib/api";
 import { keys } from "@/lib/queries";
@@ -13,13 +14,15 @@ import type { Account } from "@/lib/types";
 export default function SignInPage() {
   const router = useRouter();
   const client = useQueryClient();
-  const next = safeNext(useSearchParams().get("next"));
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
 
   return (
     <AuthForm
       title="Welcome back"
       intro="Your files and chats are where you left them."
       action="Sign in"
+      before={<GoogleSignIn failed={params.get("error") === "google"} />}
       onSubmit={async (values) => {
         const account = await api<Account>("/auth/sign-in", { method: "POST", body: values });
         client.clear();

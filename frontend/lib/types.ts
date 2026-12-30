@@ -6,6 +6,8 @@ export type Account = {
   name: string;
   memory_enabled: boolean;
   onboarded: boolean;
+  /** False for people who only sign in with Google. */
+  has_password: boolean;
   ai_mode: "gemini" | "offline";
 };
 
