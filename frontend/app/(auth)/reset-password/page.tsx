@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { AuthForm, textLink } from "@/components/auth-form";
-import { Field } from "@/components/ui/field";
+import { PasswordField } from "@/components/ui/field";
 import { api } from "@/lib/api";
 
 export default function ResetPasswordPage() {
@@ -37,13 +37,11 @@ export default function ResetPasswordPage() {
         router.push("/sign-in");
       }}
     >
-      <Field
+      <PasswordField
         label="New password"
         name="password"
-        type="password"
         autoComplete="new-password"
         minLength={8}
-        hint="At least 8 characters"
         required
         autoFocus
       />

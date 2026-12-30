@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthForm, textLink } from "@/components/auth-form";
-import { Field } from "@/components/ui/field";
+import { Field, PasswordField } from "@/components/ui/field";
 import { api } from "@/lib/api";
 import { keys } from "@/lib/queries";
 import { safeNext } from "@/lib/safe-next";
@@ -17,7 +17,8 @@ export default function SignInPage() {
 
   return (
     <AuthForm
-      title="Sign in"
+      title="Welcome back"
+      intro="Your files and chats are where you left them."
       action="Sign in"
       onSubmit={async (values) => {
         const account = await api<Account>("/auth/sign-in", { method: "POST", body: values });
@@ -35,10 +36,9 @@ export default function SignInPage() {
       }
     >
       <Field label="Email" name="email" type="email" autoComplete="email" required autoFocus />
-      <Field
+      <PasswordField
         label="Password"
         name="password"
-        type="password"
         autoComplete="current-password"
         required
         action={

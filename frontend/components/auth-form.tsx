@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/misc";
 
@@ -23,10 +24,10 @@ export function AuthForm({
   const { mutate, isPending, isSuccess, error } = useMutation({ mutationFn: onSubmit });
   return (
     <>
-      <h1 className="text-display-md">{title}</h1>
+      <h1 className="text-display-xl">{title}</h1>
       {intro && <p className="mt-3 leading-relaxed">{intro}</p>}
       <form
-        className="mt-8 grid gap-5"
+        className="stagger mt-8 grid gap-5"
         onSubmit={(event) => {
           event.preventDefault();
           mutate(Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>);
@@ -34,12 +35,17 @@ export function AuthForm({
       >
         {children}
         {error && (
-          <p role="alert" className="text-sm font-medium text-danger">
+          <p
+            key={error.message}
+            role="alert"
+            className="shake rounded-sm bg-danger/10 px-3 py-2.5 text-sm font-medium text-danger"
+          >
             {error.message}
           </p>
         )}
         <Button type="submit" size="lg" disabled={isPending || isSuccess}>
           {isPending && <Spinner />}
+          {isSuccess && <Check className="pop" strokeWidth={2} />}
           {action}
         </Button>
       </form>
