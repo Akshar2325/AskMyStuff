@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Page } from "@/components/app/shell";
 import { useSignOut } from "@/components/app/sidebar";
 import { textLink } from "@/components/auth-form";
+import { InstallButton } from "@/components/install-button";
+import { ThemePicker } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
@@ -52,6 +54,14 @@ export default function SettingsPage() {
         <Button variant="secondary" className="mt-6" onClick={signOut}>
           Sign out
         </Button>
+      </Section>
+
+      <Section title="Theme" text="Kept in this browser">
+        <ThemePicker />
+      </Section>
+
+      <Section title="App" text="Open AskMyStuff from your home screen or dock">
+        <InstallButton variant="secondary" />
       </Section>
 
       <Section title="AI provider" text="Where your questions and passages are sent">

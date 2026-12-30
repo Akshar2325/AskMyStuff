@@ -3,15 +3,17 @@
 import { useChat } from "@ai-sdk/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { DefaultChatTransport } from "ai";
+import { Folder } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { Button } from "@/components/ui/button";
 import { api, ApiError, errorFrom } from "@/lib/api";
 import { takeFirstQuestion, textOf } from "@/lib/chat";
-import { keys, useUpload } from "@/lib/queries";
+import { keys, useProjects, useUpload } from "@/lib/queries";
 import type { ChatMessage, Citation, Thread } from "@/lib/types";
 import { Composer } from "./composer";
-import { AssistantMessage, UserMessage } from "./message";
+import { AssistantMessage, Reading, UserMessage } from "./message";
 import { PassagePanel, type OpenPassage } from "./passage-panel";
 
 /** The API explains a refused request (limits, deleted chat) in a JSON body. */
@@ -23,7 +25,7 @@ async function fetchChat(input: RequestInfo | URL, init?: RequestInit) {
 
 export function Chat({ thread }: { thread: Thread }) {
   const client = useQueryClient();
-  const upload = useUpload();
+  const upload = useUpload(thread.project_id);
   const [text, setText] = useState("");
   const [scope, setScope] = useState(thread.document_ids);
   const [added, setAdded] = useState<string[]>([]);
@@ -125,10 +127,11 @@ export function Chat({ thread }: { thread: Thread }) {
     <div className="flex h-full">
       <div {...getRootProps()} className="relative flex min-w-0 flex-1 flex-col">
         {isDragActive && (
-          <div className="absolute inset-3 z-20 grid place-items-center rounded-lg border border-ink bg-yellow/90 text-title-lg text-ink">
+          <div className="absolute inset-3 z-20 grid place-items-center rounded-lg border border-ink bg-yellow text-title-lg text-on-yellow">
             Drop to add to this chat
           </div>
         )}
+        {thread.project_id && <ProjectBar id={thread.project_id} title={thread.title} />}
         <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto grid max-w-3xl grid-cols-1 gap-10 px-5 py-10 sm:px-8" role="log">
             <h1 className="sr-only">{thread.title}</h1>
@@ -146,11 +149,7 @@ export function Chat({ thread }: { thread: Thread }) {
                 />
               ),
             )}
-            {status === "submitted" && last?.role === "user" && (
-              <p role="status" className="text-quiet">
-                Reading your files
-              </p>
-            )}
+            {status === "submitted" && last?.role === "user" && <Reading />}
             {error && (
               <div
                 role="alert"
@@ -177,6 +176,7 @@ export function Chat({ thread }: { thread: Thread }) {
             onSend={send}
             busy={busy}
             onStop={onStop}
+            projectId={thread.project_id}
           />
         </div>
       </div>
@@ -187,6 +187,27 @@ export function Chat({ thread }: { thread: Thread }) {
           onClose={() => setOpen(null)}
         />
       )}
+    </div>
+  );
+}
+
+/** Says which project the chat belongs to, because it can only use the files of that project. */
+function ProjectBar({ id, title }: { id: string; title: string }) {
+  const { data: projects } = useProjects();
+  const project = projects?.find((item) => item.id === id);
+  return (
+    <div className="flex h-12 shrink-0 items-center gap-2 border-b border-hairline px-5 text-sm sm:px-8">
+      <Folder className="size-4 shrink-0 text-quiet" strokeWidth={1.5} aria-hidden />
+      <Link
+        href={`/app/projects/${id}`}
+        className="shrink-0 font-medium text-ink underline-offset-4 hover:underline"
+      >
+        {project?.name ?? "Project"}
+      </Link>
+      <span className="text-quiet" aria-hidden>
+        /
+      </span>
+      <span className="truncate text-quiet">{title}</span>
     </div>
   );
 }

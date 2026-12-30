@@ -56,7 +56,7 @@ export function ToolActivity({ steps, live }: { steps: ToolStep[]; live: boolean
         />
       </button>
       {open && (
-        <ol className="enter mt-1 divide-y divide-hairline rounded-md border border-hairline">
+        <ol className="stagger mt-1 divide-y divide-hairline rounded-md border border-hairline">
           {steps.map((step) => {
             const Icon = step.status === "failed" ? CircleAlert : (ICONS[step.name] ?? Search);
             return (

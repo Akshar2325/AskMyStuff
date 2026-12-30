@@ -1,11 +1,10 @@
 "use client";
 
-import { Copy, RefreshCw, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Check, Copy, RefreshCw, ThumbsDown, ThumbsUp } from "lucide-react";
 import { memo, useState } from "react";
 import Markdown, { type Components } from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Tip } from "@/components/ui/misc";
 import { api } from "@/lib/api";
@@ -18,9 +17,37 @@ import { ToolActivity } from "./tool-activity";
 
 export type OpenCitation = (citations: Citation[], id: string) => void;
 
+/** Shown until the first word arrives: the highlighter goes over a page, line by line. */
+export function Reading() {
+  return (
+    <p role="status" className="enter flex items-center gap-3 text-quiet">
+      <svg viewBox="0 0 20 24" className="h-7 w-6 text-ink" aria-hidden>
+        <path
+          d="M1 1h12l6 6v16H1z"
+          className="fill-canvas"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
+        {[8.5, 12.5, 16.5].map((y, index) => (
+          <g key={y}>
+            <path
+              d={`M4 ${y}h12`}
+              className="reading-line stroke-yellow [transform-box:fill-box]"
+              style={{ animationDelay: `${index * 260}ms` }}
+              strokeWidth="3"
+            />
+            <path d={`M4 ${y}h12`} stroke="currentColor" strokeWidth="1" opacity="0.5" />
+          </g>
+        ))}
+      </svg>
+      Reading your files
+    </p>
+  );
+}
+
 export function UserMessage({ message }: { message: ChatMessage }) {
   return (
-    <div className="ml-auto w-fit max-w-[85%] rounded-lg bg-primary px-4 py-3 leading-relaxed break-words whitespace-pre-wrap text-white">
+    <div className="sent ml-auto w-fit max-w-[85%] rounded-lg bg-bubble px-4 py-3 leading-relaxed break-words whitespace-pre-wrap text-white">
       {textOf(message)}
     </div>
   );
@@ -49,13 +76,15 @@ export const AssistantMessage = memo(function AssistantMessage({
     <article aria-busy={live}>
       <ToolActivity steps={toolSteps(message)} live={live} />
       {text ? (
-        <Answer text={text} citations={citations} openChunk={openChunk} onOpen={onOpen} />
+        <Answer
+          text={text}
+          live={live}
+          citations={citations}
+          openChunk={openChunk}
+          onOpen={onOpen}
+        />
       ) : (
-        live && (
-          <p className="text-quiet" role="status">
-            Reading your files
-          </p>
-        )
+        live && <Reading />
       )}
       {answer && answer.citations.length > 0 && (
         <Sources citations={answer.citations} openChunk={openChunk} onOpen={onOpen} />
@@ -67,11 +96,13 @@ export const AssistantMessage = memo(function AssistantMessage({
 
 function Answer({
   text,
+  live,
   citations,
   openChunk,
   onOpen,
 }: {
   text: string;
+  live: boolean;
   citations: Citation[] | null;
   openChunk: string | null;
   onOpen: OpenCitation;
@@ -98,9 +129,11 @@ function Answer({
               : `Source ${children}`
           }
           className={cn(
-            "mx-0.5 inline-grid h-5 min-w-5 place-items-center rounded-xs bg-yellow px-1 align-[1px] font-sans text-xs font-medium text-ink tabular-nums transition-colors duration-150",
-            citation && "hover:bg-ink hover:text-yellow",
-            citation && citation.chunk_id === openChunk && "bg-ink text-yellow",
+            "chip-in mx-0.5 inline-grid h-5 min-w-5 place-items-center rounded-xs bg-yellow px-1 align-[1px] font-sans text-xs font-medium text-on-yellow tabular-nums transition-colors duration-150",
+            citation && "hover:bg-on-yellow hover:text-yellow",
+            citation &&
+              citation.chunk_id === openChunk &&
+              "bg-on-yellow text-yellow ring-1 ring-yellow",
           )}
         >
           {children}
@@ -116,7 +149,7 @@ function Answer({
     ),
   };
   return (
-    <div className="answer text-ink">
+    <div className="answer text-ink" data-live={live || undefined}>
       <Markdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeSanitize]}
@@ -138,7 +171,7 @@ function Sources({
   onOpen: OpenCitation;
 }) {
   return (
-    <ul className="mt-4 grid gap-1" aria-label="Sources">
+    <ul className="stagger mt-4 grid gap-1" aria-label="Sources">
       {citations.map((citation) => (
         <li key={citation.id}>
           <button
@@ -170,6 +203,7 @@ function Actions({
   text: string;
   onRegenerate?: () => void;
 }) {
+  const [copied, setCopied] = useState(false);
   const [rating, setRating] = useState<Rating>(answer?.rating ?? null);
   const rate = useAction((next: Rating) =>
     api("/feedback", { method: "POST", body: { message_id: answer!.messageId, rating: next } }),
@@ -181,8 +215,8 @@ function Actions({
   };
   const small = "size-8 text-quiet";
   return (
-    <div className="mt-3 -ml-2 flex gap-0.5">
-      <Tip label="Copy answer">
+    <div className="enter mt-3 -ml-2 flex gap-0.5">
+      <Tip label={copied ? "Copied" : "Copy answer"}>
         <Button
           variant="ghost"
           size="icon"
@@ -190,10 +224,15 @@ function Actions({
           aria-label="Copy answer"
           onClick={async () => {
             await navigator.clipboard.writeText(plainText(text));
-            toast.success("Answer copied");
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1600);
           }}
         >
-          <Copy strokeWidth={1.5} />
+          {copied ? (
+            <Check key="done" className="pop text-success" strokeWidth={2} />
+          ) : (
+            <Copy strokeWidth={1.5} />
+          )}
         </Button>
       </Tip>
       {onRegenerate && (
@@ -205,7 +244,10 @@ function Actions({
             aria-label="Answer again"
             onClick={onRegenerate}
           >
-            <RefreshCw strokeWidth={1.5} />
+            <RefreshCw
+              className="transition-transform duration-500 ease-out hover:rotate-180"
+              strokeWidth={1.5}
+            />
           </Button>
         </Tip>
       )}
@@ -220,7 +262,7 @@ function Actions({
               aria-pressed={rating === "up"}
               onClick={() => choose("up")}
             >
-              <ThumbsUp strokeWidth={1.5} />
+              <ThumbsUp className={rating === "up" ? "pop" : ""} strokeWidth={1.5} />
             </Button>
           </Tip>
           <Tip label="Bad answer">
@@ -232,7 +274,7 @@ function Actions({
               aria-pressed={rating === "down"}
               onClick={() => choose("down")}
             >
-              <ThumbsDown strokeWidth={1.5} />
+              <ThumbsDown className={rating === "down" ? "pop" : ""} strokeWidth={1.5} />
             </Button>
           </Tip>
         </>

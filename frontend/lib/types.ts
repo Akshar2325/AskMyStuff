@@ -14,6 +14,8 @@ export type FileStatus = "uploaded" | "parsing" | "indexing" | "ready" | "failed
 export type StoredFile = {
   id: string;
   name: string;
+  /** The project this file belongs to, or null. */
+  project_id: string | null;
   mime: string;
   size: number;
   pages: number | null;
@@ -81,10 +83,19 @@ export type ChatMessage = UIMessage<unknown, { answer: AnswerData; tool: ToolDat
 export type ThreadSummary = {
   id: string;
   title: string;
+  project_id: string | null;
   document_ids: string[];
   updated_at: string;
 };
 
 export type Thread = ThreadSummary & { messages: ChatMessage[] };
+
+export type Project = {
+  id: string;
+  name: string;
+  created_at: string;
+  files: number;
+  chats: number;
+};
 
 export type Memory = { id: string; content: string; updated_at: string };

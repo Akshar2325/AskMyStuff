@@ -1,6 +1,13 @@
 "use client";
 
-import { MessageSquare, MoreHorizontal, Pencil, RefreshCw, Trash2 } from "lucide-react";
+import {
+  FolderInput,
+  MessageSquare,
+  MoreHorizontal,
+  Pencil,
+  RefreshCw,
+  Trash2,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -8,14 +15,23 @@ import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { api } from "@/lib/api";
-import { keys, useAction } from "@/lib/queries";
+import { keys, useAction, useProjects } from "@/lib/queries";
 import type { StoredFile } from "@/lib/types";
+
+/** A file in a project is asked about inside that project. */
+export const askAbout = (file: StoredFile) =>
+  `${file.project_id ? `/app/projects/${file.project_id}` : "/app"}?file=${file.id}`;
 
 export function FileActions({ file, onDeleted }: { file: StoredFile; onDeleted?: () => void }) {
   const router = useRouter();
-  const [dialog, setDialog] = useState<"rename" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<"rename" | "move" | "delete" | null>(null);
   const path = `/documents/${file.id}`;
-  const refresh = [keys.files];
+  const refresh = [keys.files, keys.projects];
+  const { data: projects = [] } = useProjects();
+  const move = useAction(
+    (project_id: string | null) => api(path, { method: "PATCH", body: { project_id } }),
+    { refresh, done: "File moved" },
+  );
   const rename = useAction((name: string) => api(path, { method: "PATCH", body: { name } }), {
     refresh,
     done: "File renamed",
@@ -39,10 +55,7 @@ export function FileActions({ file, onDeleted }: { file: StoredFile; onDeleted?:
           </Button>
         </MenuTrigger>
         <MenuContent align="end">
-          <MenuItem
-            disabled={file.status !== "ready"}
-            onSelect={() => router.push(`/app?file=${file.id}`)}
-          >
+          <MenuItem disabled={file.status !== "ready"} onSelect={() => router.push(askAbout(file))}>
             <MessageSquare strokeWidth={1.5} />
             Ask about this file
           </MenuItem>
@@ -50,6 +63,12 @@ export function FileActions({ file, onDeleted }: { file: StoredFile; onDeleted?:
             <Pencil strokeWidth={1.5} />
             Rename
           </MenuItem>
+          {projects.length > 0 && (
+            <MenuItem onSelect={() => setDialog("move")}>
+              <FolderInput strokeWidth={1.5} />
+              Move to project
+            </MenuItem>
+          )}
           <MenuItem disabled={!settled} onSelect={() => retry.mutate()}>
             <RefreshCw strokeWidth={1.5} />
             Process again
@@ -79,6 +98,32 @@ export function FileActions({ file, onDeleted }: { file: StoredFile; onDeleted?:
                 <Button type="submit">Rename</Button>
               </div>
             </form>
+          </DialogContent>
+        ) : dialog === "move" ? (
+          <DialogContent
+            title="Move file"
+            description="Chats in a project only use the files of that project."
+          >
+            <ul className="mt-4 grid gap-1">
+              {[{ id: null, name: "No project" }, ...projects].map((project) => (
+                <li key={project.id}>
+                  <button
+                    type="button"
+                    disabled={project.id === file.project_id}
+                    onClick={() => {
+                      setDialog(null);
+                      move.mutate(project.id);
+                    }}
+                    className="flex h-11 w-full items-center justify-between gap-3 rounded-sm px-3 text-left text-ink transition-colors duration-150 hover:bg-ink/5 disabled:bg-ink/5"
+                  >
+                    <span className="truncate">{project.name}</span>
+                    {project.id === file.project_id && (
+                      <span className="shrink-0 text-sm text-quiet">It is here now</span>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </DialogContent>
         ) : (
           <DialogContent

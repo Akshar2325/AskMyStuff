@@ -8,13 +8,14 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { api, uploadFile } from "./api";
+import { api, uploadFile, type Upload } from "./api";
 import { rejectReason } from "./files";
 import type {
   Account,
   FileDetail,
   Memory,
   Passage,
+  Project,
   StoredFile,
   Thread,
   ThreadSummary,
@@ -27,6 +28,7 @@ export const keys = {
   threads: ["threads"],
   thread: (id: string) => ["threads", id],
   memories: ["memories"],
+  projects: ["projects"],
 };
 
 const isWorking = (file: StoredFile) => file.status !== "ready" && file.status !== "failed";
@@ -68,6 +70,9 @@ export const usePassage = (documentId: string, chunkId: string) =>
     staleTime: Infinity,
   });
 
+export const useProjects = () =>
+  useQuery({ queryKey: keys.projects, queryFn: () => api<Project[]>("/projects") });
+
 export const useMemories = () =>
   useQuery({ queryKey: keys.memories, queryFn: () => api<Memory[]>("/memories") });
 
@@ -89,12 +94,17 @@ export function useAction<Input = void, Output = void>(
 
 const UPLOAD = ["upload"];
 
-export function useUpload() {
+/** Uploads go into the project, if one is given. */
+export function useUpload(projectId: string | null = null) {
   const client = useQueryClient();
   const { mutateAsync } = useMutation({
     mutationKey: UPLOAD,
     mutationFn: uploadFile,
-    onSettled: () => client.invalidateQueries({ queryKey: keys.files }),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: keys.files }),
+        client.invalidateQueries({ queryKey: keys.projects }),
+      ]),
   });
   /** Uploads each file by itself, so one bad file does not stop the others. */
   return async (files: File[]): Promise<StoredFile[]> => {
@@ -103,7 +113,7 @@ export function useUpload() {
         try {
           const reason = rejectReason(file);
           if (reason) throw new Error(reason);
-          return await mutateAsync(file);
+          return await mutateAsync({ file, projectId });
         } catch (error) {
           toast.error(file.name, { description: (error as Error).message });
           return null;
@@ -114,9 +124,13 @@ export function useUpload() {
   };
 }
 
-/** Names of files whose bytes are still on their way. */
-export const useUploading = () =>
+/** Names of files whose bytes are still on their way, for one project or for all of them. */
+export const useUploading = (projectId?: string | null) =>
   useMutationState({
-    filters: { mutationKey: UPLOAD, status: "pending" },
-    select: (mutation) => (mutation.state.variables as File).name,
+    filters: {
+      mutationKey: UPLOAD,
+      status: "pending",
+      predicate: ({ state }) => !projectId || (state.variables as Upload).projectId === projectId,
+    },
+    select: (mutation) => (mutation.state.variables as Upload).file.name,
   });

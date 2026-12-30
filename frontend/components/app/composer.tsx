@@ -8,6 +8,7 @@ import { Menu, MenuContent, MenuTrigger } from "@/components/ui/menu";
 import { Tip } from "@/components/ui/misc";
 import { useAccount, useFiles, useUpload, useUploading } from "@/lib/queries";
 import type { StoredFile } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import { StatusBadge } from "./uploads";
 
 export type ComposerProps = {
@@ -21,14 +22,17 @@ export type ComposerProps = {
   onSend: (text: string) => void;
   busy: boolean;
   onStop?: () => void;
+  /** Set in a project: only its files are offered, and new files go into it. */
+  projectId?: string | null;
 };
 
 export function Composer(props: ComposerProps) {
-  const { text, onText, scope, onScope, added, onAdded, onSend, busy, onStop } = props;
+  const { text, onText, scope, onScope, added, onAdded, onSend, busy, onStop, projectId } = props;
   const { data: account } = useAccount();
-  const { data: files = [] } = useFiles();
-  const uploading = useUploading();
-  const upload = useUpload();
+  const { data: allFiles = [] } = useFiles();
+  const files = projectId ? allFiles.filter((file) => file.project_id === projectId) : allFiles;
+  const uploading = useUploading(projectId);
+  const upload = useUpload(projectId);
   const picker = useRef<HTMLInputElement>(null);
   const shown = files.filter((file) => added.includes(file.id));
   const canSend = text.trim().length > 0 && !busy;
@@ -99,15 +103,29 @@ export function Composer(props: ComposerProps) {
               <Paperclip strokeWidth={1.5} />
             </Button>
           </Tip>
-          <ScopePicker files={files} scope={scope} onScope={onScope} />
+          <ScopePicker
+            files={files}
+            scope={scope}
+            onScope={onScope}
+            all={projectId ? "All files in this project" : "All files"}
+          />
           <span className="flex-1" />
           {busy && onStop ? (
-            <Button size="icon" aria-label="Stop" onClick={onStop}>
+            <Button size="icon" className="enter" aria-label="Stop" onClick={onStop}>
               <Square className="!size-3 fill-current" />
             </Button>
           ) : (
-            <Button type="submit" size="icon" aria-label="Send question" disabled={!canSend}>
-              <ArrowUp />
+            <Button
+              type="submit"
+              size="icon"
+              aria-label="Send question"
+              disabled={!canSend}
+              className={cn(
+                "group transition-[background-color,scale,opacity] duration-200 ease-out",
+                !canSend && "scale-90",
+              )}
+            >
+              <ArrowUp className="transition-transform duration-200 ease-out group-hover:-translate-y-0.5" />
             </Button>
           )}
         </div>
@@ -152,7 +170,9 @@ function ScopePicker({
   files,
   scope,
   onScope,
+  all,
 }: {
+  all: string;
   files: StoredFile[];
   scope: string[];
   onScope: (ids: string[]) => void;
@@ -161,11 +181,7 @@ function ScopePicker({
   const chosen = ready.filter((file) => scope.includes(file.id));
   if (ready.length < 2 && !chosen.length) return null;
   const label =
-    chosen.length === 0
-      ? "All files"
-      : chosen.length === 1
-        ? chosen[0].name
-        : `${chosen.length} files`;
+    chosen.length === 0 ? all : chosen.length === 1 ? chosen[0].name : `${chosen.length} files`;
   const item =
     "flex min-h-9 cursor-pointer items-center gap-2 rounded-sm py-1.5 pr-3 pl-2 text-sm text-ink outline-none data-highlighted:bg-ink/5";
   return (
@@ -186,7 +202,7 @@ function ScopePicker({
           onCheckedChange={() => onScope([])}
         >
           <Tick />
-          All files
+          {all}
         </DropdownMenu.CheckboxItem>
         {ready.map((file) => (
           <DropdownMenu.CheckboxItem

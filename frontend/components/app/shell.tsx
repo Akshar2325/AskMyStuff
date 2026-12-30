@@ -27,7 +27,7 @@ function Frame({ account, children }: { account: Account; children: React.ReactN
     <div className="flex h-dvh">
       <a
         href="#main"
-        className="sr-only z-50 rounded-sm bg-ink px-3 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-50 rounded-sm bg-ink px-3 py-2 text-canvas focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to content
       </a>
@@ -71,7 +71,7 @@ export function Page({
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-4xl px-5 py-8 sm:px-8 sm:py-12">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-display-md break-words">{title}</h1>
             {intro && <div className="mt-2 max-w-xl leading-relaxed">{intro}</div>}

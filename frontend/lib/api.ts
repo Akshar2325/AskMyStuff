@@ -45,10 +45,12 @@ export async function api<T = void>(
   return response.status === 204 ? (undefined as T) : response.json();
 }
 
-export async function uploadFile(file: File): Promise<StoredFile> {
+export type Upload = { file: File; projectId: string | null };
+
+export async function uploadFile({ file, projectId }: Upload): Promise<StoredFile> {
   const { document, upload_url } = await api<{ document: StoredFile; upload_url: string }>(
     "/documents/upload-url",
-    { method: "POST", body: { name: file.name, size: file.size } },
+    { method: "POST", body: { name: file.name, size: file.size, project_id: projectId } },
   );
   await send(upload_url, { method: "PUT", body: file });
   return api<StoredFile>(`/documents/${document.id}/complete`, { method: "POST" });

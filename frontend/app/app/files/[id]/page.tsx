@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { FileActions } from "@/components/app/file-actions";
+import { askAbout, FileActions } from "@/components/app/file-actions";
 import { Page } from "@/components/app/shell";
 import { StatusBadge } from "@/components/app/uploads";
 import { Button } from "@/components/ui/button";
@@ -49,7 +49,7 @@ export default function FilePage() {
         <div className="flex gap-2">
           {file.status === "ready" && (
             <Button asChild>
-              <Link href={`/app?file=${file.id}`}>Ask about this file</Link>
+              <Link href={askAbout(file)}>Ask about this file</Link>
             </Button>
           )}
           <FileActions file={file} onDeleted={() => router.push("/app/files")} />

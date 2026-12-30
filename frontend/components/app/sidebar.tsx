@@ -5,8 +5,10 @@ import {
   Brain,
   ChevronsUpDown,
   Files,
+  Folder,
   LogOut,
   MoreHorizontal,
+  Plus,
   Settings,
   SquarePen,
   Trash2,
@@ -14,14 +16,16 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Skeleton } from "@/components/ui/misc";
 import { api } from "@/lib/api";
 import { groupByDay } from "@/lib/chat";
-import { keys, useAction, useThreads } from "@/lib/queries";
+import { keys, useAction, useProjects, useThreads } from "@/lib/queries";
 import type { Account, ThreadSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { NewProject } from "./project-dialogs";
 
 const NAV = [
   { href: "/app/files", label: "Files", icon: Files },
@@ -35,8 +39,9 @@ export function Sidebar({ account, onNavigate }: { account: Account; onNavigate?
   const path = usePathname();
   return (
     <div className="flex h-full flex-col bg-surface-soft">
-      <div className="flex h-16 shrink-0 items-center px-5">
+      <div className="flex h-16 shrink-0 items-center justify-between pr-3 pl-5">
         <Logo href="/app" className="text-base" />
+        <ThemeToggle />
       </div>
       <nav aria-label="App" className="grid gap-0.5 px-3" onClick={onNavigate}>
         <Link href="/app" className={cn(row, "mb-2 border border-hairline bg-canvas font-medium")}>
@@ -55,16 +60,64 @@ export function Sidebar({ account, onNavigate }: { account: Account; onNavigate?
           </Link>
         ))}
       </nav>
-      <ThreadList path={path} onNavigate={onNavigate} />
+      <div className="mt-4 min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+        <ProjectList path={path} onNavigate={onNavigate} />
+        <ThreadList path={path} onNavigate={onNavigate} />
+      </div>
       <AccountMenu account={account} />
     </div>
   );
 }
 
-function ThreadList({ path, onNavigate }: { path: string; onNavigate?: () => void }) {
+function ProjectList({ path, onNavigate }: { path: string; onNavigate?: () => void }) {
+  const { data: projects } = useProjects();
   const { data: threads } = useThreads();
+  // Inside a project chat, its project stays marked.
+  const chat = threads?.find((thread) => path === `/app/chat/${thread.id}`);
   return (
-    <div className="mt-4 min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+    <section>
+      <div className="flex items-center justify-between pl-2.5">
+        <h2 className="text-xs font-medium text-quiet">Projects</h2>
+        <NewProject onCreated={onNavigate}>
+          <Button variant="ghost" size="icon" className="size-7" aria-label="New project">
+            <Plus strokeWidth={1.5} />
+          </Button>
+        </NewProject>
+      </div>
+      {projects?.length === 0 && (
+        <p className="px-2.5 pt-1 text-sm text-quiet">Keep files and chats of one topic together</p>
+      )}
+      <ul className="stagger mt-1 grid grid-cols-1 gap-0.5">
+        {projects?.map((project) => {
+          const here = path === `/app/projects/${project.id}` || chat?.project_id === project.id;
+          return (
+            <li key={project.id}>
+              <Link
+                href={`/app/projects/${project.id}`}
+                onClick={onNavigate}
+                aria-current={here ? "page" : undefined}
+                className={cn(row, "aria-[current]:bg-ink/8 aria-[current]:font-medium")}
+              >
+                <Folder className="size-4 shrink-0 text-quiet" strokeWidth={1.5} aria-hidden />
+                <span className="min-w-0 flex-1 truncate">{project.name}</span>
+                <span className="text-xs text-quiet tabular-nums" title="Files">
+                  {project.files}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function ThreadList({ path, onNavigate }: { path: string; onNavigate?: () => void }) {
+  const { data } = useThreads();
+  // Chats of a project are listed on the page of that project.
+  const threads = data?.filter((thread) => !thread.project_id);
+  return (
+    <div className="mt-2">
       {!threads && (
         <div className="grid gap-3 px-2.5 pt-4">
           <Skeleton className="h-4 w-4/5" />
@@ -72,12 +125,12 @@ function ThreadList({ path, onNavigate }: { path: string; onNavigate?: () => voi
         </div>
       )}
       {threads?.length === 0 && (
-        <p className="px-2.5 pt-4 text-sm text-quiet">Your chats will be listed here</p>
+        <p className="px-2.5 pt-4 text-sm text-quiet">Chats outside a project are listed here</p>
       )}
       {groupByDay(threads ?? []).map((group) => (
         <section key={group.label} className="pt-4">
           <h2 className="px-2.5 pb-1.5 text-xs font-medium text-quiet">{group.label}</h2>
-          <ul className="grid grid-cols-1 gap-0.5">
+          <ul className="stagger grid grid-cols-1 gap-0.5">
             {group.items.map((thread) => (
               <ThreadRow
                 key={thread.id}
@@ -93,7 +146,7 @@ function ThreadList({ path, onNavigate }: { path: string; onNavigate?: () => voi
   );
 }
 
-function ThreadRow({
+export function ThreadRow({
   thread,
   active,
   onNavigate,
@@ -104,7 +157,7 @@ function ThreadRow({
 }) {
   const router = useRouter();
   const remove = useAction(() => api(`/threads/${thread.id}`, { method: "DELETE" }), {
-    refresh: [keys.threads],
+    refresh: [keys.threads, keys.projects],
     done: "Chat deleted",
   });
   return (
