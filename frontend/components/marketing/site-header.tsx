@@ -2,7 +2,9 @@
 
 import { Menu as MenuIcon } from "lucide-react";
 import Link from "next/link";
+import { InstallButton } from "@/components/install-button";
 import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 
@@ -25,6 +27,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hidden items-center gap-1 md:flex">
+          <ThemeToggle />
           <Button asChild variant="ghost">
             <Link href="/sign-in">Sign in</Link>
           </Button>
@@ -32,28 +35,32 @@ export function SiteHeader() {
             <Link href="/sign-up">Create account</Link>
           </Button>
         </div>
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
-              <MenuIcon className="!size-5" />
-            </Button>
-          </DialogTrigger>
-          <DialogContent title="Menu" side="right" className="flex w-72 flex-col gap-1 p-4">
-            {LINKS.map((link) => (
-              <DialogClose key={link.href} asChild>
-                <Button asChild variant="ghost" size="lg" className="justify-start px-4">
-                  <Link href={link.href}>{link.label}</Link>
-                </Button>
-              </DialogClose>
-            ))}
-            <Button asChild variant="ghost" size="lg" className="justify-start px-4">
-              <Link href="/sign-in">Sign in</Link>
-            </Button>
-            <Button asChild size="lg" className="mt-4">
-              <Link href="/sign-up">Create account</Link>
-            </Button>
-          </DialogContent>
-        </Dialog>
+        <div className="flex items-center md:hidden">
+          <ThemeToggle />
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Open menu">
+                <MenuIcon className="!size-5" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent title="Menu" side="right" className="flex w-72 flex-col gap-1 p-4">
+              {LINKS.map((link) => (
+                <DialogClose key={link.href} asChild>
+                  <Button asChild variant="ghost" size="lg" className="justify-start px-4">
+                    <Link href={link.href}>{link.label}</Link>
+                  </Button>
+                </DialogClose>
+              ))}
+              <Button asChild variant="ghost" size="lg" className="justify-start px-4">
+                <Link href="/sign-in">Sign in</Link>
+              </Button>
+              <Button asChild size="lg" className="mt-4">
+                <Link href="/sign-up">Create account</Link>
+              </Button>
+              <InstallButton size="lg" variant="secondary" />
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
     </header>
   );

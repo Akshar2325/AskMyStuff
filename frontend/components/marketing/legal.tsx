@@ -1,12 +1,6 @@
-export function LegalPage({
-  title,
-  intro,
-  sections,
-}: {
-  title: string;
-  intro: string;
-  sections: { title: string; text: string[] }[];
-}) {
+import type { Article } from "@/lib/content";
+
+export function LegalPage({ title, intro, sections }: Article) {
   return (
     <article className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-24">
       <h1 className="max-w-3xl text-display-xl">{title}</h1>

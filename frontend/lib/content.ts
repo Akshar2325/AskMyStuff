@@ -1,0 +1,165 @@
+/**
+ * The words of the public pages. The pages, the structured data for search engines and the
+ * Markdown versions for AI agents are all made from this file, so they always say the same.
+ */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(
+  /\/$/,
+  "",
+);
+export const NAME = "AskMyStuff";
+export const TAGLINE = "Ask your files. Get the line that proves it.";
+export const DESCRIPTION =
+  "Upload PDFs, Word files and notes, then ask questions. Every answer comes only from your files and links to the exact passage.";
+export const SUMMARY =
+  "Upload PDFs, Word files and notes, then ask in plain words. AskMyStuff answers only from what you uploaded and takes you to the exact sentence.";
+
+export const STEPS_TITLE = "From a file you never finished to a straight answer";
+export const STEPS = [
+  {
+    title: "Add a file",
+    text: "Drop in a PDF, Word file, text file or Markdown note. You can add more at any time, even in the middle of a chat.",
+  },
+  {
+    title: "It becomes passages",
+    text: "The file is split at its own headings. Each passage remembers its page and section, and long files get an outline that can be read chapter by chapter.",
+  },
+  {
+    title: "A question finds its passage",
+    text: "Search looks for matching words and matching meaning at the same time. The answer is written from the passages it finds, and each claim links back to one.",
+  },
+];
+
+export const FEATURES = [
+  {
+    title: "When the answer isn’t there, it says so",
+    text: "Most chatbots fill a gap with a guess. AskMyStuff has nothing to guess from: if no passage in your files supports an answer, you get a plain no.",
+  },
+  {
+    title: "Every step it takes is on screen",
+    text: "Open any answer to see which files it checked, what it searched for, which pages it read and how long each step took.",
+  },
+  {
+    title: "It remembers how you like answers, not what to say",
+    text: "Preferences carry over to every chat. They change the tone and the format. Facts still come from your files.",
+  },
+];
+
+export const QUESTIONS = [
+  {
+    question: "What is AskMyStuff?",
+    answer:
+      "A chatbot that answers questions only from the files you upload. Each claim in an answer links to the sentence it came from, highlighted on its page.",
+  },
+  {
+    question: "Which files can I upload?",
+    answer:
+      "PDF, DOCX, TXT and MD. A file can be up to 10 MB and 200 pages, and you can keep 20 files at a time. Scanned PDFs work when the server has a Gemini API key.",
+  },
+  {
+    question: "Can it still be wrong?",
+    answer:
+      "Yes. It can misread a passage or miss one. That is why each claim links to its source: open the citation and you see the highlighted sentence with the text around it.",
+  },
+  {
+    question: "Who can see my files?",
+    answer:
+      "Only your account can open them. To write an answer, the relevant passages go to the AI provider. On Google’s free Gemini tier, that content can be used to improve Google’s products, so keep private or client documents out of it.",
+  },
+  {
+    question: "What happens when I delete a file?",
+    answer:
+      "The file, its passages, its search index and its outline are removed. Deleting your account removes everything, including chats and memory.",
+  },
+  {
+    question: "Does it search the web?",
+    answer: "No. It answers from your uploaded files and nothing else.",
+  },
+  {
+    question: "Is there an app for my phone or computer?",
+    answer:
+      "Yes. The website installs as an app on phones, tablets and computers, straight from the browser. Use the “Install app” button on the site.",
+  },
+];
+
+export type Article = {
+  title: string;
+  description: string;
+  intro: string;
+  sections: { title: string; text: string[] }[];
+};
+
+export const PRIVACY: Article = {
+  title: "What happens to your files",
+  description:
+    "What AskMyStuff stores, what is sent to an AI provider, who can see your files and how to delete them.",
+  intro:
+    "The short version: your files are used to answer your questions, and an AI provider sees the parts it needs.",
+  sections: [
+    {
+      title: "What is stored",
+      text: [
+        "Your name, your email and a scrambled form of your password. The files you upload, the passages made from them, your chats, and anything saved to memory.",
+        "One cookie keeps you signed in. Your light or dark theme is remembered in your browser. There is no advertising and no tracking.",
+      ],
+    },
+    {
+      title: "What leaves the server",
+      text: [
+        "To answer a question, the question and the passages it needs go to an AI provider: Google Gemini, or Groq when Gemini is unavailable. When a file is indexed, its text goes to Gemini too.",
+        "On Gemini’s free tier, Google can use that content to improve its products, and people at Google may read it. Do not upload private, confidential or client documents while the app runs on the free tier.",
+        "When no AI key is set up, the app runs in offline mode and nothing leaves the server.",
+      ],
+    },
+    {
+      title: "Who can see it",
+      text: [
+        "Other users cannot see your files, chats or memory. Whoever runs this server can reach its database and storage.",
+      ],
+    },
+    {
+      title: "Memory",
+      text: [
+        "The app can remember lasting preferences, such as wanting short answers. You can read, edit, delete or turn off memory at any time. Passwords, keys and card numbers are never saved to it.",
+      ],
+    },
+    {
+      title: "Deleting",
+      text: [
+        "Deleting a file removes the file, its passages, its index and its outline. Quotes in old chats stay until you delete the chat.",
+        "Deleting your account in Settings removes everything at once. It cannot be undone.",
+      ],
+    },
+  ],
+};
+
+export const TERMS: Article = {
+  title: "Terms of use",
+  description: "Plain rules for using AskMyStuff: your files, answers and fair use.",
+  intro: "Plain rules for using a small project.",
+  sections: [
+    {
+      title: "What this is",
+      text: [
+        "AskMyStuff is a personal, non-commercial project. It is offered as it is, without a promise that it will always be available.",
+      ],
+    },
+    {
+      title: "Your files",
+      text: [
+        "Your files stay yours. Upload only files you are allowed to use, and nothing illegal or harmful.",
+      ],
+    },
+    {
+      title: "Answers",
+      text: [
+        "Answers can be wrong or incomplete. Open the citation and read the passage before you rely on an answer, above all for legal, medical or financial decisions.",
+      ],
+    },
+    {
+      title: "Fair use",
+      text: [
+        "The app runs on free services with shared limits, so each account has a daily limit. Do not try to get around it or to reach other people’s data.",
+      ],
+    },
+  ],
+};

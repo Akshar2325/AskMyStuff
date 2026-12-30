@@ -1,4 +1,4 @@
-/** The three pages in the hero pile. The same text is in the sample files people can try. */
+/** The pages that can be read on the landing page, in book order. The same text is in the sample files people can try. */
 export type PilePage = {
   question: string;
   answer: string;
@@ -70,6 +70,44 @@ export const PILE: PilePage[] = [
     after: [
       "Each webhook is signed with HMAC-SHA256 in the signature header.",
       "Each version is supported for 18 months after the next version is released.",
+    ],
+  },
+  {
+    question: "Can I keep a dog?",
+    answer: "Yes, one small dog, with written permission and a pet deposit of 300.",
+    file: "rental-agreement.pdf",
+    place: "Page 2, Pets",
+    title: "House rules",
+    before: [
+      "The rent includes water and building maintenance.",
+      "The tenant must keep the heating at 12 degrees or higher from November to March.",
+    ],
+    heading: "6. Pets",
+    lead: "",
+    line: "The tenant may keep one cat or one small dog with written permission.",
+    rest: "A pet deposit of 300 applies.",
+    after: [
+      "Reptiles and birds are not allowed in the building.",
+      "The tenant must report any leak, electrical fault or broken lock within 24 hours of noticing it.",
+    ],
+  },
+  {
+    question: "What does rubisco do?",
+    answer: "It is the enzyme that fixes carbon dioxide in the Calvin cycle.",
+    file: "biology-lecture-notes.docx",
+    place: "Photosynthesis",
+    title: "Photosynthesis",
+    before: [
+      "Photosynthesis takes place in chloroplasts.",
+      "Chlorophyll absorbs red and blue light most strongly and reflects green light.",
+    ],
+    heading: "The Calvin cycle",
+    lead: "",
+    line: "Rubisco is the enzyme that fixes carbon dioxide in the Calvin cycle.",
+    rest: "It is slow, and it sometimes binds oxygen instead, which wastes energy.",
+    after: [
+      "The light-dependent reactions happen in the thylakoid membranes, and the Calvin cycle happens in the stroma.",
+      "Lab reports are due by Friday at 5 pm.",
     ],
   },
 ];

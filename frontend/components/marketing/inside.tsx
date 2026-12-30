@@ -3,11 +3,14 @@
 import { FileText, ListTree, Search } from "lucide-react";
 import { useState } from "react";
 import { Switch } from "@/components/ui/misc";
+import { FEATURES } from "@/lib/content";
 import { cn } from "@/lib/utils";
+
+const [REFUSAL, STEPS_SHOWN, MEMORY] = FEATURES;
 
 function Chip({ children }: { children: React.ReactNode }) {
   return (
-    <span className="ml-1 inline-grid h-5 min-w-5 place-items-center rounded-xs bg-yellow px-1 align-[1px] text-xs font-medium text-ink">
+    <span className="ml-1 inline-grid h-5 min-w-5 place-items-center rounded-xs bg-yellow px-1 align-[1px] text-xs font-medium text-on-yellow">
       {children}
     </span>
   );
@@ -17,16 +20,18 @@ function Chip({ children }: { children: React.ReactNode }) {
 export function Refusal() {
   return (
     <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-24">
-      <div className="grid items-center gap-10 rounded-lg bg-coral p-6 text-white sm:p-12 lg:grid-cols-2 lg:gap-16 lg:p-16">
+      <div
+        data-fx="grow"
+        className="grid items-center gap-10 rounded-lg bg-coral p-6 text-white sm:p-12 lg:grid-cols-2 lg:gap-16 lg:p-16"
+      >
         <div>
-          <h2 className="text-display-xl text-white">When the answer isn’t there, it says so</h2>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed">
-            Most chatbots fill a gap with a guess. AskMyStuff has nothing to guess from: if no
-            passage in your files supports an answer, you get a plain no.
-          </p>
+          <h2 data-fx="title" className="text-display-xl text-white">
+            {REFUSAL.title}
+          </h2>
+          <p className="mt-6 max-w-lg text-lg leading-relaxed">{REFUSAL.text}</p>
         </div>
-        <div className="rounded-lg bg-canvas p-5 text-ink sm:p-8">
-          <p className="ml-auto w-fit max-w-[85%] rounded-lg bg-primary px-4 py-3 text-white">
+        <div data-fx="rows" className="rounded-lg bg-canvas p-5 text-ink sm:p-8">
+          <p className="ml-auto w-fit max-w-[85%] rounded-lg bg-bubble px-4 py-3 text-white">
             Is there a parking space with the flat?
           </p>
           <p className="mt-6 text-title-lg">I couldn’t find this in your files.</p>
@@ -56,16 +61,13 @@ function Activity() {
   return (
     <div className="flex flex-col justify-between gap-10 rounded-lg bg-forest p-6 text-white sm:p-10 lg:col-span-7">
       <div className="max-w-md">
-        <h3 className="text-display-md text-white">Every step it takes is on screen</h3>
-        <p className="mt-4 leading-relaxed text-white/85">
-          Open any answer to see which files it checked, what it searched for, which pages it read
-          and how long each step took.
-        </p>
+        <h3 className="text-display-md text-white">{STEPS_SHOWN.title}</h3>
+        <p className="mt-4 leading-relaxed text-white/85">{STEPS_SHOWN.text}</p>
       </div>
-      <ul className="divide-y divide-white/15 border-y border-white/15">
+      <ul data-fx="rows" className="divide-y divide-white/15 border-y border-white/15">
         {TRACE.map(({ icon: Icon, label, result, time }) => (
           <li key={label} className="flex items-center gap-3 py-3 text-sm">
-            <Icon className="size-4 shrink-0 text-mint" strokeWidth={1.5} aria-hidden />
+            <Icon className="size-4 shrink-0 text-white/70" strokeWidth={1.5} aria-hidden />
             <span className="flex-1">
               {label}
               <span className="block text-white/70 sm:ml-2 sm:inline">{result}</span>
@@ -83,11 +85,8 @@ function MemoryCard() {
   return (
     <div className="flex flex-col justify-between gap-10 rounded-lg bg-cream p-6 text-ink sm:p-10 lg:col-span-5">
       <div>
-        <h3 className="text-display-md">It remembers how you like answers, not what to say</h3>
-        <p className="mt-4 leading-relaxed text-body">
-          Preferences carry over to every chat. They change the tone and the format. Facts still
-          come from your files.
-        </p>
+        <h3 className="text-display-md">{MEMORY.title}</h3>
+        <p className="mt-4 leading-relaxed text-body">{MEMORY.text}</p>
       </div>
       <div className="rounded-md bg-canvas p-5">
         <div className="flex items-center justify-between">
@@ -149,17 +148,19 @@ export function WhatsInside() {
         <Activity />
         <MemoryCard />
       </div>
-      <h2 className="mt-24 max-w-2xl text-display-xl">For the documents you have to get right</h2>
-      <div className="mt-10 grid items-start gap-6 lg:grid-cols-3">
+      <h2 data-fx="title" className="mt-24 max-w-2xl text-display-xl">
+        For the documents you have to get right
+      </h2>
+      <div data-fx="fan" className="mt-10 grid items-start gap-6 lg:grid-cols-3">
         {READERS.map((item) => (
           <figure key={item.who} className={cn("rounded-lg p-6 text-ink sm:p-8", item.className)}>
             <figcaption className="text-title-sm">{item.who}</figcaption>
-            <p className="mt-8 w-fit rounded-lg bg-primary px-4 py-2.5 text-sm text-white">
+            <p className="mt-8 w-fit rounded-lg bg-bubble px-4 py-2.5 text-sm text-white">
               {item.question}
             </p>
             <blockquote className="mt-3 rounded-md bg-canvas p-5">
               <p className="font-file text-xl leading-relaxed">
-                <span className="highlight">{item.line}</span>
+                <span className="highlight highlight-scroll">{item.line}</span>
               </p>
               <p className="mt-4 text-sm text-quiet">{item.source}</p>
             </blockquote>
