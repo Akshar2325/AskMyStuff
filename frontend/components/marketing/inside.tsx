@@ -96,7 +96,7 @@ function MemoryCard() {
           </span>
           <Switch checked={on} onCheckedChange={setOn} aria-labelledby="memory-demo" />
         </div>
-        <p className={cn("mt-3 text-sm transition-opacity", !on && "opacity-35")}>
+        <p className={cn("mt-3 text-sm", !on && "text-quiet line-through")}>
           Prefers short answers
         </p>
         <div className="mt-4 border-t border-hairline pt-4 text-sm leading-relaxed">

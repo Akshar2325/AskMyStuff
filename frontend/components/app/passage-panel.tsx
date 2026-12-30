@@ -66,7 +66,12 @@ function Content({ open: { citations, index }, onMove, onClose }: Props) {
           <X strokeWidth={1.5} />
         </Button>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-8 font-file text-[17px] leading-[1.65]">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Passage"
+        className="min-h-0 flex-1 overflow-y-auto px-6 py-8 font-file text-[17px] leading-[1.65]"
+      >
         {error && (
           <p className="font-sans text-base">
             This passage is gone. The file was deleted or processed again since this answer.

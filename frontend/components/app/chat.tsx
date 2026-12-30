@@ -130,7 +130,7 @@ export function Chat({ thread }: { thread: Thread }) {
           </div>
         )}
         <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto grid max-w-3xl gap-10 px-5 py-10 sm:px-8" role="log">
+          <div className="mx-auto grid max-w-3xl grid-cols-1 gap-10 px-5 py-10 sm:px-8" role="log">
             <h1 className="sr-only">{thread.title}</h1>
             {messages.map((message) =>
               message.role === "user" ? (

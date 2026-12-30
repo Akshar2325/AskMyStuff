@@ -61,11 +61,15 @@ function Desk({ step, className }: { step: number; className?: string }) {
                   step === 0 && "border-transparent",
                   step > 0 && "border-hairline bg-canvas",
                   step > 0 && (index % 2 ? "translate-x-3" : "-translate-x-3"),
-                  step === 2 && !matched && "opacity-40",
                   matched && "z-10 translate-x-0 scale-[1.04] border-ink/20 shadow-lg",
                 )}
               >
-                <p className="flex-1 font-file text-[15px] leading-snug text-ink">
+                <p
+                  className={cn(
+                    "flex-1 font-file text-[15px] leading-snug",
+                    step === 2 && !matched ? "text-quiet" : "text-ink",
+                  )}
+                >
                   {matched ? (
                     <mark className="highlight highlight-draw [--draw-delay:450ms]">
                       {strip.text}
@@ -135,8 +139,8 @@ export function HowItWorks() {
             >
               <div
                 className={cn(
-                  "max-w-md transition-opacity duration-300",
-                  step !== index && "lg:opacity-35",
+                  "max-w-md transition-colors duration-300",
+                  step !== index && "lg:text-quiet lg:[&_h3]:text-quiet",
                 )}
               >
                 <h3 className="flex items-baseline gap-4 text-display-md">

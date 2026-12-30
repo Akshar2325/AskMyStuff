@@ -89,7 +89,7 @@ export default function MemoryPage() {
           <ul
             className={cn(
               "mt-6 divide-y divide-hairline border-y border-hairline",
-              !on && "opacity-50",
+              !on && "[&_span]:text-quiet",
             )}
           >
             {memories.map((memory) => (
