@@ -1,0 +1,244 @@
+"""A stand-in chat model for when there is no API key, and for tests.
+
+It runs through the same agent, tools, streaming and citation check as a real model. It picks a
+tool with simple rules and answers with sentences quoted from the passages it gets back. If the
+passages do not cover the question, it refuses.
+"""
+
+import asyncio
+import json
+import math
+import re
+from collections.abc import AsyncIterator
+from dataclasses import dataclass
+
+from pydantic_ai.messages import ModelMessage, ModelRequest, ToolReturnPart, UserPromptPart
+from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
+
+from app.agent.grounding import REFUSAL
+from app.core.config import get_settings
+from app.rag.text import sentences, terms
+
+# Share of the question's weighted words that a sentence and its passage must cover.
+# These three numbers were chosen with evals/questions.json.
+MIN_COVERAGE = 0.5
+CONTEXT_WEIGHT = 0.6
+# How much more a word counts when it appears in none of the passages.
+UNSEEN_WEIGHT = 1.5
+
+GREETING = re.compile(
+    r"^\s*(hi|hello|hey|good (morning|afternoon|evening)|thanks?|thank you)\b", re.I
+)
+ABOUT = re.compile(
+    r"\b(who are you|what (can|do) you do|how do(es)? (you|this) work|help me use)\b", re.I
+)
+REMEMBER = re.compile(r"^\s*(?:please\s+)?remember(?:\s+that)?[:,]?\s+(.+)", re.I | re.S)
+FORGET = re.compile(r"^\s*(?:please\s+)?forget(?:\s+that)?[:,]?\s+(.+)", re.I | re.S)
+LIST_FILES = re.compile(
+    r"\b(what|which|list|show)\b.{0,20}\b(files|documents|docs)\b(?!.*\b(say|mention|about|cover)\b)",
+    re.I,
+)
+SUMMARIZE = re.compile(r"\b(summar(y|i[sz]e)|overview|tl;?dr)\b", re.I)
+OUTLINE = re.compile(r"\b(outline|table of contents|sections|chapters)\b", re.I)
+PAGE = re.compile(r"\bpages?\s+(\d+)(?:\s*(?:-|to|and)\s*(\d+))?", re.I)
+FOLLOW_UP = re.compile(r"^\s*(and|what about|how about|why|also)\b", re.I)
+
+
+@dataclass
+class Call:
+    tool: str
+    args: dict
+
+
+def build_offline_model() -> FunctionModel:
+    return FunctionModel(stream_function=_stream, model_name="offline")
+
+
+async def _stream(
+    messages: list[ModelMessage], info: AgentInfo
+) -> AsyncIterator[str | dict[int, DeltaToolCall]]:
+    questions, results = _read(messages)
+    step = decide(questions, results, info.instructions or "")
+    if isinstance(step, Call):
+        yield {
+            0: DeltaToolCall(step.tool, json.dumps(step.args), tool_call_id=f"call-{len(results)}")
+        }
+        return
+    delay = get_settings().offline_word_delay
+    for piece in re.findall(r"\S+\s*", step):
+        yield piece
+        if delay:
+            await asyncio.sleep(delay)
+
+
+def _read(messages: list[ModelMessage]) -> tuple[list[str], list[ToolReturnPart]]:
+    """The user's questions so far, and the tool results since the latest one."""
+    questions: list[str] = []
+    results: list[ToolReturnPart] = []
+    for message in messages:
+        if not isinstance(message, ModelRequest):
+            continue
+        for part in message.parts:
+            if isinstance(part, UserPromptPart):
+                questions.append(part.content if isinstance(part.content, str) else "")
+                results = []
+            elif isinstance(part, ToolReturnPart):
+                results.append(part)
+    return questions, results
+
+
+def decide(questions: list[str], results: list[ToolReturnPart], instructions: str) -> Call | str:
+    question = questions[-1]
+    memories = re.findall(r"^- \[(M\d+)\] (.+)$", instructions, re.M)
+    if results:
+        return _after_tool(question, results, memories, questions)
+    if match := REMEMBER.match(question):
+        return Call("save_memory", {"text": match[1].strip()})
+    if match := FORGET.match(question):
+        wanted = set(terms(match[1]))
+        best = max(memories, key=lambda m: len(wanted & set(terms(m[1]))), default=None)
+        if best and wanted & set(terms(best[1])):
+            return Call("forget_memory", {"memory_id": best[0]})
+        return "Nothing I remember matches that. The Memory page lists everything I have saved."
+    if GREETING.match(question) and len(terms(question)) <= 3:
+        return "Hello. Ask about any file you have uploaded and I will show you the lines I used."
+    if ABOUT.search(question):
+        return (
+            "I answer questions from the files you upload, and only from those files. Each answer "
+            "links to the passage it came from. If your files do not cover something, I say so."
+        )
+    if LIST_FILES.search(question) or any(p.search(question) for p in (SUMMARIZE, OUTLINE, PAGE)):
+        return Call("list_documents", {})
+    return Call("search_documents", {"query": _search_query(questions)})
+
+
+def _search_query(questions: list[str]) -> str:
+    question = questions[-1]
+    if len(questions) > 1 and (FOLLOW_UP.match(question) or len(terms(question)) <= 1):
+        return f"{questions[-2]} {question}"
+    return question
+
+
+def _after_tool(
+    question: str, results: list[ToolReturnPart], memories: list, questions: list[str]
+) -> Call | str:
+    last = results[-1]
+    data = last.content if isinstance(last.content, dict) else {}
+    if "error" in data:
+        return str(data["error"])
+    match last.tool_name:
+        case "save_memory":
+            return f"Saved. I will remember: {data['saved']}"
+        case "forget_memory":
+            return "Done. I have forgotten that."
+        case "list_documents":
+            return _pick_document_step(question, data["documents"])
+        case "get_outline":
+            return _format_outline(data)
+        case "summarize_document" | "read_pages":
+            return _quote_leads(data)
+    reply = compose_answer(_search_query(questions), data.get("passages", []), memories)
+    if reply:
+        return reply
+    return f"{REFUSAL} {data['note']}" if data.get("note") else REFUSAL
+
+
+def _pick_document_step(question: str, documents: list[dict]) -> Call | str:
+    if not documents:
+        return "You have no files yet. Upload one and I can answer questions about it."
+    ready = [d for d in documents if d["status"] == "ready"]
+    wants_one = any(p.search(question) for p in (SUMMARIZE, OUTLINE, PAGE))
+    if not wants_one:
+        lines = [f"- {d['name']} ({d['status']})" for d in documents]
+        return f"You have {len(documents)} file{'s' * (len(documents) != 1)}:\n\n" + "\n".join(
+            lines
+        )
+    if not ready:
+        return "Your files are still being processed. Try again in a moment."
+    wanted = set(terms(question))
+    chosen = max(ready, key=lambda d: len(wanted & set(terms(re.sub(r"[-_.]", " ", d["name"])))))
+    matches = wanted & set(terms(re.sub(r"[-_.]", " ", chosen["name"])))
+    if len(ready) > 1 and not matches:
+        names = ", ".join(d["name"] for d in ready)
+        return f"Which file do you mean? You have {names}."
+    if OUTLINE.search(question):
+        return Call("get_outline", {"document_id": chosen["id"]})
+    if page := PAGE.search(question):
+        first = int(page[1])
+        return Call(
+            "read_pages",
+            {"document_id": chosen["id"], "start": first, "end": int(page[2] or first)},
+        )
+    return Call("summarize_document", {"document_id": chosen["id"]})
+
+
+def _format_outline(data: dict) -> str:
+    def lines(nodes: list[dict], depth: int) -> list[str]:
+        out = []
+        for node in nodes:
+            page = f" (page {node['page_start']})" if data["paged"] else ""
+            out.append(f"{'  ' * depth}- {node['title']}{page}")
+            out += lines(node["children"], depth + 1)
+        return out
+
+    if not data["outline"]:
+        return f"{data['name']} has no headings I could use to build an outline."
+    return f"Sections in {data['name']}:\n\n" + "\n".join(lines(data["outline"], 0))
+
+
+def _quote_leads(data: dict) -> str:
+    """The opening line of each section, cited."""
+    seen, lines = set(), []
+    for passage in data.get("passages", []):
+        lead = next((s for s in sentences(passage["text"]) if len(s) > 30), None)
+        if lead and lead not in seen:
+            seen.add(lead)
+            lines.append(f"- {lead} [{passage['id']}]")
+    return "\n".join(lines) or REFUSAL
+
+
+def compose_answer(question: str, passages: list[dict], memories: list = ()) -> str | None:
+    """The best matching sentences with their citations, or None when the match is weak."""
+    wanted = set(terms(question))
+    if not wanted:
+        return None
+    options = []
+    for rank, passage in enumerate(passages):
+        name = re.sub(r"[-_.]", " ", passage["file"])
+        context = set(terms(f"{name} {passage['section'] or ''} {passage['text']}"))
+        for position, sentence in enumerate(sentences(passage["text"])):
+            options.append((rank, position, passage["id"], sentence, set(terms(sentence)), context))
+    if not options:
+        return None
+
+    # Rare words matter most. A word that appears nowhere is the strongest sign of no answer.
+    def weight(term: str) -> float:
+        seen_in = sum(term in words for *_, words, _ in options)
+        base = math.log(1 + len(options) / (1 + seen_in))
+        return base if seen_in else base * UNSEEN_WEIGHT
+
+    weights = {term: weight(term) for term in wanted}
+    total = sum(weights.values())
+
+    def coverage(option: tuple) -> float:
+        *_, words, context = option
+        direct = wanted & words
+        nearby = (wanted & context) - words
+        if not direct:
+            return 0.0
+        return (
+            sum(weights[t] for t in direct) + CONTEXT_WEIGHT * sum(weights[t] for t in nearby)
+        ) / total
+
+    scored = sorted(((coverage(o), o) for o in options), key=lambda x: (-x[0], x[1][0], x[1][1]))
+    best = scored[0][0]
+    if best < MIN_COVERAGE:
+        return None
+    style = " ".join(text.lower() for _, text in memories)
+    limit = 1 if re.search(r"\b(short|brief|concise)\b", style) else 3
+    picked = [o for score, o in scored if score >= best * 0.8][:limit]
+    picked.sort(key=lambda o: (o[0], o[1]))
+    lines = [f"{sentence} [{source_id}]" for _, _, source_id, sentence, *_ in picked]
+    if re.search(r"\bbullet", style) or len({o[2] for o in picked}) > 1:
+        return "\n".join(f"- {line}" for line in lines)
+    return " ".join(lines)

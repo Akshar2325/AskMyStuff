@@ -1,0 +1,40 @@
+import uuid
+from dataclasses import dataclass, field
+from typing import Any
+
+from app.rag.embed import Embedder
+from app.rag.search import Passage
+
+
+@dataclass
+class ToolRun:
+    name: str
+    args: dict[str, Any]
+    status: str  # "done" or "failed"
+    preview: str
+    duration_ms: int
+
+
+@dataclass
+class ChatDeps:
+    """Everything one turn may touch. The ids come from the session, never from the model."""
+
+    user_id: uuid.UUID
+    workspace_id: uuid.UUID
+    embedder: Embedder
+    scope: list[uuid.UUID] = field(default_factory=list)  # empty means every file
+    memories: dict[str, tuple[uuid.UUID, str]] = field(default_factory=dict)  # "M1" -> row
+    memory_enabled: bool = True
+    message_id: uuid.UUID | None = None
+    # Passages retrieved in this turn. Only these can be cited.
+    sources: dict[str, Passage] = field(default_factory=dict)
+    runs: list[ToolRun] = field(default_factory=list)
+    cache: dict[str, Any] = field(default_factory=dict)
+
+    def add_source(self, passage: Passage) -> str:
+        for source_id, known in self.sources.items():
+            if known.chunk_id == passage.chunk_id:
+                return source_id
+        source_id = f"S{len(self.sources) + 1}"
+        self.sources[source_id] = passage
+        return source_id
