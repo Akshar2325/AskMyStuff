@@ -1,0 +1,62 @@
+import datetime as dt
+import uuid
+from dataclasses import dataclass
+from typing import Annotated
+
+from fastapi import Depends, Request
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.config import get_settings
+from app.core.errors import AppError
+from app.core.security import hash_token
+from app.db.models import AuthSession, User, Workspace
+from app.db.session import get_db
+
+COOKIE = "ams_session"
+
+Db = Annotated[AsyncSession, Depends(get_db)]
+
+
+@dataclass
+class Current:
+    user: User
+    workspace_id: uuid.UUID
+    token_hash: str
+
+
+async def get_current(request: Request, db: Db) -> Current:
+    header = request.headers.get("authorization", "")
+    token = header.removeprefix("Bearer ") if header.startswith("Bearer ") else None
+    if token is None:
+        token = request.cookies.get(COOKIE)
+        origin = request.headers.get("origin")
+        # Browsers send cookies by themselves, so check who is asking before changing anything.
+        if (
+            request.method not in ("GET", "HEAD")
+            and origin
+            and origin.rstrip("/") not in get_settings().origins
+        ):
+            raise AppError(403, "bad_origin", "This request came from an unknown site.")
+    if token:
+        row = (
+            await db.execute(
+                select(User, Workspace.id, AuthSession.token_hash)
+                .join(AuthSession, AuthSession.user_id == User.id)
+                .join(Workspace, Workspace.owner_id == User.id)
+                .where(
+                    AuthSession.token_hash == hash_token(token),
+                    AuthSession.expires_at > dt.datetime.now(dt.UTC),
+                )
+            )
+        ).first()
+        if row:
+            return Current(*row)
+    raise AppError(401, "unauthorized", "Sign in to continue.")
+
+
+CurrentUser = Annotated[Current, Depends(get_current)]
+
+
+def client_ip(request: Request) -> str:
+    return request.client.host if request.client else "unknown"

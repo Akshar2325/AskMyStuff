@@ -1,0 +1,53 @@
+import asyncio
+import contextlib
+from collections.abc import AsyncIterator
+
+from fastapi import APIRouter, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+
+from app.api import auth, chat, documents, memories, threads
+from app.api.deps import Db
+from app.core.config import get_settings
+from app.core.errors import install_error_handlers
+from app.core.logging import event, install_request_logging, setup_logging
+from app.db.session import engine
+from app.ingestion import worker
+
+
+@contextlib.asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    setup_logging()
+    event("starting", ai_mode=get_settings().ai_mode)
+    jobs = asyncio.create_task(worker.run_forever())
+    yield
+    jobs.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await jobs
+    await chat.background_done()
+    await engine.dispose()
+
+
+app = FastAPI(title="AskMyStuff API", version="0.1.0", lifespan=lifespan)
+install_error_handlers(app)
+install_request_logging(app)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=get_settings().origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
+v1 = APIRouter(prefix="/api/v1")
+
+
+@v1.get("/health", tags=["health"])
+async def health(db: Db) -> dict:
+    await db.execute(text("SELECT 1"))
+    return {"status": "ok", "ai_mode": get_settings().ai_mode}
+
+
+for module in (auth, documents, threads, chat, memories):
+    v1.include_router(module.router)
+app.include_router(v1)

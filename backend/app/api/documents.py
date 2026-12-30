@@ -1,0 +1,240 @@
+import hashlib
+import uuid
+from pathlib import PurePath
+
+from fastapi import APIRouter, Request
+from pydantic import BaseModel, Field
+from sqlalchemy import delete, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app import storage
+from app.api.deps import CurrentUser, Db
+from app.core.config import get_settings
+from app.core.errors import AppError, not_found
+from app.db.models import Chunk, DocTree, Document, Job
+from app.ingestion import worker
+from app.ingestion.parse import EXTENSIONS, UnreadableFile, sniff_mime
+from app.rag.search import passages_query
+
+router = APIRouter(prefix="/documents", tags=["documents"])
+
+
+class UploadRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    size: int = Field(gt=0)
+
+
+class Rename(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+
+
+def document_out(document: Document) -> dict:
+    return {
+        "id": str(document.id),
+        "name": document.name,
+        "mime": document.mime,
+        "size": document.size,
+        "pages": document.pages if document.paged else None,
+        "status": document.status,
+        "error": document.error,
+        "created_at": document.created_at.isoformat(),
+    }
+
+
+async def own_document(db: AsyncSession, current: CurrentUser, document_id: uuid.UUID) -> Document:
+    document = await db.get(Document, document_id)
+    if not document or document.workspace_id != current.workspace_id:
+        raise not_found("File")
+    return document
+
+
+def _too_big() -> AppError:
+    limit = get_settings().max_file_mb
+    return AppError(413, "too_large", f"This file is over the {limit} MB limit.")
+
+
+@router.post("/upload-url", status_code=201)
+async def create_upload(body: UploadRequest, current: CurrentUser, db: Db) -> dict:
+    settings = get_settings()
+    # Drop any folder the browser sent along with the name.
+    name = PurePath(body.name.replace("\\", "/")).name.strip()
+    extension = PurePath(name).suffix.lower()
+    if extension not in EXTENSIONS:
+        raise AppError(415, "bad_type", "Only PDF, DOCX, TXT and MD files work.")
+    if body.size > settings.max_file_bytes:
+        raise _too_big()
+    count = await db.scalar(
+        select(func.count())
+        .select_from(Document)
+        .where(Document.workspace_id == current.workspace_id)
+    )
+    if count >= settings.max_files:
+        raise AppError(
+            409, "too_many_files", f"You can keep {settings.max_files} files. Delete one first."
+        )
+    document_id = uuid.uuid4()
+    document = Document(
+        id=document_id,
+        workspace_id=current.workspace_id,
+        name=name,
+        mime=EXTENSIONS[extension],
+        size=body.size,
+        storage_path=f"{current.workspace_id}/{document_id}{extension}",
+    )
+    db.add(document)
+    await db.commit()
+    await db.refresh(document)
+    return {
+        "document": document_out(document),
+        "upload_url": f"/api/v1/documents/{document_id}/content",
+    }
+
+
+@router.put("/{document_id}/content", status_code=204)
+async def upload_content(
+    document_id: uuid.UUID, request: Request, current: CurrentUser, db: Db
+) -> None:
+    document = await own_document(db, current, document_id)
+    if document.status != "uploaded":
+        raise AppError(409, "already_uploaded", "This file has already been uploaded.")
+    data = bytearray()
+    async for part in request.stream():
+        data += part
+        if len(data) > get_settings().max_file_bytes:
+            await db.delete(document)
+            await db.commit()
+            raise _too_big()
+    await storage.save(document.storage_path, bytes(data))
+
+
+@router.post("/{document_id}/complete", status_code=202)
+async def complete_upload(document_id: uuid.UUID, current: CurrentUser, db: Db) -> dict:
+    document = await own_document(db, current, document_id)
+    if document.sha256:
+        return document_out(document)  # already queued
+    try:
+        data = await storage.load(document.storage_path)
+    except FileNotFoundError:
+        raise AppError(409, "no_content", "The file content has not arrived yet.") from None
+    digest = hashlib.sha256(data).hexdigest()
+    twin = await db.scalar(
+        select(Document.name).where(
+            Document.workspace_id == current.workspace_id, Document.sha256 == digest
+        )
+    )
+    problem = None
+    if twin:
+        problem = AppError(409, "duplicate", f"You already have this file, saved as {twin}.")
+    else:
+        try:
+            sniff_mime(data, PurePath(document.storage_path).suffix)
+        except UnreadableFile as exc:
+            problem = AppError(415, "bad_type", str(exc))
+    if problem:
+        await _remove(db, document)
+        raise problem
+    document.sha256 = digest
+    document.size = len(data)
+    db.add(Job(document_id=document.id))
+    await db.commit()
+    worker.wake()
+    return document_out(document)
+
+
+@router.get("")
+async def list_documents(current: CurrentUser, db: Db) -> list[dict]:
+    rows = await db.scalars(
+        select(Document)
+        .where(Document.workspace_id == current.workspace_id, Document.sha256.is_not(None))
+        .order_by(Document.created_at.desc())
+    )
+    return [document_out(d) for d in rows]
+
+
+@router.get("/{document_id}")
+async def get_document(document_id: uuid.UUID, current: CurrentUser, db: Db) -> dict:
+    document = await own_document(db, current, document_id)
+    tree = await db.get(DocTree, document_id)
+    passages = await db.scalar(
+        select(func.count()).select_from(Chunk).where(Chunk.document_id == document_id)
+    )
+    return document_out(document) | {
+        "outline": tree.tree if tree else [],
+        "passages": passages,
+        "summary": document.summary,
+    }
+
+
+@router.patch("/{document_id}")
+async def rename_document(
+    document_id: uuid.UUID, body: Rename, current: CurrentUser, db: Db
+) -> dict:
+    document = await own_document(db, current, document_id)
+    name, extension = body.name.strip(), PurePath(document.storage_path).suffix
+    if not name:
+        raise AppError(422, "empty", "Give the file a name.")
+    document.name = name if name.lower().endswith(extension) else f"{name}{extension}"
+    await db.commit()
+    return document_out(document)
+
+
+async def _remove(db: AsyncSession, document: Document) -> None:
+    path = document.storage_path
+    await db.delete(document)  # passages, tree and jobs go with it
+    await db.commit()
+    await storage.delete(path)
+
+
+@router.delete("/{document_id}", status_code=204)
+async def delete_document(document_id: uuid.UUID, current: CurrentUser, db: Db) -> None:
+    await _remove(db, await own_document(db, current, document_id))
+
+
+@router.post("/{document_id}/retry", status_code=202)
+async def retry_document(document_id: uuid.UUID, current: CurrentUser, db: Db) -> dict:
+    document = await own_document(db, current, document_id)
+    if document.status not in ("ready", "failed"):
+        raise AppError(409, "busy", "This file is already being processed.")
+    document.status, document.error = "uploaded", None
+    await db.execute(delete(Job).where(Job.document_id == document_id))
+    db.add(Job(document_id=document_id))
+    await db.commit()
+    worker.wake()
+    return document_out(document)
+
+
+@router.get("/{document_id}/passages/{chunk_id}")
+async def get_passage(
+    document_id: uuid.UUID, chunk_id: uuid.UUID, current: CurrentUser, db: Db
+) -> dict:
+    """One cited passage, with the text just before and after it for context."""
+    row = (
+        await db.execute(
+            passages_query(current.workspace_id).where(
+                Chunk.id == chunk_id, Chunk.document_id == document_id
+            )
+        )
+    ).first()
+    if not row:
+        raise not_found("Passage")
+    chunk, document = row
+    around = dict(
+        (
+            await db.execute(
+                select(Chunk.seq, Chunk.content).where(
+                    Chunk.document_id == document_id, Chunk.seq.in_([chunk.seq - 1, chunk.seq + 1])
+                )
+            )
+        ).all()
+    )
+    return {
+        "chunk_id": str(chunk.id),
+        "document_id": str(document.id),
+        "document_name": document.name,
+        "page_start": chunk.page_start if document.paged else None,
+        "page_end": chunk.page_end if document.paged else None,
+        "section": chunk.section,
+        "content": chunk.content,
+        "before": around.get(chunk.seq - 1),
+        "after": around.get(chunk.seq + 1),
+    }
