@@ -4,7 +4,15 @@ import { expectAccessible } from "./helpers";
 for (const colorScheme of ["light", "dark"] as const) {
   test.describe(colorScheme, () => {
     test.use({ colorScheme });
-    for (const path of ["/", "/sign-in", "/sign-up", "/forgot-password", "/privacy", "/terms"]) {
+    for (const path of [
+      "/",
+      "/sign-in",
+      "/sign-up",
+      "/forgot-password",
+      "/privacy",
+      "/terms",
+      "/no/such/page",
+    ]) {
       test(`${path} is accessible and fits a phone`, async ({ page }) => {
         await page.goto(path);
         await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
@@ -89,6 +97,10 @@ test.describe("intro and footer", () => {
       await expect(html(page)).toHaveAttribute("data-intro", "");
       await expect(html(page)).not.toHaveAttribute("data-intro", "", { timeout: 6000 });
     }
+    // Someone in a hurry can skip it.
+    await page.reload();
+    await page.keyboard.press("Escape");
+    await expect(html(page)).not.toHaveAttribute("data-intro", "", { timeout: 1000 });
     // Not when coming back by a link, and not on the way to a section.
     await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).click();
     await page.waitForURL("**/privacy");
@@ -100,27 +112,42 @@ test.describe("intro and footer", () => {
     await expect(html(page)).not.toHaveAttribute("data-intro", "");
   });
 
-  test("the cursor inks the name at the bottom, and the ink dries", async ({ page }) => {
+  test("the cursor inks the name at the bottom in many colors, and the ink dries", async ({
+    page,
+  }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/privacy");
     const name = page.getByTestId("wordmark");
-    const yellow = () =>
+    /** How many of the five pens can be seen in the letters. */
+    const pens = () =>
       name.evaluate((canvas: HTMLCanvasElement) => {
+        const style = getComputedStyle(canvas);
         const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
-        let count = 0;
-        for (let i = 0; i < data.length; i += 4)
-          if (data[i] > 220 && data[i + 1] > 190 && data[i + 2] < 130) count++;
-        return count;
+        const seen = new Map<string, number>();
+        for (let i = 0; i < data.length; i += 4) {
+          const color = `${data[i]},${data[i + 1]},${data[i + 2]}`;
+          seen.set(color, (seen.get(color) ?? 0) + 1);
+        }
+        return ["yellow", "coral", "mint", "peach", "blue"].filter((pen) => {
+          const hex = parseInt(style.getPropertyValue(`--pen-${pen}`).trim().slice(1), 16);
+          return (seen.get([hex >> 16, (hex >> 8) & 255, hex & 255].join()) ?? 0) > 200;
+        }).length;
       });
     await name.scrollIntoViewIfNeeded();
-    await expect.poll(yellow).toBeGreaterThan(500); // the stroke that is drawn by itself
-    await expect.poll(yellow, { timeout: 8000 }).toBe(0);
+    await expect.poll(pens).toBeGreaterThan(2); // the stroke that is drawn by itself
+    await expect.poll(pens, { timeout: 8000 }).toBe(0);
     const box = (await name.boundingBox())!;
-    await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.55);
-    await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.55, { steps: 8 });
-    await expect.poll(yellow).toBeGreaterThan(500);
-    await expect.poll(yellow, { timeout: 8000 }).toBe(0);
+    await page.mouse.move(box.x + box.width * 0.05, box.y + box.height * 0.65);
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.65, { steps: 12 });
+    await expect.poll(pens).toBeGreaterThan(2);
+    await expect.poll(pens, { timeout: 8000 }).toBe(0);
+    // It is the end of the page: nothing comes after it.
+    const below = await name.evaluate(
+      (canvas) =>
+        document.documentElement.scrollHeight - scrollY - canvas.getBoundingClientRect().bottom,
+    );
+    expect(Math.abs(below)).toBeLessThan(1);
     expect(errors).toEqual([]);
   });
 
@@ -134,6 +161,65 @@ test.describe("intro and footer", () => {
       ["LinkedIn", "https://www.linkedin.com/in/akshar-bhesaniya/"],
     ])
       await expect(footer.getByRole("link", { name })).toHaveAttribute("href", href);
+  });
+});
+
+test("a bar shows that the next page is loading", async ({ page }) => {
+  await page.goto("/privacy");
+  const bar = page.getByTestId("page-progress");
+  await bar.evaluate((element) => {
+    const states: string[] = [];
+    Object.assign(window, { states });
+    new MutationObserver(() => states.push((element as HTMLElement).dataset.state!)).observe(
+      element,
+      { attributeFilter: ["data-state"] },
+    );
+  });
+  const states = () => page.evaluate(() => (window as unknown as { states: string[] }).states);
+  await page.getByRole("contentinfo").getByRole("link", { name: "Terms" }).click();
+  await page.waitForURL("**/terms");
+  await expect.poll(states).toEqual(["loading", "done"]);
+  await expect(bar).toHaveText("100%");
+  await page.goBack();
+  await expect.poll(states).toEqual(["loading", "done", "loading", "done"]);
+});
+
+test.describe("the 404 page", () => {
+  test("has a game for the keyboard", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const answer = await page.goto("/no/such/page");
+    expect(answer!.status()).toBe(404);
+    await expect(page).toHaveTitle("Page not found | AskMyStuff");
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).not.toHaveCount(0);
+    const game = page.getByTestId("page-run");
+    await page.keyboard.press("Space");
+    await expect(game).toHaveAttribute("data-state", "running");
+    // Without another jump it runs into the first eraser.
+    await expect(game).toHaveAttribute("data-state", "over", { timeout: 15_000 });
+    await expect(game).toContainText(/Crumpled at \d+/);
+    await page.waitForTimeout(500);
+    await page.keyboard.press("ArrowUp");
+    await expect(game).toHaveAttribute("data-state", "running");
+    expect(errors).toEqual([]);
+
+    // A focused link keeps its own keys.
+    await page.getByRole("link", { name: "Go to the start page" }).press("Enter");
+    await page.waitForURL("/");
+  });
+
+  test.describe("on a phone", () => {
+    test.use({ hasTouch: true, viewport: { width: 375, height: 800 } });
+    test("has a game for fingers", async ({ page }) => {
+      await page.goto("/no/such/page");
+      const game = page.getByTestId("page-run");
+      await game.getByRole("button", { name: "Play" }).tap();
+      await expect(game).toHaveAttribute("data-state", "running");
+      await expect(game).toHaveAttribute("data-state", "over", { timeout: 15_000 });
+      await page.waitForTimeout(500);
+      await game.tap({ position: { x: 40, y: 100 } });
+      await expect(game).toHaveAttribute("data-state", "running");
+    });
   });
 });
 
