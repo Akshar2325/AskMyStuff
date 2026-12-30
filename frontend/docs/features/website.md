@@ -16,6 +16,10 @@ scroll effects, and browsers without 3D get a flat page.
 until they cover the screen and slide apart. It takes two and a half seconds. A click, a key or
 scrolling skips it. It does not play when you come back by a link or open a section directly.
 
+**How far down you are.** A thin line along the top grows with the scroll, in the five pen colors. The
+page in the browser tab's icon fills with yellow at the same time. The rest of the browser's own bar is
+off limits for websites.
+
 **The end of the page.** The name of the app fills the width, sunk into the bottom edge so that 60% of
 the letters shows (`SHOWN` in `components/marketing/ink-wordmark.tsx`). The cursor or a finger inks each
 letter with its own color, the letters climb out to meet it, and the ink dries. The maker's name and

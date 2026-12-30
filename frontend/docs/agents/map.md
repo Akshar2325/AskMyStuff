@@ -46,6 +46,7 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | `pile-content.ts`                                                                | The five readable pages with question and answer                                          |
 | `scroll-effects.tsx`                                                             | GSAP effects, chosen in the markup with `data-fx`: title, words, count, rows, grow, fan   |
 | `intro.tsx`                                                                      | The intro on load. The CSS is in `globals.css`, and `lib/theme-script.ts` switches it on  |
+| `scroll-line.tsx`                                                                | The line at the top and the tab icon that show how far down the page you are              |
 | `ink-wordmark.tsx`                                                               | The big name at the end of the page that the cursor inks (2D canvas)                      |
 | `letters.ts`                                                                     | The letters of the name and the pen of each, for the intro and the big name               |
 | `inside.tsx`, `questions.tsx`, `legal.tsx`, `site-header.tsx`, `site-footer.tsx` | The other sections                                                                        |

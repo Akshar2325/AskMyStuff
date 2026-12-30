@@ -164,6 +164,37 @@ test.describe("intro and footer", () => {
   });
 });
 
+test("a line and the tab icon show how far down the landing page is", async ({ page }) => {
+  await page.goto("/");
+  const line = page.getByTestId("scroll-line");
+  const part = () =>
+    line.evaluate((element) => parseFloat(getComputedStyle(element).getPropertyValue("--part")));
+  const icon = () => page.locator('link[rel="icon"]').getAttribute("href");
+  const scrollTo = (share: number) =>
+    page.evaluate((to) => {
+      const { scrollHeight, clientHeight } = document.documentElement;
+      window.scrollTo({ top: (scrollHeight - clientHeight) * to, behavior: "instant" });
+    }, share);
+  const original = await icon();
+  expect(await part()).toBe(0);
+
+  await scrollTo(0.5);
+  await expect.poll(part).toBeCloseTo(50, 0);
+  const half = await icon();
+  expect(half).toContain("data:image/svg+xml");
+  await scrollTo(1);
+  await expect.poll(part).toBeCloseTo(100, 0);
+  expect(await icon()).not.toBe(half);
+
+  // Another page has no line and the normal icon.
+  await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).click();
+  await page.waitForURL("**/privacy");
+  await expect(line).toHaveCount(0);
+  expect(new URL((await icon())!, page.url()).pathname).toBe(
+    new URL(original!, page.url()).pathname,
+  );
+});
+
 test("a bar shows that the next page is loading", async ({ page }) => {
   await page.goto("/privacy");
   const bar = page.getByTestId("page-progress");

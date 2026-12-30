@@ -266,7 +266,8 @@
     --part 320ms var(--ease-out),
     opacity 240ms 380ms;
 }
-.page-progress-ink {
+.page-progress-ink,
+.scroll-line {
   height: 5px;
   background: linear-gradient(
     90deg,
@@ -277,6 +278,18 @@
     var(--pen-blue) 0
   );
   clip-path: inset(0 calc(100% - var(--part)) 0 0 round 0 3px 3px 0);
+}
+/* The same five pens show how far down the landing page someone is. components/marketing/scroll-line.tsx
+   sets --part. It steps aside for the bar above, which would look like the same line jumping back. */
+.scroll-line {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 35;
+  height: 4px;
+  pointer-events: none;
+}
+body:has(.page-progress[data-state="loading"]) .scroll-line {
+  opacity: 0;
 }
 .page-progress-tag {
   position: absolute;
