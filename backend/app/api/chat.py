@@ -9,7 +9,7 @@ import uuid
 from collections.abc import AsyncIterator
 from typing import Literal
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from pydantic_ai import UsageLimits
@@ -20,6 +20,7 @@ from pydantic_ai.ui.vercel_ai.request_types import SubmitMessage, TextUIPart, UI
 from pydantic_ai.ui.vercel_ai.response_types import (
     BaseChunk,
     DataChunk,
+    ErrorChunk,
     TextDeltaChunk,
     TextStartChunk,
 )
@@ -47,8 +48,10 @@ log = logging.getLogger("askmystuff")
 
 RECENT_MESSAGES = 10
 SDK_VERSION = 7
+TURN_TIMEOUT = 180
 
 _background: set[asyncio.Task] = set()
+_active_turns: dict[uuid.UUID, "_Turn"] = {}
 
 
 class ChatRequest(BaseModel):
@@ -81,6 +84,14 @@ def _later(work) -> None:
 async def background_done() -> None:
     while _background:
         await asyncio.gather(*_background, return_exceptions=True)
+
+
+async def stop_active_turns() -> None:
+    tasks = [turn.task for turn in _active_turns.values() if turn.task]
+    for task in tasks:
+        if not task.cancelling():
+            task.cancel()
+    await asyncio.gather(*tasks, return_exceptions=True)
 
 
 async def _check_daily_limit(db: AsyncSession, user_id: uuid.UUID) -> None:
@@ -166,7 +177,9 @@ async def chat(body: ChatRequest, request: Request, current: CurrentUser, db: Db
     user = current.user
     check_rate(f"chat:{user.id}", settings.chat_per_minute)
     await _check_daily_limit(db, user.id)
-    thread = await own_thread(db, current, body.thread_id)
+    thread = await own_thread(db, current, body.thread_id, lock=True)
+    if thread.id in _active_turns:
+        raise AppError(409, "chat_running", "Wait for this chat's current answer or stop it first.")
     thread.scope_document_ids = await own_document_ids(
         db, current, body.document_ids, thread.project_id
     )
@@ -176,25 +189,16 @@ async def chat(body: ChatRequest, request: Request, current: CurrentUser, db: Db
     thread.updated_at = func.now()
     await _count_usage(db, user.id, requests=1, tokens=0)
     scope = await chat_scope(db, thread)
-    await db.commit()
+    await db.flush()
     text = message_text(question)
-
-    embedder = get_embedder()
-    try:
-        memories = await memory.relevant(db, embedder, user.id, text) if user.memory_enabled else {}
-    except Exception:
-        log.exception("memory lookup failed")  # a chat without memory beats no chat
-        memories = {}
     deps = ChatDeps(
         user_id=user.id,
         workspace_id=current.workspace_id,
-        embedder=embedder,
+        embedder=get_embedder(),
         scope=scope,
-        memories=memories,
         memory_enabled=user.memory_enabled,
         message_id=question.id,
     )
-    turn = _Turn(thread_id=thread.id, seq=question.seq + 1, deps=deps)
     adapter = _Adapter(
         agent=agent,
         run_input=SubmitMessage(
@@ -204,43 +208,121 @@ async def chat(body: ChatRequest, request: Request, current: CurrentUser, db: Db
         accept=request.headers.get("accept"),
         sdk_version=SDK_VERSION,
     )
-    events = adapter.run_stream(
-        model=chat_model(),
-        deps=deps,
-        message_history=await _history(db, thread.id, question.seq),
-        instructions=f"Earlier in this chat: {thread.summary}" if thread.summary else None,
-        usage_limits=UsageLimits(request_limit=12),
-        on_complete=turn.complete,
-    )
-    response: StreamingResponse = adapter.streaming_response(turn.watch(events))
-    # Stops proxies from compressing or holding back the stream.
-    response.headers["Cache-Control"] = "no-cache, no-transform"
-    response.headers["X-Accel-Buffering"] = "no"
-    return response
+    turn = _Turn(thread.id, question.seq + 1, deps, adapter)
+    history = await _history(db, thread.id, question.seq)
+    instructions = f"Earlier in this chat: {thread.summary}" if thread.summary else None
+    _active_turns[thread.id] = turn
+    try:
+        await db.commit()
+    except BaseException:
+        turn.finish()
+        raise
+    turn.task = asyncio.create_task(turn.run(text, history, instructions))
+    turn.task.add_done_callback(lambda _: turn.finish())
+    return turn.response()
+
+
+@router.get("/chat/{thread_id}/stream")
+async def resume_chat(thread_id: uuid.UUID, current: CurrentUser, db: Db) -> Response:
+    await own_thread(db, current, thread_id)
+    turn = _active_turns.get(thread_id)
+    await db.rollback()
+    return turn.response() if turn else Response(status_code=204)
+
+
+@router.post("/chat/{thread_id}/stop", status_code=204)
+async def stop_chat(thread_id: uuid.UUID, current: CurrentUser, db: Db) -> Response:
+    await own_thread(db, current, thread_id, lock=True)
+    turn = _active_turns.get(thread_id)
+    await db.rollback()
+    if turn and turn.task and not turn.task.done() and not turn.task.cancelling():
+        turn.task.cancel()
+    if turn and turn.task:
+        await asyncio.shield(asyncio.gather(turn.task, return_exceptions=True))
+    return Response(status_code=204)
 
 
 class _Turn:
-    """Saves one assistant message, including a partial one when the user presses stop."""
+    """One server-owned generation, with a replay buffer for its HTTP subscribers."""
 
-    def __init__(self, thread_id: uuid.UUID, seq: int, deps: ChatDeps):
+    def __init__(self, thread_id: uuid.UUID, seq: int, deps: ChatDeps, adapter: _Adapter):
         self.thread_id = thread_id
         self.seq = seq
         self.deps = deps
+        self.adapter = adapter
         self.text = ""
         self.started = time.perf_counter()
         self.saved = False
+        self.task: asyncio.Task | None = None
+        self.chunks: list[BaseChunk] = []
+        self.changed = asyncio.Event()
+        self.finished = False
 
-    async def watch(self, events: AsyncIterator[BaseChunk]) -> AsyncIterator[BaseChunk]:
+    def finish(self) -> None:
+        if _active_turns.get(self.thread_id) is self:
+            del _active_turns[self.thread_id]
+        self.finished = True
+        self.changed.set()
+
+    def publish(self, chunk: BaseChunk) -> None:
+        self.chunks.append(chunk)
+        self.changed.set()
+
+    async def subscribe(self) -> AsyncIterator[BaseChunk]:
+        offset = 0
+        while True:
+            while offset < len(self.chunks):
+                yield self.chunks[offset]
+                offset += 1
+            if self.finished:
+                return
+            self.changed.clear()
+            await self.changed.wait()
+
+    def response(self) -> StreamingResponse:
+        response = self.adapter.streaming_response(self.subscribe())
+        response.headers["Cache-Control"] = "no-cache, no-transform"
+        response.headers["X-Accel-Buffering"] = "no"
+        return response
+
+    async def run(
+        self, question: str, history: list[ModelMessage], instructions: str | None
+    ) -> None:
         try:
-            async for chunk in events:
-                if isinstance(chunk, TextStartChunk) and self.text:
-                    self.text += "\n\n"
-                elif isinstance(chunk, TextDeltaChunk):
-                    self.text += chunk.delta
-                yield chunk
+            async with asyncio.timeout(TURN_TIMEOUT):
+                if self.deps.memory_enabled:
+                    try:
+                        async with SessionLocal() as db:
+                            self.deps.memories = await memory.relevant(
+                                db, self.deps.embedder, self.deps.user_id, question
+                            )
+                    except Exception:
+                        log.exception("memory lookup failed")
+                events = self.adapter.run_stream(
+                    model=chat_model(),
+                    deps=self.deps,
+                    message_history=history,
+                    instructions=instructions,
+                    usage_limits=UsageLimits(request_limit=12),
+                    on_complete=self.complete,
+                )
+                async for chunk in events:
+                    if isinstance(chunk, TextStartChunk) and self.text:
+                        self.text += "\n\n"
+                    elif isinstance(chunk, TextDeltaChunk):
+                        self.text += chunk.delta
+                    self.publish(chunk)
+        except TimeoutError:
+            self.publish(ErrorChunk(error_text="This answer took too long. Try again."))
+        except Exception:
+            log.exception("chat generation failed")
+            self.publish(ErrorChunk(error_text="Something went wrong while writing this answer."))
         finally:
             if not self.saved and self.text:
-                _later(self.save(model=None, tokens_in=None, tokens_out=None))
+                try:
+                    await self.save(model=None, tokens_in=None, tokens_out=None)
+                except Exception:
+                    log.exception("could not save partial answer")
 
     async def complete(self, result: AgentRunResult) -> AsyncIterator[BaseChunk]:
         usage = result.usage
@@ -252,7 +334,6 @@ class _Turn:
     async def save(
         self, model: str | None, tokens_in: int | None, tokens_out: int | None
     ) -> Message:
-        self.saved = True
         text, citations = check_citations(self.text, self.deps.sources)
         steps = [
             {
@@ -308,6 +389,7 @@ class _Turn:
                     db, self.deps.user_id, requests=0, tokens=(tokens_in or 0) + (tokens_out or 0)
                 )
                 await db.commit()
+        self.saved = True
         event(
             "chat",
             model=model,

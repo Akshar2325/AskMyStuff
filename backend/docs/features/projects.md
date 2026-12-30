@@ -7,7 +7,7 @@ outside a project can use all your files, including the ones in projects.
 
 - Make one with the plus next to "Projects" in the sidebar.
 - Upload into it, or use "Move a file here" for a file you already have.
-- Ask from the project page. Its chats are listed there, not in the sidebar.
+- Ask from the project page. Find its chats under the project name in the sidebar.
 - Files you drop into a project chat go into that project.
 
 **Good to know**

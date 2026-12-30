@@ -7,7 +7,6 @@ import { useState } from "react";
 import { FileList } from "@/components/app/file-list";
 import { NameForm } from "@/components/app/project-dialogs";
 import { Page } from "@/components/app/shell";
-import { ThreadRow } from "@/components/app/sidebar";
 import { StartChat } from "@/components/app/start-chat";
 import { UploadZone } from "@/components/app/uploads";
 import { Button } from "@/components/ui/button";
@@ -15,7 +14,7 @@ import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Skeleton } from "@/components/ui/misc";
 import { api } from "@/lib/api";
-import { keys, useAction, useFiles, useProjects, useThreads, useUploading } from "@/lib/queries";
+import { keys, useAction, useFiles, useProjects, useUploading } from "@/lib/queries";
 import type { Project, StoredFile } from "@/lib/types";
 
 export default function ProjectPage() {
@@ -23,7 +22,6 @@ export default function ProjectPage() {
   const file = useSearchParams().get("file");
   const { data: projects, error } = useProjects();
   const { data: allFiles } = useFiles();
-  const { data: allThreads } = useThreads();
   const uploading = useUploading(id);
   const project = projects?.find((item) => item.id === id);
 
@@ -47,7 +45,6 @@ export default function ProjectPage() {
 
   const files = allFiles.filter((item) => item.project_id === id);
   const others = allFiles.filter((item) => item.project_id !== id);
-  const threads = allThreads?.filter((thread) => thread.project_id === id) ?? [];
   const empty = files.length === 0 && uploading.length === 0;
 
   return (
@@ -61,16 +58,6 @@ export default function ProjectPage() {
       action={<ProjectMenu project={project} />}
     >
       {!empty && <StartChat key={`${id}-${file}`} files={files} file={file} projectId={id} />}
-      {threads.length > 0 && (
-        <section className="mt-12">
-          <h2 className="text-title-sm">Chats</h2>
-          <ul className="stagger mt-3 -ml-2.5 grid grid-cols-1 gap-0.5">
-            {threads.map((thread) => (
-              <ThreadRow key={thread.id} thread={thread} active={false} />
-            ))}
-          </ul>
-        </section>
-      )}
       <section className={empty ? "" : "mt-12"}>
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 className="text-title-sm">Files</h2>

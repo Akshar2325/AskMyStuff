@@ -56,8 +56,10 @@ def answer_data(message: Message, rating: str | None = None) -> dict:
     }
 
 
-async def own_thread(db: AsyncSession, current: CurrentUser, thread_id: uuid.UUID) -> Thread:
-    thread = await db.get(Thread, thread_id)
+async def own_thread(
+    db: AsyncSession, current: CurrentUser, thread_id: uuid.UUID, *, lock: bool = False
+) -> Thread:
+    thread = await db.get(Thread, thread_id, with_for_update=True if lock else None)
     if not thread or thread.workspace_id != current.workspace_id:
         raise not_found("Chat")
     return thread

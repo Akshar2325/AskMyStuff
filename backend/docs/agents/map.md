@@ -108,6 +108,7 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message"}}`.
 | `GET`, `POST /projects`, `PATCH`, `DELETE /projects/{id}` | Projects |
 | `GET`, `POST /threads`, `GET`, `DELETE /threads/{id}` | Chats. `POST` takes `project_id` |
 | `POST /chat` | One question. Streams the AI SDK UI message protocol |
+| `GET /chat/{thread_id}/stream`, `POST /chat/{thread_id}/stop` | Reconnect to an active answer or stop it |
 | `GET`, `POST`, `DELETE /memories`, `PATCH`, `DELETE /memories/{id}` | Memory |
 | `POST /feedback` | Rate an answer |
 

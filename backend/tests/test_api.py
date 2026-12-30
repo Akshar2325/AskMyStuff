@@ -1,7 +1,6 @@
 """Accounts, files, chat, memory and limits, through the real API and a real database."""
 
 import asyncio
-import uuid
 
 import pytest
 from fpdf import FPDF
@@ -11,7 +10,6 @@ from pydantic_ai.ui.vercel_ai.response_types import TextDeltaChunk
 from sqlalchemy import func, select, text, update
 
 from app import storage
-from app.agent.deps import ChatDeps
 from app.agent.grounding import REFUSAL
 from app.api import chat
 from app.core.config import get_settings
@@ -313,23 +311,56 @@ async def test_a_model_failure_is_explained_and_can_be_retried(client, monkeypat
     assert "data-answer" in (await client.post("/chat", json=body)).text
 
 
-async def test_stopping_keeps_the_partial_answer(client):
-    """The browser goes away mid-stream: what was already written is saved."""
-
-    account = (await client.get("/account")).json()
+@pytest.mark.parametrize("stop", [False, True])
+async def test_disconnected_chat_can_be_resumed_or_stopped(client, make_client, monkeypatch, stop):
     thread_id = await client.thread()
+    finish = asyncio.Event()
+    subscribe = chat._Turn.subscribe
 
-    async def events():
-        yield TextDeltaChunk(delta="Half an ans", id="1")
-        await asyncio.sleep(60)
+    async def model(messages, info):
+        yield "Half an ans"
+        await finish.wait()
+        yield "wer"
 
-    deps = ChatDeps(user_id=uuid.UUID(account["id"]), workspace_id=uuid.uuid4(), embedder=None)
-    stream = chat._Turn(uuid.UUID(thread_id), 1, deps).watch(events())
-    await anext(stream)
-    await stream.aclose()
-    await chat.background_done()
-    saved = (await client.get(f"/threads/{thread_id}")).json()["messages"]
-    assert saved[0]["parts"][0]["text"] == "Half an ans"
+    async def disconnect_after_first_text(turn):
+        async for chunk in subscribe(turn):
+            yield chunk
+            if isinstance(chunk, TextDeltaChunk):
+                return
+
+    monkeypatch.setattr(chat, "chat_model", lambda: FunctionModel(stream_function=model))
+    monkeypatch.setattr(chat._Turn, "subscribe", disconnect_after_first_text)
+    body = {"thread_id": thread_id, "text": "Hello"}
+    stream = f"/chat/{thread_id}/stream"
+    stop_url = f"/chat/{thread_id}/stop"
+    async with asyncio.timeout(10):
+        try:
+            first = await client.post("/chat", json=body)
+            assert "Half an ans" in first.text and "data-answer" not in first.text
+            monkeypatch.setattr(chat._Turn, "subscribe", subscribe)
+            assert (await client.post("/chat", json=body)).status_code == 409
+            other = await make_client()
+            assert (await other.get(stream)).status_code == 404
+            assert (await other.post(stop_url)).status_code == 404
+            if stop:
+                assert (await client.post(stop_url)).status_code == 204
+            else:
+
+                async def reconnect(turn):
+                    finish.set()
+                    async for chunk in subscribe(turn):
+                        yield chunk
+
+                monkeypatch.setattr(chat._Turn, "subscribe", reconnect)
+                response = await client.get(stream)
+                assert "Half an ans" in response.text and "data-answer" in response.text
+            saved = (await client.get(f"/threads/{thread_id}")).json()["messages"]
+            assert [m["role"] for m in saved] == ["user", "assistant"]
+            assert saved[1]["parts"][0]["text"] == ("Half an ans" if stop else "Half an answer")
+            assert (await client.get(stream)).status_code == 204
+        finally:
+            finish.set()
+            await chat.stop_active_turns()
 
 
 # --- memory ---

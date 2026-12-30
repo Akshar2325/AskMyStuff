@@ -60,7 +60,7 @@ export function Sidebar({ account, onNavigate }: { account: Account; onNavigate?
           </Link>
         ))}
       </nav>
-      <div className="mt-4 min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+      <div className="mt-4 min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 pb-4">
         <ProjectList path={path} onNavigate={onNavigate} />
         <ThreadList path={path} onNavigate={onNavigate} />
       </div>
@@ -72,8 +72,7 @@ export function Sidebar({ account, onNavigate }: { account: Account; onNavigate?
 function ProjectList({ path, onNavigate }: { path: string; onNavigate?: () => void }) {
   const { data: projects } = useProjects();
   const { data: threads } = useThreads();
-  // Inside a project chat, its project stays marked.
-  const chat = threads?.find((thread) => path === `/app/chat/${thread.id}`);
+  const byProject = Map.groupBy(threads ?? [], (thread) => thread.project_id);
   return (
     <section>
       <div className="flex items-center justify-between pl-2.5">
@@ -89,14 +88,17 @@ function ProjectList({ path, onNavigate }: { path: string; onNavigate?: () => vo
       )}
       <ul className="stagger mt-1 grid grid-cols-1 gap-0.5">
         {projects?.map((project) => {
-          const here = path === `/app/projects/${project.id}` || chat?.project_id === project.id;
+          const projectPath = `/app/projects/${project.id}`;
+          const chats = byProject.get(project.id) ?? [];
+          const here =
+            path === projectPath || chats.some((chat) => path === `/app/chat/${chat.id}`);
           return (
             <li key={project.id}>
               <Link
-                href={`/app/projects/${project.id}`}
+                href={projectPath}
                 onClick={onNavigate}
-                aria-current={here ? "page" : undefined}
-                className={cn(row, "aria-[current]:bg-ink/8 aria-[current]:font-medium")}
+                aria-current={path === projectPath ? "page" : undefined}
+                className={cn(row, here && "bg-ink/8 font-medium")}
               >
                 <Folder className="size-4 shrink-0 text-quiet" strokeWidth={1.5} aria-hidden />
                 <span className="min-w-0 flex-1 truncate">{project.name}</span>
@@ -104,6 +106,21 @@ function ProjectList({ path, onNavigate }: { path: string; onNavigate?: () => vo
                   {project.files}
                 </span>
               </Link>
+              {chats.length > 0 && (
+                <ul
+                  aria-label={`Chats in ${project.name}`}
+                  className="mt-0.5 mb-1 ml-6 grid grid-cols-1 gap-0.5"
+                >
+                  {chats.map((thread) => (
+                    <ThreadRow
+                      key={thread.id}
+                      thread={thread}
+                      active={path === `/app/chat/${thread.id}`}
+                      onNavigate={onNavigate}
+                    />
+                  ))}
+                </ul>
+              )}
             </li>
           );
         })}
@@ -114,7 +131,6 @@ function ProjectList({ path, onNavigate }: { path: string; onNavigate?: () => vo
 
 function ThreadList({ path, onNavigate }: { path: string; onNavigate?: () => void }) {
   const { data } = useThreads();
-  // Chats of a project are listed on the page of that project.
   const threads = data?.filter((thread) => !thread.project_id);
   return (
     <div className="mt-2">
@@ -123,9 +139,6 @@ function ThreadList({ path, onNavigate }: { path: string; onNavigate?: () => voi
           <Skeleton className="h-4 w-4/5" />
           <Skeleton className="h-4 w-3/5" />
         </div>
-      )}
-      {threads?.length === 0 && (
-        <p className="px-2.5 pt-4 text-sm text-quiet">Chats outside a project are listed here</p>
       )}
       {groupByDay(threads ?? []).map((group) => (
         <section key={group.label} className="pt-4">
@@ -146,7 +159,7 @@ function ThreadList({ path, onNavigate }: { path: string; onNavigate?: () => voi
   );
 }
 
-export function ThreadRow({
+function ThreadRow({
   thread,
   active,
   onNavigate,
@@ -161,14 +174,16 @@ export function ThreadRow({
     done: "Chat deleted",
   });
   return (
-    <li className="group relative">
+    <li className="group relative min-w-0">
       <Link
         href={`/app/chat/${thread.id}`}
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         className={cn(row, "pr-9 aria-[current]:bg-ink/8 aria-[current]:font-medium")}
       >
-        <span className="truncate">{thread.title}</span>
+        <span className="min-w-0 truncate" title={thread.title}>
+          {thread.title}
+        </span>
       </Link>
       <Menu>
         <MenuTrigger asChild>
@@ -186,7 +201,8 @@ export function ThreadRow({
             danger
             onSelect={() => {
               remove.mutate();
-              if (active) router.push("/app");
+              if (active)
+                router.push(thread.project_id ? `/app/projects/${thread.project_id}` : "/app");
             }}
           >
             <Trash2 strokeWidth={1.5} />

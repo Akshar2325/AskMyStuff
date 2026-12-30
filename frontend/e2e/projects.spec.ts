@@ -18,11 +18,36 @@ test("a project chat answers only from the files of the project", async ({ page 
   await expect(page.getByText("Ready", { exact: true })).toBeVisible({ timeout: 30_000 });
   await expectAccessible(page);
   const project = page.url();
+  const sidebar = page.locator("#app-sidebar");
+  const separator = page.getByRole("separator", { name: "Resize sidebar" });
+  const originalWidth = (await sidebar.boundingBox())!.width;
+  await separator.press("ArrowRight");
+  await expect
+    .poll(async () => (await sidebar.boundingBox())!.width)
+    .toBeGreaterThan(originalWidth);
+  const wider = (await sidebar.boundingBox())!.width;
+  const handle = (await separator.boundingBox())!;
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handle.x - 24, handle.y + handle.height / 2);
+  await page.mouse.up();
+  await expect.poll(async () => (await sidebar.boundingBox())!.width).toBeLessThan(wider);
+  const resizedWidth = (await sidebar.boundingBox())!.width;
 
   const box = page.getByLabel("Your question");
   await box.fill("How much is the late fee?");
+  const started = page.waitForResponse(
+    (response) => response.url().endsWith("/api/v1/chat") && response.status() === 200,
+  );
   await box.press("Enter");
   await page.waitForURL("**/app/chat/**");
+  await started;
+  await page.reload();
+  await expect(separator).toBeVisible();
+  expect((await sidebar.boundingBox())!.width).toBeCloseTo(resizedWidth);
+  await expect(
+    page.getByRole("list", { name: "Chats in Flat move" }).getByRole("link"),
+  ).toHaveCount(1);
   await expect(page.getByRole("article")).toContainText("35", { timeout: 30_000 });
   // The next question can be sent once this answer is complete.
   await expect(page.getByRole("button", { name: "Copy answer" })).toBeVisible();
@@ -31,7 +56,19 @@ test("a project chat answers only from the files of the project", async ({ page 
   await expect(page.getByText("I couldn't find this in your files.")).toBeVisible();
 
   // Moving the other file in makes the same question work.
+  const longTitle = "A long project conversation title that needs to truncate";
+  const created = await page.request.post("/api/v1/threads", {
+    data: { project_id: new URL(project).pathname.split("/").at(-1), title: longTitle },
+  });
+  expect(created.status()).toBe(201);
   await page.goto(project);
+  const title = page.getByRole("link", { name: longTitle, exact: true }).getByText(longTitle);
+  await expect(title).toBeVisible();
+  expect(await title.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  const scrollArea = sidebar.locator(".overflow-y-auto");
+  expect(await scrollArea.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+    true,
+  );
   await page.getByRole("button", { name: "Move a file here" }).click();
   await page.getByRole("button", { name: "Move fernhill-api-handbook.md" }).click();
   await expect(page.getByText("File moved here")).toBeVisible();

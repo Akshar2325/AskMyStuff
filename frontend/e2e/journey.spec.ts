@@ -2,6 +2,26 @@ import { expect, test } from "@playwright/test";
 
 import { expectAccessible, password, signUp } from "./helpers";
 
+test("the public header links signed-in people to the app by name", async ({ page }) => {
+  const header = page.getByRole("banner");
+  await page.goto("/privacy");
+  await expect(header.getByRole("link", { name: "Create account" })).toBeVisible();
+  await signUp(page);
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.waitForURL("**/app");
+  await page.goto("/privacy");
+  await expect(header.getByRole("link", { name: "Test Person" })).toHaveAttribute("href", "/app");
+  await expect(header.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+  await expect(header.getByRole("link", { name: "Create account" })).toHaveCount(0);
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await header.getByRole("button", { name: "Open menu" }).click();
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  await expect(menu.getByRole("link", { name: "Test Person" })).toBeVisible();
+  await menu.getByRole("link", { name: "Test Person" }).click();
+  await page.waitForURL("**/app");
+});
+
 test("upload, ask, check the source, delete the file and sign out", async ({ page }) => {
   const email = await signUp(page);
   await expectAccessible(page);

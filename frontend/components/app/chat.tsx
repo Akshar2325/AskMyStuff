@@ -7,6 +7,7 @@ import { Folder } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { api, ApiError, errorFrom } from "@/lib/api";
 import { takeFirstQuestion, textOf } from "@/lib/chat";
@@ -30,6 +31,8 @@ export function Chat({ thread }: { thread: Thread }) {
   const [scope, setScope] = useState(thread.document_ids);
   const [added, setAdded] = useState<string[]>([]);
   const [open, setOpen] = useState<OpenPassage | null>(null);
+  const [reconnecting, setReconnecting] = useState(() => thread.messages.at(-1)?.role === "user");
+  const [stopping, setStopping] = useState(false);
 
   const transport = useMemo(
     () =>
@@ -48,14 +51,23 @@ export function Chat({ thread }: { thread: Thread }) {
       }),
     [thread.id],
   );
-  const { messages, setMessages, sendMessage, regenerate, stop, status, error, clearError } =
-    useChat<ChatMessage>({
-      id: thread.id,
-      messages: thread.messages,
-      transport,
-      onFinish: () => client.invalidateQueries({ queryKey: keys.threads, exact: true }),
-    });
-  const busy = status === "submitted" || status === "streaming";
+  const {
+    messages,
+    setMessages,
+    sendMessage,
+    regenerate,
+    resumeStream,
+    stop,
+    status,
+    error,
+    clearError,
+  } = useChat<ChatMessage>({
+    id: thread.id,
+    messages: thread.messages,
+    transport,
+    onFinish: () => client.invalidateQueries({ queryKey: keys.threads, exact: true }),
+  });
+  const busy = reconnecting || stopping || status === "submitted" || status === "streaming";
 
   const send = useCallback(
     (question: string) => {
@@ -67,8 +79,8 @@ export function Chat({ thread }: { thread: Thread }) {
     [clearError, scope, sendMessage],
   );
 
-  // A new chat starts on the page before this one. Send its question once. useChat stops its
-  // request on unmount, so wait until React's development double mount is over.
+  // The project or home page hands off a new chat's first question. Wait until React's
+  // development double mount is over before consuming it.
   useEffect(() => {
     const timer = setTimeout(() => {
       const question = takeFirstQuestion(thread.id);
@@ -77,6 +89,25 @@ export function Chat({ thread }: { thread: Thread }) {
     });
     return () => clearTimeout(timer);
   }, [sendMessage, thread.id, thread.document_ids]);
+
+  useEffect(() => {
+    let mounted = true;
+    const timer = setTimeout(async () => {
+      if (thread.messages.at(-1)?.role !== "user") return;
+      await resumeStream();
+      // The answer may have finished between loading history and requesting the stream.
+      const saved = await api<Thread>(`/threads/${thread.id}`).catch(() => null);
+      if (!mounted) return;
+      if (saved) setMessages(saved.messages);
+      setReconnecting(false);
+      void client.invalidateQueries({ queryKey: keys.threads, exact: true });
+    });
+    return () => {
+      mounted = false;
+      clearTimeout(timer);
+      void stop();
+    };
+  }, [client, resumeStream, setMessages, stop, thread.id, thread.messages]);
 
   // A refused question was never stored, so put it back in the box.
   const refused = error instanceof ApiError;
@@ -91,11 +122,18 @@ export function Chat({ thread }: { thread: Thread }) {
   }, [refused, setMessages]);
 
   const onStop = async () => {
-    await stop();
-    // Give the server a moment to save what was written so far, then show its checked version.
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    const saved = await api<Thread>(`/threads/${thread.id}`).catch(() => null);
-    if (saved) setMessages(saved.messages);
+    if (stopping) return;
+    setStopping(true);
+    try {
+      await api(`/chat/${thread.id}/stop`, { method: "POST" });
+      await stop();
+      const saved = await api<Thread>(`/threads/${thread.id}`);
+      setMessages(saved.messages);
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      setStopping(false);
+    }
   };
 
   const addFiles = (ids: string[]) => {
@@ -149,7 +187,12 @@ export function Chat({ thread }: { thread: Thread }) {
                 />
               ),
             )}
-            {status === "submitted" && last?.role === "user" && <Reading />}
+            {busy && last?.role === "user" && <Reading />}
+            {!busy && !error && last?.role === "user" && (
+              <Button variant="secondary" size="sm" className="justify-self-start" onClick={again}>
+                Try again
+              </Button>
+            )}
             {error && (
               <div
                 role="alert"

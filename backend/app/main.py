@@ -24,6 +24,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     jobs.cancel()
     with contextlib.suppress(asyncio.CancelledError):
         await jobs
+    await chat.stop_active_turns()
     await chat.background_done()
     await engine.dispose()
 

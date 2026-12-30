@@ -22,13 +22,17 @@ What the browser does before and after: [website flows](../../../frontend/docs/a
    - the question is saved, fitting memories are loaded, and the agent runs
 3. Tools in `agent/agent.py` read `ctx.deps.scope`. Each passage they return gets an id like `S1` in
    `ChatDeps.sources`.
-4. Text streams to the browser as it is written.
+4. A server-owned task produces the answer and buffers its stream while it runs. The browser can
+   disconnect without stopping it. Returning to an unfinished chat reconnects through
+   `GET /chat/{thread_id}/stream` and replays the active answer from the beginning.
 5. `_Turn.save` runs `check_citations`: unknown ids are removed, and each real one gets its best matching
    sentence. The checked text goes out as the `data-answer` part and replaces the streamed text.
 6. `_Turn.follow_up` runs after the reply: save memories, write a title, update the rolling summary.
    It may fail without the user noticing.
 
-Pressing stop ends the stream. `_Turn.watch` saves what was written so far.
+Pressing Stop calls `POST /chat/{thread_id}/stop`. The server cancels the task and saves a checked
+partial answer if there is text. Both endpoints check ownership of the chat. In-flight generation
+depends on the running API process.
 
 ## Which files a chat may use
 

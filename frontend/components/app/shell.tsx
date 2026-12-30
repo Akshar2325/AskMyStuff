@@ -10,13 +10,40 @@ import type { Account } from "@/lib/types";
 import { Gate } from "./gate";
 import { Sidebar } from "./sidebar";
 
+const SIDEBAR_WIDTH = "askmystuff.sidebarWidth";
+const DEFAULT_WIDTH = 16.5;
+const MIN_WIDTH = 13;
+const MAX_WIDTH = 26;
+
+function limitWidth(width: number) {
+  return Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width));
+}
+
+function readSidebarWidth() {
+  try {
+    const width = Number(window.localStorage.getItem(SIDEBAR_WIDTH));
+    return Number.isFinite(width) && width > 0 ? limitWidth(width) : DEFAULT_WIDTH;
+  } catch {
+    return DEFAULT_WIDTH;
+  }
+}
+
 export function Shell({ children }: { children: React.ReactNode }) {
   return <Gate>{(account) => <Frame account={account}>{children}</Frame>}</Gate>;
 }
 
 function Frame({ account, children }: { account: Account; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const [width, setWidth] = useState(readSidebarWidth);
   const router = useRouter();
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SIDEBAR_WIDTH, String(width));
+    } catch {
+      // Resizing still works when browser storage is disabled.
+    }
+  }, [width]);
 
   useEffect(() => {
     if (!account.onboarded) router.replace("/onboarding");
@@ -31,8 +58,42 @@ function Frame({ account, children }: { account: Account; children: React.ReactN
       >
         Skip to content
       </a>
-      <aside className="hidden w-66 shrink-0 border-r border-hairline md:block">
+      <aside
+        id="app-sidebar"
+        className="relative hidden shrink-0 border-r border-hairline md:block"
+        style={{ width: `${width}rem` }}
+      >
         <Sidebar account={account} />
+        <div
+          role="separator"
+          tabIndex={0}
+          aria-label="Resize sidebar"
+          aria-controls="app-sidebar"
+          aria-orientation="vertical"
+          aria-valuemin={MIN_WIDTH}
+          aria-valuemax={MAX_WIDTH}
+          aria-valuenow={Math.round(width * 10) / 10}
+          className="absolute inset-y-0 -right-1 z-10 w-2 cursor-col-resize touch-none select-none hover:bg-ink/15 focus-visible:bg-ink/15"
+          onPointerDown={(event) => {
+            if (!event.isPrimary || event.button !== 0) return;
+            event.preventDefault();
+            event.currentTarget.focus();
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={(event) => {
+            if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+            const left = event.currentTarget.parentElement!.getBoundingClientRect().left;
+            const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+            setWidth(limitWidth((event.clientX - left) / rem));
+          }}
+          onKeyDown={(event) => {
+            const step = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+            if (step) {
+              event.preventDefault();
+              setWidth((current) => limitWidth(current + step));
+            }
+          }}
+        />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center gap-2 border-b border-hairline px-3 md:hidden">

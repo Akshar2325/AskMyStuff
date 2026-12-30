@@ -7,6 +7,7 @@ import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { useAccount } from "@/lib/queries";
 
 const LINKS = [
   { href: "/#how-it-works", label: "How it works" },
@@ -15,6 +16,8 @@ const LINKS = [
 ];
 
 export function SiteHeader() {
+  const { data, isPending, isError } = useAccount();
+  const account = isError ? undefined : data;
   return (
     <header className="sticky top-0 z-30 bg-canvas">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
@@ -28,12 +31,24 @@ export function SiteHeader() {
         </nav>
         <div className="hidden items-center gap-1 md:flex">
           <ThemeToggle />
-          <Button asChild variant="ghost">
-            <Link href="/sign-in">Sign in</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/sign-up">Create account</Link>
-          </Button>
+          {account ? (
+            <Button asChild>
+              <Link href="/app" title={account.name} className="max-w-48">
+                <span className="truncate">{account.name}</span>
+              </Link>
+            </Button>
+          ) : isPending ? (
+            <span aria-hidden className="w-48" />
+          ) : (
+            <>
+              <Button asChild variant="ghost">
+                <Link href="/sign-in">Sign in</Link>
+              </Button>
+              <Button asChild>
+                <Link href="/sign-up">Create account</Link>
+              </Button>
+            </>
+          )}
         </div>
         <div className="flex items-center md:hidden">
           <ThemeToggle />
@@ -51,12 +66,24 @@ export function SiteHeader() {
                   </Button>
                 </DialogClose>
               ))}
-              <Button asChild variant="ghost" size="lg" className="justify-start px-4">
-                <Link href="/sign-in">Sign in</Link>
-              </Button>
-              <Button asChild size="lg" className="mt-4">
-                <Link href="/sign-up">Create account</Link>
-              </Button>
+              {account ? (
+                <DialogClose asChild>
+                  <Button asChild size="lg" className="mt-4">
+                    <Link href="/app" title={account.name}>
+                      <span className="truncate">{account.name}</span>
+                    </Link>
+                  </Button>
+                </DialogClose>
+              ) : !isPending ? (
+                <>
+                  <Button asChild variant="ghost" size="lg" className="justify-start px-4">
+                    <Link href="/sign-in">Sign in</Link>
+                  </Button>
+                  <Button asChild size="lg" className="mt-4">
+                    <Link href="/sign-up">Create account</Link>
+                  </Button>
+                </>
+              ) : null}
               <InstallButton size="lg" variant="secondary" />
             </DialogContent>
           </Dialog>
