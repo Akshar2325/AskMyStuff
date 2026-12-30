@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { PageProgress } from "@/components/page-progress";
 import { Providers } from "@/components/providers";
 import { ServiceWorker } from "@/components/service-worker";
 import { DESCRIPTION, MAKER, NAME, SITE_URL } from "@/lib/content";
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
       </head>
       <body className="min-h-dvh">
+        <PageProgress />
         <Providers>{children}</Providers>
         <ServiceWorker />
       </body>
