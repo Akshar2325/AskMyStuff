@@ -39,6 +39,10 @@ export const FEATURES = [
     text: "Open any answer to see which files it checked, what it searched for, which pages it read and how long each step took.",
   },
   {
+    title: "Projects keep topics apart",
+    text: "Put the files of one topic in a project. Chats in a project answer from its files and no others.",
+  },
+  {
     title: "It remembers how you like answers, not what to say",
     text: "Preferences carry over to every chat. They change the tone and the format. Facts still come from your files.",
   },
@@ -54,6 +58,11 @@ export const QUESTIONS = [
     question: "Which files can I upload?",
     answer:
       "PDF, DOCX, TXT and MD. A file can be up to 10 MB and 200 pages, and you can keep 20 files at a time. Scanned PDFs work when the server has a Gemini API key.",
+  },
+  {
+    question: "Can I keep topics apart?",
+    answer:
+      "Yes. Make a project and put files in it. Chats in that project use only its files. Chats outside a project can use all of them.",
   },
   {
     question: "Can it still be wrong?",
@@ -98,7 +107,7 @@ export const PRIVACY: Article = {
     {
       title: "What is stored",
       text: [
-        "Your name, your email and a scrambled form of your password. The files you upload, the passages made from them, your chats, and anything saved to memory.",
+        "Your name, your email and a scrambled form of your password. If you sign in with Google, your Google account number instead of a password. The files you upload, the passages made from them, your chats, and anything saved to memory.",
         "One cookie keeps you signed in. Your light or dark theme is remembered in your browser. There is no advertising and no tracking.",
       ],
     },

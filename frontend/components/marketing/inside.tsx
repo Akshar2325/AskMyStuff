@@ -1,12 +1,12 @@
 "use client";
 
-import { FileText, ListTree, Search } from "lucide-react";
+import { FileText, Folder, ListTree, Search } from "lucide-react";
 import { useState } from "react";
 import { Switch } from "@/components/ui/misc";
 import { FEATURES } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
-const [REFUSAL, STEPS_SHOWN, MEMORY] = FEATURES;
+const [REFUSAL, STEPS_SHOWN, PROJECTS, MEMORY] = FEATURES;
 
 function Chip({ children }: { children: React.ReactNode }) {
   return (
@@ -117,6 +117,68 @@ function MemoryCard() {
   );
 }
 
+const FOLDERS = [
+  {
+    name: "Flat move",
+    line: "The rent is due on the first day of each month.",
+    source: "rental-agreement.pdf, page 1",
+  },
+  {
+    name: "Biology 201",
+    line: "Lab reports are due by Friday at 5 pm.",
+    source: "biology-lecture-notes.docx",
+  },
+];
+
+/** The same question in two projects gets two answers. */
+function ProjectsCard() {
+  const [open, setOpen] = useState(0);
+  const folder = FOLDERS[open];
+  return (
+    <div className="grid items-center gap-10 rounded-lg bg-mustard p-6 text-ink sm:p-10 lg:col-span-12 lg:grid-cols-2 lg:gap-16">
+      <div>
+        <h3 className="text-display-md">{PROJECTS.title}</h3>
+        <p className="mt-4 max-w-md leading-relaxed">{PROJECTS.text}</p>
+      </div>
+      <div>
+        <div role="group" aria-label="Open a project" className="flex gap-1 px-3">
+          {FOLDERS.map((item, index) => (
+            <button
+              key={item.name}
+              type="button"
+              aria-pressed={index === open}
+              onClick={() => setOpen(index)}
+              className={cn(
+                "flex items-center gap-2 rounded-t-md bg-canvas px-4 py-3 text-sm font-medium transition-transform duration-300 ease-out",
+                index !== open && "translate-y-1.5 hover:translate-y-0.5",
+              )}
+            >
+              <Folder
+                className={cn("size-4", index === open ? "text-ink" : "text-quiet")}
+                strokeWidth={1.5}
+                aria-hidden
+              />
+              <span className={index === open ? "" : "text-quiet"}>{item.name}</span>
+            </button>
+          ))}
+        </div>
+        <div className="relative min-h-52 rounded-md bg-canvas p-5 sm:p-6" aria-live="polite">
+          <p className="ml-auto w-fit rounded-lg bg-bubble px-4 py-2.5 text-sm text-white">
+            When is it due?
+          </p>
+          <div key={folder.name} className="enter mt-5">
+            <p className="font-file text-xl leading-relaxed">
+              <span className="highlight highlight-draw [--draw-delay:200ms]">{folder.line}</span>
+              <Chip>1</Chip>
+            </p>
+            <p className="mt-3 text-sm text-quiet">{folder.source}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const READERS = [
   {
     who: "Leases, policies and contracts",
@@ -147,6 +209,7 @@ export function WhatsInside() {
       <div className="grid gap-6 lg:grid-cols-12">
         <Activity />
         <MemoryCard />
+        <ProjectsCard />
       </div>
       <h2 data-fx="title" className="mt-24 max-w-2xl text-display-xl">
         For the documents you have to get right

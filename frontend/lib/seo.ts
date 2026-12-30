@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DESCRIPTION, NAME, QUESTIONS, SITE_URL, STEPS } from "./content";
+import { DESCRIPTION, NAME, QUESTIONS, SITE_URL, STEPS, TAGLINE } from "./content";
 
 /** Metadata for a page that search engines and AI agents should find. */
 export function publicPage(path: string, title: string | null, description: string): Metadata {
@@ -17,6 +17,8 @@ export function publicPage(path: string, title: string | null, description: stri
       url: path,
       title: title ? `${title} | ${NAME}` : NAME,
       description,
+      // A page with its own openGraph does not inherit the image file in app/.
+      images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: TAGLINE }],
     },
     twitter: { card: "summary_large_image" },
   };
@@ -55,6 +57,7 @@ export const structuredData = {
         "Links every claim to the exact passage",
         "Says so when the files do not cover a question",
         "Reads PDF, DOCX, TXT and MD files",
+        "Projects that keep the files of one topic apart",
       ],
     },
     {
