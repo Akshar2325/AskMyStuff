@@ -12,7 +12,7 @@ const TRACKING = -0.035;
 const TALL = 0.74;
 const MARKER = 0.46;
 /** How much of the letters shows. The end of the page cuts off the rest. */
-const SHOWN = 0.7;
+const SHOWN = 0.6;
 
 /** "lifted" means the marker was put down here, so no line leads to this point. */
 type Point = { x: number; y: number; at: number; lifted?: boolean };
@@ -208,7 +208,7 @@ export function InkWordmark() {
       ref={ref}
       aria-hidden
       data-testid="wordmark"
-      className="block aspect-[7/1] w-full touch-pan-y font-sans"
+      className="block aspect-[7.8/1] w-full touch-pan-y font-sans"
     />
   );
 }
