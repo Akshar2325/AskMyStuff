@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# No API keys here: everything runs in offline mode, so CI never uses AI quota.
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://askmystuff:askmystuff@localhost:5433/askmystuff
+      DATABASE_URL: postgresql+asyncpg://askmystuff:askmystuff@localhost:5433/askmystuff
+    services: &db
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: askmystuff
+          POSTGRES_PASSWORD: askmystuff
+          POSTGRES_DB: askmystuff
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U askmystuff" --health-interval 2s --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+      - name: Models and migrations match
+        run: uv run alembic upgrade head && uv run alembic check
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  e2e:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services: *db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Start the API
+        working-directory: backend
+        run: |
+          uv sync --locked
+          uv run alembic upgrade head
+          nohup uv run uvicorn app.main:app --port 8000 > /tmp/api.log 2>&1 &
+      - name: Start the site
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          nohup pnpm start > /tmp/web.log 2>&1 &
+          timeout 60 sh -c 'until curl -sf localhost:3000/api/v1/health; do sleep 1; done'
+      - run: pnpm test:e2e
+        working-directory: frontend
+      - if: failure()
+        run: cat /tmp/api.log /tmp/web.log
