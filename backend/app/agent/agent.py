@@ -127,8 +127,8 @@ async def _document(db, deps: ChatDeps, document_id: str) -> Document:
     document = await db.get(Document, wanted)
     if not document or document.workspace_id != deps.workspace_id:
         raise not_found("File")
-    if deps.scope and document.id not in deps.scope:
-        raise AppError(403, "out_of_scope", "The user did not select this file for this chat.")
+    if deps.scope is not None and document.id not in deps.scope:
+        raise AppError(403, "out_of_scope", "This file is not part of this chat.")
     if document.status != "ready":
         raise AppError(409, "not_ready", f"{document.name} is not ready yet.")
     return document
@@ -140,7 +140,7 @@ async def list_documents(ctx: RunContext[ChatDeps]) -> ToolReturn:
 
     async def work():
         query = select(Document).where(Document.workspace_id == ctx.deps.workspace_id)
-        if ctx.deps.scope:
+        if ctx.deps.scope is not None:
             query = query.where(Document.id.in_(ctx.deps.scope))
         async with SessionLocal() as db:
             documents = (await db.scalars(query.order_by(Document.created_at))).all()
@@ -177,8 +177,10 @@ async def search_documents(
                 wanted.append(uuid.UUID(value))
             except ValueError:
                 continue
-        if deps.scope:
+        if deps.scope is not None:
             wanted = [i for i in wanted if i in deps.scope] or deps.scope
+        elif not wanted:
+            wanted = None
         async with SessionLocal() as db:
             passages = await hybrid_search(db, deps.embedder, deps.workspace_id, query, wanted)
             result: dict = {"passages": [_show(deps, p) for p in passages]}
@@ -197,10 +199,13 @@ async def search_documents(
 
 
 async def _why_empty(db, deps: ChatDeps) -> str:
-    statuses = set(
-        await db.scalars(select(Document.status).where(Document.workspace_id == deps.workspace_id))
-    )
+    query = select(Document.status).where(Document.workspace_id == deps.workspace_id)
+    if deps.scope is not None:
+        query = query.where(Document.id.in_(deps.scope))
+    statuses = set(await db.scalars(query))
     if not statuses:
+        if deps.scope is not None:
+            return "This project has no files yet."
         return "You have not uploaded any files yet."
     if "ready" not in statuses and statuses & {"uploaded", "parsing", "indexing"}:
         return "Your files are still being processed."

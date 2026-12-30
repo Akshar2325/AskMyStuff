@@ -22,7 +22,8 @@ class ChatDeps:
     user_id: uuid.UUID
     workspace_id: uuid.UUID
     embedder: Embedder
-    scope: list[uuid.UUID] = field(default_factory=list)  # empty means every file
+    # None means every file. An empty list means no file at all, as in a new project.
+    scope: list[uuid.UUID] | None = None
     memories: dict[str, tuple[uuid.UUID, str]] = field(default_factory=dict)  # "M1" -> row
     memory_enabled: bool = True
     message_id: uuid.UUID | None = None

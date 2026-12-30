@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import storage
 from app.api.deps import CurrentUser, Db
+from app.api.projects import own_project
 from app.core.config import get_settings
 from app.core.errors import AppError, not_found
 from app.db.models import Chunk, DocTree, Document, Job
@@ -22,16 +23,19 @@ router = APIRouter(prefix="/documents", tags=["documents"])
 class UploadRequest(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     size: int = Field(gt=0)
+    project_id: uuid.UUID | None = None
 
 
-class Rename(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
+class Change(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    project_id: uuid.UUID | None = None  # sent as null to take the file out of its project
 
 
 def document_out(document: Document) -> dict:
     return {
         "id": str(document.id),
         "name": document.name,
+        "project_id": str(document.project_id) if document.project_id else None,
         "mime": document.mime,
         "size": document.size,
         "pages": document.pages if document.paged else None,
@@ -63,6 +67,8 @@ async def create_upload(body: UploadRequest, current: CurrentUser, db: Db) -> di
         raise AppError(415, "bad_type", "Only PDF, DOCX, TXT and MD files work.")
     if body.size > settings.max_file_bytes:
         raise _too_big()
+    if body.project_id:
+        await own_project(db, current, body.project_id)
     count = await db.scalar(
         select(func.count())
         .select_from(Document)
@@ -76,6 +82,7 @@ async def create_upload(body: UploadRequest, current: CurrentUser, db: Db) -> di
     document = Document(
         id=document_id,
         workspace_id=current.workspace_id,
+        project_id=body.project_id,
         name=name,
         mime=EXTENSIONS[extension],
         size=body.size,
@@ -166,14 +173,20 @@ async def get_document(document_id: uuid.UUID, current: CurrentUser, db: Db) -> 
 
 
 @router.patch("/{document_id}")
-async def rename_document(
-    document_id: uuid.UUID, body: Rename, current: CurrentUser, db: Db
+async def change_document(
+    document_id: uuid.UUID, body: Change, current: CurrentUser, db: Db
 ) -> dict:
+    """Rename a file, move it to a project, or both."""
     document = await own_document(db, current, document_id)
-    name, extension = body.name.strip(), PurePath(document.storage_path).suffix
-    if not name:
-        raise AppError(422, "empty", "Give the file a name.")
-    document.name = name if name.lower().endswith(extension) else f"{name}{extension}"
+    if body.name is not None:
+        name, extension = body.name.strip(), PurePath(document.storage_path).suffix
+        if not name:
+            raise AppError(422, "empty", "Give the file a name.")
+        document.name = name if name.lower().endswith(extension) else f"{name}{extension}"
+    if "project_id" in body.model_fields_set:
+        if body.project_id:
+            await own_project(db, current, body.project_id)
+        document.project_id = body.project_id
     await db.commit()
     return document_out(document)
 

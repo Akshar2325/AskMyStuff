@@ -6,7 +6,7 @@ from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.api import auth, chat, documents, memories, threads
+from app.api import auth, chat, documents, memories, projects, threads
 from app.api.deps import Db
 from app.core.config import get_settings
 from app.core.errors import install_error_handlers
@@ -48,6 +48,6 @@ async def health(db: Db) -> dict:
     return {"status": "ok", "ai_mode": get_settings().ai_mode}
 
 
-for module in (auth, documents, threads, chat, memories):
+for module in (auth, documents, projects, threads, chat, memories):
     v1.include_router(module.router)
 app.include_router(v1)

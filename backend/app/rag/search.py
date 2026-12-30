@@ -62,14 +62,14 @@ async def hybrid_search(
     embedder: Embedder,
     workspace_id: uuid.UUID,
     query: str,
-    document_ids: Sequence[uuid.UUID] = (),
+    document_ids: Sequence[uuid.UUID] | None = None,
 ) -> list[Passage]:
     ids = (
         select(Chunk.id)
         .join(Document, Document.id == Chunk.document_id)
         .where(Chunk.workspace_id == workspace_id, Document.status == "ready")
     )
-    if document_ids:
+    if document_ids is not None:
         ids = ids.where(Chunk.document_id.in_(document_ids))
 
     vector = await embedder.embed_query(query)

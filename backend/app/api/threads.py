@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import CurrentUser, Db
+from app.api.projects import own_project
 from app.core.errors import not_found
 from app.db.models import Document, Feedback, Message, Thread
 
@@ -17,6 +18,7 @@ TITLE_LENGTH = 60
 class NewThread(BaseModel):
     title: str = Field(min_length=1, max_length=4000)
     document_ids: list[uuid.UUID] = []
+    project_id: uuid.UUID | None = None
 
 
 def short_title(text: str) -> str:
@@ -30,6 +32,7 @@ def thread_out(thread: Thread) -> dict:
     return {
         "id": str(thread.id),
         "title": thread.title,
+        "project_id": str(thread.project_id) if thread.project_id else None,
         "document_ids": [str(i) for i in thread.scope_document_ids],
         "updated_at": thread.updated_at.isoformat(),
     }
@@ -61,23 +64,42 @@ async def own_thread(db: AsyncSession, current: CurrentUser, thread_id: uuid.UUI
 
 
 async def own_document_ids(
-    db: AsyncSession, current: CurrentUser, ids: list[uuid.UUID]
+    db: AsyncSession,
+    current: CurrentUser,
+    ids: list[uuid.UUID],
+    project_id: uuid.UUID | None = None,
 ) -> list[uuid.UUID]:
-    """Keep only the ids that belong to this workspace."""
+    """Keep only the ids that belong to this workspace, and to the project if there is one."""
     if not ids:
         return []
     query = select(Document.id).where(
         Document.workspace_id == current.workspace_id, Document.id.in_(ids)
     )
+    if project_id:
+        query = query.where(Document.project_id == project_id)
     return list(await db.scalars(query))
+
+
+async def chat_scope(db: AsyncSession, thread: Thread) -> list[uuid.UUID] | None:
+    """The files this chat may use. A project chat can never reach past its project."""
+    if thread.scope_document_ids:
+        return list(thread.scope_document_ids)
+    if thread.project_id:
+        return list(
+            await db.scalars(select(Document.id).where(Document.project_id == thread.project_id))
+        )
+    return None
 
 
 @router.post("", status_code=201)
 async def create_thread(body: NewThread, current: CurrentUser, db: Db) -> dict:
+    if body.project_id:
+        await own_project(db, current, body.project_id)
     thread = Thread(
         workspace_id=current.workspace_id,
+        project_id=body.project_id,
         title=short_title(body.title) or "New chat",
-        scope_document_ids=await own_document_ids(db, current, body.document_ids),
+        scope_document_ids=await own_document_ids(db, current, body.document_ids, body.project_id),
     )
     db.add(thread)
     await db.commit()

@@ -81,10 +81,24 @@ class Workspace(Base):
     name: Mapped[str]
 
 
+class Project(Base):
+    """A folder with its own files. Its chats search those files and no others."""
+
+    __tablename__ = "projects"
+    id: Mapped[uuid.UUID] = _pk()
+    workspace_id: Mapped[uuid.UUID] = _fk("workspaces.id")
+    name: Mapped[str]
+    created_at: Mapped[dt.datetime] = _now()
+
+
 class Document(Base):
     __tablename__ = "documents"
     id: Mapped[uuid.UUID] = _pk()
     workspace_id: Mapped[uuid.UUID] = _fk("workspaces.id")
+    # Files outlive their project.
+    project_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("projects.id", ondelete="SET NULL"), index=True
+    )
     name: Mapped[str]
     mime: Mapped[str]
     size: Mapped[int]
@@ -147,9 +161,10 @@ class Thread(Base):
     __tablename__ = "threads"
     id: Mapped[uuid.UUID] = _pk()
     workspace_id: Mapped[uuid.UUID] = _fk("workspaces.id")
+    project_id: Mapped[uuid.UUID | None] = _fk("projects.id")
     title: Mapped[str]
     summary: Mapped[str | None]
-    # Empty means every file.
+    # What the user picked. Empty means every file, or every file of the project.
     scope_document_ids: Mapped[list[uuid.UUID]] = mapped_column(
         ARRAY(UUID(as_uuid=True)), server_default="{}", default=list
     )

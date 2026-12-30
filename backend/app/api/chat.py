@@ -32,7 +32,7 @@ from app.agent.deps import ChatDeps
 from app.agent.grounding import check_citations, strip_markers
 from app.agent.models import ask_utility, chat_model, explain_failure
 from app.api.deps import CurrentUser, Db
-from app.api.threads import answer_data, own_document_ids, own_thread
+from app.api.threads import answer_data, chat_scope, own_document_ids, own_thread
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.logging import event
@@ -167,12 +167,15 @@ async def chat(body: ChatRequest, request: Request, current: CurrentUser, db: Db
     check_rate(f"chat:{user.id}", settings.chat_per_minute)
     await _check_daily_limit(db, user.id)
     thread = await own_thread(db, current, body.thread_id)
-    thread.scope_document_ids = await own_document_ids(db, current, body.document_ids)
+    thread.scope_document_ids = await own_document_ids(
+        db, current, body.document_ids, thread.project_id
+    )
     if body.document_ids and not thread.scope_document_ids:
-        raise AppError(409, "scope_gone", "The files you selected were deleted. Pick others.")
+        raise AppError(409, "scope_gone", "The files you selected are gone. Pick others.")
     question = await _question(db, thread, body)
     thread.updated_at = func.now()
     await _count_usage(db, user.id, requests=1, tokens=0)
+    scope = await chat_scope(db, thread)
     await db.commit()
     text = message_text(question)
 
@@ -186,7 +189,7 @@ async def chat(body: ChatRequest, request: Request, current: CurrentUser, db: Db
         user_id=user.id,
         workspace_id=current.workspace_id,
         embedder=embedder,
-        scope=list(thread.scope_document_ids),
+        scope=scope,
         memories=memories,
         memory_enabled=user.memory_enabled,
         message_id=question.id,
