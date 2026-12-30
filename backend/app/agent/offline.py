@@ -25,6 +25,8 @@ MIN_COVERAGE = 0.5
 CONTEXT_WEIGHT = 0.6
 # How much more a word counts when it appears in none of the passages.
 UNSEEN_WEIGHT = 1.5
+# How much more a word counts when it is in a heading, because headings name the topic.
+HEADING_WEIGHT = 2.0
 
 GREETING = re.compile(
     r"^\s*(hi|hello|hey|good (morning|afternoon|evening)|thanks?|thank you)\b", re.I
@@ -211,10 +213,14 @@ def compose_answer(question: str, passages: list[dict], memories: list = ()) -> 
     if not options:
         return None
 
+    headings = set(terms(" ".join(p["section"] or "" for p in passages)))
+
     # Rare words matter most. A word that appears nowhere is the strongest sign of no answer.
     def weight(term: str) -> float:
         seen_in = sum(term in words for *_, words, _ in options)
         base = math.log(1 + len(options) / (1 + seen_in))
+        if term in headings:
+            return base * HEADING_WEIGHT
         return base if seen_in else base * UNSEEN_WEIGHT
 
     weights = {term: weight(term) for term in wanted}

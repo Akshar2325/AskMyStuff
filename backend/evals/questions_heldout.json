@@ -1,0 +1,22 @@
+[
+  {"q": "When will I get my deposit back?", "file": "rental-agreement.pdf", "expect": ["21 days"]},
+  {"q": "When do I get my deposit back?", "file": "rental-agreement.pdf", "expect": ["21 days"]},
+  {"q": "What happens when a webhook fails?", "file": "fernhill-api-handbook.md", "expect": ["8 times", "10 seconds"]},
+  {"q": "Where does glycolysis happen?", "file": "biology-lecture-notes.docx", "expect": ["cytoplasm"]},
+  {"q": "How much can the rent go up?", "file": "rental-agreement.pdf", "expect": ["4 percent"]},
+  {"q": "How long does an old key keep working?", "file": "fernhill-api-handbook.md", "expect": ["72 hours"]},
+  {"q": "Can I paint the walls?", "file": "rental-agreement.pdf", "expect": ["approved in writing"]},
+  {"q": "Who pays for the internet?", "file": "rental-agreement.pdf", "expect": ["electricity, gas and internet"]},
+  {"q": "What do I do after a 429?", "file": "fernhill-api-handbook.md", "expect": ["Retry-After"]},
+  {"q": "Why does bread rise?", "file": "biology-lecture-notes.docx", "expect": ["ethanol"]},
+  {"q": "What should I bring to the midterm?", "file": "biology-lecture-notes.docx", "expect": ["calculator"]},
+  {"q": "How fast does support reply to email?", "file": "fernhill-api-handbook.md", "expect": ["one business day"]},
+  {"q": "Can I rent out a bedroom?", "file": "rental-agreement.pdf", "expect": ["one bedroom"]},
+  {"q": "How warm must the flat be in winter?", "file": "rental-agreement.pdf", "expect": ["12 degrees"]},
+  {"q": "Is there a garden?", "file": null, "expect": []},
+  {"q": "When is the bike shed open?", "file": null, "expect": []},
+  {"q": "Can I get my money back for the course?", "file": null, "expect": []},
+  {"q": "Which programming language is the API written in?", "file": null, "expect": []},
+  {"q": "What is the wifi password?", "file": null, "expect": []},
+  {"q": "How do vaccines work?", "file": null, "expect": []}
+]

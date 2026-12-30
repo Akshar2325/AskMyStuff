@@ -1,11 +1,13 @@
 """Measure answers, citations and refusals on the sample documents.
 
-Run: uv run python -m evals.run
+Run: uv run python -m evals.run [questions file]
+questions.json was used to tune the offline model. questions_heldout.json was not.
 Uses whatever model .env sets up. With a Gemini key this spends quota: one chat turn per question.
 """
 
 import asyncio
 import json
+import sys
 import uuid
 from pathlib import Path
 
@@ -58,7 +60,9 @@ async def main() -> None:
                 await client.post(f"/documents/{made.json()['document']['id']}/complete")
             while await worker.run_one():
                 pass
-            for item in json.loads((HERE / "questions.json").read_text()):
+            for item in json.loads(
+                (HERE / (sys.argv[1] if len(sys.argv) > 1 else "questions.json")).read_text()
+            ):
                 text, citations = await ask(client, item["q"])
                 if item["file"] is None:
                     ok = text.startswith(REFUSAL)

@@ -121,3 +121,18 @@ async def test_local_embeddings_are_stable_and_rank_shared_words_first():
 
     assert dot(query, near) > dot(query, far) + 0.2
     assert sum(v * v for v in await embed.embed_query("???")) == pytest.approx(1)
+
+
+def test_topic_word_beats_a_rarer_filler_word():
+    passages = [
+        {"id": "S1", "file": "bio.docx", "section": "Chain", "text": "Protons flow back. It ends."},
+        {
+            "id": "S2",
+            "file": "lease.pdf",
+            "section": "4. Deposit",
+            "text": "The deposit is protected. The landlord must return the deposit in 21 days.",
+        },
+    ]
+    answer = compose_answer("When will I get my deposit back?", passages)
+    assert "21 days" in answer and "Protons" not in answer
+    assert "21 days" in compose_answer("When will I get my deposit back?", passages[1:])
