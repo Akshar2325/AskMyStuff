@@ -40,8 +40,10 @@ If Google renames a model, change `CHAT_MODEL`, `UTILITY_MODEL` or `EMBED_MODEL`
 4. Create the tables: `cd backend && uv run alembic upgrade head`
 5. Check: http://localhost:8000/api/v1/health says `"status":"ok"`.
 
-`docker-compose.yml` always uses its own database. To use Supabase, run the API as in
-[Work on the code](develop.md), or deploy it.
+Docker Compose reads `DATABASE_URL` from the root `.env` and uses local Postgres when it is empty.
+After setting the URL, run `docker compose up -d --no-build --force-recreate --wait api` from the
+repository root. The API applies migrations on startup. Existing local database records stay in
+the local Docker volume until you migrate them.
 
 ## Supabase storage
 
