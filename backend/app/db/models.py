@@ -1,0 +1,211 @@
+import datetime as dt
+import uuid
+from typing import ClassVar
+
+from pgvector.sqlalchemy import HALFVEC
+from sqlalchemy import (
+    ARRAY,
+    BigInteger,
+    Computed,
+    DateTime,
+    ForeignKey,
+    Index,
+    MetaData,
+    Text,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR, UUID
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+EMBED_DIM = 768
+
+
+class Base(DeclarativeBase):
+    metadata = MetaData(
+        naming_convention={
+            "ix": "ix_%(column_0_label)s",
+            "uq": "uq_%(table_name)s_%(column_0_name)s",
+            "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+            "pk": "pk_%(table_name)s",
+        }
+    )
+    type_annotation_map: ClassVar = {
+        str: Text,
+        dt.datetime: DateTime(timezone=True),
+        uuid.UUID: UUID(as_uuid=True),
+    }
+
+
+def _pk():
+    return mapped_column(primary_key=True, default=uuid.uuid4)
+
+
+def _fk(target: str, index: bool = True, **kw):
+    return mapped_column(ForeignKey(target, ondelete="CASCADE"), index=index, **kw)
+
+
+def _now():
+    return mapped_column(server_default=func.now())
+
+
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[uuid.UUID] = _pk()
+    email: Mapped[str] = mapped_column(unique=True)
+    name: Mapped[str]
+    password_hash: Mapped[str]
+    memory_enabled: Mapped[bool] = mapped_column(server_default="true", default=True)
+    onboarded: Mapped[bool] = mapped_column(server_default="false", default=False)
+    created_at: Mapped[dt.datetime] = _now()
+
+
+class AuthSession(Base):
+    __tablename__ = "auth_sessions"
+    token_hash: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[uuid.UUID] = _fk("users.id")
+    expires_at: Mapped[dt.datetime]
+
+
+class PasswordReset(Base):
+    __tablename__ = "password_resets"
+    token_hash: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[uuid.UUID] = _fk("users.id")
+    expires_at: Mapped[dt.datetime]
+
+
+class Workspace(Base):
+    __tablename__ = "workspaces"
+    id: Mapped[uuid.UUID] = _pk()
+    owner_id: Mapped[uuid.UUID] = _fk("users.id")
+    name: Mapped[str]
+
+
+class Document(Base):
+    __tablename__ = "documents"
+    id: Mapped[uuid.UUID] = _pk()
+    workspace_id: Mapped[uuid.UUID] = _fk("workspaces.id")
+    name: Mapped[str]
+    mime: Mapped[str]
+    size: Mapped[int]
+    sha256: Mapped[str | None]
+    storage_path: Mapped[str]
+    pages: Mapped[int | None]
+    # False for DOCX, TXT and MD: their "pages" are internal parts, never shown as page numbers.
+    paged: Mapped[bool] = mapped_column(server_default="true", default=True)
+    status: Mapped[str] = mapped_column(server_default="uploaded", default="uploaded")
+    error: Mapped[str | None]
+    summary: Mapped[str | None]
+    created_at: Mapped[dt.datetime] = _now()
+
+
+class Chunk(Base):
+    __tablename__ = "chunks"
+    __table_args__ = (
+        Index(
+            "ix_chunks_embedding",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "halfvec_cosine_ops"},
+        ),
+        Index("ix_chunks_tsv", "tsv", postgresql_using="gin"),
+    )
+    id: Mapped[uuid.UUID] = _pk()
+    document_id: Mapped[uuid.UUID] = _fk("documents.id")
+    workspace_id: Mapped[uuid.UUID] = _fk("workspaces.id")
+    seq: Mapped[int]
+    page_start: Mapped[int]
+    page_end: Mapped[int]
+    section: Mapped[str | None]
+    content: Mapped[str]
+    tsv: Mapped[str] = mapped_column(
+        TSVECTOR,
+        Computed("to_tsvector('english', coalesce(section, '') || ' ' || content)", persisted=True),
+    )
+    embedding: Mapped[list[float]] = mapped_column(HALFVEC(EMBED_DIM))
+    embed_model: Mapped[str]
+
+
+class DocTree(Base):
+    __tablename__ = "doc_trees"
+    document_id: Mapped[uuid.UUID] = _fk("documents.id", index=False, primary_key=True)
+    tree: Mapped[list] = mapped_column(JSONB)
+
+
+class Job(Base):
+    __tablename__ = "jobs"
+    id: Mapped[uuid.UUID] = _pk()
+    document_id: Mapped[uuid.UUID] = _fk("documents.id")
+    type: Mapped[str] = mapped_column(server_default="ingest", default="ingest")
+    status: Mapped[str] = mapped_column(server_default="queued", default="queued", index=True)
+    attempts: Mapped[int] = mapped_column(server_default="0", default=0)
+    run_after: Mapped[dt.datetime] = _now()
+    error: Mapped[str | None]
+
+
+class Thread(Base):
+    __tablename__ = "threads"
+    id: Mapped[uuid.UUID] = _pk()
+    workspace_id: Mapped[uuid.UUID] = _fk("workspaces.id")
+    title: Mapped[str]
+    summary: Mapped[str | None]
+    # Empty means every file.
+    scope_document_ids: Mapped[list[uuid.UUID]] = mapped_column(
+        ARRAY(UUID(as_uuid=True)), server_default="{}", default=list
+    )
+    updated_at: Mapped[dt.datetime] = _now()
+
+
+class Message(Base):
+    __tablename__ = "messages"
+    __table_args__ = (UniqueConstraint("thread_id", "seq"),)
+    id: Mapped[uuid.UUID] = _pk()
+    thread_id: Mapped[uuid.UUID] = _fk("threads.id")
+    seq: Mapped[int]
+    role: Mapped[str]
+    parts: Mapped[list] = mapped_column(JSONB)
+    citations: Mapped[list] = mapped_column(JSONB, server_default="[]", default=list)
+    model: Mapped[str | None]
+    tokens_in: Mapped[int | None]
+    tokens_out: Mapped[int | None]
+    latency_ms: Mapped[int | None]
+    created_at: Mapped[dt.datetime] = _now()
+
+
+class ToolCall(Base):
+    __tablename__ = "tool_calls"
+    id: Mapped[uuid.UUID] = _pk()
+    message_id: Mapped[uuid.UUID] = _fk("messages.id")
+    name: Mapped[str]
+    args: Mapped[dict] = mapped_column(JSONB)
+    result_preview: Mapped[str]
+    status: Mapped[str]
+    duration_ms: Mapped[int]
+
+
+class Memory(Base):
+    __tablename__ = "memories"
+    id: Mapped[uuid.UUID] = _pk()
+    user_id: Mapped[uuid.UUID] = _fk("users.id")
+    content: Mapped[str]
+    embedding: Mapped[list[float]] = mapped_column(HALFVEC(EMBED_DIM))
+    embed_model: Mapped[str]
+    source_message_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("messages.id", ondelete="SET NULL")
+    )
+    updated_at: Mapped[dt.datetime] = _now()
+
+
+class UsageDaily(Base):
+    __tablename__ = "usage_daily"
+    user_id: Mapped[uuid.UUID] = _fk("users.id", index=False, primary_key=True)
+    date: Mapped[dt.date] = mapped_column(primary_key=True)
+    requests: Mapped[int] = mapped_column(server_default="0", default=0)
+    tokens: Mapped[int] = mapped_column(BigInteger, server_default="0", default=0)
+
+
+class Feedback(Base):
+    __tablename__ = "feedback"
+    message_id: Mapped[uuid.UUID] = _fk("messages.id", index=False, primary_key=True)
+    rating: Mapped[str]
+    note: Mapped[str | None]
