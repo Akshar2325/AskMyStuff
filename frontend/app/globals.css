@@ -170,102 +170,130 @@
   }
 }
 
-/* The intro of the landing page: the name is written, marked, and the ink floods the screen and
-   lifts to show the page. lib/theme-script.ts turns it on by setting data-intro on <html>. */
+/* The intro of the landing page: ten loose pages tumble in and line up as the name, grow until they
+   cover the screen, and slide apart to show the page. lib/theme-script.ts turns it on by setting
+   data-intro on <html>. */
 .intro {
   display: none;
 }
 [data-intro] .intro {
-  --intro: 2000ms;
   position: fixed;
   inset: 0;
   z-index: 60;
   display: grid;
-  place-items: center;
-  pointer-events: none;
-  font-size: clamp(2.75rem, 9vw, 7.5rem);
-  animation: intro-sheet var(--intro) linear both;
-}
-.intro-ink {
-  position: absolute;
-  inset: 0;
-  background: var(--color-yellow);
-  animation: intro-ink var(--intro) both;
-}
-.intro-word {
-  position: relative;
-  display: flex;
+  grid-template-columns: repeat(10, 1fr);
   overflow: hidden;
-  padding: 0.12em 0.1em 0.2em;
+  pointer-events: none;
+  animation: intro-desk 1ms 1580ms both;
+}
+.intro-card {
+  /* No gap between two cards when a column is not a whole number of pixels wide. */
+  margin-right: -1px;
+  display: grid;
+  place-items: center;
+  background: var(--pen);
+  color: var(--color-on-yellow);
+  font-size: 8.4vw;
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.035em;
-  animation: intro-word var(--intro) both;
+  animation:
+    intro-tumble 720ms cubic-bezier(0.2, 1.15, 0.35, 1) calc(var(--i) * 38ms) both,
+    intro-grow 380ms cubic-bezier(0.7, 0, 0.2, 1) calc(1120ms + var(--i) * 8ms) both,
+    intro-part 560ms cubic-bezier(0.7, 0, 0.2, 1) calc(1620ms + var(--i) * 32ms) both;
 }
-.intro-word > span {
-  animation: intro-letter 620ms var(--ease-out) both;
-  animation-delay: calc(sibling-index() * 32ms);
+.intro-card:nth-child(5n + 2) {
+  color: #fff;
 }
 [data-intro] .intro-rise {
-  animation: intro-rise 900ms var(--ease-out) 1380ms both;
+  animation: intro-rise 800ms var(--ease-out) 1660ms both;
 }
-@keyframes intro-sheet {
-  0%,
-  69% {
+@keyframes intro-desk {
+  from {
     background: var(--color-canvas);
   }
-  70%,
-  100% {
+  to {
     background: transparent;
   }
 }
-@keyframes intro-letter {
+@keyframes intro-tumble {
   from {
-    transform: translateY(125%) rotate(8deg);
+    transform: perspective(900px) translate(var(--x), var(--y)) rotateX(var(--turn))
+      rotateZ(var(--turn));
+  }
+  to {
+    transform: perspective(900px);
   }
 }
-@keyframes intro-ink {
-  0%,
-  26% {
-    clip-path: inset(calc(50% - 0.46em) calc(50% + 2.75em) calc(50% - 0.4em) calc(50% - 2.75em));
-    animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+@keyframes intro-grow {
+  from {
+    clip-path: inset(calc(50% - max(7vw, 2.75rem)) 0.4vw round 1vw);
   }
-  48%,
-  53% {
-    clip-path: inset(calc(50% - 0.46em) calc(50% - 2.75em) calc(50% - 0.4em) calc(50% - 2.75em));
-    animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
-  }
-  70% {
-    clip-path: inset(0);
-    animation-timing-function: cubic-bezier(0.7, 0, 0.15, 1);
-  }
-  100% {
-    clip-path: inset(0 0 100% 0);
+  to {
+    clip-path: inset(0 0 round 0);
   }
 }
-@keyframes intro-word {
-  0%,
-  26% {
-    color: var(--color-ink);
-  }
-  44%,
-  70% {
-    color: var(--color-on-yellow);
-    opacity: 1;
-    transform: none;
-    animation-timing-function: cubic-bezier(0.7, 0, 0.15, 1);
-  }
-  88%,
-  100% {
-    color: var(--color-on-yellow);
-    opacity: 0;
-    transform: translateY(-45vh);
+@keyframes intro-part {
+  to {
+    translate: 0 var(--leave);
   }
 }
 @keyframes intro-rise {
   from {
     transform: translateY(72px);
   }
+}
+
+/* The bar at the top while the next page loads. Each fifth of the way is another pen, and a small
+   page at the tip carries the number. components/page-progress.tsx sets --part. */
+@property --part {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+.page-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  opacity: 0;
+  pointer-events: none;
+}
+.page-progress[data-state="loading"] {
+  opacity: 1;
+}
+.page-progress[data-state="done"] {
+  --part: 100%;
+  transition:
+    --part 320ms var(--ease-out),
+    opacity 240ms 380ms;
+}
+.page-progress-ink {
+  height: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--pen-yellow) 20%,
+    var(--pen-coral) 0 40%,
+    var(--pen-mint) 0 60%,
+    var(--pen-peach) 0 80%,
+    var(--pen-blue) 0
+  );
+  clip-path: inset(0 calc(100% - var(--part)) 0 0 round 0 3px 3px 0);
+}
+.page-progress-tag {
+  position: absolute;
+  top: 0;
+  left: var(--part);
+  translate: calc(-1 * var(--part));
+  min-width: 2.75rem;
+  padding: 5px 8px 4px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: center;
+  /* A page with a folded corner. */
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
 }
 
 /* Highlighter strokes on the landing page are drawn as they scroll into view. */

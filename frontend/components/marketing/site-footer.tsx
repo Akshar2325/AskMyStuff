@@ -30,8 +30,8 @@ const COLUMNS = [
 
 export function SiteFooter() {
   return (
-    <footer className="mx-auto mt-24 max-w-7xl px-5 sm:px-8 lg:mt-32">
-      <div className="grid gap-14 border-t border-hairline pt-14 lg:grid-cols-[6fr_7fr] lg:gap-20 lg:pt-20">
+    <footer className="mt-24 px-5 sm:px-8 lg:mt-32">
+      <div className="mx-auto grid max-w-304 gap-14 border-t border-hairline pt-14 lg:grid-cols-[6fr_7fr] lg:gap-20 lg:pt-20">
         <div>
           <p className="group text-display-xl text-ink">
             Made with{" "}
@@ -87,7 +87,7 @@ export function SiteFooter() {
           ))}
         </nav>
       </div>
-      <div className="pt-16 pb-6 lg:pt-28 lg:pb-10">
+      <div className="pt-12 lg:pt-20">
         <InkWordmark />
       </div>
     </footer>

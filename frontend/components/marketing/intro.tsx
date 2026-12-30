@@ -1,29 +1,45 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { NAME } from "@/lib/content";
+import { type CSSProperties, useEffect, useRef } from "react";
+import { LETTERS } from "./letters";
+
+// Not "pointerdown": the page would move before the button comes up, and the click would be lost.
+const SKIP = ["click", "keydown", "wheel", "touchmove"];
 
 /**
  * Plays once when the landing page is loaded or reloaded. The CSS in globals.css does all of it, so
- * it starts before React and the page is ready behind it. This only clears up afterwards, so that
- * coming back to the page by a link does not play it again.
+ * it starts before React and the page is ready behind it. This clears up afterwards, so that coming
+ * back to the page by a link does not play it again, and lets an impatient visitor skip it.
  */
 export function Intro() {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const playing = root.current!.getAnimations({ subtree: true });
+    const skip = () => playing.forEach((animation) => animation.finish());
+    SKIP.forEach((name) => window.addEventListener(name, skip, { once: true, passive: true }));
     Promise.allSettled(playing.map((animation) => animation.finished)).then(() => {
       delete document.documentElement.dataset.intro;
+      SKIP.forEach((name) => window.removeEventListener(name, skip));
     });
   }, []);
   return (
     <div ref={root} className="intro" aria-hidden>
-      <div className="intro-ink" />
-      <div className="intro-word">
-        {[...NAME].map((letter, index) => (
-          <span key={index}>{letter}</span>
-        ))}
-      </div>
+      {LETTERS.map(({ letter, pen }, i) => {
+        const side = i % 2 ? 1 : -1;
+        const style = {
+          "--i": i,
+          "--pen": `var(${pen})`,
+          "--x": `${(i - 4.5) * -9}vw`,
+          "--y": `${side * 80}vh`,
+          "--turn": `${side * (70 + ((i * 47) % 90))}deg`,
+          "--leave": `${side * 100}%`,
+        };
+        return (
+          <span key={i} className="intro-card" style={style as CSSProperties}>
+            {letter}
+          </span>
+        );
+      })}
     </div>
   );
 }

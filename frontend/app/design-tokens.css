@@ -66,6 +66,15 @@
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+/* Five highlighter pens, from the signature colours. A pen writes the same colour in both themes. */
+:root {
+  --pen-yellow: #f4d35e;
+  --pen-coral: #aa2d00;
+  --pen-mint: #a8d8c4;
+  --pen-peach: #fcab79;
+  --pen-blue: #458fff;
+}
+
 /* Dark theme: the same desk at night. Canvas and surfaces are steps of the ink colour, the card
    colours deepen, and paper and the highlighter stay as they are. Components only use the names. */
 [data-theme="dark"] {

@@ -2,23 +2,26 @@
 
 import { useEffect, useRef } from "react";
 import { NAME } from "@/lib/content";
+import { LETTERS } from "./letters";
 
 /** How long ink stays wet, in milliseconds. It gets thinner until it is gone. */
 const DRIES_IN = 1500;
 const SWEEP = 1700;
 const TRACKING = -0.035;
-/** Of the font size: room above the baseline, below it, and the width of the marker. */
-const ABOVE = 0.84;
-const BELOW = 0.24;
+/** Of the font size: how tall the letters are, and how wide the marker is. */
+const TALL = 0.74;
 const MARKER = 0.46;
+/** How much of the letters shows. The end of the page cuts off the rest. */
+const SHOWN = 0.7;
 
 /** "lifted" means the marker was put down here, so no line leads to this point. */
 type Point = { x: number; y: number; at: number; lifted?: boolean };
 
 /**
- * The name across the whole page, in outlined letters on ruled paper. The cursor is a highlighter:
- * it inks the letters it passes, they rise to meet it, and the ink dries behind it. When the name
- * scrolls into view, one stroke is drawn by itself, which also shows it on touch screens.
+ * The name across the whole page, sunk into its bottom edge, in outlined letters on ruled paper. The
+ * cursor inks the letters it passes, each with its own pen. They climb out to meet it, and the ink
+ * dries behind it. When the name scrolls into view, one stroke is drawn by itself, which also shows
+ * it on touch screens.
  */
 export function InkWordmark() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -32,8 +35,8 @@ export function InkWordmark() {
 
     let size = 0;
     let scale = 1;
-    let places: { letter: string; x: number; middle: number; rise: number }[] = [];
-    let colors = { sheet: "", outline: "", rule: "", yellow: "" };
+    let places: { letter: string; pen: string; x: number; middle: number; rise: number }[] = [];
+    let colors = { sheet: "", outline: "", rule: "" };
     let trail: Point[] = [];
     let sweepFrom: number | null = null;
     let entered = true;
@@ -46,7 +49,6 @@ export function InkWordmark() {
         sheet: color("canvas"),
         outline: color("border-strong"),
         rule: color("hairline"),
-        yellow: color("yellow"),
       };
       scale = Math.min(window.devicePixelRatio, 2);
       const width = canvas.clientWidth * scale;
@@ -56,12 +58,18 @@ export function InkWordmark() {
       screen.font = font(1000);
       const ends = [...NAME].map((_, i) => screen.measureText(NAME.slice(0, i + 1)).width / 1000);
       const total = ends.at(-1)! + TRACKING * (NAME.length - 1);
-      size = Math.min((width - 4 * scale) / total, height / (ABOVE + BELOW));
+      size = (width - 4 * scale) / total;
       const left = (width - total * size) / 2;
-      places = [...NAME].map((letter, i) => {
+      places = LETTERS.map(({ letter, pen }, i) => {
         const own = screen.measureText(letter).width / 1000;
         const x = left + (ends[i] - own + TRACKING * i) * size;
-        return { letter, x, middle: x + (own * size) / 2, rise: 0 };
+        return {
+          letter,
+          pen: style.getPropertyValue(pen),
+          x,
+          middle: x + (own * size) / 2,
+          rise: 0,
+        };
       });
       for (const layer of [screen, letters, ink]) {
         layer.canvas.width = width;
@@ -72,9 +80,16 @@ export function InkWordmark() {
       draw(performance.now());
     };
 
-    const write = (layer: CanvasRenderingContext2D, how: "fillText" | "strokeText") => {
-      const baseline = layer.canvas.height - BELOW * size;
-      for (const { letter, x, rise } of places) layer[how](letter, x, baseline - rise);
+    const write = (
+      layer: CanvasRenderingContext2D,
+      how: "fillText" | "strokeText",
+      inPens = false,
+    ) => {
+      const baseline = layer.canvas.height + (1 - SHOWN) * TALL * size;
+      for (const { letter, pen, x, rise } of places) {
+        if (inPens) layer.fillStyle = pen;
+        layer[how](letter, x, baseline - rise);
+      }
     };
 
     const draw = (now: number) => {
@@ -87,11 +102,19 @@ export function InkWordmark() {
       screen.fillStyle = colors.sheet;
       write(screen, "fillText");
 
+      letters.clearRect(0, 0, width, height);
+      write(letters, "fillText", true);
+      // Ruled lines inside the letters.
       ink.globalCompositeOperation = "source-over";
       ink.clearRect(0, 0, width, height);
       ink.fillStyle = colors.rule;
       for (let y = 0; y < height; y += size * 0.055) ink.fillRect(0, y, width, scale);
-      ink.strokeStyle = ink.fillStyle = colors.yellow;
+      ink.globalCompositeOperation = "destination-in";
+      ink.drawImage(letters.canvas, 0, 0);
+      screen.drawImage(ink.canvas, 0, 0);
+      // The strokes, which then take the colours of the letters they cross.
+      ink.globalCompositeOperation = "source-over";
+      ink.clearRect(0, 0, width, height);
       if (calm) ink.fillRect(0, 0, width, height);
       for (let i = 1; i < trail.length; i++) {
         const [from, to] = [trail[i - 1], trail[i]];
@@ -103,10 +126,7 @@ export function InkWordmark() {
         ink.lineTo(to.x, to.y);
         ink.stroke();
       }
-      // Keep the ink inside the letters.
-      letters.clearRect(0, 0, width, height);
-      write(letters, "fillText");
-      ink.globalCompositeOperation = "destination-in";
+      ink.globalCompositeOperation = "source-in";
       ink.drawImage(letters.canvas, 0, 0);
       screen.drawImage(ink.canvas, 0, 0);
     };
@@ -115,7 +135,7 @@ export function InkWordmark() {
       if (sweepFrom !== null) {
         const part = Math.min(1, (now - sweepFrom) / SWEEP);
         const { width, height } = screen.canvas;
-        const y = height * (0.56 + 0.16 * Math.sin(part * Math.PI * 5));
+        const y = height * (0.6 + 0.16 * Math.sin(part * Math.PI * 5));
         trail.push({ x: part * width * 1.04 - width * 0.02, y, at: now });
         if (part === 1) sweepFrom = null;
       }
@@ -125,7 +145,7 @@ export function InkWordmark() {
       for (const place of places) {
         const wet = tip ? 1 - (now - tip.at) / 500 : 0;
         const near = tip ? 1 - Math.abs(tip.x - place.middle) / (size * 0.75) : 0;
-        const goal = Math.max(0, wet) * Math.max(0, near) * size * 0.07;
+        const goal = Math.max(0, wet) * Math.max(0, near) * size * 0.15;
         place.rise += (goal - place.rise) * 0.16;
         if (place.rise > 0.2) moving = true;
       }
@@ -188,7 +208,7 @@ export function InkWordmark() {
       ref={ref}
       aria-hidden
       data-testid="wordmark"
-      className="block aspect-[4.7/1] w-full touch-pan-y font-sans"
+      className="block aspect-[7/1] w-full touch-pan-y font-sans"
     />
   );
 }
