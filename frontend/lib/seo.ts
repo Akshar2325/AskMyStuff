@@ -1,0 +1,80 @@
+import type { Metadata } from "next";
+import { DESCRIPTION, NAME, QUESTIONS, SITE_URL, STEPS } from "./content";
+
+/** Metadata for a page that search engines and AI agents should find. */
+export function publicPage(path: string, title: string | null, description: string): Metadata {
+  return {
+    ...(title && { title }),
+    description,
+    alternates: {
+      canonical: path,
+      types: { "text/markdown": path === "/" ? "/index.md" : `${path}.md` },
+    },
+    openGraph: {
+      type: "website",
+      siteName: NAME,
+      locale: "en",
+      url: path,
+      title: title ? `${title} | ${NAME}` : NAME,
+      description,
+    },
+    twitter: { card: "summary_large_image" },
+  };
+}
+
+/** For pages that only make sense to the person using them. */
+export const hiddenPage = (title: string): Metadata => ({
+  title,
+  robots: { index: false, follow: false },
+});
+
+/** schema.org facts about the site. It lists only what the page itself says. */
+export const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
+      name: NAME,
+      description: DESCRIPTION,
+      inLanguage: "en",
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${SITE_URL}/#app`,
+      url: `${SITE_URL}/`,
+      name: NAME,
+      description: DESCRIPTION,
+      applicationCategory: "ProductivityApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript",
+      image: `${SITE_URL}/icons/icon-512.png`,
+      featureList: [
+        "Answers only from uploaded files",
+        "Links every claim to the exact passage",
+        "Says so when the files do not cover a question",
+        "Reads PDF, DOCX, TXT and MD files",
+      ],
+    },
+    {
+      "@type": "HowTo",
+      name: "How to ask questions about your files",
+      step: STEPS.map((step, index) => ({
+        "@type": "HowToStep",
+        position: index + 1,
+        name: step.title,
+        text: step.text,
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE_URL}/#questions`,
+      mainEntity: QUESTIONS.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    },
+  ],
+};
