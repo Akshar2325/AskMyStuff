@@ -70,3 +70,16 @@ test("memory can be added, edited, turned off and removed", async ({ page }) => 
   await page.getByRole("button", { name: "Delete: I prefer long answers" }).click();
   await expect(page.getByText("Nothing saved yet.")).toBeVisible();
 });
+
+test("a page that breaks can be loaded again", async ({ page }) => {
+  await signUp(page);
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.waitForURL("**/app");
+  await page.route("**/api/v1/documents", (route) => route.fulfill({ json: { broken: true } }));
+  await page.goto("/app/files");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page got crumpled");
+  await expectAccessible(page);
+  await page.unroute("**/api/v1/documents");
+  await page.getByRole("button", { name: "Load it again" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Files");
+});
