@@ -6,6 +6,8 @@
 | `docker-credential-desktop: executable file not found` | Docker's settings mention Docker Desktop, which is not installed. Remove the `credsStore` line from `~/.docker/config.json`. |
 | `relation "projects" does not exist` | Run `uv run alembic upgrade head`. |
 | "This request came from an unknown site" | Open the site at the address in `WEB_URL`. `127.0.0.1` and `localhost` count as different. |
+| "A table was in use each of the 5 times" when the API starts | A query held a table for too long, so the tables were not changed, and the old version keeps running. Deploy again. If it stays, look in `pg_stat_activity` for a query that does not end. |
+| "Can't locate revision identified by" when the API starts | The database is newer than this version. See [Going back](deploy.md#going-back). |
 | Answers are only quoted sentences | Offline mode. Set `GEMINI_API_KEY` in `.env` and restart the API. |
 | Poor answers after adding a Gemini key | Choose "Process again" on the older files. |
 | "The free AI quota is used up for now" | Wait a minute, or add `GROQ_API_KEY`. |
