@@ -30,8 +30,9 @@ browser's print window.
 4. The API checks every mark. Only passages really found in this turn can be cited. Others are removed.
 5. If nothing in the files answers the question, the reply is "I couldn't find this in your files."
 
-**It is not a general assistant.** Asked for code, a poem or general knowledge, it says that it only helps
-with your files, without searching. The API also replaces an answer that has code or a long text but no
+**It is not a general assistant.** Asked to make something new, like code or a poem, it says that it only
+helps with your files, without searching. A question is always searched first, whatever its subject,
+because only the search shows what the files cover. The API also replaces an answer that has code or a long text but no
 source, in case the AI is talked out of its rules.
 
 The steps are listed above each answer, with how long each took.
