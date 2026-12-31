@@ -1,11 +1,11 @@
 """Made files in the database, and how someone gets one."""
 
-import asyncio
 import uuid
 
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import heavy
 from app.db.models import MadeFile, Thread
 from app.making import service
 
@@ -24,7 +24,7 @@ async def keep(
         name = service.file_name(as_zip or entries[0]["title"]) + ".zip"
     else:
         name = entries[0]["name"]
-    size = len(await asyncio.to_thread(service.render, name, entries))
+    size = len(await heavy.alone(service.render, name, entries))
     file = MadeFile(id=uuid.uuid4(), thread_id=thread_id, name=name, entries=entries, size=size)
     db.add(file)
     await db.flush()

@@ -939,7 +939,8 @@
     },
     "made": {
       "list": "Voor u gemaakte bestanden",
-      "download": "{name} downloaden"
+      "download": "{name} downloaden",
+      "gone": "Wordt niet meer bewaard. Vraag er opnieuw om."
     },
     "suggest": {
       "summary": "Vat {name} samen",
@@ -1806,6 +1807,7 @@
     "bad_calculation": "Deze getallen konden niet worden bevestigd.",
     "bad_diagram": "Dit diagram kon niet worden getekend.",
     "bad_made_file": "Dit bestand kon niet worden gemaakt.",
+    "server_busy": "De server is bezet. Probeer het zo opnieuw.",
     "memory_full": "Het geheugen is vol. Verwijder eerst iets.",
     "memory_off": "Het geheugen staat uit. U kunt het aanzetten bij “Geheugen”.",
     "not_your_words": "Alleen wat u zelf hebt geschreven, kan in het geheugen worden opgeslagen.",

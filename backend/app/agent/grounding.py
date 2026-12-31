@@ -80,6 +80,7 @@ def check_citations(
         claims.setdefault(source_id, []).append(claim)
         if passage.proof is not None:
             entry["quotes"] = passage.proof
+            entry["calculated"] = True  # these rows need not share a word with the answer
             return
         quote = best_quote(passage.quotable, claim)
         if quote and quote not in entry["quotes"]:

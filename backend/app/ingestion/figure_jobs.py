@@ -7,12 +7,14 @@ turns, and a new file always comes before the next turn.
 import asyncio
 import logging
 import uuid
+from dataclasses import dataclass
 
 from pydantic_ai import BinaryContent
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 
 from app import storage
 from app.agent.models import ask_utility
+from app.core import heavy
 from app.core.config import get_settings
 from app.core.logging import event
 from app.db.models import Chunk, Document, Figure, Job
@@ -25,6 +27,10 @@ from app.rag.search import SHOWS
 
 log = logging.getLogger("askmystuff")
 
+# The status of a job for pictures that waits. Not "queued" like a file: the version before this one
+# takes every such job for a new file, and would read a finished one again.
+LATER = "queued-later"
+TAKE_OUT_SECONDS = 90
 IN_ONE_REQUEST = 4
 DESCRIBE_SECONDS = 50
 MAX_DESCRIPTION = 1200
@@ -103,12 +109,18 @@ async def take_out(document_id: uuid.UUID) -> None:
     if document is None:
         return
     data = await storage.load(document.storage_path)
-    found = await asyncio.to_thread(extract, data, document.mime)
+    try:
+        async with asyncio.timeout(TAKE_OUT_SECONDS):
+            found = await heavy.alone(extract, data, document.mime)
+    except TimeoutError:
+        event("figures took too long", document_id=document_id)
+        found = []  # another try would take as long
     data = None
     figures = await store(document, found)
     for figure in figures:
         if figure.mermaid or get_settings().ai_mode == "offline":
             figure.description = ""  # nobody to ask, or nothing to look at
+    drafts = await _drafts(document, [f for f in figures if f.description == ""])
     async with SessionLocal() as db:
         current = await db.get(Document, document_id, with_for_update=True)
         if current is None:  # deleted meanwhile
@@ -118,9 +130,9 @@ async def take_out(document_id: uuid.UUID) -> None:
             await db.execute(
                 delete(Chunk).where(Chunk.document_id == document_id, Chunk.figure.is_not(None))
             )
-            await _index(db, current, [f for f in figures if f.description == ""])
+            await _index(db, current, drafts)
             if any(figure.description is None for figure in figures):
-                db.add(Job(document_id=document_id, type="describe"))
+                db.add(Job(document_id=document_id, type="describe", status=LATER))
             await db.commit()
     await forget(gone)
     if figures:
@@ -152,21 +164,30 @@ async def describe_some(document_id: uuid.UUID, last_try: bool) -> None:
         for index, figure in enumerate(figures)
     }
     async with SessionLocal() as db:
+        document = await db.get(Document, document_id)
+    if document is None:
+        return
+    for figure in figures:
+        figure.description = said[figure.id] or ""
+    # An empty answer means that there is nothing to see, such as a line or a pattern.
+    drafts = await _drafts(document, [f for f in figures if said[f.id] != ""])
+    async with SessionLocal() as db:
         document = await db.get(Document, document_id, with_for_update=True)
         if document is None:
             return
-        current = list(await db.scalars(select(Figure).where(Figure.id.in_(said))))
-        for figure in current:
-            figure.description = said[figure.id] or ""
-        # An empty answer means that there is nothing to see, such as a line or a pattern.
-        await _index(db, document, [f for f in current if said[f.id] != ""])
+        current = set(await db.scalars(select(Figure.id).where(Figure.id.in_(said))))
+        for id in current:
+            text = said[id] or ""
+            await db.execute(update(Figure).where(Figure.id == id).values(description=text))
+        # The file may have been read again meanwhile, and then it has other pictures.
+        await _index(db, document, [draft for draft in drafts if draft.figure.id in current])
         left = await db.scalar(
             select(func.count())
             .select_from(Figure)
             .where(Figure.document_id == document_id, Figure.description.is_(None))
         )
         if left:
-            db.add(Job(document_id=document_id, type="describe"))
+            db.add(Job(document_id=document_id, type="describe", status=LATER))
         await db.commit()
 
 
@@ -190,17 +211,30 @@ async def _describe(figures: list[Figure]) -> list[str] | None:
     )
 
 
-async def _index(db, document: Document, figures: list[Figure]) -> None:
+@dataclass
+class _Draft:
+    """A passage about a picture with its vector, so nothing is locked while that is made."""
+
+    figure: Figure
+    text: str
+    page: int
+    section: str | None
+    vector: list[float]
+    model: str
+
+
+async def _drafts(document: Document, figures: list[Figure]) -> list[_Draft]:
     """A passage for each picture that has any words, in the section where it stands."""
     if not figures:
-        return
-    chunks = list(
-        await db.scalars(
-            select(Chunk)
-            .where(Chunk.document_id == document.id, Chunk.figure.is_(None))
-            .order_by(Chunk.seq)
+        return []
+    async with SessionLocal() as db:
+        chunks = list(
+            await db.scalars(
+                select(Chunk)
+                .where(Chunk.document_id == document.id, Chunk.figure.is_(None))
+                .order_by(Chunk.seq)
+            )
         )
-    )
     entries = []
     for figure in figures:
         text = figure.caption or figure.around
@@ -209,33 +243,38 @@ async def _index(db, document: Document, figures: list[Figure]) -> None:
         if figure.description:
             text = f"{text}\n\n{SHOWS}{figure.description}".strip()
         if text:
-            entries.append((figure, text, _near(chunks, figure)))
+            near = _near(chunks, figure)
+            page = figure.page or (near.page_start if near else 1)
+            entries.append((figure, text, page, near.section if near else None))
     if not entries:
-        return
+        return []
     embedder = get_embedder()
-    texts = [
-        f"{near.section}\n{text}" if near and near.section else text for _, text, near in entries
-    ]
+    texts = [f"{section}\n{text}" if section else text for _, text, _, section in entries]
     vectors = await embedder.embed_documents(document.name, texts)
+    return [
+        _Draft(*entry, vector, embedder.model)
+        for entry, vector in zip(entries, vectors, strict=True)
+    ]
+
+
+async def _index(db, document: Document, drafts: list[_Draft]) -> None:
     last = await db.scalar(select(func.max(Chunk.seq)).where(Chunk.document_id == document.id))
-    seq = 0 if last is None else last + 1
-    for (figure, text, near), vector in zip(entries, vectors, strict=True):
-        page = figure.page or (near.page_start if near else 1)
-        db.add(
-            Chunk(
-                document_id=document.id,
-                workspace_id=document.workspace_id,
-                seq=seq,
-                page_start=page,
-                page_end=page,
-                section=near.section if near else None,
-                content=text,
-                embedding=vector,
-                embed_model=embedder.model,
-                figure=figure_out(figure),
-            )
+    first = 0 if last is None else last + 1
+    db.add_all(
+        Chunk(
+            document_id=document.id,
+            workspace_id=document.workspace_id,
+            seq=seq,
+            page_start=draft.page,
+            page_end=draft.page,
+            section=draft.section,
+            content=draft.text,
+            embedding=draft.vector,
+            embed_model=draft.model,
+            figure=figure_out(draft.figure),
         )
-        seq += 1
+        for seq, draft in enumerate(drafts, start=first)
+    )
 
 
 def _near(chunks: list[Chunk], figure: Figure) -> Chunk | None:
@@ -257,7 +296,7 @@ async def read_photo(data: bytes) -> tuple[Picture, str]:
     """An uploaded photo: a clean copy to show, and what an AI reads and sees in it."""
     if get_settings().ai_mode == "offline":
         raise UnreadableFile("Reading photos needs a Gemini API key.")
-    picture = await asyncio.to_thread(clean, data, PHOTO_SIDE)
+    picture = await heavy.alone(clean, data, PHOTO_SIDE)
     text = await ask_utility(
         "First write down all text in this photo, in its reading order and in its own language. "
         "Keep the lines, and write a table as rows with | between the cells. Leave this part out "

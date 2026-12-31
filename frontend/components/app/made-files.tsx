@@ -12,7 +12,7 @@ export function MadeFiles({ files }: { files: MadeFile[] }) {
   if (!files.length) return null;
   return (
     <ul aria-label={t("list")} className="stagger mt-4 grid gap-2 print:hidden">
-      {files.map(({ id, name, size, contains }) => {
+      {files.map(({ id, name, size, contains, gone }) => {
         const ending = name.split(".").at(-1)!;
         const Icon =
           ending === "zip"
@@ -28,7 +28,7 @@ export function MadeFiles({ files }: { files: MadeFile[] }) {
           >
             <Icon className="size-5 shrink-0 text-quiet" strokeWidth={1.5} aria-hidden />
             <span className="min-w-0 flex-1">
-              {ending === "pdf" ? (
+              {ending === "pdf" && !gone ? (
                 <a
                   href={`${address}?view=true`}
                   target="_blank"
@@ -40,18 +40,22 @@ export function MadeFiles({ files }: { files: MadeFile[] }) {
                 <span className="block font-medium break-words text-ink">{name}</span>
               )}
               <span className="block break-words text-quiet">
-                {[ending.toUpperCase(), fileSize(words, size), ...contains].join(" · ")}
+                {gone
+                  ? t("gone")
+                  : [ending.toUpperCase(), fileSize(words, size), ...contains].join(" · ")}
               </span>
             </span>
-            <a
-              href={address}
-              download
-              aria-label={t("download", { name })}
-              title={t("download", { name })}
-              className="grid size-10 shrink-0 place-items-center rounded-md text-ink transition-colors duration-150 hover:bg-ink/5"
-            >
-              <Download className="size-5" strokeWidth={1.5} aria-hidden />
-            </a>
+            {!gone && (
+              <a
+                href={address}
+                download
+                aria-label={t("download", { name })}
+                title={t("download", { name })}
+                className="grid size-10 shrink-0 place-items-center rounded-md text-ink transition-colors duration-150 hover:bg-ink/5"
+              >
+                <Download className="size-5" strokeWidth={1.5} aria-hidden />
+              </a>
+            )}
           </li>
         );
       })}

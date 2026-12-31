@@ -939,7 +939,8 @@
     },
     "made": {
       "list": "Arquivos criados para você",
-      "download": "Baixar {name}"
+      "download": "Baixar {name}",
+      "gone": "Não está mais guardado. Peça de novo."
     },
     "suggest": {
       "summary": "Resuma {name}",
@@ -1806,6 +1807,7 @@
     "bad_calculation": "Não foi possível confirmar estes números.",
     "bad_diagram": "Não foi possível desenhar este diagrama.",
     "bad_made_file": "Não foi possível criar este arquivo.",
+    "server_busy": "O servidor está ocupado. Tente de novo em instantes.",
     "memory_full": "A memória está cheia. Primeiro exclua algo.",
     "memory_off": "A memória está desativada. Você pode ativá-la em Memória.",
     "not_your_words": "Só o que você mesmo escreveu pode ser salvo na memória.",

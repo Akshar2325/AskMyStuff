@@ -88,9 +88,7 @@ test("a picture in a PDF comes with the answer, opens large, and leads to its so
   await expectAccessible(page);
 });
 
-test("a diagram in a note is shown as its text, and a photo without an AI says why", async ({
-  page,
-}) => {
+test("a diagram in a note is drawn, and a photo without an AI says why", async ({ page }) => {
   await upload(page);
   await page.locator("input[type=file]").setInputFiles([
     {
@@ -111,5 +109,8 @@ test("a diagram in a note is shown as its text, and a photo without an AI says w
   });
   await page.getByRole("link", { name: "payments.md" }).click();
   await page.getByRole("button", { name: "Show larger: Payments" }).click();
-  await expect(page.getByRole("dialog", { name: "Payments" })).toContainText("A --> B");
+  const drawn = page
+    .getByRole("dialog", { name: "Payments" })
+    .getByRole("img", { name: "Diagram" });
+  await expect(drawn).toContainText("A");
 });

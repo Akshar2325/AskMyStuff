@@ -541,7 +541,8 @@ async def _read(
     if end is not None:
         pages = pages.where(Chunk.page_start <= max(start, end))
     passages, size = [], 0
-    for row in await db.execute(pages.order_by(Chunk.seq)):
+    # By page, or the later sheets of a workbook, which begin at row 1 again, would be left out.
+    for row in await db.execute(pages.order_by(Chunk.page_start, Chunk.seq)):
         passage = rag.to_passage(*row)
         size += len(passage.content)
         if size > most and passage.page_start > start:

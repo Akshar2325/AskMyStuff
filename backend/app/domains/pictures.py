@@ -1,13 +1,13 @@
 """The logo and the preview picture for shared chats. What arrives is never kept: it is drawn again,
 small and without anything a camera or a stranger put into the file."""
 
-import asyncio
 import io
 from typing import Literal
 
 from PIL import Image, ImageOps
 
 from app import storage
+from app.core import heavy
 from app.core.errors import AppError
 from app.core.security import new_token
 
@@ -21,8 +21,6 @@ LOGO = (640, 160)  # it is shown 40 pixels high
 PREVIEW = (1200, 630)
 ENOUGH = (2400, 2400)
 
-_one_at_a_time = asyncio.Semaphore(1)
-
 
 def key(token: str, kind: Kind) -> str:
     return f"looks/{token}.{ENDING[kind]}"
@@ -30,8 +28,7 @@ def key(token: str, kind: Kind) -> str:
 
 async def save(data: bytes, kind: Kind) -> str:
     """Returns the token of the new picture."""
-    async with _one_at_a_time:
-        drawn = await asyncio.to_thread(draw, data, kind)
+    drawn = await heavy.alone_soon(draw, data, kind)
     token = new_token()
     await storage.save(key(token, kind), drawn)
     return token

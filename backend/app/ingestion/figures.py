@@ -5,6 +5,7 @@ Nothing is loaded from the internet: only what lies inside the file counts.
 
 import base64
 import binascii
+import contextlib
 import hashlib
 import io
 import re
@@ -140,8 +141,8 @@ def _from_pptx(data: bytes) -> list[Found]:
     return _open(items)
 
 
-_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})\s*mermaid\b[^\n]*\n(.*?)^ {0,3}\1", re.M | re.S | re.I)
-_HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*$", re.M)
+_FENCE = re.compile(r" {0,3}(`{3,}|~{3,})\s*(\w*)")
+_HEADING = re.compile(r"#{1,6}\s+(.+?)\s*#*$")
 _INLINE = re.compile(r"!\[([^\]\n]{0,300})\]\(data:image/(?:png|jpe?g|webp|gif);base64,([^)\s]+)\)")
 
 
@@ -151,22 +152,30 @@ def without_pictures(text: str) -> str:
 
 
 def _from_markdown(data: bytes) -> list[Found]:
+    """Goes through the lines once, so a long file takes no longer than it has to."""
     text = data.decode("utf-8-sig")
-
-    def heading(position: int) -> str:
-        return next((m[1] for m in reversed([*_HEADING.finditer(text, 0, position)])), "")
-
-    found = []
-    for match in _FENCE.finditer(text):
-        source = match[2].strip()
-        if source and len(source) <= MAX_MERMAID:
-            place = heading(match.start())
-            found.append((match.start(), Found(None, _cut(place), mermaid=source)))
-    for match in _INLINE.finditer(text):
-        try:
-            blob = base64.b64decode(match[2], validate=True)
-        except binascii.Error:
+    found: list[Found] = []
+    heading, fence, diagram = "", None, None
+    for line in text.splitlines():
+        if len(found) >= MAX_FIGURES:
+            break
+        sign = _FENCE.match(line)
+        if fence:
+            if sign and sign[1].startswith(fence) and not sign[2]:
+                source = "\n".join(diagram or []).strip()
+                if source and len(source) <= MAX_MERMAID:
+                    found.append(Found(None, _cut(heading), mermaid=source))
+                fence = diagram = None
+            elif diagram is not None:
+                diagram.append(line)
             continue
-        for one in _open([_Embedded(blob, None, heading(match.start()), "", match[1])]):
-            found.append((match.start(), one))
-    return [one for _, one in sorted(found, key=lambda item: item[0])]
+        if sign:
+            fence, diagram = sign[1], [] if sign[2].lower() == "mermaid" else None
+            continue
+        if title := _HEADING.match(line):
+            heading = title[1]
+        for match in _INLINE.finditer(line):
+            with contextlib.suppress(binascii.Error):
+                blob = base64.b64decode(match[2], validate=True)
+                found += _open([_Embedded(blob, None, heading, "", match[1])])
+    return found

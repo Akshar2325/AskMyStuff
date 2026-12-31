@@ -10,7 +10,7 @@ from app import storage
 from app.api.deps import CurrentUser, Db
 from app.core.errors import not_found
 from app.db.models import Chunk, Document, Figure, Job, TablePart
-from app.ingestion.figure_jobs import figure_out
+from app.ingestion.figure_jobs import LATER, figure_out
 from app.rag.table_math import shown
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -26,7 +26,7 @@ async def figures_of(db: AsyncSession, document_id: uuid.UUID) -> dict:
         .where(
             Job.document_id == document_id,
             Job.type != "ingest",
-            Job.status.in_(["queued", "running"]),
+            Job.status.in_([LATER, "running"]),
         )
         .limit(1)
     )

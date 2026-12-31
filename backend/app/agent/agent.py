@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+import re
 import time
 import uuid
 from collections.abc import Awaitable, Callable
@@ -28,6 +29,7 @@ log = logging.getLogger("askmystuff")
 
 MAX_TOOL_CALLS = 8
 TOOL_TIMEOUT = 20
+FILES_TIMEOUT = 60  # a long PDF on a slow server, after others in the line
 MAX_READ_CHARS = 14_000
 MAX_DIAGRAMS = 3  # in one answer
 COMPARE_KEEP = 5  # passages of each file in a comparison
@@ -140,6 +142,7 @@ async def _run(
     args: dict,
     work: Callable[[], Awaitable[tuple[dict, str]]],
     content: str = "",
+    seconds: float = TOOL_TIMEOUT,
 ) -> ToolReturn:
     """Shared rules for every tool: cached repeats, a call limit, a timeout and a trace.
 
@@ -155,7 +158,7 @@ async def _run(
         preview, status = "Tool limit reached", "failed"
     else:
         try:
-            async with asyncio.timeout(TOOL_TIMEOUT):
+            async with asyncio.timeout(seconds):
                 result, preview = await work()
             deps.cache[key] = (result, preview)
         except AppError as exc:
@@ -325,19 +328,24 @@ async def read_pages(
                     Chunk.page_start <= max(start, end),
                     Chunk.page_end >= start,
                 )
-                .order_by(Chunk.seq)
+                # Not by seq: the sheets of a workbook each begin at row 1, and pictures stand last.
+                .order_by(Chunk.page_start, Chunk.seq)
             )
-            passages, size = [], 0
+            passages, size, more = [], 0, None
             for row in rows:
                 passage = to_passage(*row)
                 size += len(passage.content)
                 if passages and size > MAX_READ_CHARS:
+                    more = passage.page_start
                     break
                 passages.append(_show(deps, passage))
         if not passages:
             message = f"{document.name} has no text on those pages."
             raise AppError(404, "no_pages", message, values={"name": document.name})
-        return {"passages": passages}, _count(len(passages), "passage")
+        result: dict = {"passages": passages}
+        if more:
+            result["note"] = f"There is more. Go on with start {more}."
+        return result, _count(len(passages), "passage")
 
     return await _run(ctx, {"document_id": document_id, "start": start, "end": end}, work)
 
@@ -476,7 +484,10 @@ async def draw_diagram(
         if not known:
             raise diagrams.wrong("Give source_ids of passages that you received in this turn.")
         source = await asyncio.to_thread(diagrams.check, mermaid)
-        name = " ".join(MARKER.sub("", title).replace("*", "").split())[:100]
+        # Only words: a title that brings a link along could carry something private away.
+        words = re.sub(r"[\[\]()<>*_`|]", " ", MARKER.sub("", title))
+        words = re.sub(r"\S*(?:://|www\.)\S*", " ", words)
+        name = " ".join(words.split())[:100] or "Diagram"
         deps.diagrams.append(f"**{name}** [{', '.join(known)}]\n\n```mermaid\n{source}\n```")
         return {"done": "The diagram stands under your answer."}, name
 
@@ -505,7 +516,7 @@ async def create_files(
 
     args = {"files": [{"title": f.title, "format": f.format} for f in files]}
     content = json.dumps([as_zip, *(file.content for file in files)])
-    return await _run(ctx, args, work, content=content)
+    return await _run(ctx, args, work, content=content, seconds=FILES_TIMEOUT)
 
 
 # Adds the memory tools and what the AI knows about the person. At the end, because it uses `agent`.

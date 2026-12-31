@@ -319,7 +319,8 @@ async def delete_account(
     await _delete_files(db, current)
     # The chats first, in the order in which a note after an answer locks them: chat, then person.
     # The other way round, each could wait for the other.
-    await db.execute(delete(Thread).where(Thread.workspace_id == current.workspace_id))
+    own = select(Thread.id).where(Thread.workspace_id == current.workspace_id)
+    await db.execute(own.order_by(Thread.id).with_for_update())
     await db.delete(current.user)  # everything else goes with it
     await db.commit()
     own_domains.wake()  # a domain of this account has to be taken off Vercel too

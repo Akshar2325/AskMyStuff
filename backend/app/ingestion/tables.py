@@ -23,6 +23,7 @@ from app.rag.text import token_estimate
 
 # Rows for totals, and rows for search. Each passage costs a vector, and a total does not need one.
 MAX_ROWS = 50_000
+MAX_FILLED = 200_000  # cells that merged ones are written into
 READ_SECONDS = 50  # a slow server reads fewer rows and says so, instead of giving up on the file
 MAX_CELLS = 300_000
 MAX_SEARCHED = 5_000
@@ -356,15 +357,18 @@ def _fill_merged(raw: _Raw) -> None:
     if not raw.merged:
         return
     by_number = dict(raw.rows)
+    left_over = MAX_FILLED  # for all together, because they may lie on top of each other
     for top, bottom, left, _ in raw.merged:
         value = by_number.get(top, {}).get(left)
         if bottom == top or not isinstance(value, str) or read_number(value) is not None:
             continue
-        for number in range(top + 1, min(bottom, top + MAX_ROWS) + 1):
+        last = min(bottom, top + left_over)
+        left_over -= last - top
+        for number in range(top + 1, last + 1):
             if number in by_number:
                 by_number[number].setdefault(left, value)
     first = {row[0] for row in raw.rows[:HEADER_WITHIN]}
-    for top, _, left, right in raw.merged:
+    for top, _, left, right in raw.merged[: MAX_FILLED // MAX_COLUMNS]:
         # To the right only near the top, where a title stands over several columns.
         cells = by_number.get(top, {})
         if top in first and left in cells and right < MAX_COLUMNS:

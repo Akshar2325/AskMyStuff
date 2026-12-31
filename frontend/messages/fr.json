@@ -939,7 +939,8 @@
     },
     "made": {
       "list": "Fichiers créés pour vous",
-      "download": "Télécharger {name}"
+      "download": "Télécharger {name}",
+      "gone": "N’est plus conservé. Demandez-le à nouveau."
     },
     "suggest": {
       "summary": "Résume {name}",
@@ -1806,6 +1807,7 @@
     "bad_calculation": "Ces nombres n’ont pas pu être confirmés.",
     "bad_diagram": "Ce schéma n’a pas pu être dessiné.",
     "bad_made_file": "Ce fichier n’a pas pu être créé.",
+    "server_busy": "Le serveur est occupé. Réessayez dans un instant.",
     "memory_full": "La mémoire est pleine. Supprimez d’abord quelque chose.",
     "memory_off": "La mémoire est désactivée. Vous pouvez l’activer dans Mémoire.",
     "not_your_words": "Seul ce que vous avez écrit vous-même peut être enregistré en mémoire.",

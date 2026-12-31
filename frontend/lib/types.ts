@@ -280,7 +280,14 @@ export type OwnDomainSettings = {
   look: ShareLook;
 };
 /** A file the AI made in a chat. `contains` has the names of the files in a ZIP. */
-export type MadeFile = { id: string; name: string; size: number; contains: string[] };
+export type MadeFile = {
+  id: string;
+  name: string;
+  size: number;
+  contains: string[];
+  /** True for one that made room for newer files. */
+  gone?: boolean;
+};
 /** One line that the AI added, changed or removed while answering, or right after it. */
 export type MemoryChange = {
   action: "added" | "changed" | "removed";
