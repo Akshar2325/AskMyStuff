@@ -25,6 +25,7 @@ log = logging.getLogger("askmystuff")
 MAX_TOOL_CALLS = 6
 TOOL_TIMEOUT = 20
 MAX_READ_CHARS = 14_000
+COMPARE_KEEP = 5  # passages of each file in a comparison
 
 RULES = f"""
 You are AskMyStuff. You answer questions using only the files this user uploaded. You are not a
@@ -47,6 +48,9 @@ Grounding
   Cite only ids you received in this turn.
 - If the passages do not answer the question, reply exactly: "{REFUSAL}" You may then add one
   sentence saying what the files do cover.
+- To compare two files, call compare_documents once for each point worth comparing. Show the
+  result as a short table with one column for each file, and cite both sides. Say so when one file
+  is silent.
 - If files disagree, give each version with its own citation.
 - If the question is ambiguous, ask one short clarifying question.
 - If the user has no files, or they are still processing, say that.
@@ -290,6 +294,38 @@ async def summarize_document(ctx: RunContext[ChatDeps], document_id: str) -> Too
         return {"summary": text, "passages": shown}, _count(len(shown), "key passage")
 
     return await _run(ctx, {"document_id": document_id}, work)
+
+
+@agent.tool
+async def compare_documents(
+    ctx: RunContext[ChatDeps], first_id: str, second_id: str, topic: str
+) -> ToolReturn:
+    """Find what two files say about the same topic. Returns passages of both to cite.
+
+    Args:
+        first_id: The id of one file, from list_documents.
+        second_id: The id of the other file.
+        topic: What to compare, in the words the files would use.
+    """
+
+    async def work():
+        deps = ctx.deps
+        files = []
+        async with SessionLocal() as db:
+            for document_id in (first_id, second_id):
+                document = await _document(db, deps, document_id)
+                found = await hybrid_search(
+                    db, deps.embedder, deps.workspace_id, topic, [document.id]
+                )
+                passages = [_show(deps, p) for p in found[:COMPARE_KEEP]]
+                files.append({"name": document.name, "passages": passages})
+        count = sum(len(file["passages"]) for file in files)
+        return {"files": files}, f"{_count(count, 'passage')} in {files[0]['name']} and " + (
+            files[1]["name"]
+        )
+
+    args = {"first_id": first_id, "second_id": second_id, "topic": topic}
+    return await _run(ctx, args, work)
 
 
 @agent.tool

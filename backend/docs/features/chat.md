@@ -7,6 +7,12 @@ An answer keeps running when you refresh, navigate away, or close the tab. Reope
 the answer in progress or the saved result. Use Stop to interrupt it explicitly.
 An answer that failed stays in the chat with the reason and a "Try again" button.
 
+**What to ask next:** under the newest answer with sources are up to three questions. They come from the
+section names of the cited files, are written once and kept with the answer.
+
+**Comparing two files:** "Compare two files" on a new chat asks for two files and a topic. Each file is
+searched by itself, so one long file cannot push out the other.
+
 **Finding and keeping chats:** search looks in titles, questions and answers. A chat can be renamed,
 pinned to the top, and exported as Markdown with its sources as footnotes, or as a PDF through the
 browser's print window.
@@ -14,7 +20,7 @@ browser's print window.
 **How an answer is made**
 
 1. The question goes to an agent with a few tools: list files, search, read an outline, read pages,
-   summarize, and save or forget a memory. It may use at most 6 in one turn.
+   summarize, compare two files, and save or forget a memory. It may use at most 6 in one turn.
 2. Search looks for matching words and matching meaning, and merges both lists.
 3. The agent writes the answer and marks each claim with the passage it used.
 4. The API checks every mark. Only passages really found in this turn can be cited. Others are removed.

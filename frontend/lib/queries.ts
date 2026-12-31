@@ -95,6 +95,15 @@ export const usePassage = (documentId: string, chunkId: string) =>
     staleTime: Infinity,
   });
 
+/** What to ask next. The API writes it once for an answer and then keeps it. */
+export const useFollowUps = (threadId: string, messageId: string) =>
+  useQuery({
+    queryKey: ["follow-ups", messageId],
+    queryFn: () => api<string[]>(`/chat/${threadId}/follow-ups`, { method: "POST" }),
+    staleTime: Infinity,
+    retry: false,
+  });
+
 export const useProjects = () =>
   useQuery({ queryKey: keys.projects, queryFn: () => api<Project[]>("/projects") });
 

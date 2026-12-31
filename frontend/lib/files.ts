@@ -20,6 +20,16 @@ export function rejectReason(file: { name: string; size: number }): string | nul
   return null;
 }
 
+/** The uploaded file itself, opened at a page if the browser can show it. */
+export function originalFile(file: { id: string; name: string }, page?: number | null) {
+  return {
+    href: `/api/v1/documents/${file.id}/file${page ? `#page=${page}` : ""}`,
+    label: file.name.toLowerCase().endsWith(".docx")
+      ? "Download the original"
+      : "Open the original",
+  };
+}
+
 export const STATUS_LABEL: Record<FileStatus, string> = {
   uploaded: "Waiting",
   parsing: "Reading",

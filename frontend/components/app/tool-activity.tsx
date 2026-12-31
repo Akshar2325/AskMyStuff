@@ -4,6 +4,7 @@ import {
   Brain,
   ChevronDown,
   CircleAlert,
+  Columns2,
   FileText,
   Files,
   ListTree,
@@ -22,6 +23,7 @@ const ICONS: Record<string, LucideIcon> = {
   get_outline: ListTree,
   read_pages: FileText,
   summarize_document: TextQuote,
+  compare_documents: Columns2,
   save_memory: Brain,
   forget_memory: Brain,
 };

@@ -15,7 +15,7 @@ import { answerOf, takeFirstQuestion, textOf } from "@/lib/chat";
 import { keys, useProjects, useThreads, useUpload } from "@/lib/queries";
 import type { ChatMessage, Citation, Thread } from "@/lib/types";
 import { Composer } from "./composer";
-import { AssistantMessage, Failed, Reading, UserMessage } from "./message";
+import { AssistantMessage, Failed, FollowUps, Reading, UserMessage } from "./message";
 import { PassagePanel, type OpenPassage } from "./passage-panel";
 
 /** The API explains a refused request (limits, deleted chat) in a JSON body. */
@@ -195,6 +195,7 @@ export function Chat({ thread }: { thread: Thread }) {
 
   const scroller = useStickToBottom(messages);
   const last = messages.at(-1);
+  const answer = last?.role === "assistant" && !busy && !error ? answerOf(last) : null;
   // The list knows a title that was changed after this chat was opened.
   const { data: threads } = useThreads();
   const title = threads?.find((item) => item.id === thread.id)?.title ?? thread.title;
@@ -224,6 +225,14 @@ export function Chat({ thread }: { thread: Thread }) {
                   onRegenerate={message === last && !busy ? again : undefined}
                 />
               ),
+            )}
+            {answer && answer.citations.length > 0 && (
+              <FollowUps
+                key={answer.messageId}
+                threadId={thread.id}
+                messageId={answer.messageId}
+                onAsk={send}
+              />
             )}
             {busy && last?.role === "user" && <Reading />}
             {!busy && !error && last?.role === "user" && (

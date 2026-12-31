@@ -9,6 +9,7 @@ import { holdFirstQuestion } from "@/lib/chat";
 import { suggestions } from "@/lib/files";
 import { keys, useAction } from "@/lib/queries";
 import type { StoredFile, ThreadSummary } from "@/lib/types";
+import { CompareFiles } from "./compare-files";
 import { Composer } from "./composer";
 
 /** The question box that opens a new chat, with a few questions to begin with. */
@@ -27,10 +28,10 @@ export function StartChat({
   const [scope, setScope] = useState<string[]>(file ? [file] : []);
   const [added, setAdded] = useState<string[]>([]);
   const start = useAction(
-    async (question: string) => {
+    async ({ question, ids }: { question: string; ids: string[] }) => {
       const thread = await api<ThreadSummary>("/threads", {
         method: "POST",
-        body: { title: question, document_ids: scope, project_id: projectId },
+        body: { title: question, document_ids: ids, project_id: projectId },
       });
       holdFirstQuestion(thread.id, question);
       router.push(`/app/chat/${thread.id}`);
@@ -51,10 +52,19 @@ export function StartChat({
         onScope={setScope}
         added={added}
         onAdded={setAdded}
-        onSend={(question) => start.mutate(question)}
+        onSend={(question) => start.mutate({ question, ids: scope })}
         busy={busy}
         projectId={projectId}
       />
+      {ready.length > 1 && (
+        <div className="mt-6">
+          <CompareFiles
+            files={ready}
+            busy={busy}
+            onCompare={(question, ids) => start.mutate({ question, ids })}
+          />
+        </div>
+      )}
       {ready.length > 0 ? (
         <ul className="stagger mt-8 border-t border-hairline">
           {suggestions(ready.map((item) => item.name)).map((question) => (
@@ -62,7 +72,7 @@ export function StartChat({
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => start.mutate(question)}
+                onClick={() => start.mutate({ question, ids: scope })}
                 className="w-full px-1 py-3 text-left text-ink"
               >
                 <span className="hover-highlight box-decoration-clone">{question}</span>

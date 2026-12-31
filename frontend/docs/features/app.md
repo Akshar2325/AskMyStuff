@@ -17,6 +17,9 @@ What people see after signing in. How each part works inside is described in
 
 - The files button in the question box limits a chat to some files.
 - Each yellow number opens the source next to the chat, with its sentence highlighted.
+- From a source, "Open the original" shows the PDF at that page.
+- Under the newest answer are questions to ask next.
+- "Compare two files" on a new chat puts two files side by side.
 - The steps above an answer show what was searched and read, and how long it took.
 - An answer can be stopped, copied, asked again and rated.
 - Search all chats with Ctrl+K (⌘K on a Mac) or "Search chats" in the sidebar.

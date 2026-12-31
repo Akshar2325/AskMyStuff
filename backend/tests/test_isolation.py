@@ -27,6 +27,8 @@ async def test_one_user_cannot_reach_another(make_client):
         bob.delete(thread),
         bob.patch(thread, json={"title": "mine"}),
         bob.get(f"{thread}/export"),
+        bob.get(f"{document}/file"),
+        bob.post(f"/chat/{answer.thread_id}/follow-ups"),
         bob.post("/chat", json={"thread_id": answer.thread_id, "text": "hi"}),
         bob.patch(f"/memories/{memory_id}", json={"content": "x"}),
         bob.delete(f"/memories/{memory_id}"),

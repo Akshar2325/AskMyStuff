@@ -62,6 +62,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/rag/embed.py` | Vectors: Gemini or local word hashing, both 768 long |
 | `app/rag/search.py` | `hybrid_search`: vectors and full text, merged by rank |
 | `app/rag/summary.py` | File summaries |
+| `app/rag/follow_ups.py` | Questions to ask next, from the sections of the cited files |
 | `app/rag/text.py` | Words, sentences, `best_quote` |
 | `app/ingestion/parse.py` | File bytes to blocks with page and heading level |
 | `app/ingestion/chunk.py` | Blocks to passages, and the outline |

@@ -46,6 +46,9 @@ LIST_FILES = re.compile(
     re.I,
 )
 SUMMARIZE = re.compile(r"\b(summar(y|i[sz]e)|overview|tl;?dr)\b", re.I)
+COMPARE = re.compile(r"^\s*(?:please\s+)?compare\b", re.I)
+# "Compare a.pdf and b.pdf on the deposit": the topic comes after "on".
+TOPIC = re.compile(r"\bon\s+(.+?)[?.]?\s*$", re.I | re.S)
 OUTLINE = re.compile(r"\b(outline|table of contents|sections|chapters)\b", re.I)
 PAGE = re.compile(r"\bpages?\s+(\d+)(?:\s*(?:-|to|and)\s*(\d+))?", re.I)
 FOLLOW_UP = re.compile(r"^\s*(and|what about|how about|why|also)\b", re.I)
@@ -116,7 +119,9 @@ def decide(questions: list[str], results: list[ToolReturnPart], instructions: st
         )
     if MAKE.match(question):
         return OFF_TOPIC
-    if LIST_FILES.search(question) or any(p.search(question) for p in (SUMMARIZE, OUTLINE, PAGE)):
+    if LIST_FILES.search(question) or any(
+        p.search(question) for p in (SUMMARIZE, OUTLINE, PAGE, COMPARE)
+    ):
         return Call("list_documents", {})
     return Call("search_documents", {"query": _search_query(questions)})
 
@@ -144,6 +149,8 @@ def _after_tool(
             return _pick_document_step(question, data["documents"])
         case "get_outline":
             return _format_outline(data)
+        case "compare_documents":
+            return _quote_both(data["files"])
         case "summarize_document" | "read_pages":
             return _quote_leads(data)
     reply = compose_answer(_search_query(questions), data.get("passages", []), memories)
@@ -156,6 +163,8 @@ def _pick_document_step(question: str, documents: list[dict]) -> Call | str:
     if not documents:
         return "You have no files yet. Upload one and I can answer questions about it."
     ready = [d for d in documents if d["status"] == "ready"]
+    if COMPARE.search(question):
+        return _pick_two(question, ready)
     wants_one = any(p.search(question) for p in (SUMMARIZE, OUTLINE, PAGE))
     if not wants_one:
         lines = [f"- {d['name']} ({d['status']})" for d in documents]
@@ -179,6 +188,27 @@ def _pick_document_step(question: str, documents: list[dict]) -> Call | str:
             {"document_id": chosen["id"], "start": first, "end": int(page[2] or first)},
         )
     return Call("summarize_document", {"document_id": chosen["id"]})
+
+
+def _pick_two(question: str, ready: list[dict]) -> Call | str:
+    named = [d for d in ready if d["name"].lower() in question.lower()]
+    two = named if len(named) == 2 else ready
+    if len(two) != 2:
+        return "Which two files should I compare? Name both, or pick them under the question box."
+    topic = TOPIC.search(question)
+    return Call(
+        "compare_documents",
+        {
+            "first_id": two[0]["id"],
+            "second_id": two[1]["id"],
+            "topic": topic[1] if topic else "purpose, main points and terms",
+        },
+    )
+
+
+def _quote_both(files: list[dict]) -> str:
+    parts = [f"**{file['name']}**\n\n{_quote_leads(file)}" for file in files]
+    return "\n\n".join(parts)
 
 
 def _format_outline(data: dict) -> str:

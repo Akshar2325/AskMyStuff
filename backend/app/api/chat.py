@@ -24,7 +24,7 @@ from pydantic_ai.ui.vercel_ai.response_types import (
     TextDeltaChunk,
     TextStartChunk,
 )
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -41,6 +41,7 @@ from app.core.ratelimit import check_rate
 from app.db.models import Message, Thread, ToolCall, UsageDaily
 from app.db.session import SessionLocal
 from app.memory import service as memory
+from app.rag import follow_ups
 from app.rag.embed import get_embedder
 
 router = APIRouter(tags=["chat"])
@@ -244,6 +245,36 @@ async def stop_chat(thread_id: uuid.UUID, current: CurrentUser, db: Db) -> Respo
     if turn and turn.task:
         await asyncio.shield(asyncio.gather(turn.task, return_exceptions=True))
     return Response(status_code=204)
+
+
+@router.post("/chat/{thread_id}/follow-ups")
+async def suggest_follow_ups(thread_id: uuid.UUID, current: CurrentUser, db: Db) -> list[str]:
+    """What to ask next. Written once for the last answer, then read from it."""
+    thread = await own_thread(db, current, thread_id)
+    last = await db.scalar(
+        select(Message).where(Message.thread_id == thread.id).order_by(Message.seq.desc()).limit(1)
+    )
+    if not last or last.role != "assistant" or not last.citations:
+        return []
+    kept = [p["data"] for p in last.parts if p["type"] == follow_ups.PART]
+    if kept:
+        return kept[0]
+    check_rate(f"follow-ups:{current.user.id}", get_settings().chat_per_minute)
+    scope = await chat_scope(db, thread)
+    asked = await db.scalars(
+        select(Message).where(Message.thread_id == thread.id, Message.role == "user")
+    )
+    questions = await follow_ups.write(
+        db, current.workspace_id, scope, last, [message_text(m) for m in asked]
+    )
+    # The answer may have been replaced or deleted while the questions were written.
+    await db.execute(
+        update(Message)
+        .where(Message.id == last.id)
+        .values(parts=[*last.parts, {"type": follow_ups.PART, "data": questions}])
+    )
+    await db.commit()
+    return questions
 
 
 class _Turn:
