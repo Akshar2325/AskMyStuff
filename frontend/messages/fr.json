@@ -240,7 +240,7 @@
     },
     "memory": {
       "title": "Il retient comment vous aimez les réponses, pas ce qu’il faut dire",
-      "text": "Vos préférences vous suivent dans toutes les discussions. Elles changent le ton et la forme. Les faits viennent toujours de vos fichiers.",
+      "text": "Vos préférences et de courtes notes sur votre travail vous suivent dans toutes les discussions. Vous voyez chaque changement et pouvez l’annuler. Les faits viennent toujours de vos fichiers.",
       "label": "Mémoire",
       "preference": "Préfère les réponses courtes",
       "short": "24 heures de préavis écrit.",
@@ -348,6 +348,10 @@
       "question": "Peut-il quand même se tromper ?",
       "answer": "Oui. Il peut mal lire un passage ou passer à côté. C’est pourquoi chaque affirmation renvoie à sa source : ouvrez la citation et vous verrez la phrase surlignée sur la vraie page de votre PDF. Si une réponse résume un passage avec d’autres mots, c’est le passage entier qui est marqué."
     },
+    "memory": {
+      "question": "Que retient-il à mon sujet ?",
+      "answer": "Votre nom et votre e-mail, la façon dont vous aimez les réponses, et de courtes notes sur ce que vous avez fait. L’IA peut ajouter une note après une réponse, et vous pouvez l’annuler sur place. Tout se trouve sur la page Mémoire, où vous pouvez le modifier, le supprimer ou désactiver la mémoire."
+    },
     "who": {
       "question": "Qui peut voir mes fichiers ?",
       "answer": "Seul votre compte peut les ouvrir. Si vous partagez une discussion par lien, les personnes qui ont le lien voient les lignes citées, pas le fichier. Pour rédiger une réponse, les passages pertinents sont envoyés au fournisseur d’IA. Avec l’offre gratuite de Google Gemini, ce contenu peut servir à améliorer les produits de Google : n’y mettez donc pas de documents privés ni de documents de clients."
@@ -413,7 +417,7 @@
     },
     "memory": {
       "title": "Mémoire",
-      "text": "L’application peut retenir des préférences durables, comme le souhait de réponses courtes. Vous pouvez lire, modifier, supprimer ou désactiver la mémoire à tout moment. Les mots de passe, les clés et les numéros de carte n’y sont jamais enregistrés."
+      "text": "L’application garde des lignes à votre sujet, comme le souhait de réponses courtes, et de courtes notes sur ce que vous avez fait, comme un sujet ou le nom d’un fichier. L’IA peut les ajouter d’elle-même après une réponse. Vous voyez chaque changement sous la réponse et pouvez l’annuler. Tant que la mémoire est activée, votre nom, votre e-mail, le nom du projet de la discussion et les lignes qui peuvent être utiles sont envoyés au fournisseur d’IA avec vos questions. Quand elle est désactivée, rien de tout cela n’est envoyé et rien n’est enregistré. Vous pouvez lire, modifier, supprimer ou désactiver la mémoire à tout moment. Les mots de passe, les clés et les numéros de carte n’y sont jamais enregistrés."
     },
     "deleting": {
       "title": "Suppression",
@@ -1101,6 +1105,10 @@
       "running": "Choix des passages clés",
       "done": "Passages clés choisis"
     },
+    "recall": {
+      "running": "Consultation de la mémoire",
+      "done": "Mémoire consultée"
+    },
     "calculate": {
       "running": "Calcul en cours",
       "done": "Calculé"
@@ -1116,6 +1124,10 @@
     "remember": {
       "running": "Enregistrement en mémoire",
       "done": "Enregistré en mémoire"
+    },
+    "correct": {
+      "running": "Mise à jour de la mémoire",
+      "done": "Mémoire mise à jour"
     },
     "forget": {
       "running": "Retrait de la mémoire",
@@ -1212,20 +1224,54 @@
   },
   "memory": {
     "title": "Mémoire",
-    "intro": "Des préférences qui vous suivent dans toutes les discussions. Elles influencent la façon d’écrire les réponses, jamais les faits.",
+    "intro": "Ce qui vous suit d’une discussion à l’autre. Cela influence la façon d’écrire les réponses, jamais ce que disent vos fichiers.",
     "use": "Utiliser la mémoire dans les discussions",
-    "on": "Les nouvelles préférences que vous mentionnez sont enregistrées ici",
+    "on": "Les réponses peuvent utiliser ce qui est enregistré ici",
     "off": "Rien n’est enregistré ni utilisé tant qu’elle est désactivée",
-    "label": "Quelque chose à retenir",
-    "example": "Je préfère les réponses courtes",
-    "empty": "Rien n’est encore enregistré. Ajoutez quelque chose ci-dessus, ou dites « souviens-toi que… » dans une discussion.",
+    "auto": {
+      "label": "Laisser l’IA ajouter des notes d’elle-même",
+      "on": "Après une réponse, elle peut ajouter ou modifier une ligne. Vous voyez chaque changement sous la réponse et pouvez l’annuler.",
+      "off": "L’IA n’enregistre quelque chose que si vous le demandez"
+    },
+    "account": "Grâce à votre compte, l’IA connaît aussi votre nom ({name}) et votre e-mail ({email}).",
+    "noAccount": "L’IA ne reçoit ni votre nom ni votre e-mail tant que la mémoire est désactivée.",
+    "room": "Place utilisée",
+    "about": {
+      "title": "À votre sujet",
+      "text": "Des faits et des préférences qui durent",
+      "label": "Quelque chose à retenir",
+      "example": "Je préfère les réponses courtes",
+      "empty": "Rien n’est encore enregistré. Ajoutez quelque chose ci-dessus, ou dites « souviens-toi que… » dans une discussion."
+    },
+    "work": {
+      "title": "Ce sur quoi vous avez travaillé",
+      "text": "De courtes notes sur des sujets, des fichiers et des décisions. Quand c’est plein, la plus ancienne note de l’IA laisse la place.",
+      "label": "Un sujet sur lequel vous travaillez",
+      "example": "Comparer deux baux pour le déménagement",
+      "empty": "Pas encore de notes. L’IA en écrit une quand une discussion mérite qu’on y revienne."
+    },
+    "byYou": "Écrit par vous, {date}",
+    "byAi": "Écrit par l’IA, {date}",
     "edit": "Modifier la mémoire",
     "editThis": "Modifier : {text}",
     "deleteThis": "Supprimer : {text}",
     "deleteAll": "Tout supprimer",
     "deleteAllTitle": "Supprimer tout ce qui est en mémoire ?",
-    "deleteAllText": "Toutes les préférences enregistrées seront supprimées. Vos fichiers et vos discussions restent.",
-    "cleared": "Mémoire effacée"
+    "deleteAllText": "Tout ce que vous et l’IA avez enregistré sera supprimé. Vos fichiers et vos discussions restent.",
+    "cleared": "Mémoire effacée",
+    "changes": {
+      "title": "Mémoire mise à jour",
+      "added": "Ajouté",
+      "changed": "Modifié",
+      "removed": "Retiré",
+      "undo": "Annuler",
+      "undoThis": "Annuler : {text}",
+      "undone": "Annulé",
+      "edited": "Modifié depuis",
+      "gone": "N’est plus en mémoire",
+      "back": "De nouveau en mémoire",
+      "open": "Ouvrir la mémoire"
+    }
   },
   "settings": {
     "title": "Paramètres",
@@ -1499,6 +1545,11 @@
     "bad_made_file": "Ce fichier n’a pas pu être créé.",
     "memory_full": "La mémoire est pleine. Supprimez d’abord quelque chose.",
     "memory_off": "La mémoire est désactivée. Vous pouvez l’activer dans Mémoire.",
+    "not_your_words": "Seul ce que vous avez écrit vous-même peut être enregistré en mémoire.",
+    "memory_after_file": "Rien n’est supprimé de la mémoire après l’ouverture d’un fichier.",
+    "memory_undone": "Ce changement a déjà été annulé.",
+    "memory_changed": "Cette ligne a changé depuis. Modifiez-la sur la page Mémoire.",
+    "memory_too_long": "Utilisez au maximum {limit, number} caractères pour une ligne en mémoire.",
     "sensitive": "Les mots de passe, les clés, les numéros de carte et les numéros de pièce d’identité ne sont jamais enregistrés.",
     "web_not_address": "Ce n’est pas une adresse web.",
     "web_no_scheme": "Utilisez une adresse qui commence par https:// ou http://.",
@@ -1557,6 +1608,7 @@
     "stepNoPassages": "Aucun passage",
     "stepPassagesIn": "{passages, plural, one {# passage} many {# de passages} other {# passages}} dans {files, plural, one {# fichier} many {# de fichiers} other {# fichiers}}",
     "stepPassagesInBoth": "{count, plural, one {# passage} many {# de passages} other {# passages}} dans {first} et {second}",
+    "stepLines": "{count, plural, one {# ligne} other {# lignes}}",
     "stepLimit": "Limite d’outils atteinte",
     "stepTimedOut": "Délai dépassé",
     "stepFailed": "Échec"

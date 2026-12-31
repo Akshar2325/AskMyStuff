@@ -240,7 +240,7 @@
     },
     "memory": {
       "title": "Die App merkt sich, wie Sie Antworten mögen, nicht, was darin steht",
-      "text": "Ihre Vorlieben gelten in jedem Chat. Sie ändern den Ton und die Form. Die Fakten kommen weiterhin aus Ihren Dateien.",
+      "text": "Ihre Vorlieben und kurze Notizen zu Ihrer Arbeit gelten in jedem Chat. Sie sehen jede Änderung und können sie rückgängig machen. Die Fakten kommen weiterhin aus Ihren Dateien.",
       "label": "Gedächtnis",
       "preference": "Mag kurze Antworten",
       "short": "24 Stunden vorher, schriftlich.",
@@ -348,6 +348,10 @@
       "question": "Kann eine Antwort trotzdem falsch sein?",
       "answer": "Ja. AskMyStuff kann eine Textstelle falsch verstehen oder übersehen. Deshalb führt jede Aussage zu ihrer Quelle: Öffnen Sie die Quelle, und Sie sehen den Satz markiert auf der echten Seite Ihrer PDF-Datei. Fasst eine Antwort eine Textstelle in anderen Worten zusammen, ist stattdessen die ganze Textstelle markiert."
     },
+    "memory": {
+      "question": "Was merkt sich die App über mich?",
+      "answer": "Ihren Namen und Ihre E-Mail-Adresse, wie Sie Antworten mögen, und kurze Notizen dazu, woran Sie gearbeitet haben. Die KI kann nach einer Antwort eine Notiz hinzufügen, und Sie können sie gleich dort rückgängig machen. Alles steht auf der Seite „Gedächtnis“. Dort können Sie es bearbeiten, löschen oder das Gedächtnis ausschalten."
+    },
     "who": {
       "question": "Wer kann meine Dateien sehen?",
       "answer": "Nur Ihr Konto kann sie öffnen. Wenn Sie einen Chat per Link teilen, sehen Personen mit dem Link die zitierten Zeilen, nicht die Datei. Um eine Antwort zu schreiben, gehen die passenden Textstellen an den KI-Anbieter. In der kostenlosen Stufe von Google Gemini können diese Inhalte verwendet werden, um Google-Produkte zu verbessern. Laden Sie deshalb keine privaten Dokumente und keine Kundendokumente hoch."
@@ -413,7 +417,7 @@
     },
     "memory": {
       "title": "Gedächtnis",
-      "text": "Die App kann sich dauerhafte Vorlieben merken, zum Beispiel, dass Sie kurze Antworten möchten. Sie können das Gedächtnis jederzeit lesen, bearbeiten, löschen oder ausschalten. Passwörter, Schlüssel und Kartennummern werden nie darin gespeichert."
+      "text": "Die App merkt sich Zeilen über Sie, zum Beispiel, dass Sie kurze Antworten möchten, und kurze Notizen dazu, woran Sie gearbeitet haben, zum Beispiel ein Thema oder den Namen einer Datei. Die KI kann sie nach einer Antwort selbst hinzufügen. Sie sehen jede Änderung unter der Antwort und können sie rückgängig machen. Solange das Gedächtnis eingeschaltet ist, gehen Ihr Name, Ihre E-Mail-Adresse, der Name des Projekts des Chats und die Zeilen, die wichtig sein können, mit Ihren Fragen an den KI-Anbieter. Solange es ausgeschaltet ist, wird nichts davon gesendet und nichts gespeichert. Sie können das Gedächtnis jederzeit lesen, bearbeiten, löschen oder ausschalten. Passwörter, Schlüssel und Kartennummern werden nie darin gespeichert."
     },
     "deleting": {
       "title": "Löschen",
@@ -1101,6 +1105,10 @@
       "running": "Wählt wichtige Textstellen aus",
       "done": "Wichtige Textstellen ausgewählt"
     },
+    "recall": {
+      "running": "Sieht im Gedächtnis nach",
+      "done": "Im Gedächtnis nachgesehen"
+    },
     "calculate": {
       "running": "Wird berechnet",
       "done": "Berechnet"
@@ -1116,6 +1124,10 @@
     "remember": {
       "running": "Speichert im Gedächtnis",
       "done": "Im Gedächtnis gespeichert"
+    },
+    "correct": {
+      "running": "Aktualisiert das Gedächtnis",
+      "done": "Gedächtnis aktualisiert"
     },
     "forget": {
       "running": "Löscht aus dem Gedächtnis",
@@ -1212,20 +1224,54 @@
   },
   "memory": {
     "title": "Gedächtnis",
-    "intro": "Vorlieben, die in jedem Chat gelten. Sie bestimmen, wie Antworten geschrieben werden, aber nie die Fakten.",
+    "intro": "Was von einem Chat in den nächsten mitgeht. Es bestimmt, wie Antworten geschrieben werden, aber nie, was in Ihren Dateien steht.",
     "use": "Gedächtnis in Chats verwenden",
-    "on": "Neue Vorlieben, die Sie erwähnen, werden hier gespeichert",
+    "on": "Antworten können verwenden, was hier gespeichert ist",
     "off": "Solange es ausgeschaltet ist, wird nichts gespeichert oder verwendet",
-    "label": "Etwas, das sich die App merken soll",
-    "example": "Ich mag kurze Antworten",
-    "empty": "Noch nichts gespeichert. Fügen Sie oben etwas hinzu oder schreiben Sie in einem Chat „Merk dir, dass …“.",
+    "auto": {
+      "label": "Die KI darf selbst Notizen hinzufügen",
+      "on": "Nach einer Antwort kann sie eine Zeile hinzufügen oder ändern. Sie sehen jede Änderung unter der Antwort und können sie rückgängig machen.",
+      "off": "Die KI speichert nur etwas, wenn Sie darum bitten"
+    },
+    "account": "Aus Ihrem Konto kennt die KI auch Ihren Namen ({name}) und Ihre E-Mail-Adresse ({email}).",
+    "noAccount": "Solange das Gedächtnis ausgeschaltet ist, erhält die KI weder Ihren Namen noch Ihre E-Mail-Adresse.",
+    "room": "Belegter Platz",
+    "about": {
+      "title": "Über Sie",
+      "text": "Fakten und Vorlieben, die länger gelten",
+      "label": "Etwas, das sich die App merken soll",
+      "example": "Ich mag kurze Antworten",
+      "empty": "Noch nichts gespeichert. Fügen Sie oben etwas hinzu oder schreiben Sie in einem Chat „Merk dir, dass …“."
+    },
+    "work": {
+      "title": "Woran Sie gearbeitet haben",
+      "text": "Kurze Notizen zu Themen, Dateien und Entscheidungen. Ist alles voll, macht die älteste Notiz der KI Platz.",
+      "label": "Etwas, woran Sie gerade arbeiten",
+      "example": "Zwei Mietverträge für den Umzug vergleichen",
+      "empty": "Noch keine Notizen. Die KI schreibt eine, wenn es sich lohnt, auf einen Chat zurückzukommen."
+    },
+    "byYou": "Von Ihnen geschrieben, {date}",
+    "byAi": "Von der KI geschrieben, {date}",
     "edit": "Eintrag bearbeiten",
     "editThis": "Bearbeiten: {text}",
     "deleteThis": "Löschen: {text}",
     "deleteAll": "Alles löschen",
     "deleteAllTitle": "Alles im Gedächtnis löschen?",
-    "deleteAllText": "Alle gespeicherten Vorlieben werden entfernt. Ihre Dateien und Chats bleiben.",
-    "cleared": "Gedächtnis geleert"
+    "deleteAllText": "Alles, was Sie und die KI gespeichert haben, wird entfernt. Ihre Dateien und Chats bleiben.",
+    "cleared": "Gedächtnis geleert",
+    "changes": {
+      "title": "Gedächtnis aktualisiert",
+      "added": "Hinzugefügt",
+      "changed": "Geändert",
+      "removed": "Entfernt",
+      "undo": "Rückgängig",
+      "undoThis": "Rückgängig machen: {text}",
+      "undone": "Rückgängig gemacht",
+      "edited": "Seitdem bearbeitet",
+      "gone": "Nicht mehr im Gedächtnis",
+      "back": "Wieder im Gedächtnis",
+      "open": "Gedächtnis öffnen"
+    }
   },
   "settings": {
     "title": "Einstellungen",
@@ -1499,6 +1545,11 @@
     "bad_made_file": "Diese Datei konnte nicht erstellt werden.",
     "memory_full": "Das Gedächtnis ist voll. Löschen Sie zuerst etwas.",
     "memory_off": "Das Gedächtnis ist ausgeschaltet. Sie können es unter „Gedächtnis“ einschalten.",
+    "not_your_words": "Im Gedächtnis kann nur gespeichert werden, was Sie selbst geschrieben haben.",
+    "memory_after_file": "Nachdem eine Datei geöffnet wurde, wird nichts aus dem Gedächtnis gelöscht.",
+    "memory_undone": "Das wurde bereits rückgängig gemacht.",
+    "memory_changed": "Diese Zeile hat sich seitdem geändert. Bearbeiten Sie sie auf der Seite „Gedächtnis“.",
+    "memory_too_long": "Verwenden Sie höchstens {limit, number} Zeichen für eine Zeile im Gedächtnis.",
     "sensitive": "Passwörter, Schlüssel, Kartennummern und Ausweisnummern werden nie gespeichert.",
     "web_not_address": "Das ist keine Webadresse.",
     "web_no_scheme": "Verwenden Sie eine Adresse, die mit https:// oder http:// beginnt.",
@@ -1557,6 +1608,7 @@
     "stepNoPassages": "Keine Textstellen",
     "stepPassagesIn": "{passages, plural, one {# Textstelle} other {# Textstellen}} in {files, plural, one {# Datei} other {# Dateien}}",
     "stepPassagesInBoth": "{count, plural, one {# Textstelle} other {# Textstellen}} in {first} und {second}",
+    "stepLines": "{count, plural, one {# Zeile} other {# Zeilen}}",
     "stepLimit": "Schrittlimit erreicht",
     "stepTimedOut": "Zeit abgelaufen",
     "stepFailed": "Fehlgeschlagen"

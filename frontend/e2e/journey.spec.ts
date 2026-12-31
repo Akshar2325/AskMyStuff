@@ -95,11 +95,11 @@ test("memory can be added, edited, turned off and removed", async ({ page }) => 
   await page.getByRole("button", { name: "Skip" }).click();
   await page.getByRole("link", { name: "Memory" }).click();
   await page.getByLabel("Something to remember").fill("I prefer short answers");
-  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByLabel("Something to remember").press("Enter");
   await page.getByRole("button", { name: "Edit: I prefer short answers" }).click();
   await page.getByLabel("Edit memory").fill("I prefer long answers");
   await page.getByRole("button", { name: "Save" }).click();
-  await page.getByRole("switch").click();
+  await page.getByRole("switch", { name: "Use memory in chats" }).click();
   await expect(page.getByText("Nothing is saved or used while this is off")).toBeVisible();
   await expectAccessible(page);
   await page.getByRole("button", { name: "Delete: I prefer long answers" }).click();

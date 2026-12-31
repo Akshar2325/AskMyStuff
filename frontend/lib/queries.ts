@@ -31,6 +31,7 @@ import type {
   FoundChat,
   LookPicture,
   Memory,
+  MemoryChange,
   OwnDomain,
   OwnDomainSettings,
   OwnShare,
@@ -405,4 +406,33 @@ export const useNameShare = (threadId: string, done: string) =>
       client.setQueryData([...SHARES, threadId], share);
     },
     { refresh: [SHARES], done },
+  );
+
+const memoryChanges = (messageId: string | null) => ["memory-changes", messageId];
+
+/** What an answer did to memory. The API waits for the note that is written after the answer. */
+export function useMemoryChanges(messageId: string | null, enabled: boolean) {
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: memoryChanges(messageId),
+    queryFn: async () => {
+      const changes = await api<MemoryChange[]>(`/messages/${messageId}/memory`);
+      if (changes.length) void client.invalidateQueries({ queryKey: keys.memories });
+      return changes;
+    },
+    enabled: enabled && messageId !== null,
+    staleTime: Infinity,
+    retry: false,
+  });
+}
+
+/** Puts one line back as it was before the answer. */
+export const useUndoMemory = (messageId: string) =>
+  useAction(
+    async (index: number, client) => {
+      const path = `/messages/${messageId}/memory/${index}/undo`;
+      const changes = await api<MemoryChange[]>(path, { method: "POST" });
+      client.setQueryData(memoryChanges(messageId), changes);
+    },
+    { refresh: [keys.memories] },
   );

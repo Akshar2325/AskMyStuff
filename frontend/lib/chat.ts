@@ -63,7 +63,9 @@ const TOOLS = {
   calculate: "calculate",
   draw_diagram: "draw",
   create_files: "make",
+  read_memory: "recall",
   save_memory: "remember",
+  update_memory: "correct",
   forget_memory: "forget",
 } as const;
 

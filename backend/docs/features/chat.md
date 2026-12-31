@@ -64,7 +64,8 @@ browser's print window.
 **How an answer is made**
 
 1. The question goes to an agent with a few tools: list files, search, read an outline, read pages,
-   summarize, compare two files, calculate, draw a diagram, make files, and save or forget a memory. It may use at most 8 in one turn.
+   summarize, compare two files, calculate, draw a diagram, make files, and read or change
+   [memory](memory.md). It may use at most 8 in one turn.
 2. Search looks for matching words and matching meaning, and merges both lists.
 3. The agent writes the answer and marks each claim with the passage it used.
 4. The API checks every mark. Only passages really found in this turn can be cited. Others are removed.

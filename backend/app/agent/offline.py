@@ -17,6 +17,7 @@ from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
 
 from app.agent.grounding import OFF_TOPIC, REFUSAL
 from app.core.config import get_settings
+from app.memory.service import WORK
 from app.rag.text import sentences, terms
 
 # Share of the question's weighted words that a sentence and its passage must cover.
@@ -41,6 +42,16 @@ MAKE = re.compile(
 )
 REMEMBER = re.compile(r"^\s*(?:please\s+)?remember(?:\s+that)?[:,]?\s+(.+)", re.I | re.S)
 FORGET = re.compile(r"^\s*(?:please\s+)?forget(?:\s+that)?[:,]?\s+(.+)", re.I | re.S)
+# "Update memory: I like tea to I like coffee"
+CHANGE = re.compile(
+    r"^\s*(?:please\s+)?(?:update|change)\s+(?:your\s+)?memory[:,]?\s+(.+?)\s+to\s+(.+)",
+    re.I | re.S,
+)
+MY = re.compile(r"\b(?:what(?:'s|\s+is)\s+my\s+(name|email)|who\s+am\s+i)\b", re.I)
+RECALL = re.compile(
+    r"\bwhat\s+(?:did|have|do)\s+(?:we\s+(?:work|talk|do)|you\s+(?:know|remember)\s+about\s+me)",
+    re.I,
+)
 LIST_FILES = re.compile(
     r"\b(what|which|list|show)\b.{0,20}\b(files|documents|docs)\b(?!.*\b(say|mention|about|cover)\b)",
     re.I,
@@ -62,6 +73,10 @@ TOPIC = re.compile(r"\bon\s+(.+?)[?.]?\s*$", re.I | re.S)
 OUTLINE = re.compile(r"\b(outline|table of contents|sections|chapters)\b", re.I)
 PAGE = re.compile(r"\bpages?\s+(\d+)(?:\s*(?:-|to|and)\s*(\d+))?", re.I)
 FOLLOW_UP = re.compile(r"^\s*(and|what about|how about|why|also)\b", re.I)
+
+
+NOT_REMEMBERED = "Nothing I remember matches that. The Memory page lists everything I have saved."
+NOTHING_YET = "I do not remember anything about you yet."
 
 
 @dataclass
@@ -111,16 +126,27 @@ def decide(questions: list[str], results: list[ToolReturnPart], instructions: st
     question = questions[-1]
     memories = re.findall(r"^- \[(M\d+)\] (.+)$", instructions, re.M)
     if results:
+        # Only what is about the person changes how an answer looks.
+        memories = re.findall(r"^- \[(M\d+)\] (.+)$", instructions.split(WORK)[0], re.M)
         length = LENGTH.search(instructions)
         return _after_tool(question, results, memories, questions, length[1] if length else "")
     if match := REMEMBER.match(question):
         return Call("save_memory", {"text": match[1].strip()})
     if match := FORGET.match(question):
-        wanted = set(terms(match[1]))
-        best = max(memories, key=lambda m: len(wanted & set(terms(m[1]))), default=None)
-        if best and wanted & set(terms(best[1])):
-            return Call("forget_memory", {"memory_id": best[0]})
-        return "Nothing I remember matches that. The Memory page lists everything I have saved."
+        if found := _find(memories, match[1]):
+            return Call("forget_memory", {"memory_id": found})
+        return NOT_REMEMBERED
+    if match := CHANGE.match(question):
+        if found := _find(memories, match[1]):
+            return Call("update_memory", {"memory_id": found, "text": match[2].strip()})
+        return NOT_REMEMBERED
+    if match := MY.search(question):
+        wanted = (match[1] or "name").lower()
+        if found := re.search(rf'^- {wanted}: "(.*)"$', instructions, re.M):
+            return f"Your {wanted} is {found[1]}."
+        return "Memory is turned off, so I do not know that. You can turn it on in Memory."
+    if RECALL.search(question):
+        return Call("read_memory", {})
     if GREETING.match(question) and len(terms(question)) <= 3:
         return "Hello. Ask about any file you have uploaded and I will show you the lines I used."
     if ABOUT.search(question):
@@ -135,6 +161,12 @@ def decide(questions: list[str], results: list[ToolReturnPart], instructions: st
     ):
         return Call("list_documents", {})
     return Call("search_documents", {"query": _search_query(questions)})
+
+
+def _find(memories: list[tuple[str, str]], words: str) -> str | None:
+    wanted = set(terms(words))
+    best = max(memories, key=lambda m: len(wanted & set(terms(m[1]))), default=None)
+    return best[0] if best and wanted & set(terms(best[1])) else None
 
 
 def _search_query(questions: list[str]) -> str:
@@ -166,6 +198,11 @@ def _after_tool(
             return f"Your file {data['made']} is ready. [S1]"
         case "save_memory":
             return f"Saved. I will remember: {data['saved']}"
+        case "update_memory":
+            return f"Done. I will remember this instead: {data['saved']}"
+        case "read_memory":
+            lines = [f"- {line['text']}" for line in data["lines"]]
+            return "\n".join(["This is what I remember:\n", *lines]) if lines else NOTHING_YET
         case "forget_memory":
             return "Done. I have forgotten that."
         case "list_documents":

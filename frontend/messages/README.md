@@ -68,7 +68,7 @@ A straight `'` directly before a brace or a tag hides it. Use `’` in your text
   cover a question. It is the promise of the product, so make it plain and calm. `saved.offTopic` is the
   answer to a request that has nothing to do with files.
 - `install.*` names menus of the browsers. Use the words that Safari and Chrome show in your language.
-- “remember that…” in `memory.empty` is what someone would type in a chat.
+- “remember that…” in `memory.about.empty` is what someone would type in a chat.
 
 ## Words with more than one meaning
 

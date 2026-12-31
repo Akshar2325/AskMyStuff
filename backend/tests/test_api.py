@@ -578,7 +578,8 @@ async def test_memory_lasts_across_chats_and_can_be_forgotten(client):
     short = (await client.ask(question)).text  # a new thread
     assert len(short) <= len(long) and short.count("[S") == 1
     assert (await client.ask("Forget that I like short answers")).tools == ["forget_memory"]
-    assert (await client.get("/memories")).json() == []
+    about = [m for m in (await client.get("/memories")).json() if m["kind"] == "about"]
+    assert about == []
 
 
 async def test_stated_preferences_are_picked_up_and_merged(client):

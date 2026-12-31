@@ -121,14 +121,22 @@ def saved_citations(text: str, citations: list[dict]) -> list[dict]:
     ]
 
 
-def is_ungrounded(text: str, citations: list[dict], tools: set[str]) -> bool:
+def is_ungrounded(text: str, citations: list[dict], tools: set[str], known: str = "") -> bool:
     """True for code or a long answer without one real source, so not from the files.
 
     The rules forbid it, but a model can be talked out of its rules. It cannot change this.
+    `known` is what it has of the person: the account and memory. A line of the answer that only
+    repeats that does not count, so "What do you remember?" can have a long answer.
     """
     if citations:
         return False
-    return "```" in text or (len(text) > MAX_UNCITED and not tools & UNCITED_TOOLS)
+    if "```" in text:
+        return True
+    if len(text) <= MAX_UNCITED or tools & UNCITED_TOOLS:
+        return False
+    there = content_words(known) | numbers(known)
+    lines = [(line, content_words(line) | numbers(line)) for line in text.splitlines()]
+    return sum(len(line) for line, said in lines if not said or said - there) > MAX_UNCITED
 
 
 def _last_sentence(text: str) -> str:

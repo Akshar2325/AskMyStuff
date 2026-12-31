@@ -240,7 +240,7 @@
     },
     "memory": {
       "title": "De app onthoudt hoe u antwoorden wilt, niet wat erin staat",
-      "text": "Uw voorkeuren gelden in elke chat. Ze veranderen de toon en de vorm. De feiten komen nog steeds uit uw bestanden.",
+      "text": "Uw voorkeuren en korte notities over uw werk gelden in elke chat. U ziet elke wijziging en kunt die ongedaan maken. De feiten komen nog steeds uit uw bestanden.",
       "label": "Geheugen",
       "preference": "Wil graag korte antwoorden",
       "short": "24 uur van tevoren, schriftelijk.",
@@ -348,6 +348,10 @@
       "question": "Kan een antwoord toch fout zijn?",
       "answer": "Ja. AskMyStuff kan een passage verkeerd lezen of over het hoofd zien. Daarom linkt elke bewering naar de bron: open de bron en u ziet de zin gemarkeerd op de echte pagina van uw PDF. Als een antwoord een passage in andere woorden samenvat, is in plaats daarvan de hele passage gemarkeerd."
     },
+    "memory": {
+      "question": "Wat onthoudt de app over mij?",
+      "answer": "Uw naam en e-mailadres, hoe u antwoorden wilt, en korte notities over waaraan u hebt gewerkt. De AI kan na een antwoord een notitie toevoegen, en die kunt u daar meteen ongedaan maken. Alles staat op de pagina “Geheugen”, waar u het kunt bewerken, verwijderen of het geheugen kunt uitzetten."
+    },
     "who": {
       "question": "Wie kan mijn bestanden zien?",
       "answer": "Alleen uw account kan ze openen. Als u een chat via een link deelt, zien mensen met de link de regels die erin worden geciteerd, niet het bestand. Om een antwoord te schrijven, gaan de relevante passages naar de AI-aanbieder. In de gratis versie van Google Gemini kan die inhoud worden gebruikt om de producten van Google te verbeteren. Upload daarom geen privédocumenten en geen documenten van klanten."
@@ -413,7 +417,7 @@
     },
     "memory": {
       "title": "Geheugen",
-      "text": "De app kan blijvende voorkeuren onthouden, bijvoorbeeld dat u korte antwoorden wilt. U kunt het geheugen op elk moment lezen, bewerken, verwijderen of uitzetten. Wachtwoorden, sleutels en kaartnummers worden er nooit in opgeslagen."
+      "text": "De app bewaart regels over u, bijvoorbeeld dat u korte antwoorden wilt, en korte notities over waaraan u hebt gewerkt, zoals een onderwerp of de naam van een bestand. De AI kan die na een antwoord zelf toevoegen. U ziet elke wijziging onder het antwoord en kunt die ongedaan maken. Zolang het geheugen aan staat, gaan uw naam, uw e-mailadres, de naam van het project van de chat en de regels die van belang kunnen zijn met uw vragen mee naar de AI-aanbieder. Zolang het uit staat, wordt hiervan niets verstuurd en niets opgeslagen. U kunt het geheugen op elk moment lezen, bewerken, verwijderen of uitzetten. Wachtwoorden, sleutels en kaartnummers worden er nooit in opgeslagen."
     },
     "deleting": {
       "title": "Verwijderen",
@@ -1101,6 +1105,10 @@
       "running": "Kiest belangrijke passages",
       "done": "Belangrijke passages gekozen"
     },
+    "recall": {
+      "running": "Kijkt in het geheugen",
+      "done": "In het geheugen gekeken"
+    },
     "calculate": {
       "running": "Aan het rekenen",
       "done": "Berekend"
@@ -1116,6 +1124,10 @@
     "remember": {
       "running": "Slaat op in het geheugen",
       "done": "Opgeslagen in het geheugen"
+    },
+    "correct": {
+      "running": "Werkt het geheugen bij",
+      "done": "Geheugen bijgewerkt"
     },
     "forget": {
       "running": "Haalt iets uit het geheugen",
@@ -1212,20 +1224,54 @@
   },
   "memory": {
     "title": "Geheugen",
-    "intro": "Voorkeuren die in elke chat gelden. Ze bepalen hoe antwoorden worden geschreven, nooit wat de feiten zijn.",
+    "intro": "Wat van de ene chat naar de volgende meegaat. Het bepaalt hoe antwoorden worden geschreven, nooit wat er in uw bestanden staat.",
     "use": "Geheugen gebruiken in chats",
-    "on": "Nieuwe voorkeuren die u noemt, worden hier opgeslagen",
+    "on": "Antwoorden kunnen gebruiken wat hier is opgeslagen",
     "off": "Zolang dit uit staat, wordt er niets opgeslagen of gebruikt",
-    "label": "Iets om te onthouden",
-    "example": "Ik wil korte antwoorden",
-    "empty": "Nog niets opgeslagen. Voeg hierboven iets toe of zeg in een chat “onthoud dat …”.",
+    "auto": {
+      "label": "De AI mag zelf notities toevoegen",
+      "on": "Na een antwoord kan de AI een regel toevoegen of bijwerken. U ziet elke wijziging onder het antwoord en kunt die ongedaan maken.",
+      "off": "De AI slaat alleen iets op als u erom vraagt"
+    },
+    "account": "Uit uw account kent de AI ook uw naam ({name}) en uw e-mailadres ({email}).",
+    "noAccount": "Zolang het geheugen uit staat, krijgt de AI uw naam en e-mailadres niet.",
+    "room": "Gebruikte ruimte",
+    "about": {
+      "title": "Over u",
+      "text": "Feiten en voorkeuren die blijven gelden",
+      "label": "Iets om te onthouden",
+      "example": "Ik wil korte antwoorden",
+      "empty": "Nog niets opgeslagen. Voeg hierboven iets toe of zeg in een chat “onthoud dat …”."
+    },
+    "work": {
+      "title": "Waaraan u hebt gewerkt",
+      "text": "Korte notities over onderwerpen, bestanden en beslissingen. Als het vol is, maakt de oudste notitie van de AI plaats.",
+      "label": "Iets waaraan u werkt",
+      "example": "Twee huurcontracten vergelijken voor de verhuizing",
+      "empty": "Nog geen notities. De AI schrijft er een als een chat het waard is om op terug te komen."
+    },
+    "byYou": "Geschreven door u, {date}",
+    "byAi": "Geschreven door de AI, {date}",
     "edit": "Geheugen bewerken",
     "editThis": "Bewerken: {text}",
     "deleteThis": "Verwijderen: {text}",
     "deleteAll": "Alles verwijderen",
     "deleteAllTitle": "Alles in het geheugen verwijderen?",
-    "deleteAllText": "Alle opgeslagen voorkeuren worden verwijderd. Uw bestanden en chats blijven.",
-    "cleared": "Geheugen gewist"
+    "deleteAllText": "Alles wat u en de AI hebben opgeslagen, wordt verwijderd. Uw bestanden en chats blijven.",
+    "cleared": "Geheugen gewist",
+    "changes": {
+      "title": "Geheugen bijgewerkt",
+      "added": "Toegevoegd",
+      "changed": "Gewijzigd",
+      "removed": "Verwijderd",
+      "undo": "Ongedaan maken",
+      "undoThis": "Ongedaan maken: {text}",
+      "undone": "Ongedaan gemaakt",
+      "edited": "Sindsdien bewerkt",
+      "gone": "Niet meer in het geheugen",
+      "back": "Weer in het geheugen",
+      "open": "Geheugen openen"
+    }
   },
   "settings": {
     "title": "Instellingen",
@@ -1499,6 +1545,11 @@
     "bad_made_file": "Dit bestand kon niet worden gemaakt.",
     "memory_full": "Het geheugen is vol. Verwijder eerst iets.",
     "memory_off": "Het geheugen staat uit. U kunt het aanzetten bij “Geheugen”.",
+    "not_your_words": "Alleen wat u zelf hebt geschreven, kan in het geheugen worden opgeslagen.",
+    "memory_after_file": "Nadat een bestand is geopend, wordt er niets uit het geheugen verwijderd.",
+    "memory_undone": "Dit is al ongedaan gemaakt.",
+    "memory_changed": "Deze regel is sindsdien gewijzigd. Bewerk hem op de pagina “Geheugen”.",
+    "memory_too_long": "Gebruik hoogstens {limit, number} tekens voor één regel in het geheugen.",
     "sensitive": "Wachtwoorden, sleutels, kaartnummers en identiteitsnummers worden nooit opgeslagen.",
     "web_not_address": "Dit is geen webadres.",
     "web_no_scheme": "Gebruik een adres dat begint met https:// of http://.",
@@ -1557,6 +1608,7 @@
     "stepNoPassages": "Geen passages",
     "stepPassagesIn": "{passages, plural, one {# passage} other {# passages}} in {files, plural, one {# bestand} other {# bestanden}}",
     "stepPassagesInBoth": "{count, plural, one {# passage} other {# passages}} in {first} en {second}",
+    "stepLines": "{count, plural, one {# regel} other {# regels}}",
     "stepLimit": "Maximaal aantal stappen bereikt",
     "stepTimedOut": "Tijd verstreken",
     "stepFailed": "Mislukt"

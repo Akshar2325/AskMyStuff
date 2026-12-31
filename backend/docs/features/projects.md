@@ -16,4 +16,4 @@ outside a project can use all your files, including the ones in projects.
 - A file added later is found by the project's older chats too.
 - A project without files searches nothing. It does not fall back to your other files.
 - Deleting a project deletes its chats and **keeps** its files.
-- Memory is shared: how you like answers applies everywhere.
+- Memory is shared: how you like answers and what you worked on applies everywhere.

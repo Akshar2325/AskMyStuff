@@ -240,7 +240,7 @@
     },
     "memory": {
       "title": "It remembers how you like answers, not what to say",
-      "text": "Preferences carry over to every chat. They change the tone and the format. Facts still come from your files.",
+      "text": "Preferences and short notes about your work carry over to every chat. You see each change and can undo it. Facts still come from your files.",
       "label": "Memory",
       "preference": "Prefers short answers",
       "short": "24 hours of written notice.",
@@ -348,6 +348,10 @@
       "question": "Can it still be wrong?",
       "answer": "Yes. It can misread a passage or miss one. That is why each claim links to its source: open the citation and you see the sentence highlighted on the real page of your PDF. If an answer sums up a passage in other words, the whole passage is marked instead."
     },
+    "memory": {
+      "question": "What does it remember about me?",
+      "answer": "Your name and email, how you like answers, and short notes about what you worked on. The AI can add a note after an answer, and you can undo it right there. Everything is on the Memory page, where you can edit it, delete it or turn memory off."
+    },
     "who": {
       "question": "Who can see my files?",
       "answer": "Only your account can open them. If you share a chat by link, people with the link see the lines it quotes, not the file. To write an answer, the relevant passages go to the AI provider. On Google’s free Gemini tier, that content can be used to improve Google’s products, so keep private or client documents out of it."
@@ -413,7 +417,7 @@
     },
     "memory": {
       "title": "Memory",
-      "text": "The app can remember lasting preferences, such as wanting short answers. You can read, edit, delete or turn off memory at any time. Passwords, keys and card numbers are never saved to it."
+      "text": "The app keeps lines about you, such as wanting short answers, and short notes about what you worked on, such as a topic or the name of a file. The AI can add them by itself after an answer. You see each change under the answer and can undo it. While memory is on, your name, your email, the name of the chat’s project and the lines that may matter go to the AI provider with your questions. While it is off, none of this is sent and nothing is saved. You can read, edit, delete or turn off memory at any time. Passwords, keys and card numbers are never saved to it."
     },
     "deleting": {
       "title": "Deleting",
@@ -1101,6 +1105,10 @@
       "running": "Picking key passages",
       "done": "Picked key passages"
     },
+    "recall": {
+      "running": "Looking in memory",
+      "done": "Looked in memory"
+    },
     "calculate": {
       "running": "Calculating",
       "done": "Calculated"
@@ -1116,6 +1124,10 @@
     "remember": {
       "running": "Saving to memory",
       "done": "Saved to memory"
+    },
+    "correct": {
+      "running": "Updating memory",
+      "done": "Updated memory"
     },
     "forget": {
       "running": "Removing from memory",
@@ -1212,20 +1224,54 @@
   },
   "memory": {
     "title": "Memory",
-    "intro": "Preferences that carry over to every chat. They shape how answers are written, never what the facts are.",
+    "intro": "What carries over from one chat to the next. It shapes how answers are written, never what your files say.",
     "use": "Use memory in chats",
-    "on": "New preferences you mention are saved here",
+    "on": "Answers can use what is saved here",
     "off": "Nothing is saved or used while this is off",
-    "label": "Something to remember",
-    "example": "I prefer short answers",
-    "empty": "Nothing saved yet. Add something above, or say “remember that…” in a chat.",
+    "auto": {
+      "label": "Let the AI add notes by itself",
+      "on": "After an answer it may add or update a line. You see each change under the answer and can undo it.",
+      "off": "The AI saves something only when you ask for it"
+    },
+    "account": "From your account, the AI also knows your name ({name}) and your email ({email}).",
+    "noAccount": "The AI does not get your name or your email while memory is off.",
+    "room": "Room used",
+    "about": {
+      "title": "About you",
+      "text": "Facts and preferences that last",
+      "label": "Something to remember",
+      "example": "I prefer short answers",
+      "empty": "Nothing saved yet. Add something above, or say “remember that…” in a chat."
+    },
+    "work": {
+      "title": "What you worked on",
+      "text": "Short notes about topics, files and decisions. When this is full, the oldest note of the AI makes room.",
+      "label": "Something you are working on",
+      "example": "Comparing two leases for the move",
+      "empty": "No notes yet. The AI writes one when a chat is worth coming back to."
+    },
+    "byYou": "Written by you, {date}",
+    "byAi": "Written by the AI, {date}",
     "edit": "Edit memory",
     "editThis": "Edit: {text}",
     "deleteThis": "Delete: {text}",
     "deleteAll": "Delete all",
     "deleteAllTitle": "Delete everything in memory?",
-    "deleteAllText": "All saved preferences will be removed. Your files and chats stay.",
-    "cleared": "Memory cleared"
+    "deleteAllText": "Everything that you and the AI saved will be removed. Your files and chats stay.",
+    "cleared": "Memory cleared",
+    "changes": {
+      "title": "Memory updated",
+      "added": "Added",
+      "changed": "Changed",
+      "removed": "Removed",
+      "undo": "Undo",
+      "undoThis": "Undo: {text}",
+      "undone": "Undone",
+      "edited": "Edited since then",
+      "gone": "No longer in memory",
+      "back": "Back in memory",
+      "open": "Open Memory"
+    }
   },
   "settings": {
     "title": "Settings",
@@ -1499,6 +1545,11 @@
     "bad_made_file": "This file could not be made.",
     "memory_full": "Memory is full. Delete something first.",
     "memory_off": "Memory is turned off. You can turn it on in Memory.",
+    "not_your_words": "Only what you wrote yourself can be saved to memory.",
+    "memory_after_file": "Nothing in memory is deleted after a file was opened.",
+    "memory_undone": "This has already been undone.",
+    "memory_changed": "This line has changed since then. Edit it on the Memory page.",
+    "memory_too_long": "Use at most {limit, number} characters for one line in memory.",
     "sensitive": "Passwords, keys, card numbers and ID numbers are never saved.",
     "web_not_address": "This is not a web address.",
     "web_no_scheme": "Use an address that starts with https:// or http://.",
@@ -1557,6 +1608,7 @@
     "stepNoPassages": "No passages",
     "stepPassagesIn": "{passages, plural, one {# passage} other {# passages}} in {files, plural, one {# file} other {# files}}",
     "stepPassagesInBoth": "{count, plural, one {# passage} other {# passages}} in {first} and {second}",
+    "stepLines": "{count, plural, one {# line} other {# lines}}",
     "stepLimit": "Tool limit reached",
     "stepTimedOut": "Timed out",
     "stepFailed": "Failed"

@@ -5,6 +5,8 @@ export type Account = {
   email: string;
   name: string;
   memory_enabled: boolean;
+  /** The AI may add a note by itself after an answer. */
+  memory_auto: boolean;
   onboarded: boolean;
   /** False for people who only sign in with Google. */
   has_password: boolean;
@@ -104,6 +106,7 @@ export type ChatMessage = UIMessage<
     waiting: object;
     "follow-ups": string[];
     file: MadeFile;
+    memory: MemoryChange[];
   }
 >;
 
@@ -145,7 +148,15 @@ export type FeedbackReport = {
   }[];
 };
 
-export type Memory = { id: string; content: string; updated_at: string };
+export type Memory = {
+  id: string;
+  /** About the person, or a short note of what was worked on. */
+  kind: "about" | "work";
+  content: string;
+  /** False once the person has written or edited it. */
+  by_ai: boolean;
+  updated_at: string;
+};
 
 /** An account that waits for its email check, and when it may ask for the next email. */
 export type EmailCheck = {
@@ -257,3 +268,13 @@ export type OwnDomainSettings = {
 };
 /** A file the AI made in a chat. `contains` has the names of the files in a ZIP. */
 export type MadeFile = { id: string; name: string; size: number; contains: string[] };
+/** One line that the AI added, changed or removed while answering, or right after it. */
+export type MemoryChange = {
+  action: "added" | "changed" | "removed";
+  /** The id of the line in memory. */
+  id: string;
+  kind: Memory["kind"];
+  text: string | null;
+  old_text: string | null;
+  undone?: boolean;
+};

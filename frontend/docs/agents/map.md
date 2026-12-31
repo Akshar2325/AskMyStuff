@@ -48,6 +48,7 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | `composer.tsx`                                     | The question box, file picker for the scope, attached files                          |
 | `message.tsx`                                      | A question, an answer with source numbers, copy, retry, rating, "Reading your files" |
 | `weak-source.tsx`                                  | The label under an answer that rests on one weak source                              |
+| `memory-changes.tsx`, `memory-line.tsx`            | "Memory updated" under an answer with Undo, and the field to edit a line             |
 | `tool-activity.tsx`                                | The steps above an answer                                                            |
 | `passage-panel.tsx`                                | The panel of a source, with its "Page" and "Text" tabs                               |
 | `sources.tsx`                                      | The list under an answer, and the box with all of them                               |
@@ -157,6 +158,6 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 `projects.spec.ts` (project scope, dark pages), `source.spec.ts` (the marked line on a PDF page, scans, broken
 and deleted files), `chat.spec.ts` (a cut connection, closing the sidebar),
 `two-step.spec.ts` (passkeys with Chrome's test device, app codes, backup codes),
-`export.spec.ts` (downloading all data), `share.spec.ts` (sharing a chat, the page for strangers),
+`memory.spec.ts` (a note of the AI, editing, undoing, the switches), `export.spec.ts` (downloading all data), `share.spec.ts` (sharing a chat, the page for strangers),
 `own-domain.spec.ts` (what another domain shows, connecting one with a stand-in for the API),
 `languages.spec.ts` (choosing a language, one address for all, signing in, a shared chat in Hindi). `tests/own-domain.test.ts` checks `proxy.ts` for each kind of host.

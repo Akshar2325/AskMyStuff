@@ -20,7 +20,7 @@ The website has its own documentation in [frontend/docs](../../frontend/docs/REA
 | [Chat and sources](features/chat.md) | Answers from the files, each claim linked to its sentence |
 | [Sharing](features/sharing.md) | A copy of a chat for everyone with its link, until it is turned off, also on a domain of one's own |
 | [Projects](features/projects.md) | Folders whose chats see only their own files |
-| [Memory](features/memory.md) | Remembers how someone likes answers |
+| [Memory](features/memory.md) | Remembers how someone likes answers and what they worked on |
 | [Accounts](features/accounts.md) | Sign up, sign in, reset, delete |
 | [Limits](features/limits.md) | Sizes, counts and daily limits, and where to change them |
 

@@ -10,6 +10,7 @@ from sqlalchemy import update
 
 from app import storage
 from app.api import account_export
+from app.api import chat as chat_api
 from app.api.account_export import safe_name
 from app.db.models import Document, Project, Thread
 from app.db.session import SessionLocal, engine
@@ -51,6 +52,7 @@ async def test_the_zip_has_files_chats_and_data(client):
     inside = {"title": "Limits", "project_id": project}
     await client.post("/threads", json=inside)
     await client.post("/memories", json={"content": "I prefer short answers"})
+    await chat_api.background_done()  # the note that is written after an answer
 
     response = await client.get("/account/export")
     assert response.headers["content-type"] == "application/zip"
@@ -79,7 +81,11 @@ async def test_the_zip_has_files_chats_and_data(client):
     assert first["id"] == lease and first["path"] == f"files/{LEASE}"
     assert first["status"] == "ready" and first["project_id"] is None
     assert second["project_id"] == project
-    assert [m["content"] for m in data["memories"]] == ["I prefer short answers"]
+    remembered = {(m["content"], m["kind"], m["written_by"]) for m in data["memories"]}
+    assert remembered == {
+        ("I prefer short answers", "about", "you"),
+        (f"How much is the late fee? ({LEASE})", "work", "AI"),
+    }
     assert data["usage"][0]["questions"] == 1
     empty, chat = data["chats"]
     assert empty["messages"] == [] and empty["project_id"] == project
@@ -87,6 +93,7 @@ async def test_the_zip_has_files_chats_and_data(client):
     assert question["text"] == "How much is the late fee?"
     assert reply["sources"][0]["document_name"] == LEASE and reply["sources"][0]["quotes"]
     assert (reply["rating"], reply["comment"]) == ("down", "Too short")
+    assert reply["memory_changes"][0]["text"] == f"How much is the late fee? ({LEASE})"
     assert reply["steps"][0]["tool"] == "search_documents"
 
 
