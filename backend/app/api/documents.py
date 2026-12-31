@@ -12,7 +12,7 @@ from app.api.deps import CurrentUser, Db
 from app.api.projects import own_project
 from app.core.config import get_settings
 from app.core.errors import AppError, not_found
-from app.db.models import Chunk, DocTree, Document, Job
+from app.db.models import Chunk, DocTree, Document, Job, Workspace
 from app.ingestion import worker
 from app.ingestion.parse import EXTENSIONS, UnreadableFile, sniff_mime
 from app.rag.search import passages_query
@@ -69,6 +69,10 @@ async def create_upload(body: UploadRequest, current: CurrentUser, db: Db) -> di
         raise _too_big()
     if body.project_id:
         await own_project(db, current, body.project_id)
+    # Uploads of one person count one after another, or many at once could pass the limit.
+    await db.execute(
+        select(Workspace.id).where(Workspace.id == current.workspace_id).with_for_update()
+    )
     count = await db.scalar(
         select(func.count())
         .select_from(Document)

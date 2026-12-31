@@ -69,6 +69,7 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | `components/page-progress.tsx`, `instrumentation-client.ts`                                | The bar at the top while a page loads, and the event that starts it                      |
 | `lib/api.ts`                                                                               | `api()`, `uploadFile()`, `ApiError`                                                      |
 | `lib/queries.ts`                                                                           | Every query, plus `useAction` for changes and `useUpload`                                |
+| `lib/known-name.ts`                                                                        | The name shown in the public header before the API answers                               |
 | `lib/types.ts`                                                                             | Types of API answers                                                                     |
 | `lib/chat.ts`, `citations.ts`, `files.ts`                                                  | Pure helpers, tested in `tests/`                                                         |
 | `lib/content.ts`                                                                           | All public words. The page, the Markdown and the JSON-LD read it                         |
@@ -99,4 +100,4 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 
 `tests/` is Vitest for pure helpers. `e2e/` is Playwright with accessibility checks: `public.spec.ts`
 (themes, story, intro, footer, loading bar, 404 game, SEO, agents, install, offline), `journey.spec.ts` (upload to sign out, memory),
-`projects.spec.ts` (project scope, dark pages).
+`projects.spec.ts` (project scope, dark pages), `chat.spec.ts` (a cut connection, closing the sidebar).

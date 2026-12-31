@@ -63,6 +63,7 @@ test.describe("the paper story", () => {
   });
 
   test("scrolling asks the questions and changes the paper", async ({ page }) => {
+    test.slow(); // A computer without a graphics card, as in CI, draws a frame or two a second.
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/");
@@ -224,8 +225,11 @@ test.describe("the 404 page", () => {
     await expect(page).toHaveTitle("Page not found | AskMyStuff");
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).not.toHaveCount(0);
     const game = page.getByTestId("page-run");
-    await page.keyboard.press("Space");
-    await expect(game).toHaveAttribute("data-state", "running");
+    // The game listens once its own file has loaded.
+    await expect(async () => {
+      await page.keyboard.press("Space");
+      await expect(game).toHaveAttribute("data-state", "running", { timeout: 500 });
+    }).toPass();
     // Without another jump it runs into the first eraser.
     await expect(game).toHaveAttribute("data-state", "over", { timeout: 15_000 });
     await expect(game).toContainText(/Crumpled at \d+/);
@@ -244,8 +248,10 @@ test.describe("the 404 page", () => {
     test("has a game for fingers", async ({ page }) => {
       await page.goto("/no/such/page");
       const game = page.getByTestId("page-run");
-      await game.getByRole("button", { name: "Play" }).tap();
-      await expect(game).toHaveAttribute("data-state", "running");
+      await expect(async () => {
+        await game.getByRole("button", { name: "Play" }).tap({ timeout: 500 });
+        await expect(game).toHaveAttribute("data-state", "running", { timeout: 500 });
+      }).toPass();
       await expect(game).toHaveAttribute("data-state", "over", { timeout: 15_000 });
       await page.waitForTimeout(500);
       await game.tap({ position: { x: 40, y: 100 } });
@@ -318,5 +324,7 @@ test("the site can be installed and explains itself offline", async ({
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/offline|connection/i);
   // It comes back by itself.
   await context.setOffline(false);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What happens to your files");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What happens to your files", {
+    timeout: 15_000,
+  });
 });

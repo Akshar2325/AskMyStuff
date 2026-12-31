@@ -4,6 +4,7 @@ Vectors from different models are never compared. Each row stores its model name
 filters on it.
 """
 
+import asyncio
 import hashlib
 import math
 from collections import Counter
@@ -17,6 +18,8 @@ from app.db.models import EMBED_DIM
 from app.rag.text import terms
 
 BATCH = 50
+REQUEST_TIMEOUT = 60
+QUESTION_TIMEOUT = 8
 
 
 def _normalize(vector: list[float]) -> list[float]:
@@ -60,14 +63,11 @@ def _is_temporary(exc: BaseException) -> bool:
 class GeminiEmbedder:
     def __init__(self, api_key: str, model: str):
         self.model = model
-        self._client = genai.Client(api_key=api_key)
+        # Without a limit, one lost answer would hold up every file behind it.
+        self._client = genai.Client(
+            api_key=api_key, http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT * 1000)
+        )
 
-    @retry(
-        retry=retry_if_exception(_is_temporary),
-        wait=wait_exponential_jitter(initial=2, max=40),
-        stop=stop_after_attempt(6),
-        reraise=True,
-    )
     async def _embed(self, texts: list[str]) -> list[list[float]]:
         # One Content object per text gives one vector per text.
         response = await self._client.aio.models.embed_content(
@@ -77,15 +77,26 @@ class GeminiEmbedder:
         )
         return [_normalize(e.values) for e in response.embeddings]
 
+    @retry(
+        retry=retry_if_exception(_is_temporary),
+        wait=wait_exponential_jitter(initial=2, max=40),
+        stop=stop_after_attempt(6),
+        reraise=True,
+    )
+    async def _embed_patiently(self, texts: list[str]) -> list[list[float]]:
+        return await self._embed(texts)
+
     async def embed_documents(self, title: str, texts: list[str]) -> list[list[float]]:
         vectors = []
         for i in range(0, len(texts), BATCH):
             batch = [f"title: {title} | text: {text}" for text in texts[i : i + BATCH]]
-            vectors += await self._embed(batch)
+            vectors += await self._embed_patiently(batch)
         return vectors
 
     async def embed_query(self, question: str) -> list[float]:
-        return (await self._embed([f"task: search result | query: {question}"]))[0]
+        """One quick try. Someone is waiting, and search still finds words without a vector."""
+        async with asyncio.timeout(QUESTION_TIMEOUT):
+            return (await self._embed([f"task: search result | query: {question}"]))[0]
 
 
 Embedder = LocalEmbedder | GeminiEmbedder

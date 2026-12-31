@@ -25,6 +25,8 @@ What the browser does before and after: [website flows](../../../frontend/docs/a
 4. A server-owned task produces the answer and buffers its stream while it runs. The browser can
    disconnect without stopping it. Returning to an unfinished chat reconnects through
    `GET /chat/{thread_id}/stream` and replays the active answer from the beginning.
+   Nothing here waits for long: a model that is silent for 30 seconds is swapped for the next one, and
+   a question's vector gets one try of 8 seconds. Without a vector, search uses words only.
 5. `_Turn.save` runs `check_citations`: unknown ids are removed, and each real one gets its best matching
    sentence. The checked text goes out as the `data-answer` part and replaces the streamed text.
 6. `_Turn.follow_up` runs after the reply: save memories, write a title, update the rolling summary.

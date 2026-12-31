@@ -1,0 +1,73 @@
+import { expect, test } from "@playwright/test";
+import { expectAccessible, signUp } from "./helpers";
+
+test("an answer survives a connection that breaks in the middle", async ({ page }) => {
+  await signUp(page);
+  await page.getByRole("button", { name: "Add your first file" }).click();
+  await page.locator("input[type=file]").setInputFiles("public/samples/rental-agreement.pdf");
+  await page.getByRole("button", { name: "Start asking" }).click({ timeout: 30_000 });
+
+  // The server writes the whole answer, but the browser gets only the start of it.
+  await page.route("**/api/v1/chat", async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    await route.fulfill({ response, body: body.slice(0, body.indexOf('"text-delta"') + 400) });
+  });
+  const again = page.waitForRequest("**/api/v1/chat/*/stream");
+  const asked = page.getByRole("log").locator(".sent");
+  const box = page.getByLabel("Your question");
+  await box.fill("When will I get my deposit back?");
+  await box.press("Enter");
+  await again;
+  // This button appears once the answer is complete.
+  await expect(page.getByRole("button", { name: "Answer again" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(page.getByRole("article")).toContainText("21 days");
+  await expect(asked).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Stop" })).toHaveCount(0);
+
+  // Asking again and being refused keeps the question, because the server has it.
+  await page.unroute("**/api/v1/chat");
+  await page.route("**/api/v1/chat", (route) =>
+    route.fulfill({
+      status: 429,
+      json: { error: { code: "rate_limited", message: "Slow down." } },
+    }),
+  );
+  await page.getByRole("button", { name: "Answer again" }).click();
+  await expect(page.getByText("Slow down.")).toBeVisible();
+  await expect(asked).toHaveCount(1);
+  await expect(box).toHaveValue("");
+  await page.unroute("**/api/v1/chat");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("article")).toContainText("21 days", { timeout: 30_000 });
+});
+
+test("the sidebar closes and opens with a key or a button", async ({ page }) => {
+  await signUp(page);
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.waitForURL("**/app");
+  await page.goto("/app/memory");
+  const files = page.locator("#app-sidebar").getByRole("link", { name: "Files", exact: true });
+  await expect(files).toBeVisible();
+
+  // It works while typing too.
+  await page.getByLabel("Something to remember").focus();
+  await page.keyboard.press("Control+b");
+  await expect(files).toHaveCount(0);
+  await expectAccessible(page);
+  await page.reload();
+  const toggle = page.getByRole("button", { name: "Open sidebar" });
+  await expect(toggle).toBeVisible();
+  await expect(files).toHaveCount(0);
+  await toggle.click();
+  await expect(files).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close sidebar" })).toBeFocused();
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  await page.keyboard.press("Control+b");
+  await expect(menu.getByRole("link", { name: "Files", exact: true })).toBeVisible();
+  await page.keyboard.press("Control+b");
+  await expect(menu).toHaveCount(0);
+});
