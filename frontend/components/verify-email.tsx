@@ -108,7 +108,9 @@ function CodeForm({
   const { data: check } = useEmailCheck();
   const client = useQueryClient();
   const signOut = useSignOut();
-  const intro = check?.sent === false ? "introNotSent" : check?.expired ? "introExpired" : "intro";
+  // Without a code either too many went to this address, or too many others were being sent just then.
+  const noCode = check?.resend_in ? "introNotSent" : "introNoCode";
+  const intro = check?.sent === false ? noCode : check?.expired ? "introExpired" : "intro";
 
   return (
     <>

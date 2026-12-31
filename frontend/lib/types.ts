@@ -190,3 +190,11 @@ export type SharedMessage =
 
 /** What everyone with the link gets. */
 export type SharedChat = { title: string; shared_at: string; messages: SharedMessage[] };
+
+/** Whoever may choose a new password without the old one, after a backup code or "This wasn't me". */
+export type NewPasswordCheck = {
+  has_password: boolean;
+  signs_in: boolean;
+  /** Changes from before the one that was taken back, whose emails still have a working button. */
+  older_changes: number;
+};

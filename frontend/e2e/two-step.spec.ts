@@ -339,7 +339,7 @@ test("“This wasn’t me” needs a press and leads to a new password", async (
   });
   await page.route("**/api/v1/auth/new-password", (route) => {
     if (route.request().method() === "GET")
-      return route.fulfill({ json: { has_password: true, signs_in: false } });
+      return route.fulfill({ json: { has_password: true, signs_in: false, older_changes: 2 } });
     saved = true;
     return route.fulfill({ json: { account: null } });
   });
@@ -352,6 +352,10 @@ test("“This wasn’t me” needs a press and leads to a new password", async (
   await page.getByRole("button", { name: "This wasn’t me" }).click();
   await page.waitForURL("**/reset-password?why=not-me");
   await expect(page.getByText("Everyone is signed out", { exact: false })).toBeVisible();
+  // The newest email does not undo what came before it.
+  await expect(
+    page.getByRole("status").filter({ hasText: "There were 2 other changes" }),
+  ).toBeVisible();
   await expectAccessible(page);
   await page.getByLabel("New password").fill("another-long-pass");
   await page.getByRole("button", { name: "Save password" }).click();

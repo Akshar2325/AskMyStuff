@@ -482,6 +482,7 @@
       "introFirst": "Ihr Backup-Code hat funktioniert. Bisher haben Sie sich nur mit Google angemeldet. Mit einem Passwort haben Sie einen zweiten Zugang. Alle anderen Geräte werden abgemeldet.",
       "introFirstSignIn": "Das war einer Ihrer Backup-Codes. Bisher haben Sie sich nur mit Google angemeldet. Wählen Sie ein Passwort und melden Sie sich dann damit an.",
       "introNotMe": "Alle Geräte sind abgemeldet, und seitdem hinzugefügte Anmeldemethoden sind entfernt. Wählen Sie jetzt ein Passwort, das sonst niemand kennt, und melden Sie sich dann damit an.",
+      "olderChanges": "{count, plural, one {In den Tagen davor gab es # weitere Änderung. Wenn auch diese nicht von Ihnen ist, drücken Sie auch in der E-Mail dazu auf die Schaltfläche.} other {In den Tagen davor gab es # weitere Änderungen. Wenn eine davon auch nicht von Ihnen ist, drücken Sie auch in der E-Mail dazu auf die Schaltfläche.}}",
       "label": "Neues Passwort",
       "action": "Passwort speichern",
       "actionSignIn": "Speichern und anmelden",
@@ -501,6 +502,7 @@
     "intro": "Wir haben einen 6-stelligen Code an {email} gesendet. Er funktioniert 15 Minuten lang.",
     "introExpired": "Der Code, den wir an {email} gesendet haben, funktioniert nicht mehr. Fordern Sie einen neuen an, um fortzufahren.",
     "introNotSent": "Dieses Mal ging kein Code an {email}, weil in der letzten Stunde zu viele dorthin gesendet wurden. Die Schaltfläche unten zeigt, wann Sie wieder einen senden können.",
+    "introNoCode": "Bisher ging noch kein Code an {email}. Senden Sie einen mit der Schaltfläche unten.",
     "label": "Ihr Code",
     "action": "E-Mail bestätigen",
     "wrongAddress": "Falsche Adresse? <change>Ändern</change>",
@@ -557,7 +559,7 @@
     "itWasMe": "Sie waren es doch? Dann müssen Sie nichts tun. <link>AskMyStuff öffnen</link>",
     "dead": {
       "title": "Dieser Link funktioniert nicht mehr",
-      "text": "Er funktioniert nur einmal und nur 7 Tage lang. Wenn Ihnen noch etwas verdächtig vorkommt, wählen Sie ein neues Passwort und sehen Sie dann in den Einstellungen unter „Sicherheit“ nach.",
+      "text": "Er funktioniert nur einmal und nur 3 Tage lang. Wenn Ihnen noch etwas verdächtig vorkommt, wählen Sie ein neues Passwort und sehen Sie dann in den Einstellungen unter „Sicherheit“ nach.",
       "action": "Neues Passwort wählen"
     }
   },
@@ -1165,7 +1167,7 @@
     "sign_in_again": "{reason, select, tries {Zu viele falsche Codes. Melden Sie sich noch einmal an.} other {Diese Anmeldung hat zu lange gedauert. Melden Sie sich noch einmal an.}}",
     "bad_code": "{kind, select, backup {Dieser Backup-Code stimmt nicht.} setup {Dieser Code stimmt nicht. Prüfen Sie, ob Ihr Smartphone die richtige Uhrzeit zeigt.} other {Dieser Code stimmt nicht. Codes wechseln alle 30 Sekunden, und jeder funktioniert nur einmal.}}",
     "last_backup_code": "Das ist Ihr letzter Backup-Code, behalten Sie ihn also. Setzen Sie Ihr Passwort per E-Mail zurück. Melden Sie sich dann an und verwenden Sie diesen Code als zweiten Schritt.",
-    "notice_over": "Dieser Link funktioniert nicht mehr. Er funktioniert nur einmal und nur 7 Tage lang.",
+    "notice_over": "Dieser Link funktioniert nicht mehr. Er funktioniert nur einmal und nur 3 Tage lang.",
     "wrong_codes_today": "Zu viele falsche Codes heute. Verwenden Sie einen Passkey oder einen Backup-Code, oder versuchen Sie es morgen.",
     "bad_passkey": "{kind, select, new {Der Passkey konnte nicht gespeichert werden. Versuchen Sie es noch einmal.} other {Dieser Passkey hat nicht funktioniert. Versuchen Sie es noch einmal oder melden Sie sich auf andere Weise an.}}",
     "passkey_not_used": "Es wurde kein Passkey verwendet. Versuchen Sie es noch einmal, wenn Sie so weit sind.",

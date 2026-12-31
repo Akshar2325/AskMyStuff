@@ -482,6 +482,7 @@
       "introFirst": "Seu código de backup funcionou. Até agora você entrava só com o Google. Com uma senha, você tem uma segunda forma de entrar. A sessão será encerrada em todos os outros dispositivos.",
       "introFirstSignIn": "Esse era um dos seus códigos de backup. Até agora você entrava só com o Google. Escolha uma senha e depois entre com ela.",
       "introNotMe": "A sessão foi encerrada em todos os dispositivos, e os métodos de login adicionados desde então foram removidos. Agora escolha uma senha que ninguém mais conheça e depois entre com ela.",
+      "olderChanges": "{count, plural, one {Houve mais # mudança nos dias anteriores. Se também não foi você, aperte o botão daquele e-mail também.} many {Houve mais # de mudanças nos dias anteriores. Se alguma delas também não foi feita por você, aperte o botão daquele e-mail também.} other {Houve mais # mudanças nos dias anteriores. Se alguma delas também não foi feita por você, aperte o botão daquele e-mail também.}}",
       "label": "Nova senha",
       "action": "Salvar senha",
       "actionSignIn": "Salvar e entrar",
@@ -501,6 +502,7 @@
     "intro": "Enviamos um código de 6 dígitos para {email}. Ele funciona por 15 minutos.",
     "introExpired": "O código que enviamos para {email} não funciona mais. Envie um novo para continuar.",
     "introNotSent": "Nenhum código foi enviado para {email} desta vez, porque códigos demais foram enviados na última hora. O botão abaixo mostra quando você poderá enviar um.",
+    "introNoCode": "Nenhum código foi enviado para {email} ainda. Envie um com o botão abaixo.",
     "label": "Seu código",
     "action": "Confirmar meu e-mail",
     "wrongAddress": "Endereço errado? <change>Mude aqui</change>",
@@ -557,7 +559,7 @@
     "itWasMe": "Foi você? Então não há nada a fazer. <link>Abrir o AskMyStuff</link>",
     "dead": {
       "title": "Este link não funciona mais",
-      "text": "Ele funciona uma vez, por 7 dias. Se algo ainda parecer errado, escolha uma nova senha e depois confira Segurança em Configurações.",
+      "text": "Ele funciona uma vez, por 3 dias. Se algo ainda parecer errado, escolha uma nova senha e depois confira Segurança em Configurações.",
       "action": "Escolher uma nova senha"
     }
   },
@@ -1165,7 +1167,7 @@
     "sign_in_again": "{reason, select, tries {Códigos errados demais. Entre de novo.} other {Este login demorou demais. Entre de novo.}}",
     "bad_code": "{kind, select, backup {Este código de backup não está correto.} setup {Este código não está correto. Verifique se o seu celular mostra a hora certa.} other {Este código não está correto. Os códigos mudam a cada 30 segundos, e cada um funciona uma vez.}}",
     "last_backup_code": "Este é o seu último código de backup, então guarde-o. Redefina sua senha por e-mail, depois entre e use este código como segunda etapa.",
-    "notice_over": "Este link não funciona mais. Ele funciona uma vez, por 7 dias.",
+    "notice_over": "Este link não funciona mais. Ele funciona uma vez, por 3 dias.",
     "wrong_codes_today": "Códigos errados demais hoje. Use uma chave de acesso ou um código de backup, ou tente amanhã.",
     "bad_passkey": "{kind, select, new {Não foi possível salvar a chave de acesso. Tente de novo.} other {Esta chave de acesso não funcionou. Tente de novo ou entre de outra forma.}}",
     "passkey_not_used": "Nenhuma chave de acesso foi usada. Tente de novo quando quiser.",
