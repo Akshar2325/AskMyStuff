@@ -15,6 +15,7 @@
 | Emails to verify an address | One a minute, five an hour for each account and each visitor, 20 an hour to one address | in `app/api/email_check.py` |
 | Password reset emails | Five an hour for each account | in `app/api/auth.py` |
 | Second step | 5 tries for one sign-in, 20 wrong app codes a day for each account | in `app/two_step/service.py` |
+| Security settings | 30 new methods or sets of codes an hour for each account, 10 wrong passwords an hour in one session | in `app/two_step/service.py` and `app/api/security.py` |
 
 "Each address" is the visitor's, as Vercel passes it on. Someone who calls the API directly can invent
 it, so those limits also count what Cloudflare saw (`CF-Connecting-IP`), with ten times as much room.

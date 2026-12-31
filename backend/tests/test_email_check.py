@@ -15,6 +15,7 @@ from app.core.security import hash_token
 from app.db.models import EmailCheck, User
 from app.db.session import SessionLocal, engine
 from app.main import app
+from app.two_step.service import notices_sent
 from tests.test_production import browser, fake_web, go_through_google, google_keys, google_says
 
 __all__ = ["browser", "fake_web", "google_keys"]  # fixtures
@@ -57,7 +58,7 @@ def notices(monkeypatch):
     async def take(*args):
         sent.append(args)
 
-    monkeypatch.setattr("app.api.auth.send_security_notice", take)
+    monkeypatch.setattr("app.two_step.service.send_security_notice", take)
     return sent
 
 
@@ -180,6 +181,7 @@ async def test_an_account_that_waits_can_do_nothing_else(make_client, inbox):
         ("POST", "/auth/passkey"),
         ("GET", "/auth/new-password"),
         ("POST", "/auth/new-password"),
+        ("POST", "/auth/not-me"),
         ("GET", "/shares/{token}"),
     }
     seen = set()
@@ -481,6 +483,7 @@ async def test_a_new_password_is_reported_by_email(make_client, notices, monkeyp
     await client.post("/auth/forgot-password", json={"email": "ann@example.com"})
     body = {"token": links[0].split("token=")[1], "password": "a new password"}
     assert (await client.post("/auth/reset-password", json=body)).status_code == 204
+    await notices_sent()
     assert len(notices) == 1 and notices[0][:2] == ("ann@example.com", "Your password was changed")
 
 

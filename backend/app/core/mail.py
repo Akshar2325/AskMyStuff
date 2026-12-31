@@ -47,6 +47,34 @@ async def send_verification(to: str, digits: str, link: str) -> bool:
     )
 
 
+async def send_address_code(to: str, digits: str) -> bool:
+    """For someone who is signed in and has an address nobody ever checked. It has no button: the
+    account may be a stranger's, and one press would tell us that the address is theirs."""
+    return await _send(
+        to,
+        compose(
+            subject=f"{digits} is your AskMyStuff code",
+            title="Verify your email",
+            preheader="Enter it in the window that asks for it.",
+            picture=CODE,
+            parts=[
+                say("Enter this code in the window that asks for it:"),
+                code(digits),
+                note(
+                    "The code works once, for 15 minutes. "
+                    "If you ask for a new code, only the newest email works."
+                ),
+                note(
+                    "Didn’t ask for this? Then ignore this email and give the code to nobody. "
+                    "Someone may have an account with your address, and nothing changes "
+                    "without this code."
+                ),
+            ],
+            site=get_settings().web_url,
+        ),
+    )
+
+
 async def send_reset_link(to: str, link: str) -> bool:
     settings = get_settings()
     if not settings.sends_email:
@@ -74,9 +102,9 @@ async def send_reset_link(to: str, link: str) -> bool:
     )
 
 
-async def send_security_notice(to: str, title: str, text: str) -> bool:
-    """Tells someone about a change to their account. Title and text are ours, never a user's."""
-    site = get_settings().web_url
+async def send_security_notice(to: str, title: str, text: str, link: str) -> bool:
+    """Tells someone about a change to their account, with the link that takes it back. Title and
+    text are ours, never a user's."""
     return await _send(
         to,
         compose(
@@ -88,12 +116,16 @@ async def send_security_notice(to: str, title: str, text: str) -> bool:
                 say(text),
                 say("If this was you, there is nothing to do."),
                 say(
-                    "If it wasn’t you, choose a new password now. "
-                    "It signs everyone out of your account, on every device."
+                    "If it wasn’t you, press the button. It signs everyone out, removes what was "
+                    "added for signing in since then, and lets you choose a new password."
                 ),
-                button("Choose a new password", f"{site}/forgot-password"),
+                button("This wasn’t me", link),
+                note(
+                    "The button works once, for 7 days, and asks before it does anything. "
+                    "If you got several emails about changes that weren’t yours, use the oldest."
+                ),
             ],
-            site=site,
+            site=get_settings().web_url,
         ),
     )
 

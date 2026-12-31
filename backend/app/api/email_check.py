@@ -17,7 +17,7 @@ from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.mail import send_verification
+from app.core.mail import send_address_code, send_verification
 from app.core.ratelimit import check_rate, seconds_left
 from app.core.security import hash_password, hash_token, new_token
 from app.db.models import EmailCheck, User
@@ -81,9 +81,10 @@ async def start_check(db: AsyncSession, user: User, ip: str) -> None:
     await send_check(db, user)
 
 
-async def send_check(db: AsyncSession, user: User) -> None:
+async def send_check(db: AsyncSession, user: User, waits: bool = True) -> bool:
     """Email a new code and link, which end the old ones. Commits. If the mail server does not take
-    the email, the person is not asked."""
+    the email, the person is not asked. With `waits` false the account stays open meanwhile, and the
+    email has only the code."""
     code, token = f"{secrets.randbelow(10**6):06}", new_token()
     await db.merge(
         EmailCheck(
@@ -95,12 +96,14 @@ async def send_check(db: AsyncSession, user: User) -> None:
             sent_at=dt.datetime.now(dt.UTC),
         )
     )
-    user.email_check_due = True
+    user.email_check_due = waits
     # Before the email goes out, which can take seconds: no lock is held while we wait for it.
     await db.commit()
     link = f"{get_settings().web_url}/verify-email?token={token}"
-    if await send_verification(user.email, code, link):
-        return
+    if waits and await send_verification(user.email, code, link):
+        return True
+    if not waits and await send_address_code(user.email, code):
+        return True
     locked = await lock_user(db, user.id)
     check = await db.get(EmailCheck, user.id, populate_existing=True)
     # Unless the account is gone, or a newer email is on its way by now.
@@ -108,3 +111,4 @@ async def send_check(db: AsyncSession, user: User) -> None:
         locked.email_check_due = False
         await db.delete(check)
     await db.commit()
+    return False

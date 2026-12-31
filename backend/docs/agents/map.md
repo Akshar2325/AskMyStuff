@@ -56,11 +56,11 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/api/verify_email.py` | Its endpoints |
 | `app/api/account_export.py` | Everything of one account as a ZIP that is streamed while it is made |
 | `app/api/google.py` | Google sign-in (code flow with state and PKCE) and `/auth/options` |
-| `app/api/two_step.py` | The second step, signing in with a passkey, the new password after a backup code |
-| `app/api/security.py` | Security settings. `ProvenUser` is a signed-in user who proved it in the last ten minutes |
+| `app/api/two_step.py` | The second step, signing in with a passkey, the new password after a backup code, "This wasn't me" |
+| `app/api/security.py` | Security settings. `ProvenUser` is a signed-in user who proved it in the last ten minutes, `ReachableUser` also has a checked address |
 | `app/two_step/codes.py` | App codes (TOTP), backup codes, and the encryption with `SECRET_KEY` |
 | `app/two_step/passkeys.py` | What a browser is asked for, and the check of its answer |
-| `app/two_step/service.py` | Methods, codes and begun steps in the database. `_notify` hears of every change |
+| `app/two_step/service.py` | Methods, codes and begun steps in the database. `save` ends every change with an email, `take_back` undoes it |
 | `app/api/documents.py` | Upload in three steps, list, rename, move, delete, retry, one passage |
 | `app/api/projects.py` | Projects, `own_project` |
 | `app/api/threads.py` | Chats, `own_thread`, `own_document_ids`, `chat_scope` |
@@ -86,7 +86,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/ingestion/worker.py` | The job queue in Postgres: parse, embed, save |
 | `app/memory/service.py` | Save, find and extract memories. Refuses secrets |
 | `evals/` | Sample files, questions and `run.py`, which scores answers. `claims.py` scores the marked lines and the label for a weak source |
-| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login, `0007` shared links |
+| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login, `0007` shared links, `0008` "This wasn't me" |
 
 ## Tables
 
@@ -99,6 +99,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `auth_sessions`, `password_resets` | Hold only hashes of tokens. `proved_at`: last sign-in or confirmation. `signs_in`: a reset after password and backup code |
 | `authenticator_apps`, `passkeys` | The methods of two-step login. A row in either turns it on |
 | `backup_codes` | Hashes. Using one deletes it |
+| `security_notices` | The hash behind each "This wasn't me" button, and the time of the change it is about |
 | `auth_challenges` | Second steps and passkey requests that were begun, for ten minutes |
 | `projects` | Deleting one deletes its threads and sets `documents.project_id` to null |
 | `documents` | `status`: uploaded, parsing, indexing, ready, failed. `sha256` stays null until the bytes arrive |
@@ -128,6 +129,8 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 | `GET`, `POST /auth/second-step`, `POST /auth/second-step/passkey-options` | The second step |
 | `POST /auth/passkey-options`, `/auth/passkey` | Sign in with a passkey |
 | `GET`, `POST /auth/new-password` | A new password after a backup code |
+| `POST /auth/verify-email/start` | A code for an open account whose address was never checked |
+| `POST /auth/not-me` | "This wasn't me" in an email about a change |
 | `GET /security`, `POST /security/proof`, `/security/proof/passkey-options` | What is set up, and proving who is there |
 | `POST`, `DELETE /security/app`, `POST /security/app/confirm` | Authenticator app |
 | `POST /security/passkeys/options`, `/security/passkeys`, `PATCH`, `DELETE /security/passkeys/{id}` | Passkeys |
@@ -163,6 +166,7 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 | `test_shares.py` | Sharing: who may, what the copy leaves out, updates, off means off |
 | `test_migrations.py` | A migration waits only a moment for a slow query, tries again, and gives up cleanly |
 | `test_isolation.py` | One user can never reach another's data |
+| `test_account_recovery.py` | "This wasn't me", a checked address first, the last backup code, links that work once |
 | `test_two_step.py` | Second step, passkeys, backup codes, proof. `passkey_device.py` plays the device |
 | `test_projects.py` | Project scope, moving, deleting |
 | `test_production.py` | Google sign-in and Supabase Storage against fakes, hosted settings |

@@ -70,7 +70,13 @@ It is on as soon as someone has one of these, and off when the last one is remov
 A passkey also signs in by itself with "Use a passkey", because the device checks the person. After a
 password or Google, the page `/sign-in/two-step` asks for the second step. That sign-in ends after ten
 minutes or five wrong codes. Twenty wrong app codes in a day stop codes for that account until the next
-day, but not passkeys and backup codes.
+day, but not passkeys and backup codes. A restart does not clear that count.
+
+**A checked address first.** Accounts from before addresses were checked have never proven theirs. When
+such an account adds its first method, a window sends a code to the address and goes on once it is typed.
+Nothing else is blocked meanwhile. Otherwise a stranger who once signed up with the address could shut its
+owner out, and "Continue with Google" would take the methods away. Without a mail server nobody is asked.
+If the mail server fails, the window says so, and two-step login has to wait.
 
 **Backup codes.** The first method comes with ten. They are shown once, stored scrambled and work once.
 Someone who uses one has lost something, so it always leads to a new password:
@@ -83,12 +89,60 @@ Someone who uses one has lost something, so it always leads to a new password:
 So a sheet of backup codes and the email address together open an account. The page says to keep the
 sheet somewhere safe.
 
+The **last** backup code does nothing in the password field. It would be missing at the second step
+afterwards, and its owner would be locked out. The page says to reset the password by email and to keep the
+code for the second step.
+
 **Changing any of it** needs a proof from the last ten minutes: a sign-in, the password, a code or a
-passkey. An old session is not enough. A password reset by email never turns two-step login off.
+passkey. An old session is not enough. Ten wrong passwords in an hour stop that session from trying, and
+wrong passwords at the sign-in page do not count here. A password reset by email never turns two-step
+login off. One account can add methods and make new codes 30 times an hour, because each sends an email.
+Removing is not limited.
 
 **If `SECRET_KEY` is lost or changed**, codes from apps stop working and nobody is let in without a
 second step because of it. Passkeys and backup codes still work. In Settings people then see that their
 app no longer works, remove it and set it up again.
 
-When Google takes over an account whose email was never verified, the methods and codes that were on it are removed
-with the old password.
+When Google takes over an account whose email was never verified, the methods and codes that were on it
+are removed with the old password. With a mail server such an account has none.
+
+## "This wasn't me"
+
+Every change to two-step login, a used backup code and a new password send an email with this button. It
+works once, for 7 days. The page behind it asks for one more press, because mail scanners open links. Then
+
+- every passkey and app that was added at the time of that change or later is removed,
+- all backup codes, sessions, reset links and begun sign-ins end, and the old password stops working at once,
+- the person chooses a new password, and signs in with it.
+
+Methods from before the change stay. The button only proves that someone reads the mailbox, and that must
+not be enough to remove a second step that was there before. So with several emails about changes that were
+not yours, the oldest one undoes the most. The emails say so.
+
+The links are in their own table, `security_notices`. A thief can empty `password_resets` by changing the
+password, but not this one. The rules are `take_back` in `app/two_step/service.py`.
+
+## Helping someone who lost everything
+
+Someone without their devices, backup codes and a "This wasn't me" email cannot get past the second step,
+and there is no page for it on purpose. Whoever runs the site can turn it off in the database.
+
+1. **Make sure it is the owner.** Write to the address of the account and wait for the answer from there: a
+   sender can be faked. Someone else may read that mailbox, which is what two-step login is for, so also ask
+   for something only the owner knows, such as the names of their files. After this step one email is enough
+   to open the account.
+2. Remove the methods, the backup codes and the sessions, all at once:
+
+   ```sql
+   BEGIN;
+   DELETE FROM authenticator_apps WHERE user_id = (SELECT id FROM users WHERE email = 'ann@example.com');
+   DELETE FROM passkeys WHERE user_id = (SELECT id FROM users WHERE email = 'ann@example.com');
+   DELETE FROM backup_codes WHERE user_id = (SELECT id FROM users WHERE email = 'ann@example.com');
+   DELETE FROM auth_challenges WHERE user_id = (SELECT id FROM users WHERE email = 'ann@example.com');
+   DELETE FROM auth_sessions WHERE user_id = (SELECT id FROM users WHERE email = 'ann@example.com');
+   COMMIT;
+   ```
+
+   Addresses are stored in small letters. Two-step login is on as long as one row is left in the first two
+   tables.
+3. Tell them to use "Forgot it?" for a new password, and to set two-step login up again.

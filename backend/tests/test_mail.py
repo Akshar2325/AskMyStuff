@@ -16,6 +16,7 @@ from app.core import mail
 from app.core.config import get_settings
 
 SITE = "https://askmystuff.example.org"
+NOT_ME = f"{SITE}/not-me?token=example&source=email"
 RESET = f"{SITE}/reset-password?token=example&source=email"
 VERIFY = f"{SITE}/verify-email?token=example&source=email"
 ADDRESS = "reader@example.org"
@@ -24,8 +25,9 @@ EMAILS = {
     "verification": lambda: mail.send_verification(ADDRESS, "048213", VERIFY),
     "reset": lambda: mail.send_reset_link(ADDRESS, RESET),
     "notice": lambda: mail.send_security_notice(
-        ADDRESS, "Something changed", "It was <b>this</b>."
+        ADDRESS, "Something changed", "It was <b>this</b>.", NOT_ME
     ),
+    "address code": lambda: mail.send_address_code(ADDRESS, "048213"),
 }
 
 
@@ -113,9 +115,20 @@ async def test_every_email_works_everywhere(smtp, name):
     assert len(pictures[1].get_content()) < 200_000
 
 
-async def test_words_are_escaped(smtp):
+async def test_a_code_for_someone_who_is_signed_in_has_no_button(smtp):
+    await EMAILS["address code"]()
+    message, html, text = sent(smtp)
+    assert message["Subject"] == "048213 is your AskMyStuff code" and ">048213<" in html
+    # One press by someone else would prove an address that is not theirs.
+    assert "verify-email" not in html + text and 'class="button"' not in html
+
+
+async def test_words_are_escaped_and_the_button_takes_the_change_back(smtp):
     await EMAILS["notice"]()
     message, html, text = sent(smtp)
+    assert NOT_ME in text and f'href="{NOT_ME.replace("&", "&amp;")}"' in html
+    for body in (text, html):
+        assert "This wasn’t me" in body and "7 days" in body and "use the oldest" in body
     assert message["Subject"] == "Something changed"
     assert "It was &lt;b&gt;this&lt;/b&gt;." in html and "It was <b>this</b>." in text
 
@@ -142,7 +155,7 @@ async def test_a_mail_server_that_fails_is_reported_without_private_words(smtp, 
 async def test_without_a_mail_server_only_the_reset_link_is_logged(monkeypatch, log):
     monkeypatch.setattr(get_settings(), "smtp_host", "")
     assert await mail.send_verification(ADDRESS, "048213", VERIFY) is False
-    assert await mail.send_security_notice(ADDRESS, "Title", "Text") is False
+    assert await mail.send_security_notice(ADDRESS, "Title", "Text", NOT_ME) is False
     assert log == []
     assert await mail.send_reset_link(ADDRESS, RESET) is False
     assert len(log) == 1 and RESET in log[0]

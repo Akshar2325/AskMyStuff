@@ -93,6 +93,9 @@ class AuthenticatorApp(Base):
     secret: Mapped[str]  # encrypted with SECRET_KEY
     # The time step of the last accepted code, so no code works twice.
     last_step: Mapped[int] = mapped_column(BigInteger)
+    # Codes tried since `wrong_since` without a right one. A day later the count starts again.
+    wrong_codes: Mapped[int] = mapped_column(server_default="0", default=0)
+    wrong_since: Mapped[dt.datetime | None]
     created_at: Mapped[dt.datetime] = _now()
 
 
@@ -130,6 +133,17 @@ class AuthChallenge(Base):
     user_id: Mapped[uuid.UUID | None] = _fk("users.id")
     tries: Mapped[int] = mapped_column(server_default="0", default=0)
     expires_at: Mapped[dt.datetime] = mapped_column(index=True)
+
+
+class SecurityNotice(Base):
+    """The "This wasn't me" button of an email about a change. Pressing it takes the change back."""
+
+    __tablename__ = "security_notices"
+    token_hash: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[uuid.UUID] = _fk("users.id")
+    # The time of the change itself: both are written in one transaction, so now() is the same.
+    changed_at: Mapped[dt.datetime] = _now()
+    expires_at: Mapped[dt.datetime]
 
 
 class EmailCheck(Base):

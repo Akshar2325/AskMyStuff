@@ -19,7 +19,7 @@ from app.api.deps import (
 from app.api.email_check import free_address, start_check
 from app.core.config import get_settings
 from app.core.errors import AppError
-from app.core.mail import send_reset_link, send_security_notice
+from app.core.mail import send_reset_link
 from app.core.ratelimit import check_rate, seconds_left
 from app.core.security import hash_password, hash_token, new_token, verify_password
 from app.db.models import AuthSession, Document, PasswordReset, User, Workspace
@@ -146,13 +146,29 @@ async def allow_new_password(db: Db, user: User, response: Response, signs_in: b
     return {"new_password": True}
 
 
+async def use_reset(db: Db, token: str) -> tuple[User, bool] | None:
+    """Takes the permission for a new password out, so it works once. Returns whose it is, and if
+    saving the password signs in. The user is locked first, like everywhere else, so two links at
+    once do not wait for each other."""
+    valid = (
+        PasswordReset.token_hash == hash_token(token),
+        PasswordReset.expires_at > dt.datetime.now(dt.UTC),
+    )
+    owner = select(PasswordReset.user_id).where(*valid).scalar_subquery()
+    user = await db.scalar(select(User).where(User.id == owner).with_for_update())
+    signs_in = await db.scalar(
+        delete(PasswordReset).where(*valid).returning(PasswordReset.signs_in)
+    )
+    return None if user is None or signs_in is None else (user, signs_in)
+
+
 async def save_new_password(db: Db, user: User, password: str) -> None:
     user.password_hash = hash_password(password)
     # Sign out everywhere: the old password may be known to someone else.
     await db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
     await db.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
     await two_step.password_changed(db, user.id)
-    await db.commit()
+    await two_step.save(db, user, "password_changed")
 
 
 def limit_auth(request: Request) -> None:
@@ -201,8 +217,9 @@ async def sign_in(body: SignIn, request: Request, response: Response, db: Db) ->
     if verify_password(body.password, user.password_hash if user else None):
         return await first_step_done(db, user, response)
     # A backup code also fits in the password field. It proves one thing only, so it gives a new
-    # password and no more: two-step login stays on, and signing in comes after.
-    if await two_step.spend_backup_code(db, user, body.password):
+    # password and no more: two-step login stays on, and signing in comes after. The last one is
+    # kept for that sign-in, or this new password would lock its owner out.
+    if await two_step.spend_backup_code(db, user, body.password, keep_last=True):
         return await allow_new_password(db, user, response, signs_in=False)
     raise AppError(401, "bad_credentials", "That email and password do not match.")
 
@@ -236,26 +253,17 @@ async def forgot_password(
 
 
 @router.post("/auth/reset-password", status_code=204)
-async def reset_password(
-    body: Reset, request: Request, background: BackgroundTasks, db: Db
-) -> None:
+async def reset_password(body: Reset, request: Request, db: Db) -> None:
     limit_auth(request)
-    reset = await db.get(PasswordReset, hash_token(body.token))
-    if not reset or reset.expires_at < dt.datetime.now(dt.UTC):
+    reset = await use_reset(db, body.token)
+    if not reset:
         raise AppError(
             400,
             "bad_link",
             "This reset link has expired. Ask for a new one.",
             values={"kind": "reset"},
         )
-    user = await db.get(User, reset.user_id)
-    await save_new_password(db, user, body.password)
-    background.add_task(
-        send_security_notice,
-        user.email,
-        "Your password was changed",
-        "A reset link from an email was used to choose a new password for your account.",
-    )
+    await save_new_password(db, reset[0], body.password)
 
 
 @router.get("/account")

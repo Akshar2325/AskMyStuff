@@ -9,7 +9,7 @@ from sqlalchemy import delete
 from sqlalchemy.exc import IntegrityError
 
 from app.api.auth import Email, email_taken, limit_auth
-from app.api.deps import Current, Db, SignedIn, client_ip
+from app.api.deps import Current, CurrentUser, Db, SignedIn, client_ip
 from app.api.email_check import (
     MAX_WRONG_TRIES,
     RESEND_AFTER,
@@ -68,7 +68,7 @@ async def state(current: SignedIn, request: Request, db: Db) -> dict:
 async def verify_code(body: Code, current: SignedIn, request: Request, db: Db) -> None:
     limit_auth(request)
     user = await lock_user(db, current.user.id)
-    if not user or not user.email_check_due:
+    if not user or (user.email_verified_at and not user.email_check_due):
         return  # done already, on this device or another
     check = await db.get(EmailCheck, user.id)
     if not check or _expired(check):
@@ -124,8 +124,21 @@ async def _again(db: Db, user: User, ip: str) -> dict:
             {"seconds": wait},
         )
     limit_emails(user, ip)
-    await send_check(db, user)
+    waits = user.email_check_due
+    if not await send_check(db, user, waits) and not waits:
+        raise AppError(503, "email_not_sent", "The email could not be sent. Try again later.")
     return await _state(db, user, ip)
+
+
+@router.post("/start")
+async def start(current: CurrentUser, request: Request, db: Db) -> dict:
+    """For an account that is open but whose address nobody ever checked. Setting up two-step login
+    asks for it, see `security.py`. Nothing else is blocked meanwhile."""
+    limit_auth(request)
+    user = await lock_user(db, current.user.id)
+    if not user or user.email_verified_at:
+        raise AppError(409, "already_verified", "Your email is already verified.")
+    return await _again(db, user, client_ip(request))
 
 
 @router.post("/resend")
