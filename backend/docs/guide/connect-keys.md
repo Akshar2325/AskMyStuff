@@ -10,6 +10,7 @@ part works by itself, so you can add them one at a time. Never commit `.env`. Gi
 | Supabase database | Postgres in Docker | A hosted database |
 | Supabase storage | Files on the local disk | Files in a private bucket |
 | Google | Email and password only | "Continue with Google" |
+| Secret key | Two-step login with passkeys only | Authenticator apps too |
 | SMTP | Nobody has to verify an email. Reset links are printed in the API log | Codes at sign-up, reset links and security notices arrive by email |
 
 > **Not tried yet:** the code for Gemini, Groq, Supabase Storage and Google sign-in is tested against
@@ -66,6 +67,21 @@ Files that were already on the local disk are not moved.
 
 If someone already has an account with the same email, Google sign-in opens that account. If its email
 was never verified, its old password stops working, which keeps strangers out.
+
+## Secret key
+
+It encrypts the keys that authenticator apps share with this server.
+
+1. Make one: `openssl rand -base64 32`
+2. Set `SECRET_KEY` and restart the API. On Render the blueprint does this by itself.
+3. Check: Settings, Security shows "Authenticator app".
+
+Keep a copy, and do not change it. With another key, the apps people have set up stop working. They get in
+with a passkey or a backup code and set the app up again. See
+[Two-step login](../features/accounts.md#two-step-login).
+
+Passkeys need no key. They belong to the host in `WEB_URL`: move the site to another host and people have
+to add them again.
 
 ## Email
 

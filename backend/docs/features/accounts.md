@@ -6,6 +6,7 @@
 - **Forgot password** sends a link that works for one hour. Using it signs you out everywhere, and an
   email tells you that the password was changed.
 - **Sign-in lasts 30 days** in one cookie that scripts cannot read.
+- **Two-step login**, in Settings under Security. See below.
 - **Delete account** in Settings removes files, chats, projects and memory at once. People with a
   password must type it. People who use Google only confirm.
 
@@ -42,3 +43,38 @@ uv run python app/core/mail_assets/make_images.py
 
 Outlook shows only the first frame of a picture, so each loop starts with the finished one. Never put
 words a user typed, such as a name, into an email: anyone can sign up with a stranger's address.
+
+## Two-step login
+
+It is on as soon as someone has one of these, and off when the last one is removed.
+
+| Method | What happens |
+|---|---|
+| Passkey | The browser asks for a fingerprint, a face, a screen lock, a security key or a phone nearby. One person can have 20 |
+| Authenticator app | Six digits that change every 30 seconds. Offered once `SECRET_KEY` is set |
+
+A passkey also signs in by itself with "Use a passkey", because the device checks the person. After a
+password or Google, the page `/sign-in/two-step` asks for the second step. That sign-in ends after ten
+minutes or five wrong codes. Twenty wrong app codes in a day stop codes for that account until the next
+day, but not passkeys and backup codes.
+
+**Backup codes.** The first method comes with ten. They are shown once, stored scrambled and work once.
+Someone who uses one has lost something, so it always leads to a new password:
+
+| Typed | Proven | After the new password |
+|---|---|---|
+| At the second step | The password (or Google) and the code | Signed in, on the Security section of Settings |
+| In the password field | The code only | Not signed in. The second step is asked for as before |
+
+So a sheet of backup codes and the email address together open an account. The page says to keep the
+sheet somewhere safe.
+
+**Changing any of it** needs a proof from the last ten minutes: a sign-in, the password, a code or a
+passkey. An old session is not enough. A password reset by email never turns two-step login off.
+
+**If `SECRET_KEY` is lost or changed**, codes from apps stop working and nobody is let in without a
+second step because of it. Passkeys and backup codes still work. In Settings people then see that their
+app no longer works, remove it and set it up again.
+
+When Google takes over an account whose email was never verified, the methods and codes that were on it are removed
+with the old password.

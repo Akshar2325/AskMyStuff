@@ -10,6 +10,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    LargeBinary,
     MetaData,
     Text,
     UniqueConstraint,
@@ -71,6 +72,8 @@ class AuthSession(Base):
     token_hash: Mapped[str] = mapped_column(primary_key=True)
     user_id: Mapped[uuid.UUID] = _fk("users.id")
     expires_at: Mapped[dt.datetime]
+    # When this person last signed in or confirmed that it is them. Security settings ask for it.
+    proved_at: Mapped[dt.datetime] = _now()
 
 
 class PasswordReset(Base):
@@ -78,6 +81,55 @@ class PasswordReset(Base):
     token_hash: Mapped[str] = mapped_column(primary_key=True)
     user_id: Mapped[uuid.UUID] = _fk("users.id")
     expires_at: Mapped[dt.datetime]
+    # True only after a password (or Google) and a backup code: then saving also signs in.
+    signs_in: Mapped[bool] = mapped_column(server_default="false", default=False)
+
+
+class AuthenticatorApp(Base):
+    """The app that shows six digits. A row exists only once a code from it has worked."""
+
+    __tablename__ = "authenticator_apps"
+    user_id: Mapped[uuid.UUID] = _fk("users.id", index=False, primary_key=True)
+    secret: Mapped[str]  # encrypted with SECRET_KEY
+    # The time step of the last accepted code, so no code works twice.
+    last_step: Mapped[int] = mapped_column(BigInteger)
+    created_at: Mapped[dt.datetime] = _now()
+
+
+class Passkey(Base):
+    """The public half of a key that stays on the person's device."""
+
+    __tablename__ = "passkeys"
+    id: Mapped[uuid.UUID] = _pk()
+    user_id: Mapped[uuid.UUID] = _fk("users.id")
+    credential_id: Mapped[bytes] = mapped_column(LargeBinary, unique=True)
+    public_key: Mapped[bytes] = mapped_column(LargeBinary)
+    # Stays 0 for passkeys that are synced between devices.
+    sign_count: Mapped[int] = mapped_column(BigInteger, server_default="0", default=0)
+    transports: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}", default=list)
+    name: Mapped[str]
+    created_at: Mapped[dt.datetime] = _now()
+    last_used_at: Mapped[dt.datetime | None]
+
+
+class BackupCode(Base):
+    """One unused backup code. Using it deletes the row."""
+
+    __tablename__ = "backup_codes"
+    user_id: Mapped[uuid.UUID] = _fk("users.id", index=False, primary_key=True)
+    code_hash: Mapped[str] = mapped_column(primary_key=True)
+
+
+class AuthChallenge(Base):
+    """Something begun that must be finished soon, once: a second step, or the use of a passkey."""
+
+    __tablename__ = "auth_challenges"
+    token_hash: Mapped[str] = mapped_column(primary_key=True)
+    purpose: Mapped[str]
+    # Empty while nobody knows yet who is signing in with a passkey.
+    user_id: Mapped[uuid.UUID | None] = _fk("users.id")
+    tries: Mapped[int] = mapped_column(server_default="0", default=0)
+    expires_at: Mapped[dt.datetime] = mapped_column(index=True)
 
 
 class EmailCheck(Base):

@@ -143,6 +143,13 @@ async def test_an_account_that_waits_can_do_nothing_else(make_client, inbox):
         ("POST", "/auth/forgot-password"),
         ("POST", "/auth/reset-password"),
         ("POST", "/auth/verify-email/link"),
+        ("GET", "/auth/second-step"),
+        ("POST", "/auth/second-step"),
+        ("POST", "/auth/second-step/passkey-options"),
+        ("POST", "/auth/passkey-options"),
+        ("POST", "/auth/passkey"),
+        ("GET", "/auth/new-password"),
+        ("POST", "/auth/new-password"),
     }
     seen = set()
     # Every endpoint there is, so a new one is covered as well.
@@ -153,7 +160,14 @@ async def test_an_account_that_waits_can_do_nothing_else(make_client, inbox):
             if (method.upper(), path) in allowed | public:
                 continue
             address = path.replace("{", "").replace("}", "")
-            for name in ("document_id", "thread_id", "project_id", "memory_id", "chunk_id"):
+            for name in (
+                "document_id",
+                "thread_id",
+                "project_id",
+                "memory_id",
+                "chunk_id",
+                "passkey_id",
+            ):
                 address = address.replace(name, str(uuid.uuid4()))
             response = await client.request(method.upper(), address)
             assert response.status_code == 403, (method, path)

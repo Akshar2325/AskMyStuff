@@ -12,6 +12,7 @@ from app import storage
 from app.api import google
 from app.core.config import Settings, get_settings
 from app.main import app
+from tests.passkey_device import Device, add_passkey, use_passkey
 
 
 @pytest.fixture
@@ -54,8 +55,8 @@ def google_says(**profile):
     return handler
 
 
-async def go_through_google(browser) -> httpx.Response:
-    begun = await browser.get("/auth/google")
+async def go_through_google(browser, **params) -> httpx.Response:
+    begun = await browser.get("/auth/google", params=params)
     query = parse_qs(urlparse(begun.headers["location"]).query)
     assert query["redirect_uri"] == ["http://localhost:3000/api/v1/auth/google/callback"]
     params = {"code": "the-code", "state": query["state"][0]}
@@ -92,6 +93,60 @@ async def test_google_takes_over_an_account_with_the_same_email(
     assert (await stranger.get("/account")).status_code == 401
     old = {"email": "ann@example.com", "password": "correct horse"}
     assert (await stranger.post("/auth/sign-in", json=old)).status_code == 401
+
+
+async def test_google_does_not_skip_the_second_step(browser, google_keys, fake_web):
+    fake_web(google_says())
+    await go_through_google(browser)
+    added = await add_passkey(browser, laptop := Device())
+    await browser.post("/auth/sign-out")
+    done = await go_through_google(browser, next="/app/settings?a=1#security")
+    place = urlparse(done.headers["location"])
+    assert place.path == "/sign-in/two-step"
+    assert parse_qs(place.query) == {"next": ["/app/settings?a=1#security"]}
+    assert (await browser.get("/account")).status_code == 401
+    assert (await browser.get("/auth/second-step")).json()["second_step"]["passkey"]
+    assert (await use_passkey(browser, laptop)).status_code == 200
+
+    # With a backup code this person gets a first password, and is signed in.
+    await browser.post("/auth/sign-out")
+    await go_through_google(browser)
+    code = {"code": added.json()["backup_codes"][0]}
+    assert (await browser.post("/auth/second-step", json=code)).json() == {"new_password": True}
+    waiting = (await browser.get("/auth/new-password")).json()
+    assert waiting == {"has_password": False, "signs_in": True}
+    await browser.post("/auth/new-password", json={"password": "a first password"})
+    assert (await browser.get("/account")).json()["has_password"] is True
+
+
+async def test_google_comes_back_to_our_own_pages_only(browser, google_keys, fake_web):
+    fake_web(google_says())
+    for asked, given in {
+        "/app/settings#security": "/app/settings#security",
+        "//evil.example": "/app",
+        "/app@evil.example": "/app",
+        "/app/\\evil.example": "/app",
+    }.items():
+        done = await go_through_google(browser, next=asked)
+        assert done.headers["location"] == f"http://localhost:3000{given}"
+
+
+async def test_google_takes_the_second_step_of_a_stranger_away(
+    browser, make_client, google_keys, fake_web
+):
+    stranger = await make_client("ann@example.com")
+    codes = (await add_passkey(stranger, laptop := Device())).json()["backup_codes"]
+    old = {"email": "ann@example.com", "password": codes[0]}
+    assert (await stranger.post("/auth/sign-in", json=old)).json() == {"new_password": True}
+    fake_web(google_says())
+    await go_through_google(browser)
+    assert (await browser.get("/security")).json()["on"] is False
+    # Neither the passkey, nor a backup code, nor the password they were about to choose.
+    assert (await use_passkey(stranger, laptop)).status_code == 401
+    old["password"] = codes[1]
+    assert (await stranger.post("/auth/sign-in", json=old)).status_code == 401
+    late = await stranger.post("/auth/new-password", json={"password": "a new password"})
+    assert late.status_code == 401
 
 
 @pytest.mark.parametrize("problem", ["state", "unverified", "google down"])

@@ -15,8 +15,14 @@ from app.core.mail import send_reset_link, send_security_notice
 from app.core.ratelimit import check_rate
 from app.core.security import hash_password, hash_token, new_token, verify_password
 from app.db.models import AuthSession, Document, PasswordReset, User, Workspace
+from app.two_step import service as two_step
 
 router = APIRouter(tags=["auth"])
+
+# Both hold a random token for ten minutes: a sign-in that waits for its second step, and
+# permission to choose a new password after a backup code.
+SECOND_STEP = "ams_second_step"
+NEW_PASSWORD = "ams_new_password"  # noqa: S105 (the name of a cookie)
 
 
 def _filled(value: str) -> str:
@@ -75,9 +81,25 @@ def account_out(user: User) -> dict:
     }
 
 
+def set_cookie(response: Response, name: str, value: str, life: dt.timedelta) -> None:
+    response.set_cookie(
+        name,
+        value,
+        max_age=int(life.total_seconds()),
+        httponly=True,
+        samesite="lax",
+        secure=get_settings().cookie_secure,
+    )
+
+
 async def start_session(db: Db, user: User, response: Response) -> None:
-    settings = get_settings()
-    token, life = new_token(), dt.timedelta(days=settings.session_days)
+    """Only when every step is done. After a password or Google, call `first_step_done`."""
+    token, life = new_token(), dt.timedelta(days=get_settings().session_days)
+    await db.execute(
+        delete(AuthSession).where(
+            AuthSession.user_id == user.id, AuthSession.expires_at < dt.datetime.now(dt.UTC)
+        )
+    )
     db.add(
         AuthSession(
             token_hash=hash_token(token),
@@ -86,14 +108,41 @@ async def start_session(db: Db, user: User, response: Response) -> None:
         )
     )
     await db.commit()
-    response.set_cookie(
-        COOKIE,
-        token,
-        max_age=int(life.total_seconds()),
-        httponly=True,
-        samesite="lax",
-        secure=settings.cookie_secure,
+    set_cookie(response, COOKIE, token, life)
+
+
+async def first_step_done(db: Db, user: User, response: Response) -> dict:
+    """The password or Google was right. Signs in, or asks for the second step if that is on."""
+    methods = await two_step.methods_of(db, user.id)
+    if not methods.on:
+        await start_session(db, user, response)
+        return account_out(user)
+    token = new_token()
+    await two_step.begin(db, "second-step", token, user.id)
+    set_cookie(response, SECOND_STEP, token, two_step.LIFE)
+    return {"second_step": methods.choices()}
+
+
+async def allow_new_password(db: Db, user: User, response: Response, signs_in: bool) -> dict:
+    """After a backup code, because someone who needs one has lost something."""
+    token, expires = new_token(), dt.datetime.now(dt.UTC) + two_step.LIFE
+    db.add(
+        PasswordReset(
+            token_hash=hash_token(token), user_id=user.id, expires_at=expires, signs_in=signs_in
+        )
     )
+    await db.commit()
+    set_cookie(response, NEW_PASSWORD, token, two_step.LIFE)
+    return {"new_password": True}
+
+
+async def save_new_password(db: Db, user: User, password: str) -> None:
+    user.password_hash = hash_password(password)
+    # Sign out everywhere: the old password may be known to someone else.
+    await db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+    await db.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
+    await two_step.password_changed(db, user.id)
+    await db.commit()
 
 
 def limit_auth(request: Request) -> None:
@@ -141,15 +190,13 @@ async def sign_in(body: SignIn, request: Request, response: Response, db: Db) ->
     # Also per account, so many addresses together cannot guess one password.
     check_rate(f"sign-in:{body.email}", get_settings().auth_per_minute)
     user = await db.scalar(select(User).where(User.email == body.email))
-    if not verify_password(body.password, user.password_hash if user else None):
-        raise AppError(401, "bad_credentials", "That email and password do not match.")
-    await db.execute(
-        delete(AuthSession).where(
-            AuthSession.user_id == user.id, AuthSession.expires_at < dt.datetime.now(dt.UTC)
-        )
-    )
-    await start_session(db, user, response)
-    return account_out(user)
+    if verify_password(body.password, user.password_hash if user else None):
+        return await first_step_done(db, user, response)
+    # A backup code also fits in the password field. It proves one thing only, so it gives a new
+    # password and no more: two-step login stays on, and signing in comes after.
+    if await two_step.spend_backup_code(db, user, body.password):
+        return await allow_new_password(db, user, response, signs_in=False)
+    raise AppError(401, "bad_credentials", "That email and password do not match.")
 
 
 @router.post("/auth/sign-out", status_code=204)
@@ -186,11 +233,7 @@ async def reset_password(
     if not reset or reset.expires_at < dt.datetime.now(dt.UTC):
         raise AppError(400, "bad_link", "This reset link has expired. Ask for a new one.")
     user = await db.get(User, reset.user_id)
-    user.password_hash = hash_password(body.password)
-    # Sign out everywhere: the old password may be known to someone else.
-    await db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
-    await db.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
-    await db.commit()
+    await save_new_password(db, user, body.password)
     background.add_task(
         send_security_notice,
         user.email,
