@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { citationPlace, linkCitations, markQuotes, plainText } from "@/lib/citations";
 import type { Citation } from "@/lib/types";
+import { source } from "./words";
 
 const cite = (id: string, number: number) => ({ id, number }) as Citation;
 
@@ -26,7 +27,7 @@ it("copies an answer without markers", () => {
 
 it("describes where a citation is", () => {
   const place = (page_start: number | null, page_end: number | null, section: string | null) =>
-    citationPlace({ page_start, page_end, section });
+    citationPlace(source, { page_start, page_end, section });
   expect(place(2, 2, "Lease > 4. Deposit")).toBe("Page 2, 4. Deposit");
   expect(place(2, 3, null)).toBe("Pages 2 to 3");
   expect(place(null, null, "Webhooks")).toBe("Webhooks");

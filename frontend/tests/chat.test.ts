@@ -8,11 +8,12 @@ import {
   toolLabel,
   toolSteps,
 } from "@/lib/chat";
-import { rejectReason } from "@/lib/files";
+import { rejection } from "@/lib/files";
 import { keys } from "@/lib/queries";
 import { safeNext } from "@/lib/safe-next";
 import type { ChatMessage } from "@/lib/types";
-import { heardText } from "@/lib/voice";
+import { heardText, saveVoice, voiceFor } from "@/lib/voice";
+import { steps } from "./words";
 
 it("joins tool calls with their result details", () => {
   const message = {
@@ -33,7 +34,7 @@ it("joins tool calls with their result details", () => {
   } as unknown as ChatMessage;
   const [step] = toolSteps(message);
   expect(step).toMatchObject({ status: "done", preview: "8 passages", durationMs: 31 });
-  expect(toolLabel(step)).toBe("Searched for “rent”");
+  expect(toolLabel(steps, step)).toBe("Searched for “rent”");
 });
 
 it("keeps an open chat apart from the chat list, so refreshing the list leaves it alone", () => {
@@ -49,8 +50,8 @@ it("shows the checked text instead of the streamed one", () => {
 });
 
 it("formats durations", () => {
-  expect(duration(31)).toBe("31 ms");
-  expect(duration(1540)).toBe("1.5 s");
+  expect(duration(steps, 31)).toBe("31 ms");
+  expect(duration(steps, 1540)).toBe("1.5 s");
 });
 
 it("hands over the first question once", () => {
@@ -63,22 +64,33 @@ it("groups chats by day and skips empty groups", () => {
   const now = new Date(2026, 5, 15, 12);
   const at = (day: number) => ({ updated_at: new Date(2026, 5, day, 9).toISOString() });
   expect(groupByDay([at(15), at(14), at(1)], now).map((group) => group.label)).toEqual([
-    "Today",
-    "Yesterday",
-    "Older",
+    "today",
+    "yesterday",
+    "older",
   ]);
 });
 
 it("explains why a file is refused", () => {
-  expect(rejectReason({ name: "a.PDF", size: 10 })).toBeNull();
-  expect(rejectReason({ name: "a.exe", size: 10 })).toMatch(/Only PDF/);
-  expect(rejectReason({ name: "a.md", size: 0 })).toMatch(/empty/);
-  expect(rejectReason({ name: "a.md", size: 11 * 1024 * 1024 })).toMatch(/10 MB/);
+  expect(rejection({ name: "a.PDF", size: 10 })).toBeNull();
+  expect(rejection({ name: "a.exe", size: 10 })?.code).toBe("bad_type");
+  expect(rejection({ name: "a.md", size: 0 })?.code).toBe("empty_file");
+  const big = rejection({ name: "a.md", size: 11 * 1024 * 1024 });
+  expect(big).toMatchObject({ code: "too_large", values: { limit: 10 } });
 });
 
 it("only follows sign-in redirects inside the app", () => {
   expect(safeNext("/app/chat/1")).toBe("/app/chat/1");
-  for (const bad of [null, "//evil.com", "https://evil.com", "/application", "/app\\evil"]) {
+  // The router adds the language, so it is taken off here.
+  expect(safeNext("/hi/app/files?x=1")).toBe("/app/files?x=1");
+  for (const bad of [
+    null,
+    "//evil.com",
+    "https://evil.com",
+    "/application",
+    "/app\\evil",
+    "/hi/privacy",
+    "/hi//evil.com",
+  ]) {
     expect(safeNext(bad)).toBe("/app");
   }
 });
@@ -90,4 +102,12 @@ it("joins what was heard into one line", () => {
     [{ transcript: "देना है" }],
   ];
   expect(heardText({ results })).toBe("किराया कब देना है");
+});
+
+it("listens in the language of the website, unless another one was chosen", () => {
+  expect(voiceFor("en")).toBe("en-US"); // what this browser says for English
+  expect(voiceFor("hi")).toBe("hi-IN");
+  saveVoice("gu-IN");
+  expect(voiceFor("hi")).toBe("gu-IN");
+  saveVoice("");
 });

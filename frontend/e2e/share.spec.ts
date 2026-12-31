@@ -187,3 +187,9 @@ test("on a phone the link goes to the share sheet of the system", async ({ brows
   expect(sent).toEqual({ title: FEE, url });
   await expectAccessible(phone);
 });
+
+test("a link that is off follows the dark theme too", async ({ browser }) => {
+  const stranger = await visitor(browser, { colorScheme: "dark" });
+  expect((await stranger.goto("/share/none"))!.status()).toBe(404);
+  await expect(stranger.locator("html")).toHaveAttribute("data-theme", "dark");
+});

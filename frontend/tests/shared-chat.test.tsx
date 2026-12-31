@@ -1,8 +1,10 @@
+import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SharedConversation } from "@/components/shared-page";
 import { loadSharedChat } from "@/lib/shared-chat";
 import type { SharedChat } from "@/lib/types";
+import english from "@/messages/en.json";
 
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7" }),
@@ -61,10 +63,14 @@ it("shows what others wrote without running or loading any of it", () => {
     ],
   };
   const page = document.createElement("div");
-  page.innerHTML = renderToStaticMarkup(<SharedConversation chat={chat} />);
+  page.innerHTML = renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={english}>
+      <SharedConversation chat={chat} />
+    </NextIntlClientProvider>,
+  );
   expect(page.querySelector("img, script, iframe, b, i")).toBeNull();
   expect(page.querySelector("h1")!.textContent).toBe("<img src=x onerror=alert(1)>");
-  expect(page.querySelector("time")!.textContent).toBe("1 July 2026");
+  expect(page.querySelector("time")!.textContent).toBe("July 1, 2026");
   const answer = page.querySelector(".answer")!;
   const links = [...answer.querySelectorAll("a[href]")].map((link) => link.getAttribute("href"));
   expect(links).toEqual(["https://example.com"]);
