@@ -8,8 +8,9 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { api, uploadFile, type Upload } from "./api";
+import { api, ApiError, uploadFile, type Upload } from "./api";
 import { rejectReason } from "./files";
+import { rememberName } from "./known-name";
 import type {
   Account,
   FileDetail,
@@ -34,8 +35,19 @@ export const keys = {
 
 const isWorking = (file: StoredFile) => file.status !== "ready" && file.status !== "failed";
 
+async function loadAccount() {
+  try {
+    const account = await api<Account>("/account");
+    rememberName(account.name);
+    return account;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) rememberName(null);
+    throw error;
+  }
+}
+
 export const useAccount = () =>
-  useQuery({ queryKey: keys.account, queryFn: () => api<Account>("/account"), retry: false });
+  useQuery({ queryKey: keys.account, queryFn: loadAccount, retry: false });
 
 export const useFiles = () =>
   useQuery({

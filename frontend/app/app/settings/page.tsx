@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Field, PasswordField } from "@/components/ui/field";
 import { api } from "@/lib/api";
+import { rememberName } from "@/lib/known-name";
 import { keys, useAccount, useAction } from "@/lib/queries";
 import type { Account } from "@/lib/types";
 
@@ -28,6 +29,7 @@ export default function SettingsPage() {
   const remove = useAction(async (password: string) => {
     await api("/account", { method: "DELETE", body: { password } });
     client.clear();
+    rememberName(null);
     // A full page load, so nothing of this account stays in memory.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");

@@ -52,3 +52,4 @@ menu. The browser remembers the width and whether it is closed.
 `gate.tsx` asks for the account and sends signed-out people to `/sign-in?next=…`. `shell.tsx` sends new
 people to `/onboarding`. This only decides what is shown. The API checks every request itself.
 The public header checks the same account. For signed-in people, their name links to the app.
+The browser remembers the name (`lib/known-name.ts`), so the header is complete before the API answers.

@@ -22,6 +22,21 @@ test("the public header links signed-in people to the app by name", async ({ pag
   await page.waitForURL("**/app");
 });
 
+test("the public header does not wait for a slow API", async ({ page }) => {
+  const header = page.getByRole("banner");
+  const stall = () => page.route("**/api/v1/account", () => {});
+  await stall();
+  await page.goto("/privacy");
+  await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(header.getByRole("link", { name: "Create account" })).toBeVisible();
+  await page.unroute("**/api/v1/account");
+  await signUp(page);
+  await stall();
+  await page.goto("/privacy");
+  await expect(header.getByRole("link", { name: "Test Person" })).toBeVisible();
+  await expect(header.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+});
+
 test("upload, ask, check the source, delete the file and sign out", async ({ page }) => {
   const email = await signUp(page);
   await expectAccessible(page);

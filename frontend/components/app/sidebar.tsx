@@ -22,6 +22,7 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Skeleton } from "@/components/ui/misc";
 import { api } from "@/lib/api";
 import { groupByDay } from "@/lib/chat";
+import { rememberName } from "@/lib/known-name";
 import { keys, useAction, useProjects, useThreads } from "@/lib/queries";
 import type { Account, ThreadSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -257,6 +258,7 @@ export function useSignOut() {
     await api("/auth/sign-out", { method: "POST" });
     // A full page load, so nothing of this account stays in memory.
     client.clear();
+    rememberName(null);
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");
   });
