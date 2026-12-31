@@ -30,6 +30,7 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | `compare-files.tsx`                                | The window that picks two files to compare                                           |
 | `voice-button.tsx`                                 | Speech to text in the question box, with `lib/voice.ts`                              |
 | `usage.tsx`                                        | The bars for what is used today                                                      |
+| `download-data.tsx`                                | "Your data" in Settings: saves everything as a ZIP and shows how far it is           |
 | `search-chats.tsx`                                 | The search window for chats                                                          |
 | `start-chat.tsx`                                   | The question box that opens a new chat, on `/app` and on a project                   |
 | `composer.tsx`                                     | The question box, file picker for the scope, attached files                          |
@@ -82,7 +83,7 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | `components/page-progress.tsx`, `instrumentation-client.ts`                                | The bar at the top while a page loads, and the event that starts it                      |
 | `components/passkey-sign-in.tsx`, `lib/passkeys.ts`                                        | "Use a passkey", passkeys in the email field, and errors of the browser in plain words   |
 | `lib/signed-in.ts`                                                                         | Where the answer to a sign-in leads: app, second step or new password                    |
-| `lib/api.ts`                                                                               | `api()`, `uploadFile()`, `ApiError`                                                      |
+| `lib/api.ts`                                                                               | `api()`, `uploadFile()`, `downloadData()`, `ApiError`                                    |
 | `lib/queries.ts`                                                                           | Every query, plus `useAction` for changes and `useUpload`                                |
 | `lib/known-name.ts`                                                                        | The name shown in the public header before the API answers                               |
 | `lib/types.ts`                                                                             | Types of API answers                                                                     |
@@ -121,4 +122,5 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 `verify-email.spec.ts` (codes and links, with a stand-in for the API),
 `projects.spec.ts` (project scope, dark pages), `source.spec.ts` (the marked line on a PDF page, scans, broken
 and deleted files), `chat.spec.ts` (a cut connection, closing the sidebar),
-`two-step.spec.ts` (passkeys with Chrome's test device, app codes, backup codes).
+`two-step.spec.ts` (passkeys with Chrome's test device, app codes, backup codes),
+`export.spec.ts` (downloading all data).

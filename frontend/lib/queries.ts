@@ -9,7 +9,15 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { addWebPage, api, ApiError, downloadFile, uploadFile, type Upload } from "./api";
+import {
+  addWebPage,
+  api,
+  ApiError,
+  downloadData,
+  downloadFile,
+  uploadFile,
+  type Upload,
+} from "./api";
 import { rejectReason } from "./files";
 import { rememberName } from "./known-name";
 import type {
@@ -233,3 +241,22 @@ export const useSecondStep = () =>
     staleTime: Infinity,
     retry: false,
   });
+
+const EXPORT = ["export"];
+
+/** The download of everything. It goes on when someone leaves the page, and so does its progress. */
+export function useDownloadData() {
+  const client = useQueryClient();
+  const { mutate } = useMutation({
+    mutationKey: EXPORT,
+    mutationFn: () => {
+      client.setQueryData(EXPORT, 0);
+      return downloadData((bytes) => client.setQueryData(EXPORT, bytes));
+    },
+    onSuccess: () => toast.success("Your data is saved in your downloads"),
+    onError: (error) => toast.error(error.message),
+  });
+  const { data: received = 0 } = useQuery<number>({ queryKey: EXPORT, enabled: false });
+  const running = useMutationState({ filters: { mutationKey: EXPORT, status: "pending" } }).length;
+  return { start: () => mutate(), running: running > 0, received };
+}

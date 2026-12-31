@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.api import (
+    account_export,
     auth,
     chat,
     documents,
@@ -65,6 +66,7 @@ async def health(db: Db) -> dict:
 
 for module in (
     auth,
+    account_export,
     verify_email,
     google,
     two_step,

@@ -23,7 +23,8 @@ Pages, public text and colors: [website recipes](../../../frontend/docs/agents/r
 ## Add a table or column
 
 Follow "Change the database" in [the develop guide](../guide/develop.md#change-the-database). A table with user data needs a
-path to `workspaces` or `users` with `ON DELETE CASCADE`, so deleting an account removes it.
+path to `workspaces` or `users` with `ON DELETE CASCADE`, so deleting an account removes it. Add what
+belongs to the person to `app/api/account_export.py` too, because the download promises everything.
 
 ## Add a setting
 

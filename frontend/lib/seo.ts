@@ -67,6 +67,7 @@ export const structuredData = {
         "Says so when the files do not cover a question",
         "Reads PDF, DOCX, TXT and MD files",
         "Projects that keep the files of one topic apart",
+        "Saves all your data as one ZIP file",
       ],
     },
     {

@@ -91,6 +91,11 @@ export const QUESTIONS = [
       "The file, its passages, its search index and its outline are removed. Deleting your account removes everything, including chats and memory.",
   },
   {
+    question: "Can I take my data with me?",
+    answer:
+      "Yes. One button in Settings saves everything as a ZIP file: your files as you uploaded them, your chats with their sources, and all of it again as data for other programs.",
+  },
+  {
     question: "Does it search the web?",
     answer: "No. It answers from your uploaded files and nothing else.",
   },
@@ -151,6 +156,12 @@ export const PRIVACY: Article = {
       text: [
         "Deleting a file removes the file, its passages, its index and its outline. Quotes in old chats stay until you delete the chat.",
         "Deleting your account in Settings removes everything at once. It cannot be undone.",
+      ],
+    },
+    {
+      title: "Taking your data with you",
+      text: [
+        "“Download my data” in Settings saves everything stored about you as one ZIP file: your files as you uploaded them, your chats, your projects, what is in memory and how much you used. Your password and the search index are not in it.",
       ],
     },
   ],

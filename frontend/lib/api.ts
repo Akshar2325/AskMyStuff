@@ -94,3 +94,35 @@ export async function downloadFile(
   }
   return bytes;
 }
+
+/** The last 22 bytes of every ZIP start with this. A download that was cut off does not have them. */
+const ZIP_END = "PK\x05\x06";
+
+/**
+ * Saves everything the person has here as one ZIP. The page reads it itself, because a plain link
+ * could not show how far it is or say what went wrong.
+ */
+export async function downloadData(onProgress: (bytes: number) => void) {
+  const response = await send("/api/v1/account/export", {});
+  let received = 0;
+  const count = new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
+    transform(chunk, controller) {
+      onProgress((received += chunk.length));
+      controller.enqueue(chunk);
+    },
+  });
+  // The browser may keep a blob on disk, so 200 MB do not have to fit in this page's memory.
+  const zip = await new Response(response.body!.pipeThrough(count)).blob().catch(() => null);
+  if ((await zip?.slice(-22).text())?.startsWith(ZIP_END) !== true) {
+    throw new ApiError(
+      0,
+      "cut_off",
+      "The download was cut off. Check your connection, then retry.",
+    );
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(zip!);
+  link.download = `askmystuff-${new Date().toISOString().slice(0, 10)}.zip`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+}
