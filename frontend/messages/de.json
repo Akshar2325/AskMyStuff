@@ -829,6 +829,17 @@
       "previous": "Vorherige Quelle",
       "next": "Nächste Quelle"
     },
+    "calculation": {
+      "title": "Berechnung",
+      "sum": "Summe",
+      "average": "Durchschnitt",
+      "min": "Kleinster Wert",
+      "max": "Größter Wert",
+      "count": "Anzahl der Werte",
+      "result": "Ergebnis",
+      "all": "Alle {count, number} Zahlen zeigen",
+      "question": "Aus Ihrer Frage"
+    },
     "suggest": {
       "summary": "Fasse {name} zusammen",
       "deposit": "Wie viele Tage hat der Vermieter Zeit, die Kaution zurückzuzahlen?",
@@ -935,6 +946,10 @@
     "summary": {
       "running": "Wählt wichtige Textstellen aus",
       "done": "Wichtige Textstellen ausgewählt"
+    },
+    "calculate": {
+      "running": "Wird berechnet",
+      "done": "Berechnet"
     },
     "remember": {
       "running": "Speichert im Gedächtnis",
@@ -1313,6 +1328,7 @@
     "chat_running": "Warten Sie zuerst auf die laufende Antwort in diesem Chat oder stoppen Sie sie.",
     "nothing_to_redo": "Es gibt keine Frage, die neu beantwortet werden könnte.",
     "question_changed": "Dieser Chat hat sich geändert, seit Sie ihn geöffnet haben. Laden Sie die Seite neu.",
+    "bad_calculation": "Diese Zahlen konnten nicht bestätigt werden.",
     "memory_full": "Das Gedächtnis ist voll. Löschen Sie zuerst etwas.",
     "memory_off": "Das Gedächtnis ist ausgeschaltet. Sie können es unter „Gedächtnis“ einschalten.",
     "sensitive": "Passwörter, Schlüssel, Kartennummern und Ausweisnummern werden nie gespeichert.",

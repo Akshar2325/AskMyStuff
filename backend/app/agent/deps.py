@@ -28,6 +28,7 @@ class ChatDeps:
     memory_enabled: bool = True
     length: str = "normal"  # one of the keys of LENGTHS in agent.py, or "normal"
     message_id: uuid.UUID | None = None
+    question: str = ""  # numbers of a calculation may come from it
     # Passages retrieved in this turn. Only these can be cited.
     sources: dict[str, Passage] = field(default_factory=dict)
     runs: list[ToolRun] = field(default_factory=list)

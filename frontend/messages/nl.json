@@ -829,6 +829,17 @@
       "previous": "Vorige bron",
       "next": "Volgende bron"
     },
+    "calculation": {
+      "title": "Berekening",
+      "sum": "Totaal",
+      "average": "Gemiddelde",
+      "min": "Kleinste",
+      "max": "Grootste",
+      "count": "Aantal waarden",
+      "result": "Resultaat",
+      "all": "Alle {count, number} getallen tonen",
+      "question": "Uit uw vraag"
+    },
     "suggest": {
       "summary": "Vat {name} samen",
       "deposit": "Binnen hoeveel dagen moet de verhuurder de waarborgsom terugbetalen?",
@@ -935,6 +946,10 @@
     "summary": {
       "running": "Kiest belangrijke passages",
       "done": "Belangrijke passages gekozen"
+    },
+    "calculate": {
+      "running": "Aan het rekenen",
+      "done": "Berekend"
     },
     "remember": {
       "running": "Slaat op in het geheugen",
@@ -1313,6 +1328,7 @@
     "chat_running": "Wacht op het huidige antwoord in deze chat of stop het eerst.",
     "nothing_to_redo": "Er is geen vraag om opnieuw te beantwoorden.",
     "question_changed": "Deze chat is veranderd sinds u hem opende. Laad de pagina opnieuw.",
+    "bad_calculation": "Deze getallen konden niet worden bevestigd.",
     "memory_full": "Het geheugen is vol. Verwijder eerst iets.",
     "memory_off": "Het geheugen staat uit. U kunt het aanzetten bij “Geheugen”.",
     "sensitive": "Wachtwoorden, sleutels, kaartnummers en identiteitsnummers worden nooit opgeslagen.",

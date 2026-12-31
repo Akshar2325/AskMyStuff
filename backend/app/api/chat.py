@@ -28,6 +28,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agent import calculator
 from app.agent.agent import agent
 from app.agent.deps import ChatDeps
 from app.agent.grounding import REFUSAL, check_citations, is_ungrounded, strip_markers
@@ -220,6 +221,7 @@ async def chat(body: ChatRequest, request: Request, current: CurrentUser, db: Db
         scope=scope,
         memory_enabled=user.memory_enabled,
         length=body.length,
+        question=text,
         message_id=question.id,
     )
     adapter = _Adapter(
@@ -413,7 +415,12 @@ class _Turn:
     async def save(
         self, model: str | None, tokens_in: int | None, tokens_out: int | None
     ) -> Message:
-        text, citations = check_citations(self.text, self.deps.sources)
+        text, citations = check_citations(
+            self.text,
+            self.deps.sources,
+            used=calculator.sources_used(self.deps.runs),
+            worked_out=calculator.results(self.deps.runs),
+        )
         if is_ungrounded(text, citations, {run.name for run in self.deps.runs}):
             event("ungrounded answer replaced", model=model)
             text = REFUSAL

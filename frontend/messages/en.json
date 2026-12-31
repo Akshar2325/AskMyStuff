@@ -829,6 +829,17 @@
       "previous": "Previous source",
       "next": "Next source"
     },
+    "calculation": {
+      "title": "Calculation",
+      "sum": "Total",
+      "average": "Average",
+      "min": "Smallest",
+      "max": "Largest",
+      "count": "Number of values",
+      "result": "Result",
+      "all": "Show all {count, number} numbers",
+      "question": "From your question"
+    },
     "suggest": {
       "summary": "Summarize {name}",
       "deposit": "How many days does the landlord have to return the deposit?",
@@ -935,6 +946,10 @@
     "summary": {
       "running": "Picking key passages",
       "done": "Picked key passages"
+    },
+    "calculate": {
+      "running": "Calculating",
+      "done": "Calculated"
     },
     "remember": {
       "running": "Saving to memory",
@@ -1313,6 +1328,7 @@
     "chat_running": "Wait for this chat's current answer or stop it first.",
     "nothing_to_redo": "There is no question to answer again.",
     "question_changed": "This chat has changed since you opened it. Load the page again.",
+    "bad_calculation": "These numbers could not be confirmed.",
     "memory_full": "Memory is full. Delete something first.",
     "memory_off": "Memory is turned off. You can turn it on in Memory.",
     "sensitive": "Passwords, keys, card numbers and ID numbers are never saved.",

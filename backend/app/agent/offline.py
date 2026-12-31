@@ -46,6 +46,9 @@ LIST_FILES = re.compile(
     re.I,
 )
 SUMMARIZE = re.compile(r"\b(summar(y|i[sz]e)|overview|tl;?dr)\b", re.I)
+ADD_UP = re.compile(r"\b(add up|in total|total of|sum of|altogether)\b", re.I)
+# "Invoice March: 1,200.50"
+AMOUNT = re.compile(r"^\W*([^:\n]{2,60}):\s*(\d[\d,]*(?:\.\d+)?)\s*$", re.M)
 LENGTH = re.compile(r"^Answer length: (short|detailed)\b", re.M)
 COMPARE = re.compile(r"^\s*(?:please\s+)?compare\b", re.I)
 # "Compare a.pdf and b.pdf on the deposit": the topic comes after "on".
@@ -159,10 +162,32 @@ def _after_tool(
             return _quote_both(data["files"])
         case "summarize_document" | "read_pages":
             return _quote_leads(data)
+        case "calculate":
+            return _add_up(results)
+    if ADD_UP.search(question) and (values := _amounts(data.get("passages", []))):
+        return Call("calculate", {"formula": "sum()", "values": values})
     reply = compose_answer(_search_query(questions), data.get("passages", []), memories, length)
     if reply:
         return reply
     return f"{REFUSAL} {data['note']}" if data.get("note") else REFUSAL
+
+
+def _amounts(passages: list[dict]) -> list[dict]:
+    found = [
+        (label, amount, p["id"]) for p in passages for label, amount in AMOUNT.findall(p["text"])
+    ]
+    if len(found) < 2:
+        return []
+    return [
+        {"name": f"v{i}", "label": label, "amount": amount.replace(",", ""), "source": source}
+        for i, (label, amount, source) in enumerate(found[:20])
+    ]
+
+
+def _add_up(results: list[ToolReturnPart]) -> str:
+    result, passages = results[-1].content["result"], results[-2].content["passages"]
+    used = [p["id"] for p in passages if AMOUNT.search(p["text"])]
+    return f"Together that is {result}. [{', '.join(used)}]"
 
 
 def _pick_document_step(question: str, documents: list[dict]) -> Call | str:

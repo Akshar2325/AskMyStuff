@@ -11,6 +11,7 @@ from pydantic_ai import Agent, RunContext, ToolReturn
 from pydantic_ai.ui.vercel_ai.response_types import DataChunk
 from sqlalchemy import select
 
+from app.agent import calculator
 from app.agent.deps import ChatDeps, ToolRun
 from app.agent.grounding import OFF_TOPIC, REFUSAL
 from app.core.errors import AppError, not_found
@@ -22,7 +23,7 @@ from app.rag.search import Passage, hybrid_search, passages_query, to_passage
 
 log = logging.getLogger("askmystuff")
 
-MAX_TOOL_CALLS = 6
+MAX_TOOL_CALLS = 8
 TOOL_TIMEOUT = 20
 MAX_READ_CHARS = 14_000
 COMPARE_KEEP = 5  # passages of each file in a comparison
@@ -55,6 +56,10 @@ Grounding
 - To compare two files, call compare_documents once for each point worth comparing. Show the
   result as a short table with one column for each file, and cite both sides. Say so when one file
   is silent.
+- For every sum, difference, product, share or average call calculate, also for two numbers. Never
+  work it out in your head. Take each number from a passage or from the question. If numbers may be
+  missing, search again first. In the answer give the result, say what went into it, and cite the
+  sources of the numbers.
 - If files disagree, give each version with its own citation.
 - If the question is ambiguous, ask one short clarifying question.
 - If the user has no files, or they are still processing, say that.
@@ -131,7 +136,8 @@ async def _run(
                 result, preview = await work()
             deps.cache[key] = (result, preview)
         except AppError as exc:
-            result, preview, status = {"error": exc.message}, exc.message, "failed"
+            hint = (exc.values or {}).get("hint", exc.message)
+            result, preview, status = {"error": hint}, exc.message, "failed"
         except TimeoutError:
             result, preview, status = {"error": "This took too long."}, "Timed out", "failed"
         except Exception:
@@ -354,6 +360,28 @@ async def compare_documents(
         )
 
     args = {"first_id": first_id, "second_id": second_id, "topic": topic}
+    return await _run(ctx, args, work)
+
+
+@agent.tool
+async def calculate(
+    ctx: RunContext[ChatDeps], formula: str, values: list[calculator.Value]
+) -> ToolReturn:
+    """Work out a result exactly from numbers in passages. Use it for every calculation.
+
+    Args:
+        formula: Uses the names of the values: "sum()" adds all of them up, "rent * 12 + deposit",
+            "(new - old) / old * 100". It knows + - * / ( ) and sum, average, min, max and count.
+        values: The numbers, each with the id of the passage it stands in.
+    """
+
+    async def work():
+        texts = {id: f"{p.section or ''}\n{p.content}" for id, p in ctx.deps.sources.items()}
+        texts[calculator.QUESTION] = ctx.deps.question
+        result, rounded = calculator.calculate(formula, values, texts)
+        return {"result": result} | ({"note": "This is rounded."} if rounded else {}), result
+
+    args = {"formula": formula, "values": [value.model_dump() for value in values]}
     return await _run(ctx, args, work)
 
 

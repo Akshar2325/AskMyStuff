@@ -2,6 +2,7 @@
 
 import {
   Brain,
+  Calculator,
   ChevronDown,
   CircleAlert,
   Columns2,
@@ -26,6 +27,7 @@ const ICONS: Record<string, LucideIcon> = {
   read_pages: FileText,
   summarize_document: TextQuote,
   compare_documents: Columns2,
+  calculate: Calculator,
   save_memory: Brain,
   forget_memory: Brain,
 };

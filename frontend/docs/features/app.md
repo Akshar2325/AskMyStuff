@@ -17,6 +17,7 @@ What people see after signing in. How each part works inside is described in
 ## Chat
 
 - The files button in the question box limits a chat to some files.
+- Under an answer with a sum stands a small table: each number, where it stands in the file, and the result.
 - The pencil under the last question changes it and asks it again. Enter sends, Escape cancels.
 - The button with lines in the question box makes the next answers short, normal or detailed. The choice stays in
   this browser.

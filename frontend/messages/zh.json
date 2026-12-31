@@ -829,6 +829,17 @@
       "previous": "上一个来源",
       "next": "下一个来源"
     },
+    "calculation": {
+      "title": "计算",
+      "sum": "合计",
+      "average": "平均值",
+      "min": "最小值",
+      "max": "最大值",
+      "count": "数值个数",
+      "result": "结果",
+      "all": "显示全部 {count, number} 个数字",
+      "question": "来自您的问题"
+    },
     "suggest": {
       "summary": "请总结 {name}",
       "deposit": "房东必须在多少天内退还押金？",
@@ -935,6 +946,10 @@
     "summary": {
       "running": "正在挑选关键段落",
       "done": "挑选了关键段落"
+    },
+    "calculate": {
+      "running": "正在计算",
+      "done": "已计算"
     },
     "remember": {
       "running": "正在保存到记忆",
@@ -1313,6 +1328,7 @@
     "chat_running": "请等待此对话当前的回答完成，或先将其停止。",
     "nothing_to_redo": "没有可以重新回答的问题。",
     "question_changed": "您打开后，这个聊天已有变化。请重新加载页面。",
+    "bad_calculation": "无法确认这些数字。",
     "memory_full": "记忆已满。请先删除一些内容。",
     "memory_off": "记忆已关闭。您可以在“记忆”中将其开启。",
     "sensitive": "密码、密钥、卡号和证件号码绝不会被保存。",

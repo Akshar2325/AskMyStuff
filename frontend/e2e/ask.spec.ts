@@ -102,3 +102,36 @@ test("the last question can be changed, and its answer is replaced", async ({ pa
   await edit.click();
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/edit-phone.png` });
 });
+
+test("a sum shows its numbers, where they stand and the total", async ({ page }) => {
+  await signUp(page);
+  await page.getByRole("button", { name: "Add your first file" }).click();
+  const bills = ["Invoice March: 1,200.50", "Invoice April: 1,350.25", "Invoice May: 999.99"];
+  await page.locator("input[type=file]").setInputFiles({
+    name: "bills.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(bills.join("\n\n")),
+  });
+  await page.getByRole("button", { name: "Start asking" }).click({ timeout: 30_000 });
+  await page.waitForURL("**/app");
+  const box = page.getByLabel("Your question");
+  await box.fill("How much are the invoices in total?");
+  await box.press("Enter");
+  const sheet = page.getByRole("table", { name: "Calculation" });
+  await expect(sheet.getByRole("row", { name: "Total" })).toContainText("3,550.74");
+  await expect(sheet.getByRole("row", { name: "Invoice March" })).toContainText("1,200.50");
+  await page.reload();
+  await expect(sheet.getByRole("row", { name: "Total" })).toContainText("3,550.74");
+  await expectAccessible(page);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/calc.png` });
+  await sheet
+    .getByRole("button", { name: /^Source 1/ })
+    .first()
+    .click();
+  await expect(page.locator("mark").first()).toContainText("Invoice March: 1,200.50");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.reload();
+  await expect(sheet).toBeVisible();
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/calc-phone.png` });
+});

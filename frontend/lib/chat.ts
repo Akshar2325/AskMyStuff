@@ -60,6 +60,7 @@ const TOOLS = {
   read_pages: "read",
   compare_documents: "compare",
   summarize_document: "summary",
+  calculate: "calculate",
   save_memory: "remember",
   forget_memory: "forget",
 } as const;

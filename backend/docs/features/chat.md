@@ -14,6 +14,13 @@ citation check. Under each answer stands the model that wrote it, which is Gemin
 times (`app/agent/models.py`). A connection that breaks in the middle of an answer is not tried again, because
 its words are on the screen already. Then the answer has a "Try again" button.
 
+**Sums:** an AI is often wrong with sums, so it has a calculator (`app/agent/calculator.py`). The AI chooses the
+numbers and the formula. The API looks each number up in the passage it is said to come from, or in the
+question, and refuses one that is not there. Then it works with exact decimals. Under the answer stands a small
+table with every number, its source and the result. The sources of a calculation are always listed, even when
+the answer does not cite them. It cannot tell if a number is missing or was picked wrongly, so the table is
+there to check. A shared chat and the Markdown export have the result in the answer, without the table.
+
 **Changing the last question:** the pencil under it opens the question. Sending it replaces the question and its
 answer. The website sends the old question along, so a chat that went on in another tab is left as it is.
 
@@ -44,7 +51,7 @@ browser's print window.
 **How an answer is made**
 
 1. The question goes to an agent with a few tools: list files, search, read an outline, read pages,
-   summarize, compare two files, and save or forget a memory. It may use at most 6 in one turn.
+   summarize, compare two files, calculate, and save or forget a memory. It may use at most 8 in one turn.
 2. Search looks for matching words and matching meaning, and merges both lists.
 3. The agent writes the answer and marks each claim with the passage it used.
 4. The API checks every mark. Only passages really found in this turn can be cited. Others are removed.
