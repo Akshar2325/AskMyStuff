@@ -75,6 +75,10 @@ write the HTML and the plain text together. The moving pictures are drawn by a s
 uv run python app/core/mail_assets/make_images.py
 ```
 
+On a screen up to 480 pixels wide, the email uses the full width and its button is red-brown, because Gmail
+on phones leaves a dark button dark on its dark page. Gmail also has margins of its own, so ours are smaller
+there.
+
 Outlook shows only the first frame of a picture, so each loop starts with the finished one. Never put
 words a user typed, such as a name, into an email: anyone can sign up with a stranger's address.
 

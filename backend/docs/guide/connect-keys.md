@@ -86,7 +86,8 @@ to add them again.
 ## Email
 
 Any SMTP service works. Set `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASSWORD` and
-`SMTP_FROM`. The last one can hold a name too: `AskMyStuff <hello@example.com>`.
+`SMTP_FROM`. The last one can hold a name too: `Your name <hello@example.com>`.
+Without one, people see "AskMyStuff" as the sender.
 
 Check with "Forgot it?" on the sign-in page, then sign up with another address of yours: the site asks
 for the code from the email. If the mail server refuses an email, the API log says "email not sent" and

@@ -71,7 +71,8 @@ async def test_an_email_goes_to_the_mail_server(smtp):
         call.login(settings.smtp_user, settings.smtp_password),
     ]
     message, html, text = sent(smtp)
-    assert message["To"] == ADDRESS and message["From"] == settings.smtp_from
+    # Without a name, an inbox shows only "no-reply".
+    assert message["To"] == ADDRESS and message["From"] == f"AskMyStuff <{settings.smtp_from}>"
     assert RESET in text and f'href="{RESET.replace("&", "&amp;")}"' in html
     for body in (text, html):
         assert "one hour" in body and "ignore this email" in body
@@ -97,6 +98,8 @@ async def test_every_email_works_everywhere(smtp, name):
     await EMAILS[name]()
     message, html, text = sent(smtp)
     assert len(html.encode()) < 30_000  # Gmail cuts off an email at 102 KB
+    # The margin once, not on the table and again on its cell, or a phone has no room for the words.
+    assert html.count('class="page"') == 1 and "background-color:#ffffff" not in html
     assert "$" not in html and "<" not in text.replace("<b>", "").replace("</b>", "")
     for body in (text, html):
         assert "Akshar Bhesaniya" in body and "https://github.com/Akshar2325" in body
@@ -193,3 +196,9 @@ async def test_a_mail_server_that_hangs_holds_up_nothing_else(smtp, monkeypatch)
     server.send_message.side_effect = None
     assert await EMAILS["verification"]() is True
     assert server.send_message.call_count == 3
+
+
+async def test_a_sender_with_a_name_keeps_it(smtp, monkeypatch):
+    monkeypatch.setattr(get_settings(), "smtp_from", "Files <no-reply@example.org>")
+    await mail.send_reset_link(ADDRESS, RESET)
+    assert sent(smtp)[0]["From"] == "Files <no-reply@example.org>"
