@@ -27,8 +27,8 @@ Run **one** copy of the API. The worker that reads files and the rate limits liv
 ## 3. Keep it awake
 
 Free databases pause when nobody uses them. `.github/workflows/keep-alive.yml` calls the API once a day,
-from the `main` branch, through https://askmystuff.aksharbhesaniya.com. For another address, add a
-repository **variable** `API_URL` under Settings, Secrets and variables, Actions. The free Render plan still
+from the `main` branch, at https://askmystuff-api.aksharbhesaniya.com. For another address, add a
+repository **secret** `API_URL` under Settings, Secrets and variables, Actions. The free Render plan still
 sleeps between visits, so the first request after a pause takes about a minute.
 
 ## 4. Check the real thing
