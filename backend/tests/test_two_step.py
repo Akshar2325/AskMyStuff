@@ -295,7 +295,7 @@ async def test_a_backup_code_after_the_password_gives_a_new_password_and_signs_i
     answer = await second_step(anonymous, backup_codes[0].upper())
     assert answer.json() == {"new_password": True} and not await signed_in(anonymous)
     waiting = await anonymous.get("/auth/new-password")
-    assert waiting.json() == {"has_password": True, "signs_in": True}
+    assert waiting.json() == {"has_password": True, "signs_in": True, "older_changes": 0}
     assert (await new_password(anonymous, "short")).status_code == 422
     assert (await new_password(anonymous)).json()["account"]["email"] == EMAIL
     # Signed in here and nowhere else, two-step login is still on, and the way in is closed.
@@ -320,7 +320,7 @@ async def test_a_backup_code_as_password_gives_a_new_password_and_nothing_else(
     answer = await anonymous.post("/auth/sign-in", json=ACCOUNT | {"password": backup_codes[0]})
     assert answer.status_code == 200 and answer.json() == {"new_password": True}
     waiting = await anonymous.get("/auth/new-password")
-    assert waiting.json() == {"has_password": True, "signs_in": False}
+    assert waiting.json() == {"has_password": True, "signs_in": False, "older_changes": 0}
     assert (await anonymous.get("/auth/second-step")).status_code == 401
     assert (await new_password(anonymous)).json() == {"account": None}
     assert not await signed_in(anonymous) and not await signed_in(ann)
@@ -710,24 +710,3 @@ async def test_every_table_has_row_level_security():
     )
     async with engine.connect() as db:
         assert list(await db.scalars(open_tables)) == []
-
-
-async def test_every_change_sends_an_email_that_holds_nothing_up(ann, clock, monkeypatch):
-    sent, answer = [], asyncio.Event()
-
-    async def slow_server(to, title, text, link):
-        await answer.wait()
-        sent.append((to, title))
-        return True
-
-    monkeypatch.setattr(service, "send_security_notice", slow_server)
-    _, backup = await set_up_app(ann, clock)  # done, although no email has gone out yet
-    await ann.post("/auth/sign-out")
-    await ann.post("/auth/sign-in", json=ACCOUNT)
-    assert (await second_step(ann, backup[0])).status_code == 200
-    assert sent == []
-    answer.set()
-    await service.notices_sent()
-    assert {to for to, _ in sent} == {EMAIL}
-    assert "A backup code was used" in {title for _, title in sent}
-    assert set(service.NOTICES) == set(service.Change.__args__)

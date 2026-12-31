@@ -26,7 +26,7 @@ from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.security import hash_token
 from app.db.models import Passkey, PasswordReset, User
-from app.two_step import codes, passkeys, service
+from app.two_step import codes, notices, passkeys, service
 
 router = APIRouter(prefix="/auth", tags=["auth"], dependencies=[Depends(check_origin)])
 
@@ -165,7 +165,7 @@ async def not_me(body: NotMe, request: Request, response: Response, db: Db) -> d
     limit_auth(request)
     user = await service.take_back(db, body.token)
     if not user:
-        message = "This link does not work anymore. It works once, for 7 days."
+        message = "This link does not work anymore. It works once, for 3 days."
         raise AppError(400, "notice_over", message)
     for cookie in (COOKIE, SECOND_STEP):
         response.delete_cookie(cookie)
@@ -175,7 +175,7 @@ async def not_me(body: NotMe, request: Request, response: Response, db: Db) -> d
 @router.get("/new-password")
 async def new_password(request: Request, db: Db) -> dict:
     found = await db.execute(
-        select(User.password_hash, PasswordReset.signs_in)
+        select(User.id, User.password_hash, PasswordReset.signs_in)
         .join(PasswordReset, PasswordReset.user_id == User.id)
         .where(
             PasswordReset.token_hash == hash_token(request.cookies.get(NEW_PASSWORD, "")),
@@ -184,7 +184,11 @@ async def new_password(request: Request, db: Db) -> dict:
     )
     if not (row := found.first()):
         raise _start_again()
-    return {"has_password": row.password_hash is not None, "signs_in": row.signs_in}
+    return {
+        "has_password": row.password_hash is not None,
+        "signs_in": row.signs_in,
+        "older_changes": await notices.older_changes(db, row.id),
+    }
 
 
 @router.post("/new-password")

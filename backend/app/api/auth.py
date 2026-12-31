@@ -19,7 +19,7 @@ from app.api.deps import (
 from app.api.email_check import free_address, start_check
 from app.core.config import get_settings
 from app.core.errors import AppError
-from app.core.mail import send_reset_link
+from app.core.mail import keep_trying, send_reset_link
 from app.core.ratelimit import check_rate, seconds_left
 from app.core.security import hash_password, hash_token, new_token, verify_password
 from app.db.models import AuthSession, Document, PasswordReset, User, Workspace
@@ -246,7 +246,7 @@ async def forgot_password(
         db.add(PasswordReset(token_hash=hash_token(token), user_id=user.id, expires_at=expires))
         await db.commit()
         link = f"{get_settings().web_url}/reset-password?token={token}"
-        background.add_task(send_reset_link, user.email, link)
+        background.add_task(keep_trying, send_reset_link, user.email, link)
     # The same answer either way, so nobody can test which emails have accounts. After five emails
     # in an hour as well: their links still work.
     return {"message": "If that email has an account, a reset link is on its way."}

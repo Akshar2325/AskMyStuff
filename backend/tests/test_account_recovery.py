@@ -24,6 +24,7 @@ from app.db.models import (
 from app.db.session import SessionLocal
 from app.main import app
 from app.two_step import codes, service
+from tests.conftest import notices_sent
 from tests.passkey_device import Device, add_passkey, use_passkey
 from tests.test_production import browser, fake_web, go_through_google, google_keys, google_says
 from tests.test_two_step import (
@@ -74,7 +75,7 @@ class Mailbox:
 
     async def button(self, title: str) -> str:
         """The token of the newest email with this title."""
-        await service.notices_sent()
+        await notices_sent()
         return next(token for found, token in reversed(self.notices) if found == title)
 
 
@@ -89,7 +90,7 @@ def mailbox(monkeypatch) -> Mailbox:
     monkeypatch.setattr("app.api.email_check.send_verification", mailbox.take_code)
     monkeypatch.setattr("app.api.email_check.send_address_code", mailbox.take_code)
     monkeypatch.setattr("app.api.auth.send_reset_link", mailbox.take_reset)
-    monkeypatch.setattr("app.two_step.service.send_security_notice", mailbox.take_notice)
+    monkeypatch.setattr("app.two_step.notices.send_security_notice", mailbox.take_notice)
     return mailbox
 
 
@@ -223,7 +224,7 @@ async def test_a_thief_with_the_password_is_thrown_out_for_good(ann, mailbox, so
     assert error(await late.post("/auth/reset-password", json=reset)) == "bad_link"
 
     waiting = (await owner.get("/auth/new-password")).json()
-    assert waiting == {"has_password": True, "signs_in": False}
+    assert waiting == {"has_password": True, "signs_in": False, "older_changes": 0}
     assert (await new_password(owner)).json() == {"account": None}
     assert (await sign_in(owner, NEW))["email"] == EMAIL
     assert not await two_step_on(owner)
@@ -244,7 +245,7 @@ async def test_methods_from_before_stay(ann, mailbox, someone, clock):
     assert (await use_passkey(someone(), laptop)).status_code == 200
 
 
-async def test_the_button_works_once_and_for_seven_days(ann, mailbox, someone):
+async def test_the_button_works_once_and_for_three_days(ann, mailbox, someone):
     await add_passkey(ann, Device())
     token = await mailbox.button("A passkey was added")
     async with SessionLocal() as db:
@@ -252,7 +253,7 @@ async def test_the_button_works_once_and_for_seven_days(ann, mailbox, someone):
         assert notice.token_hash == hash_token(token)
         assert notice.changed_at == await db.scalar(select(Passkey.created_at))
         life = notice.expires_at - notice.changed_at
-        assert dt.timedelta(days=6, hours=23) < life < dt.timedelta(days=7, seconds=5)
+        assert dt.timedelta(days=2, hours=23) < life < dt.timedelta(days=3, seconds=5)
     await warm_up()
     answers = await asyncio.gather(*(press(someone(), token) for _ in range(4)))
     assert sorted(answer.status_code for answer in answers) == [200, 400, 400, 400]
@@ -266,8 +267,9 @@ async def test_an_old_button_changes_nothing(ann, mailbox, someone):
     await change(update(SecurityNotice).values(expires_at=dt.datetime.now(dt.UTC)))
     assert error(await press(someone(), token)) == "notice_over"
     assert await signed_in(ann) and await two_step_on(ann)
-    # The next change clears it away.
+    # The loop that sends the next one clears it away.
     await add_passkey(ann, Device())
+    await notices_sent()
     assert await count(SecurityNotice) == 1
 
 

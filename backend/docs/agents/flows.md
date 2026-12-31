@@ -93,7 +93,8 @@ out of the log.
   while `email_verified_at` is empty and the server can send email. `POST /auth/verify-email/start` and the
   usual `POST /auth/verify-email` change that. The account stays open meanwhile.
 - A change ends in `service.save`: it writes a `security_notices` row in the same transaction, so its
-  `changed_at` equals the `created_at` of a new method, then commits and sends the email. `POST /auth/not-me`
+  `changed_at` equals the `created_at` of a new method, then commits and wakes the loop that sends it.
+  Every change first locks the user and looks its session up again. `POST /auth/not-me`
   calls `take_back` and then sets the `ams_new_password` cookie.
 - Every flow locks the row in `users` first, then takes its token out with `DELETE ... RETURNING`.
 - Each request: `get_signed_in` finds the session, and `get_current` refuses an account that waits with

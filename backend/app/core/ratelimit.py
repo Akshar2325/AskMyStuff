@@ -33,6 +33,19 @@ def check_rate(key: str, limit: int, seconds: int = 60) -> None:
     _hits[key].append(time.monotonic())
 
 
+def check_rates(limits: list[tuple[str, int]], seconds: int = 60) -> None:
+    """Several limits for one request. If one of them is used up, it counts for none."""
+    # The longest wait first: if that one lets it through, the others do too.
+    for key, limit in sorted(limits, key=lambda each: -seconds_left(*each, seconds)):
+        check_rate(key, limit, seconds)
+
+
+def uncount(key: str) -> None:
+    """For something that was counted and then did not happen."""
+    if hits := _hits.get(key):
+        hits.pop()
+
+
 def _drop_old() -> None:
     """Every address and email that was ever seen would stay here otherwise."""
     old = time.monotonic() - LONGEST

@@ -3,6 +3,7 @@
 import pytest
 
 from app.api.shares import VISITS_PER_MINUTE
+from app.core import ratelimit
 from app.core.config import get_settings
 from tests.test_email_check import visitor
 
@@ -77,3 +78,19 @@ async def test_one_account_gets_five_reset_emails_an_hour(make_client, monkeypat
         assert {(a.status_code, a.text) for a in answers} == {(202, unknown.text)}
         await client.post("/auth/forgot-password", json={"email": "bob@example.com"})
     assert sent[5:] == ["bob@example.com"]
+
+
+async def test_a_refused_request_counts_for_nothing():
+    """Someone with ever new invented addresses would otherwise fill the memory with them."""
+    cloudflare = {"CF-Connecting-IP": "203.0.113.7"}
+    for i in range(10 * LIMIT):
+        assert await knock("forgot", i, f"10.0.1.{i}", **cloudflare)
+    known = set(ratelimit._hits)
+    for i in range(30):
+        assert not await knock("forgot", i, f"10.0.2.{i}", **cloudflare)
+    assert set(ratelimit._hits) == known
+    # Nor does one visitor who asks too often use up the share of the others behind Cloudflare.
+    ratelimit.reset()
+    for i in range(LIMIT + 20):
+        await knock("forgot", i, "10.0.3.1", **cloudflare)
+    assert len(ratelimit._hits["auth-via:203.0.113.7"]) == LIMIT

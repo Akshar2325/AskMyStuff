@@ -22,6 +22,7 @@ from app.core.config import BACKEND_DIR, get_settings
 from app.db.session import engine
 from app.ingestion import worker
 from app.main import app
+from app.two_step import notices
 
 SAMPLES = BACKEND_DIR / "evals" / "samples"
 
@@ -44,6 +45,12 @@ async def clean(tmp_path, monkeypatch):
     async with engine.begin() as db:
         await db.execute(text("TRUNCATE users CASCADE"))
     yield
+
+
+async def notices_sent() -> None:
+    """What the loop of the API does by itself. Tests do not start it."""
+    while await notices.send_one():
+        pass
 
 
 class Client(httpx.AsyncClient):
