@@ -1,13 +1,15 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { AuthForm, textLink } from "@/components/auth-form";
 import { Button } from "@/components/ui/button";
 import { BackupCodeField, CodeField } from "@/components/ui/code-field";
 import { Skeleton } from "@/components/ui/misc";
+import { Link } from "@/i18n/navigation";
 import { api, ApiError } from "@/lib/api";
+import { useErrorText } from "@/lib/api-text";
 import { signInWithPasskey, usePasskeySupport } from "@/lib/passkeys";
 import { useSecondStep } from "@/lib/queries";
 import { safeNext } from "@/lib/safe-next";
@@ -17,19 +19,21 @@ import type { SecondStep, SignInAnswer } from "@/lib/types";
 type Way = "passkey" | "app" | "backup";
 
 export default function TwoStepPage() {
+  const t = useTranslations();
+  const errorText = useErrorText();
   const next = safeNext(useSearchParams().get("next"));
   const { data: step, error } = useSecondStep();
   // Set when the API ends this attempt, after ten minutes or five wrong codes.
-  const [over, setOver] = useState<string | null>(null);
+  const [over, setOver] = useState<Error | null>(null);
 
-  const message = over ?? error?.message;
-  if (message) {
+  const reason = over ?? error;
+  if (reason) {
     return (
       <div role="alert">
-        <h1 className="text-display-md">Start again</h1>
-        <p className="mt-3 leading-relaxed">{message}</p>
+        <h1 className="text-display-md">{t("twoStep.again")}</h1>
+        <p className="mt-3 leading-relaxed">{errorText(reason)}</p>
         <Button asChild size="lg" className="mt-8">
-          <Link href={`/sign-in?next=${encodeURIComponent(next)}`}>Back to sign in</Link>
+          <Link href={`/sign-in?next=${encodeURIComponent(next)}`}>{t("auth.backToSignIn")}</Link>
         </Button>
       </div>
     );
@@ -37,7 +41,7 @@ export default function TwoStepPage() {
   if (!step) {
     return (
       <div role="status" className="grid gap-5">
-        <span className="sr-only">Loading</span>
+        <span className="sr-only">{t("common.loading")}</span>
         <Skeleton className="h-12" />
         <Skeleton className="h-6 w-3/4" />
         <Skeleton className="mt-6 h-13" />
@@ -54,8 +58,10 @@ function Ask({
 }: {
   step: SecondStep;
   next: string;
-  onOver: (message: string) => void;
+  onOver: (reason: Error) => void;
 }) {
+  const t = useTranslations("twoStep");
+  const words = useTranslations();
   const supported = usePasskeySupport();
   const follow = useSignInAnswer(next);
   const field = useRef<HTMLInputElement>(null);
@@ -68,7 +74,7 @@ function Ask({
     try {
       follow(await answer());
     } catch (error) {
-      if (error instanceof ApiError && error.code === "sign_in_again") onOver(error.message);
+      if (error instanceof ApiError && error.code === "sign_in_again") onOver(error);
       field.current?.select();
       throw error;
     }
@@ -79,14 +85,12 @@ function Ask({
   const others = (
     <span className="grid justify-items-start gap-3">
       {passkey && way !== "passkey" && (
-        <Other onClick={() => pick("passkey")}>Use a passkey instead</Other>
+        <Other onClick={() => pick("passkey")}>{t("passkey.instead")}</Other>
       )}
-      {step.app && way !== "app" && (
-        <Other onClick={() => pick("app")}>Use a code from your app instead</Other>
-      )}
-      {way !== "backup" && <Other onClick={() => pick("backup")}>Use a backup code</Other>}
+      {step.app && way !== "app" && <Other onClick={() => pick("app")}>{t("app.instead")}</Other>}
+      {way !== "backup" && <Other onClick={() => pick("backup")}>{t("backup.instead")}</Other>}
       <Link href={`/sign-in?next=${encodeURIComponent(next)}`} className={textLink}>
-        Back to sign in
+        {words("auth.backToSignIn")}
       </Link>
     </span>
   );
@@ -95,9 +99,9 @@ function Ask({
     return (
       <AuthForm
         key={way}
-        title="Confirm it’s you"
-        intro="Use your fingerprint, your face or your screen lock. A phone nearby or a security key works too."
-        action="Use a passkey"
+        title={t("passkey.title")}
+        intro={t("passkey.intro")}
+        action={words("common.usePasskey")}
         onSubmit={() => send(() => signInWithPasskey("/auth/second-step/passkey-options"))}
         footer={others}
       />
@@ -107,9 +111,9 @@ function Ask({
     return (
       <AuthForm
         key={way}
-        title="Enter your code"
-        intro="Open your authenticator app and type the six digits it shows for AskMyStuff."
-        action="Continue"
+        title={t("app.title")}
+        intro={t("app.intro")}
+        action={t("proceed")}
         onSubmit={sendCode}
         footer={others}
       >
@@ -120,9 +124,9 @@ function Ask({
   return (
     <AuthForm
       key={way}
-      title="Use a backup code"
-      intro="It works once. You’ll choose a new password next, in case someone else has what you lost."
-      action="Continue"
+      title={t("backup.title")}
+      intro={t("backup.intro")}
+      action={t("proceed")}
       onSubmit={sendCode}
       footer={others}
     >

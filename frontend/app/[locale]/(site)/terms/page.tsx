@@ -1,9 +1,10 @@
+import { getTranslations } from "next-intl/server";
 import { LegalPage } from "@/components/marketing/legal";
-import { TERMS } from "@/lib/content";
+import { terms } from "@/lib/content";
 import { publicPage } from "@/lib/seo";
 
-export const metadata = publicPage("/terms", "Terms", TERMS.description);
+export const generateMetadata = () => publicPage("/terms", "terms", { markdown: true });
 
-export default function TermsPage() {
-  return <LegalPage {...TERMS} />;
+export default async function TermsPage() {
+  return <LegalPage {...terms(await getTranslations())} />;
 }

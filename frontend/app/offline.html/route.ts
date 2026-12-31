@@ -1,15 +1,43 @@
-<!doctype html>
+import { LANGUAGE_CODES } from "@/i18n/languages";
+import { translatorOf } from "@/i18n/messages";
+import { routing } from "@/i18n/routing";
+import { NAME } from "@/lib/content";
+
+export const dynamic = "force-static";
+
+const { name: COOKIE } = routing.localeCookie as { name: string };
+
+/**
+ * What public/sw.js shows without a connection. It is stored on the device before that, so it has no
+ * other files and carries its few words in every language.
+ */
+export async function GET() {
+  const words = Object.fromEntries(
+    await Promise.all(
+      LANGUAGE_CODES.map(async (language) => {
+        const t = await translatorOf(language);
+        const [title, text, action] = [t("offline.title"), t("offline.text"), t("offline.action")];
+        return [language, { page: `${t("offline.pageTitle")} | ${NAME}`, title, text, action }];
+      }),
+    ),
+  );
+  return new Response(page(words), { headers: { "Content-Type": "text/html; charset=utf-8" } });
+}
+
+type Words = Record<string, { page: string; title: string; text: string; action: string }>;
+
+const page = (words: Words) => `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>No connection | AskMyStuff</title>
+    <title>${words.en.page}</title>
     <style>
       :root { color-scheme: light dark; --canvas: #fff; --ink: #181d26; --body: #333840; }
       @media (prefers-color-scheme: dark) { :root { --canvas: #11151c; --ink: #f0f2f6; --body: #c6cbd4; } }
       body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: start; padding: 24px; box-sizing: border-box; background: var(--canvas); color: var(--body); font: 18px/1.6 system-ui, sans-serif; }
-      h1 { margin: 0; color: var(--ink); font-size: 2rem; font-weight: 500; line-height: 1.15; }
+      h1 { margin: 0; color: var(--ink); font-size: 2rem; font-weight: 500; line-height: 1.3; }
       a { padding: 12px 24px; border-radius: 12px; background: var(--ink); color: var(--canvas); text-decoration: none; }
       svg { height: 160px; margin-bottom: 24px; overflow: visible; }
       .page { transform-origin: bottom; animation: breathe 3.6s ease-in-out infinite; }
@@ -30,10 +58,20 @@
       </g>
       <g stroke="none"><text class="z" x="20" y="-38">z</text><text class="z" x="20" y="-38">z</text></g>
     </svg>
-    <h1>You’re offline</h1>
-    <p>Your files are safe on the server. This page wakes up by itself when the connection is back.</p>
-    <a href="">Try again</a>
+    <h1>${words.en.title}</h1>
+    <p>${words.en.text}</p>
+    <a href="">${words.en.action}</a>
     <script>
+      // The language of the address, or the one that was chosen before.
+      const words = ${JSON.stringify(words).replace(/</g, "\\u003c")};
+      const chosen = document.cookie.match(/(?:^|; )${COOKIE}=(\\w+)/)?.[1];
+      const language = [location.pathname.split("/")[1], chosen, "en"].find((code) => Object.hasOwn(words, code));
+      const { page, title, text, action } = words[language];
+      document.documentElement.lang = language;
+      document.title = page;
+      document.querySelector("h1").textContent = title;
+      document.querySelector("p").textContent = text;
+      document.querySelector("a").textContent = action;
       // Ask the site itself. The browser's "online" event can come too early, or not at all.
       const wake = () => fetch(location.href, { method: "HEAD", cache: "no-store" }).then(() => location.reload(), () => {});
       addEventListener("online", wake);
@@ -41,3 +79,4 @@
     </script>
   </body>
 </html>
+`;

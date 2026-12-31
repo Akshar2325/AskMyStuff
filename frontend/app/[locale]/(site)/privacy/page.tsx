@@ -1,9 +1,10 @@
+import { getTranslations } from "next-intl/server";
 import { LegalPage } from "@/components/marketing/legal";
-import { PRIVACY } from "@/lib/content";
+import { privacy } from "@/lib/content";
 import { publicPage } from "@/lib/seo";
 
-export const metadata = publicPage("/privacy", "Privacy", PRIVACY.description);
+export const generateMetadata = () => publicPage("/privacy", "privacy", { markdown: true });
 
-export default function PrivacyPage() {
-  return <LegalPage {...PRIVACY} />;
+export default async function PrivacyPage() {
+  return <LegalPage {...privacy(await getTranslations())} />;
 }

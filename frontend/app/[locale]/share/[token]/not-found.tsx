@@ -1,17 +1,17 @@
-/* eslint-disable @next/next/no-html-link-for-pages -- see components/shared-page.tsx */
+import { useLocale, useTranslations } from "next-intl";
 import { SharedNotice, SharedPage } from "@/components/shared-page";
 import { Button } from "@/components/ui/button";
+import { pathIn } from "@/i18n/languages";
 
 /** The same page for a link that was turned off, one that was mistyped and one that never was. */
 export default function LinkIsOff() {
+  const t = useTranslations("sharedChat.off");
   return (
     <SharedPage>
-      <SharedNotice
-        title="There is no shared chat here"
-        text="Its owner turned the link off, or the address is not complete. Ask the person who sent it to you for a new one."
-      >
+      <SharedNotice title={t("title")} text={t("text")}>
         <Button asChild variant="secondary" className="mt-2">
-          <a href="/">What is AskMyStuff?</a>
+          {/* Not <Link>. See components/shared-page.tsx. */}
+          <a href={pathIn(useLocale(), "/")}>{t("action")}</a>
         </Button>
       </SharedNotice>
     </SharedPage>

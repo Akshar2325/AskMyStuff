@@ -3,11 +3,13 @@
 import { browserSupportsWebAuthnAutofill, WebAuthnAbortService } from "@simplewebauthn/browser";
 import { useMutation } from "@tanstack/react-query";
 import { Fingerprint } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useState } from "react";
 import { FormError } from "@/components/auth-form";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/misc";
 import { ApiError } from "@/lib/api";
+import { useErrorText } from "@/lib/api-text";
 import { signInWithPasskey, usePasskeySupport } from "@/lib/passkeys";
 import { useSignInAnswer } from "@/lib/signed-in";
 
@@ -17,10 +19,12 @@ const PATH = "/auth/passkey-options";
 
 /** A button, and passkeys in the browser's own list under the email field. */
 export function PasskeySignIn({ next }: { next: string }) {
+  const t = useTranslations("common");
+  const errorText = useErrorText();
   const supported = usePasskeySupport();
   const follow = useSignInAnswer(next);
   const [round, setRound] = useState(0);
-  const [refused, setRefused] = useState<string | null>(null);
+  const [refused, setRefused] = useState<Error | null>(null);
   const { mutate, isPending, isSuccess, error } = useMutation({
     mutationFn: () => signInWithPasskey(PATH),
     onMutate: () => setRefused(null),
@@ -41,7 +45,7 @@ export function PasskeySignIn({ next }: { next: string }) {
         // Someone picked a passkey that the API did not accept. Anything else goes unnoticed.
         if (leave.signal.aborted || !(problem instanceof ApiError && problem.status === 401))
           return;
-        setRefused(problem.message);
+        setRefused(problem);
         setRound((current) => current + 1);
       }
     };
@@ -55,7 +59,7 @@ export function PasskeySignIn({ next }: { next: string }) {
   }, [waiting, round]);
 
   if (!supported) return null;
-  const problem = error?.message ?? refused;
+  const problem = error ?? refused;
   return (
     <div className="enter mt-3 grid gap-5">
       <Button
@@ -65,9 +69,9 @@ export function PasskeySignIn({ next }: { next: string }) {
         onClick={() => mutate()}
       >
         {isPending ? <Spinner /> : <Fingerprint strokeWidth={1.5} />}
-        Use a passkey
+        {t("usePasskey")}
       </Button>
-      {problem && <FormError>{problem}</FormError>}
+      {problem && <FormError>{errorText(problem)}</FormError>}
     </div>
   );
 }

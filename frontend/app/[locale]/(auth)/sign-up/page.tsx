@@ -1,25 +1,26 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { AuthForm, textLink } from "@/components/auth-form";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { Field, PasswordField } from "@/components/ui/field";
+import { Link, useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { rememberName } from "@/lib/known-name";
 import { keys } from "@/lib/queries";
 import type { Account } from "@/lib/types";
 
 export default function SignUpPage() {
+  const t = useTranslations("auth");
   const router = useRouter();
   const client = useQueryClient();
 
   return (
     <AuthForm
-      title="Create your account"
-      intro="Then add a file and ask it something. It takes about a minute."
-      action="Create account"
+      title={t("signUp.title")}
+      intro={t("signUp.intro")}
+      action={t("signUp.action")}
       before={<GoogleSignIn />}
       onSubmit={async (values) => {
         const account = await api<Account>("/auth/sign-up", { method: "POST", body: values });
@@ -28,24 +29,23 @@ export default function SignUpPage() {
         rememberName(account.name);
         router.push(account.email_check_due ? "/verify-email" : "/onboarding");
       }}
-      footer={
-        <>
-          Already have an account?{" "}
+      footer={t.rich("signUp.footer", {
+        signin: (text) => (
           <Link href="/sign-in" className={textLink}>
-            Sign in
+            {text}
           </Link>
-          . Read what happens to your files in the{" "}
+        ),
+        privacy: (text) => (
           <Link href="/privacy" className={textLink}>
-            privacy notice
+            {text}
           </Link>
-          .
-        </>
-      }
+        ),
+      })}
     >
-      <Field label="Name" name="name" autoComplete="name" maxLength={80} required autoFocus />
-      <Field label="Email" name="email" type="email" autoComplete="email" required />
+      <Field label={t("name")} name="name" autoComplete="name" maxLength={80} required autoFocus />
+      <Field label={t("email")} name="email" type="email" autoComplete="email" required />
       <PasswordField
-        label="Password"
+        label={t("password")}
         name="password"
         autoComplete="new-password"
         minLength={8}

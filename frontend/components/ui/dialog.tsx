@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Dialog as Primitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
@@ -26,6 +27,7 @@ export function DialogContent({
   className?: string;
   children?: React.ReactNode;
 }) {
+  const t = useTranslations("common");
   return (
     <Primitive.Portal>
       <Primitive.Overlay className="fixed inset-0 z-40 bg-black/55 data-[state=open]:animate-[enter_150ms_ease-out]" />
@@ -52,7 +54,7 @@ export function DialogContent({
                   variant="ghost"
                   size="icon"
                   className="absolute top-4 right-4"
-                  aria-label="Close"
+                  aria-label={t("close")}
                 >
                   <X />
                 </Button>
@@ -84,13 +86,14 @@ export function Confirm({
   onConfirm: () => void;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("common");
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent title={title} description={description}>
         <div className="mt-6 flex justify-end gap-2">
           <DialogClose asChild>
-            <Button variant="secondary">Cancel</Button>
+            <Button variant="secondary">{t("cancel")}</Button>
           </DialogClose>
           <DialogClose asChild>
             <Button variant="danger" onClick={onConfirm}>

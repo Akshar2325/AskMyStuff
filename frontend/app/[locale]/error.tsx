@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
 /** The page from the 404 game, crumpled. It smooths itself out while the button is pointed at. */
@@ -30,15 +31,14 @@ function CrumpledPage() {
 export default function ErrorPage() {
   // Next.js offers a "reset" here, but it shows the same page with the same broken data again.
   const load = () => location.reload();
+  const t = useTranslations("crash");
   return (
     <main className="group mx-auto flex min-h-dvh max-w-7xl flex-col items-start justify-center px-5 sm:px-8">
       <CrumpledPage />
-      <h1 className="text-display-xl">This page got crumpled</h1>
-      <p className="mt-4 text-lg">
-        Your files and chats are safe. Loading the page again usually fixes it.
-      </p>
+      <h1 className="text-display-xl">{t("title")}</h1>
+      <p className="mt-4 text-lg">{t("text")}</p>
       <Button size="lg" className="mt-8" onClick={load}>
-        Load it again
+        {t("action")}
       </Button>
     </main>
   );

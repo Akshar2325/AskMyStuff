@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/misc";
+import { useErrorText } from "@/lib/api-text";
 
 /** Heading, fields, one button and the error, shared by every account page. */
 export function AuthForm({
@@ -27,6 +28,7 @@ export function AuthForm({
   after?: React.ReactNode;
   footer?: React.ReactNode;
 }) {
+  const errorText = useErrorText();
   const { mutate, isPending, isSuccess, error } = useMutation({ mutationFn: onSubmit });
   return (
     <>
@@ -41,7 +43,7 @@ export function AuthForm({
         }}
       >
         {children}
-        {error && <FormError key={error.message}>{error.message}</FormError>}
+        {error && <FormError key={error.message}>{errorText(error)}</FormError>}
         <Button type="submit" size="lg" disabled={isPending || isSuccess}>
           {isPending && <Spinner />}
           {isSuccess && <Check className="pop" strokeWidth={2} />}

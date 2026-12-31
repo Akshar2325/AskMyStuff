@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
+import { publicPage } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Create an account",
-  description: "Create an AskMyStuff account, add a file and ask your first question.",
-  alternates: { canonical: "/sign-up" },
-};
+export const generateMetadata = () => publicPage("/sign-up", "signUp");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;
