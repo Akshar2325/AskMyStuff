@@ -51,3 +51,24 @@ test("two files are compared, a source opens the file, and the next question is 
   await expect(page.locator(".sent").last()).toHaveText(question);
   await expect(page.getByRole("article")).toHaveCount(2);
 });
+
+test("a web page is added from its address", async ({ page }) => {
+  await signUp(page);
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.waitForURL("**/app");
+  await page.goto("/app/files");
+  await page.getByRole("button", { name: "Add a web page" }).click();
+  const address = page.getByLabel("Address of the page");
+  await address.fill("http://localhost/admin");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByText("Only public web pages can be added.")).toBeVisible();
+  await expectAccessible(page);
+  await page.route("**/api/v1/documents/from-url", (route) => {
+    expect(route.request().postDataJSON().url).toBe("https://example.org/rules");
+    return route.fulfill({ status: 202, json: { id: "1", name: "Rules.md" } });
+  });
+  await address.fill("https://example.org/rules");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByText("Page added")).toBeVisible();
+  await expect(address).toHaveCount(0);
+});

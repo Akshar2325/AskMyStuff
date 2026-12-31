@@ -66,6 +66,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/rag/follow_ups.py` | Questions to ask next, from the sections of the cited files |
 | `app/rag/text.py` | Words, sentences, `best_quote` |
 | `app/ingestion/parse.py` | File bytes to blocks with page and heading level |
+| `app/ingestion/web.py` | Fetches a public web page safely and turns it into Markdown |
 | `app/ingestion/chunk.py` | Blocks to passages, and the outline |
 | `app/ingestion/worker.py` | The job queue in Postgres: parse, embed, save |
 | `app/memory/service.py` | Save, find and extract memories. Refuses secrets |

@@ -12,6 +12,11 @@ them on it. Rename, move to a project, process again, ask about one file, or del
 4. Each passage gets a vector (for meaning) and a word index (for exact terms).
 5. The file shows "Ready". If the API restarts in between, the work starts again by itself.
 
+**Web pages:** paste an address to add a public page. Menus and scripts are left out, and the address is
+kept at the top of the file. The page is read once and does not update itself. The API connects to public
+addresses only and checks every redirect, so nobody can reach its private network this way. Pages that need
+a sign-in, or that are drawn by scripts, do not work.
+
 **Scanned PDFs** have no text. With a Gemini key those pages are read by the AI. Without one, the file
 fails and says why.
 

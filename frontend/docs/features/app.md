@@ -27,6 +27,8 @@ What people see after signing in. How each part works inside is described in
 - Rename, pin, export or delete a chat with the dots next to its name.
 - "Export" above a chat saves it as Markdown, or as a PDF through the print window, always in light.
 
+"Add a web page" under the upload box takes an address and adds the text of that page.
+
 ## Projects
 
 A project is a folder for one topic. Its chats use only its files. Make one with the plus next to

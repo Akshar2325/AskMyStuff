@@ -9,7 +9,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { api, ApiError, uploadFile, type Upload } from "./api";
+import { addWebPage, api, ApiError, uploadFile, type Upload } from "./api";
 import { rejectReason } from "./files";
 import { rememberName } from "./known-name";
 import type {
@@ -168,6 +168,14 @@ export function useUpload(projectId: string | null = null) {
     );
     return results.filter((file) => file !== null);
   };
+}
+
+/** Adds a public web page as a file. */
+export function useWebPage(projectId: string | null = null, onDone?: (file: StoredFile) => void) {
+  return useAction(async (url: string) => onDone?.(await addWebPage(url, projectId)), {
+    refresh: [keys.files, keys.projects, keys.usage],
+    done: "Page added",
+  });
 }
 
 /** Names of files whose bytes are still on their way, for one project or for all of them. */

@@ -1,11 +1,13 @@
 "use client";
 
-import { Check, CircleAlert, Upload } from "lucide-react";
+import { Check, CircleAlert, Globe, Upload } from "lucide-react";
+import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/misc";
 import { fetchSample, SAMPLES, STATUS_LABEL } from "@/lib/files";
-import { useAction, useFiles, useUpload } from "@/lib/queries";
+import { useAction, useFiles, useUpload, useWebPage } from "@/lib/queries";
 import type { FileStatus, StoredFile } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -48,7 +50,53 @@ export function UploadZone({
         Choose files
       </Button>
       <p className="text-sm text-quiet">PDF, DOCX, TXT or MD, up to 10 MB and 200 pages each</p>
+      <WebPage projectId={projectId} onAdded={(file) => onUploaded?.([file])} />
     </div>
+  );
+}
+
+function WebPage({
+  projectId,
+  onAdded,
+}: {
+  projectId?: string;
+  onAdded: (file: StoredFile) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const add = useWebPage(projectId, (file) => {
+    setOpen(false);
+    onAdded(file);
+  });
+  if (!open) {
+    return (
+      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+        <Globe strokeWidth={1.5} />
+        Add a web page
+      </Button>
+    );
+  }
+  return (
+    <form
+      className="enter flex w-full max-w-lg gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        add.mutate(String(new FormData(event.currentTarget).get("url")));
+      }}
+    >
+      <Input
+        type="url"
+        name="url"
+        aria-label="Address of the page"
+        placeholder="https://"
+        maxLength={2000}
+        required
+        autoFocus
+      />
+      <Button type="submit" className="h-11" disabled={add.isPending}>
+        {add.isPending && <Spinner />}
+        Add
+      </Button>
+    </form>
   );
 }
 
