@@ -85,6 +85,10 @@ jobs:
           cache-dependency-path: frontend/pnpm-lock.yaml
       - name: Start the API
         working-directory: backend
+        # The browser tests set up an authenticator app, and all sign in from one address.
+        env:
+          SECRET_KEY: only-for-tests
+          AUTH_PER_MINUTE: 500
         run: |
           uv sync --locked
           uv run alembic upgrade head

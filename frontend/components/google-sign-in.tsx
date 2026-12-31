@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 
 /** Shown only when the server has Google keys. */
-export function GoogleSignIn({ failed }: { failed?: boolean }) {
+export function GoogleSignIn({ failed, next = "/app" }: { failed?: boolean; next?: string }) {
   const { data } = useQuery({
     queryKey: ["auth-options"],
     queryFn: () => api<{ google: boolean }>("/auth/options"),
@@ -25,7 +25,7 @@ export function GoogleSignIn({ failed }: { failed?: boolean }) {
         <div className="enter mt-8">
           <Button asChild variant="secondary" size="lg" className="w-full">
             {/* A full page load: the API sends the browser on to Google. */}
-            <a href="/api/v1/auth/google">
+            <a href={`/api/v1/auth/google?next=${encodeURIComponent(next)}`}>
               <GoogleMark />
               Continue with Google
             </a>

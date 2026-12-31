@@ -7,10 +7,13 @@ from urllib.parse import parse_qs, urlparse
 
 import httpx
 import pytest
+from sqlalchemy import func, update
 
 from app import storage
 from app.api import google
 from app.core.config import Settings, get_settings
+from app.db.models import User
+from app.db.session import SessionLocal
 from app.main import app
 from tests.passkey_device import Device, add_passkey, use_passkey
 
@@ -147,6 +150,23 @@ async def test_google_takes_the_second_step_of_a_stranger_away(
     assert (await stranger.post("/auth/sign-in", json=old)).status_code == 401
     late = await stranger.post("/auth/new-password", json={"password": "a new password"})
     assert late.status_code == 401
+
+
+async def test_google_asks_a_proven_owner_for_the_second_step(
+    browser, make_client, google_keys, fake_web
+):
+    owner = await make_client("ann@example.com")
+    async with SessionLocal() as db:
+        await db.execute(update(User).values(email_verified_at=func.now()))
+        await db.commit()
+    await add_passkey(owner, laptop := Device())
+    fake_web(google_says())
+    done = await go_through_google(browser)
+    assert urlparse(done.headers["location"]).path == "/sign-in/two-step"
+    assert (await browser.get("/account")).status_code == 401
+    assert (await use_passkey(browser, laptop)).status_code == 200
+    # The password and the other session are still theirs.
+    assert (await owner.get("/account")).json()["has_password"] is True
 
 
 @pytest.mark.parametrize("problem", ["state", "unverified", "google down"])

@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { SecuritySettings } from "@/components/app/security";
 import { Page } from "@/components/app/shell";
 import { useSignOut } from "@/components/app/sidebar";
 import { UsageBars } from "@/components/app/usage";
@@ -59,6 +60,12 @@ export default function SettingsPage() {
           Sign out
         </Button>
       </Section>
+
+      <div id="security">
+        <Section title="Security" text="Two-step login keeps others out, even with your password">
+          <SecuritySettings account={account} />
+        </Section>
+      </div>
 
       <Section title="Usage" text="What is left before you reach a limit">
         <UsageBars />
