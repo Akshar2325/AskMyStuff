@@ -14,6 +14,7 @@ import { Field, PasswordField } from "@/components/ui/field";
 import { api } from "@/lib/api";
 import { rememberName } from "@/lib/known-name";
 import { keys, useAccount, useAction } from "@/lib/queries";
+import { readVoice, saveVoice, VOICES } from "@/lib/voice";
 import type { Account } from "@/lib/types";
 
 export default function SettingsPage() {
@@ -65,6 +66,24 @@ export default function SettingsPage() {
 
       <Section title="Theme" text="Kept in this browser">
         <ThemePicker />
+      </Section>
+
+      <Section
+        title="Speaking"
+        text="The language of the microphone button. Answers follow the language of your question."
+      >
+        <select
+          aria-label="Language you speak"
+          defaultValue={readVoice()}
+          onChange={(event) => saveVoice(event.target.value)}
+          className="h-11 w-full max-w-xs rounded-sm border border-hairline bg-canvas px-3 text-base text-ink hover:border-border-strong sm:text-sm"
+        >
+          {VOICES.map(({ value, label }) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
       </Section>
 
       <Section title="App" text="Open AskMyStuff from your home screen or dock">

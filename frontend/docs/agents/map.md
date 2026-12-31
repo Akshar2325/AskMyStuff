@@ -26,6 +26,7 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | `sidebar.tsx`                                      | Navigation, projects, chats, account menu                                            |
 | `chat.tsx`                                         | One chat: `useChat`, sending, stopping, dropping files                               |
 | `compare-files.tsx`                                | The window that picks two files to compare                                           |
+| `voice-button.tsx`                                 | Speech to text in the question box, with `lib/voice.ts`                              |
 | `usage.tsx`                                        | The bars for what is used today                                                      |
 | `search-chats.tsx`                                 | The search window for chats                                                          |
 | `start-chat.tsx`                                   | The question box that opens a new chat, on `/app` and on a project                   |

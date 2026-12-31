@@ -23,6 +23,13 @@ async def test_the_original_opens_in_the_browser_and_word_is_downloaded(client):
     assert download.startswith("attachment")
 
 
+async def test_a_hindi_file_is_searched_in_hindi(client):
+    text = "किराया हर महीने की पहली तारीख को देना है। देर होने पर 35 रुपये लगते हैं।"
+    await client.upload("kiraya.txt", text.encode())
+    answer = await client.ask("देर होने पर कितने रुपये लगते हैं?")
+    assert "35" in answer.text and answer.citations[0]["quotes"][0] in text
+
+
 async def test_two_files_are_compared_with_sources_from_both(client):
     await client.upload_sample(LEASE)
     await client.upload_sample(HANDBOOK)

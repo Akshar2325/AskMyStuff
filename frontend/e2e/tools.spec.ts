@@ -72,3 +72,40 @@ test("a web page is added from its address", async ({ page }) => {
   await expect(page.getByText("Page added")).toBeVisible();
   await expect(address).toHaveCount(0);
 });
+
+test("a spoken question is written into the box and not sent", async ({ page }) => {
+  await page.addInitScript(() => {
+    class Fake {
+      lang = "";
+      onresult?: (event: unknown) => void;
+      onend?: () => void;
+      start() {
+        Object.assign(window, { heardIn: this.lang });
+        setTimeout(() => this.onresult?.({ results: [[{ transcript: "late fee" }]] }), 50);
+      }
+      stop() {
+        this.onend?.();
+      }
+      abort() {}
+    }
+    Object.assign(window, { SpeechRecognition: Fake });
+  });
+  await signUp(page);
+  await page.getByRole("button", { name: "Add your first file" }).click();
+  await page.locator("input[type=file]").setInputFiles("public/samples/rental-agreement.pdf");
+  await page.getByRole("button", { name: "Start asking" }).click({ timeout: 30_000 });
+  await page.waitForURL("**/app");
+  await page.goto("/app/settings");
+  await page.getByLabel("Language you speak").selectOption("gu-IN");
+  await page.goto("/app");
+  await page.getByLabel("Your question").fill("How much is the");
+  await page.getByRole("button", { name: "Use the microphone" }).click();
+  await expect(page.getByLabel("Your question")).toHaveValue("How much is the late fee");
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Stop the microphone" }).click();
+  await expect(page.getByRole("button", { name: "Use the microphone" })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { heardIn: string }).heardIn)).toBe(
+    "gu-IN",
+  );
+  expect(page.url()).toMatch(/\/app$/);
+});

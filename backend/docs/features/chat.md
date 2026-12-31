@@ -10,6 +10,10 @@ An answer that failed stays in the chat with the reason and a "Try again" button
 **What to ask next:** under the newest answer with sources are up to three questions. They come from the
 section names of the cited files, are written once and kept with the answer.
 
+**Languages:** ask in Hindi, Gujarati or another language and the answer comes in that language, even from an
+English file. The two fixed replies ("I couldn't find this in your files." and the off-topic one) and the
+website itself are in English. Offline mode only finds words in the language of the file.
+
 **Comparing two files:** "Compare two files" on a new chat asks for two files and a topic. Each file is
 searched by itself, so one long file cannot push out the other.
 
