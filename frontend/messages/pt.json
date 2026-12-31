@@ -240,7 +240,7 @@
     },
     "memory": {
       "title": "Ele lembra como você gosta das respostas, não o que dizer",
-      "text": "Suas preferências valem para todas as conversas. Elas mudam o tom e o formato. Os fatos continuam vindo dos seus arquivos.",
+      "text": "Suas preferências e notas curtas sobre o seu trabalho valem para todas as conversas. Você vê cada mudança e pode desfazê-la. Os fatos continuam vindo dos seus arquivos.",
       "label": "Memória",
       "preference": "Prefere respostas curtas",
       "short": "24 horas de aviso por escrito.",
@@ -348,6 +348,10 @@
       "question": "Mesmo assim ele pode errar?",
       "answer": "Sim. Ele pode entender mal um trecho ou deixar um passar. É por isso que cada afirmação leva à sua fonte: abra a citação e você verá a frase destacada na página real do seu PDF. Se uma resposta resume um trecho com outras palavras, o trecho inteiro é marcado."
     },
+    "memory": {
+      "question": "O que ele lembra sobre mim?",
+      "answer": "Seu nome e e-mail, como você gosta das respostas e notas curtas sobre o que você fez. A IA pode adicionar uma nota depois de uma resposta, e você pode desfazê-la ali mesmo. Tudo está na página Memória, onde você pode editar, excluir ou desativar a memória."
+    },
     "who": {
       "question": "Quem pode ver meus arquivos?",
       "answer": "Só a sua conta pode abri-los. Se você compartilha uma conversa por link, quem tem o link vê as linhas citadas, não o arquivo. Para escrever uma resposta, os trechos relevantes vão para o provedor de IA. No plano gratuito do Google Gemini, esse conteúdo pode ser usado para melhorar os produtos do Google, então não inclua documentos particulares nem de clientes."
@@ -413,7 +417,7 @@
     },
     "memory": {
       "title": "Memória",
-      "text": "O app pode lembrar preferências duradouras, como querer respostas curtas. Você pode ler, editar, excluir ou desativar a memória a qualquer momento. Senhas, chaves e números de cartão nunca são salvos nela."
+      "text": "O app guarda linhas sobre você, como querer respostas curtas, e notas curtas sobre o que você fez, como um tema ou o nome de um arquivo. A IA pode adicioná-las sozinha depois de uma resposta. Você vê cada mudança abaixo da resposta e pode desfazê-la. Enquanto a memória está ativada, seu nome, seu e-mail, o nome do projeto da conversa e as linhas que podem importar vão para o provedor de IA com as suas perguntas. Enquanto ela está desativada, nada disso é enviado e nada é salvo. Você pode ler, editar, excluir ou desativar a memória a qualquer momento. Senhas, chaves e números de cartão nunca são salvos nela."
     },
     "deleting": {
       "title": "Exclusão",
@@ -1101,6 +1105,10 @@
       "running": "Escolhendo os trechos principais",
       "done": "Trechos principais escolhidos"
     },
+    "recall": {
+      "running": "Consultando a memória",
+      "done": "Memória consultada"
+    },
     "calculate": {
       "running": "Calculando",
       "done": "Calculado"
@@ -1116,6 +1124,10 @@
     "remember": {
       "running": "Salvando na memória",
       "done": "Salvo na memória"
+    },
+    "correct": {
+      "running": "Atualizando a memória",
+      "done": "Memória atualizada"
     },
     "forget": {
       "running": "Removendo da memória",
@@ -1212,20 +1224,54 @@
   },
   "memory": {
     "title": "Memória",
-    "intro": "Preferências que valem para todas as conversas. Elas influenciam como as respostas são escritas, nunca quais são os fatos.",
+    "intro": "O que passa de uma conversa para a outra. Influencia como as respostas são escritas, nunca o que seus arquivos dizem.",
     "use": "Usar a memória nas conversas",
-    "on": "As novas preferências que você mencionar são salvas aqui",
+    "on": "As respostas podem usar o que está salvo aqui",
     "off": "Nada é salvo nem usado enquanto ela está desativada",
-    "label": "Algo para lembrar",
-    "example": "Prefiro respostas curtas",
-    "empty": "Nada salvo ainda. Adicione algo acima ou diga “lembre que…” em uma conversa.",
+    "auto": {
+      "label": "Deixar a IA adicionar notas sozinha",
+      "on": "Depois de uma resposta, ela pode adicionar ou atualizar uma linha. Você vê cada mudança abaixo da resposta e pode desfazê-la.",
+      "off": "A IA só salva algo quando você pede"
+    },
+    "account": "Pela sua conta, a IA também sabe seu nome ({name}) e seu e-mail ({email}).",
+    "noAccount": "A IA não recebe seu nome nem seu e-mail enquanto a memória está desativada.",
+    "room": "Espaço usado",
+    "about": {
+      "title": "Sobre você",
+      "text": "Fatos e preferências que duram",
+      "label": "Algo para lembrar",
+      "example": "Prefiro respostas curtas",
+      "empty": "Nada salvo ainda. Adicione algo acima ou diga “lembre que…” em uma conversa."
+    },
+    "work": {
+      "title": "No que você trabalhou",
+      "text": "Notas curtas sobre temas, arquivos e decisões. Quando enche, a nota mais antiga da IA dá lugar.",
+      "label": "Algo em que você está trabalhando",
+      "example": "Comparar dois contratos de aluguel para a mudança",
+      "empty": "Nenhuma nota ainda. A IA escreve uma quando vale a pena voltar a uma conversa."
+    },
+    "byYou": "Escrito por você, {date}",
+    "byAi": "Escrito pela IA, {date}",
     "edit": "Editar memória",
     "editThis": "Editar: {text}",
     "deleteThis": "Excluir: {text}",
     "deleteAll": "Excluir tudo",
     "deleteAllTitle": "Excluir tudo o que está na memória?",
-    "deleteAllText": "Todas as preferências salvas serão removidas. Seus arquivos e conversas ficam.",
-    "cleared": "Memória apagada"
+    "deleteAllText": "Tudo o que você e a IA salvaram será removido. Seus arquivos e conversas ficam.",
+    "cleared": "Memória apagada",
+    "changes": {
+      "title": "Memória atualizada",
+      "added": "Adicionado",
+      "changed": "Alterado",
+      "removed": "Removido",
+      "undo": "Desfazer",
+      "undoThis": "Desfazer: {text}",
+      "undone": "Desfeito",
+      "edited": "Editado depois disso",
+      "gone": "Não está mais na memória",
+      "back": "De volta à memória",
+      "open": "Abrir Memória"
+    }
   },
   "settings": {
     "title": "Configurações",
@@ -1499,6 +1545,11 @@
     "bad_made_file": "Não foi possível criar este arquivo.",
     "memory_full": "A memória está cheia. Primeiro exclua algo.",
     "memory_off": "A memória está desativada. Você pode ativá-la em Memória.",
+    "not_your_words": "Só o que você mesmo escreveu pode ser salvo na memória.",
+    "memory_after_file": "Nada é excluído da memória depois que um arquivo foi aberto.",
+    "memory_undone": "Isso já foi desfeito.",
+    "memory_changed": "Esta linha mudou desde então. Edite-a na página Memória.",
+    "memory_too_long": "Use no máximo {limit, number} caracteres para uma linha da memória.",
     "sensitive": "Senhas, chaves, números de cartão e números de documentos nunca são salvos.",
     "web_not_address": "Isto não é um endereço da web.",
     "web_no_scheme": "Use um endereço que comece com https:// ou http://.",
@@ -1557,6 +1608,7 @@
     "stepNoPassages": "Nenhum trecho",
     "stepPassagesIn": "{passages, plural, one {# trecho} many {# de trechos} other {# trechos}} em {files, plural, one {# arquivo} many {# de arquivos} other {# arquivos}}",
     "stepPassagesInBoth": "{count, plural, one {# trecho} many {# de trechos} other {# trechos}} em {first} e {second}",
+    "stepLines": "{count, plural, one {# linha} other {# linhas}}",
     "stepLimit": "Limite de ferramentas atingido",
     "stepTimedOut": "Tempo esgotado",
     "stepFailed": "Falhou"

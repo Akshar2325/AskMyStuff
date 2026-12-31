@@ -72,6 +72,11 @@ export const SAVED: [text: string | RegExp, key: Key, ...values: string[]][] = [
   ["This file could not be made.", "appErrors.bad_made_file"],
   ["These numbers could not be confirmed.", "appErrors.bad_calculation"],
   ["Memory is turned off. You can turn it on in Memory.", "appErrors.memory_off"],
+  [/^(\d+) lines?$/, "saved.stepLines", "count"],
+  ["Memory is full. Delete something first.", "appErrors.memory_full"],
+  ["Passwords, keys, card numbers and ID numbers are never saved.", "appErrors.sensitive"],
+  ["Only what you wrote yourself can be saved to memory.", "appErrors.not_your_words"],
+  ["Nothing in memory is deleted after a file was opened.", "appErrors.memory_after_file"],
 ];
 
 /** A stored sentence in the language of the page. Anything else stays as it is. */

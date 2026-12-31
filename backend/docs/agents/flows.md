@@ -19,7 +19,7 @@ What the browser does before and after: [website flows](../../../frontend/docs/a
    - rate limit and daily limit
    - `own_thread`, then `own_document_ids` drops ids that are not the user's or not in the project
    - `chat_scope` decides the files: the user's pick, else all files of the project, else `None`
-   - the question is saved, fitting memories are loaded, and the agent runs
+   - the question is saved. With memory on, the account and fitting lines are loaded. The agent runs
 3. Tools in `agent/agent.py` read `ctx.deps.scope`. Each passage they return gets an id like `S1` in
    `ChatDeps.sources`.
 4. A server-owned task produces the answer and buffers its stream while it runs. The browser can
@@ -30,10 +30,14 @@ What the browser does before and after: [website flows](../../../frontend/docs/a
 5. `_Turn.save` runs `check_citations`: unknown ids are removed, and each real one gets the sentence that
    supports it, or no quote if none does by its words. The only passage of an answer also gets `weak` if it
    hardly matches. Read saved citations through `saved_citations`. An answer with code, or over 600
-   characters, without one real source becomes the refusal (`is_ungrounded`). The checked text goes out as
+   characters, without one real source becomes the refusal (`is_ungrounded`). Lines that only repeat the
+   account or memory do not count for the length. The checked text goes out as
    the `data-answer` part and replaces the streamed text.
-6. `_Turn.follow_up` runs after the reply: save memories, write a title, update the rolling summary.
-   It may fail without the user noticing.
+6. `_Turn.follow_up` runs after the reply: write a title, update the rolling summary. Next to it,
+   `notes.write` may add a note to memory. It stores the change in the answer as a `data-memory` part,
+   and the website asks for it with `GET /messages/{id}/memory`. Both may fail without the user noticing.
+7. "Answer again" deletes the last answer. `notes.take_back` first removes what that answer added to
+   memory. Whatever else replaces an answer must call it too.
 
 An answer that fails or is stopped before its first word is saved too, with a `data-failed` part that
 says why.

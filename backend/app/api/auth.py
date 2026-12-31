@@ -73,6 +73,7 @@ class Reset(BaseModel):
 class AccountUpdate(BaseModel):
     name: Name | None = None
     memory_enabled: bool | None = None
+    memory_auto: bool | None = None
     onboarded: bool | None = None
 
 
@@ -86,6 +87,7 @@ def account_out(user: User) -> dict:
         "email": user.email,
         "name": user.name,
         "memory_enabled": user.memory_enabled,
+        "memory_auto": user.memory_auto,
         "onboarded": user.onboarded,
         "has_password": user.password_hash is not None,
         "ai_mode": get_settings().ai_mode,

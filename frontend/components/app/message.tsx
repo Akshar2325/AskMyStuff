@@ -17,6 +17,7 @@ import type { AnswerData, ChatMessage, Citation, Rating } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Calculations } from "./calculation";
 import { MadeFiles } from "./made-files";
+import { MemoryChanges } from "./memory-changes";
 import { Sources } from "./sources";
 import { ToolActivity } from "./tool-activity";
 import { WeakSource } from "./weak-source";
@@ -144,6 +145,7 @@ export const AssistantMessage = memo(function AssistantMessage({
       {answer && <WeakSource citations={answer.citations} onOpen={onOpen} />}
       {failed && !live && <Failed text={savedText(words, failed.message)} onRetry={onRegenerate} />}
       {!live && text && <Actions answer={answer} text={text} onRegenerate={onRegenerate} />}
+      {!live && <MemoryChanges message={message} newest={!!onRegenerate} />}
     </article>
   );
 });

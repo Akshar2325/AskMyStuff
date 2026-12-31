@@ -58,6 +58,8 @@ class User(Base):
     password_hash: Mapped[str | None]  # empty for people who sign in with Google
     google_id: Mapped[str | None] = mapped_column(unique=True)
     memory_enabled: Mapped[bool] = mapped_column(server_default="true", default=True)
+    # The AI may add a note by itself after an answer.
+    memory_auto: Mapped[bool] = mapped_column(server_default="true", default=True)
     onboarded: Mapped[bool] = mapped_column(server_default="false", default=False)
     # When the person proved that the address is theirs. Empty for older accounts and for people who
     # were never asked because no email could be sent.
@@ -303,7 +305,13 @@ class Memory(Base):
     __tablename__ = "memories"
     id: Mapped[uuid.UUID] = _pk()
     user_id: Mapped[uuid.UUID] = _fk("users.id")
+    # "about" the person, or a short note of what was worked on ("work").
+    kind: Mapped[str] = mapped_column(server_default="about", default="about")
     content: Mapped[str]
+    # False once the person has written or edited it.
+    by_ai: Mapped[bool] = mapped_column(server_default="false", default=False)
+    # The chat a note of the AI is about. The note goes when the chat goes.
+    thread_id: Mapped[uuid.UUID | None] = _fk("threads.id")
     embedding: Mapped[list[float]] = mapped_column(HALFVEC(EMBED_DIM))
     embed_model: Mapped[str]
     source_message_id: Mapped[uuid.UUID | None] = mapped_column(

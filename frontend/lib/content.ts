@@ -42,6 +42,7 @@ export const questions = (t: AllWords) =>
       "files",
       "topics",
       "wrong",
+      "memory",
       "who",
       "deleting",
       "sharing",

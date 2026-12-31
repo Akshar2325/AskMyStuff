@@ -75,9 +75,10 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/domains/service.py` | `connect`, `check`, `disconnect`, and `tend_forever`, which looks again and cleans up |
 | `app/domains/pictures.py` | Draws the logo and the preview picture again, small and clean |
 | `app/api/chat.py` | One chat turn: limits, history, streaming, saving, follow-up work |
-| `app/api/memories.py` | Memory and answer ratings |
+| `app/api/memories.py` | Memory, what an answer did to it, undo, and answer ratings |
 | `app/api/usage.py` | What is used today, and the ratings for the owner |
 | `app/agent/agent.py` | The agent: RULES and tools. `_run` adds the cache, call limit, timeout and trace |
+| `app/agent/memory_tools.py` | The four memory tools, and what the instructions say about the person. A file cannot write to memory |
 | `app/agent/deps.py` | `ChatDeps`: everything one turn may touch, and the passages it found |
 | `app/agent/grounding.py` | `REFUSAL`, `OFF_TOPIC`, `check_citations`, `saved_citations`, `is_ungrounded` |
 | `app/agent/models.py` | Which AI to use, fallbacks, `ask_utility` for small jobs, error texts |
@@ -94,9 +95,10 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/ingestion/chunk.py` | Blocks to passages, and the outline |
 | `app/ingestion/worker.py` | The job queue in Postgres: parse, embed, save |
 | `app/making/` | Files and diagrams the AI makes: `tree.py` reads Markdown, `template.typ` and `office.py` write files, `diagrams.py` checks Mermaid, `service.py` puts it together, `store.py` keeps it |
-| `app/memory/service.py` | Save, find and extract memories. Refuses secrets |
+| `app/memory/service.py` | Every line goes in through `prepare` (refuses secrets) and `write` (limits, near-duplicates). `relevant` picks those for a prompt |
+| `app/memory/notes.py` | The note after an answer, the list of changes in a message, undo, and `take_back` before an answer is replaced |
 | `evals/` | Sample files, questions and `run.py`, which scores answers. `claims.py` scores the marked lines and the label for a weak source |
-| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login, `0007` shared links, `0008` "This wasn't me", `0009` own domains, `0010` made files |
+| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login, `0007` shared links, `0008` "This wasn't me", `0009` own domains, `0010` made files, `0011` kinds of memory |
 
 ## Tables
 
@@ -123,7 +125,8 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `share_names` | The short name of a shared chat on that domain. Goes with the share and with the domain |
 | `share_looks` | Name, logo, preview picture and highlighter colour for shared chats on the own domain |
 | `made_files` | The text and the sources of files the AI made. Goes with the chat |
-| `memories`, `usage_daily`, `feedback` | Preferences, daily counters, ratings |
+| `memories` | `kind`: about or work. `by_ai` turns false once the person edits it. `thread_id` is set for a note of the AI about a chat, and goes with that chat |
+| `usage_daily`, `feedback` | Daily counters, ratings |
 
 Row level security is on for every table with no policies. The API connects as the owner, so this only
 shuts out other ways in, such as Supabase's public API.
@@ -171,6 +174,8 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 | `POST /chat` | One question. Streams the AI SDK UI message protocol |
 | `GET /chat/{thread_id}/stream`, `POST /chat/{thread_id}/stop` | Reconnect to an active answer or stop it |
 | `GET`, `POST`, `DELETE /memories`, `PATCH`, `DELETE /memories/{id}` | Memory |
+| `GET /messages/{id}/memory` | What an answer did to memory. Waits up to 20 seconds for the note after the answer |
+| `POST /messages/{id}/memory/{index}/undo` | Takes one change back, once |
 | `POST /feedback` | Rate an answer |
 
 ## Tests
@@ -178,6 +183,7 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 | File | Covers |
 |---|---|
 | `test_api.py` | Accounts, files, chat, memory, limits |
+| `test_memory.py` | Notes of the AI, limits, undo, what a file cannot do, memory off |
 | `test_email_check.py` | Verifying an email, and what an account may do until then |
 | `test_notices.py` | Notices and reset links arrive whatever the mail server does, and a full line opens no account |
 | `test_mail.py` | The emails, and a mail server that fails or hangs |

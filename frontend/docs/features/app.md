@@ -10,7 +10,7 @@ What people see after signing in. How each part works inside is described in
 | `/app/files`      | Upload, rename, move, process again, delete                                                                                               |
 | `/app/files/…`    | One file: summary, outline and state                                                                                                      |
 | `/app/projects/…` | One project: its files, its chats, a new question                                                                                         |
-| `/app/memory`     | Read, add, edit, delete or switch off what is remembered                                                                                  |
+| `/app/memory`     | What is remembered: read, add, edit, delete, see who wrote it, and switch it or the AI's notes off                                        |
 | `/app/feedback`   | Ratings of all answers, for the owner of the site only                                                                                    |
 | `/app/settings`   | Security, usage, language, theme, installing, which AI is used, shared links, your own domain, downloading all data, deleting the account |
 
@@ -45,6 +45,8 @@ What people see after signing in. How each part works inside is described in
   website or the one set in Settings. Firefox cannot, so the button is not there.
 - "Compare two files" on a new chat puts two files side by side.
 - The steps above an answer show what was searched and read, and how long it took.
+- "Memory updated" under an answer shows what the AI added, changed or removed in memory. Each line can be
+  undone or edited there.
 - An answer can be stopped, copied, asked again and rated.
 - Search all chats with Ctrl+K (⌘K on a Mac) or "Search chats" in the sidebar.
 - Rename, pin, export or delete a chat with the dots next to its name.

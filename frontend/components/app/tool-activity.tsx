@@ -32,7 +32,9 @@ const ICONS: Record<string, LucideIcon> = {
   calculate: Calculator,
   draw_diagram: Workflow,
   create_files: FilePlus2,
+  read_memory: Brain,
   save_memory: Brain,
+  update_memory: Brain,
   forget_memory: Brain,
 };
 

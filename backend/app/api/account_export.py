@@ -50,6 +50,7 @@ from app.db.models import (
 from app.db.session import SessionLocal
 from app.domains import pictures
 from app.ingestion.parse import MD, TXT
+from app.memory.notes import changes_of
 
 router = APIRouter(tags=["account"])
 log = logging.getLogger("askmystuff")
@@ -109,7 +110,7 @@ async def export_account(current: CurrentUser, db: Db) -> StreamingResponse:
     user_id, workspace_id = current.user.id, current.workspace_id
     check_rate(f"export:{user_id}", PER_MINUTE)
     memories = await db.execute(
-        select(Memory.content, Memory.updated_at)
+        select(Memory.content, Memory.updated_at, Memory.kind, Memory.by_ai)
         .where(Memory.user_id == user_id)
         .order_by(Memory.updated_at)
     )
@@ -132,7 +133,15 @@ async def export_account(current: CurrentUser, db: Db) -> StreamingResponse:
                 .order_by(Document.created_at)
             )
         ),
-        memories=[{"content": text, "updated_at": at} for text, at in memories],
+        memories=[
+            {
+                "content": text,
+                "kind": kind,
+                "written_by": "AI" if by_ai else "you",
+                "updated_at": at,
+            }
+            for text, at, kind, by_ai in memories
+        ],
         two_step=await _two_step(db, user_id),
         own_domain=await _own_domain(db, user_id),
         look=await db.get(ShareLook, user_id),
@@ -348,6 +357,7 @@ async def _json(
             "email_verified_at": user.email_verified_at,
             "two_step_login": contents.two_step,
             "memory_enabled": user.memory_enabled,
+            "memory_auto": user.memory_auto,
         },
         "projects": [
             {"id": p.id, "name": p.name, "created_at": p.created_at} for p in contents.projects
@@ -440,6 +450,10 @@ def _message_out(message: Message, feedback: Feedback | None) -> dict:
             {"tool": p["type"].removeprefix("tool-"), "input": p["input"]}
             for p in message.parts
             if p["type"].startswith("tool-")
+        ],
+        "memory_changes": [
+            {key: change.get(key) for key in ("action", "text", "old_text", "undone")}
+            for change in changes_of(message)
         ],
         "rating": feedback.rating if feedback else None,
         "comment": feedback.note if feedback else None,

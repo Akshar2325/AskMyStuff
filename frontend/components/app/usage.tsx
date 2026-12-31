@@ -28,7 +28,7 @@ export function UsageBars() {
   );
 }
 
-function Bar({ label, value }: { label: string; value: Used }) {
+export function Bar({ label, value }: { label: string; value: Used }) {
   const t = useTranslations("settings.usage");
   const share = Math.min(1, value.used / value.limit);
   return (
