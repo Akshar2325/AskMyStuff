@@ -33,6 +33,11 @@
     <h1>You’re offline</h1>
     <p>Your files are safe on the server. This page wakes up by itself when the connection is back.</p>
     <a href="">Try again</a>
-    <script>addEventListener("online", () => location.reload());</script>
+    <script>
+      // Ask the site itself. The browser's "online" event can come too early, or not at all.
+      const wake = () => fetch(location.href, { method: "HEAD", cache: "no-store" }).then(() => location.reload(), () => {});
+      addEventListener("online", wake);
+      setInterval(wake, 3000);
+    </script>
   </body>
 </html>
