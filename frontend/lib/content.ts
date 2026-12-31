@@ -49,6 +49,7 @@ export const questions = (t: AllWords) =>
       "ownDomain",
       "export",
       "make",
+      "apps",
       "web",
       "app",
     ] as const
@@ -91,6 +92,10 @@ export const privacy = (t: AllWords): Article => ({
         t("privacy.sharing.ownDomain"),
         t("privacy.sharing.off"),
       ],
+    },
+    {
+      title: t("privacy.apps.title"),
+      text: [t("privacy.apps.what"), t("privacy.apps.where"), t("privacy.apps.stored")],
     },
     { title: t("privacy.memory.title"), text: [t("privacy.memory.text")] },
     {

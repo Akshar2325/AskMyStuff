@@ -12,6 +12,7 @@ import {
   steps,
   terms,
 } from "./content";
+import { type Block, type Guide, guides, mcpGuide } from "./docs";
 import { type Picture, pictures } from "./pictures";
 
 const MADE_BY = `[${MAKER.name}](${MAKER.url})`;
@@ -61,6 +62,35 @@ export const privacyMarkdown = (t: AllWords) => article(t, privacy(t), "/privacy
 export const termsMarkdown = (t: AllWords) => article(t, terms(t), "/terms");
 export const ownDomainMarkdown = (t: AllWords) => article(t, ownDomainGuide(t), "/docs/own-domain");
 
+const block = (part: Block) => {
+  if ("text" in part) return part.text;
+  if ("code" in part) return `\`\`\`\n${part.code}\n\`\`\``;
+  if ("steps" in part) return part.steps.map((step, index) => `${index + 1}. ${step}`).join("\n");
+  if ("list" in part) return part.list.map((item) => `- ${item}`).join("\n");
+  return part.terms
+    .map(({ name, text, code }) => (code ? `- \`${name}\`: ${text}` : `### ${name}\n\n${text}`))
+    .join(part.terms[0]?.code ? "\n" : "\n\n");
+};
+
+const guide = (t: AllWords, { title, intro, address, sections }: Guide, path: string) =>
+  page(t, title, path, [
+    intro,
+    ...(address ? [`${address.label}: \`${address.value}\``] : []),
+    ...sections.map((section) =>
+      [`## ${section.title}`, ...section.blocks.map(block)].join("\n\n"),
+    ),
+  ]);
+
+export const mcpMarkdown = (t: AllWords) => guide(t, mcpGuide(t), "/docs/mcp");
+
+export const guidesMarkdown = (t: AllWords) =>
+  page(t, t("docs.title"), "/docs", [
+    t("docs.intro"),
+    guides(t)
+      .map((item) => `- [${item.title}](${SITE_URL}${item.href}): ${item.text}`)
+      .join("\n"),
+  ]);
+
 export function tourMarkdown(t: AllWords) {
   const { shots, phones, logos } = pictures(t);
   const show = (picture: Picture) => `![${picture.alt}](${SITE_URL}${picture.src})`;
@@ -74,7 +104,7 @@ export function tourMarkdown(t: AllWords) {
 }
 
 export const everythingMarkdown = (t: AllWords) =>
-  [homeMarkdown, tourMarkdown, ownDomainMarkdown, privacyMarkdown, termsMarkdown]
+  [homeMarkdown, tourMarkdown, mcpMarkdown, ownDomainMarkdown, privacyMarkdown, termsMarkdown]
     .map((write) => write(t))
     .join("\n---\n\n");
 
@@ -94,6 +124,10 @@ ${t("markdown.about", { address: `${SITE_URL}/app`, maker: MADE_BY })}
 - [${t("markdown.ownDomain")}](${link("/docs/own-domain.md")}): ${t("markdown.ownDomainAbout")}
 - [${t("markdown.privacy")}](${link("/privacy.md")}): ${t("markdown.privacyAbout")}
 - [${t("markdown.terms")}](${link("/terms.md")}): ${t("markdown.termsAbout")}
+
+## ${t("markdown.guides")}
+
+- [${t("markdown.mcp")}](${link("/docs/mcp.md")}): ${t("markdown.mcpAbout")}
 
 ## ${t("markdown.optional")}
 

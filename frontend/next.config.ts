@@ -23,7 +23,17 @@ const contentPolicy = [
 const wantsMarkdown = [{ type: "header" as const, key: "accept", value: ".*text/markdown.*" }];
 /** Files made for every language, such as /hi/privacy.md. The English ones have no prefix. */
 const FILES =
-  "index\\.md|tour\\.md|privacy\\.md|terms\\.md|llms\\.txt|llms-full\\.txt|manifest\\.webmanifest";
+  "index\\.md|tour\\.md|docs\\.md|privacy\\.md|terms\\.md|llms\\.txt|llms-full\\.txt|manifest\\.webmanifest";
+/** The same for the guides, such as /docs/mcp.md. */
+const GUIDES = "(?:mcp|own-domain)\\.md";
+/** What other apps talk to: the MCP server, and where they learn how to sign in. */
+const MCP = [
+  "/mcp",
+  "/mcp/.well-known/openid-configuration",
+  "/.well-known/oauth-protected-resource/:path*",
+  "/.well-known/oauth-authorization-server/:path*",
+  "/.well-known/openid-configuration/:path*",
+];
 /** On a domain that someone connected for their shared chats. proxy.ts opens the chats there. */
 const onOwnDomain = [{ type: "host" as const, value: OTHER_HOSTS }];
 /** The only files such a page needs. Everything else with a dot in its name is closed. */
@@ -56,14 +66,18 @@ const nextConfig: NextConfig = {
         { source: "/pdfjs/:path*", ...closed },
         { source: `/:file((?!${OPEN}).*\\..*)`, ...closed },
         { source: "/", has: wantsMarkdown, destination: "/en/index.md" },
-        { source: "/:page(tour|privacy|terms)", has: wantsMarkdown, destination: "/en/:page.md" },
-        { source: "/docs/:page(own-domain)", has: wantsMarkdown, destination: "/en/docs/:page.md" },
+        {
+          source: "/:page(tour|docs|privacy|terms)",
+          has: wantsMarkdown,
+          destination: "/en/:page.md",
+        },
+        { source: "/docs/:page", has: wantsMarkdown, destination: "/en/docs/:page.md" },
+        { source: `/docs/:file(${GUIDES})`, destination: "/en/docs/:file" },
         { source: "/llm.txt", destination: "/en/llms.txt" },
         { source: `/:file(${FILES})`, destination: "/en/:file" },
-        { source: "/docs/:file(own-domain\\.md)", destination: "/en/docs/:file" },
       ],
       afterFiles: [
-        { source: "/api/v1/:path*", destination: `${apiUrl}/api/v1/:path*` },
+        ...["/api/v1/:path*", ...MCP].map((path) => ({ source: path, destination: apiUrl + path })),
         // For shared chats, which have to work where /api is closed.
         {
           source: "/share/picture/:file",
@@ -81,7 +95,7 @@ const nextConfig: NextConfig = {
       // app/domains/service.py. In proxy.ts, Next.js could shorten the address to "/", for ever.
       { source: "/", has: onOwnDomain, destination: `${siteUrl}/`, permanent: false },
       { source: `/en/:file(${FILES})`, destination: "/:file", permanent: true },
-      { source: "/en/docs/:file(own-domain\\.md)", destination: "/docs/:file", permanent: true },
+      { source: `/en/docs/:file(${GUIDES})`, destination: "/docs/:file", permanent: true },
     ];
   },
   async headers() {
@@ -116,14 +130,10 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "no-referrer" },
         ],
       },
-      {
-        source: "/docs/:page(own-domain)",
+      ...["/:page(tour|privacy|terms)?", "/docs/:path*"].map((source) => ({
+        source,
         headers: [{ key: "Vary", value: "Accept" }],
-      },
-      {
-        source: "/:page(tour|privacy|terms)?",
-        headers: [{ key: "Vary", value: "Accept" }],
-      },
+      })),
       {
         // The version is in the path. scripts/pdf-assets.mjs puts these files there.
         source: "/pdfjs/:path*",

@@ -52,6 +52,14 @@
       "title": "Voorwaarden",
       "description": "Duidelijke regels voor het gebruik van AskMyStuff: uw bestanden, de antwoorden en redelijk gebruik."
     },
+    "guides": {
+      "title": "Handleidingen",
+      "description": "Stap-voor-stap-handleidingen voor AskMyStuff: koppel Claude, ChatGPT, Cursor en andere apps aan uw bestanden."
+    },
+    "mcp": {
+      "title": "MCP-server: uw bestanden in Claude, ChatGPT en Cursor",
+      "description": "Koppel AskMyStuff aan Claude, ChatGPT, Cursor, VS Code of een andere MCP-app. Die doorzoekt en leest uw bestanden, verandert niets en noemt bij elk feit de pagina."
+    },
     "ownDomain": {
       "title": "Uw eigen domein voor gedeelde chats",
       "description": "Koppel een eigen subdomein of domein met één DNS-record en deel chats op uw eigen adres, met uw naam en logo."
@@ -70,6 +78,7 @@
     "forgotPassword": "Wachtwoord opnieuw instellen",
     "resetPassword": "Kies een nieuw wachtwoord",
     "onboarding": "Aan de slag",
+    "connect": "App koppelen",
     "app": "Uw bestanden",
     "notFound": "Pagina niet gevonden",
     "shortcuts": {
@@ -85,7 +94,8 @@
       "formats": "Leest PDF-, Word-, Excel-, CSV-, PowerPoint-, tekst-, Markdown- en HTML-bestanden, en PNG-, JPG- en WebP-foto’s",
       "projects": "Projecten die de bestanden over één onderwerp apart houden",
       "sharing": "Deelt een chat via een link, alleen-lezen en met de bronnen, tot u de link uitzet",
-      "export": "Bewaart al uw gegevens als één ZIP-bestand"
+      "export": "Bewaart al uw gegevens als één ZIP-bestand",
+      "apps": "Werkt als MCP-server voor Claude, ChatGPT, Cursor en andere AI-apps, die alleen kunnen lezen"
     }
   },
   "markdown": {
@@ -107,6 +117,9 @@
     "privacyAbout": "wat er wordt bewaard, wat er naar een AI-aanbieder gaat en hoe u het verwijdert",
     "terms": "Voorwaarden",
     "termsAbout": "regels voor het gebruik van de app",
+    "guides": "Handleidingen",
+    "mcp": "MCP-server",
+    "mcpAbout": "hoe u Claude, ChatGPT, Cursor, VS Code en andere apps aan uw bestanden koppelt en wat ze dan kunnen",
     "ownDomain": "Uw eigen domein",
     "ownDomainAbout": "hoe u chats deelt op een eigen adres",
     "optional": "Optioneel",
@@ -138,6 +151,7 @@
     "inside": "Wat erin zit",
     "tour": "Rondleiding",
     "questions": "Vragen",
+    "guides": "Handleidingen",
     "yourFiles": "Uw bestanden",
     "createAccount": "Account maken",
     "signIn": "Inloggen",
@@ -372,6 +386,10 @@
       "question": "Kan ik mijn gegevens meenemen?",
       "answer": "Ja. Met één knop in Instellingen bewaart u alles als ZIP-bestand: uw bestanden zoals u ze hebt geüpload, uw chats met hun bronnen, en alles nog eens als gegevens voor andere programma’s."
     },
+    "apps": {
+      "question": "Kunnen Claude, ChatGPT of Cursor mijn bestanden gebruiken?",
+      "answer": "Ja, als u ze zelf koppelt. AskMyStuff is ook een MCP-server. Deze apps kunnen uw bestanden dus doorzoeken en lezen, en bij elk feit de pagina noemen. Ze kunnen alleen lezen. U kiest of ze uw chats mogen zien en u kunt ze altijd ontkoppelen. Onder ‘Handleidingen’ onderaan deze pagina staat hoe."
+    },
     "make": {
       "question": "Kan het rekenen, diagrammen tekenen en bestanden maken?",
       "answer": "Ja, met wat er in uw bestanden staat. Het telt getallen precies op en laat zien waar elk getal staat. Het tekent diagrammen van een proces of een structuur. En het maakt een PDF-, Word-, Markdown-, tekst-, CSV- of Excel-bestand, of een ZIP met meerdere bestanden, met de bronnen aan het einde."
@@ -405,7 +423,7 @@
     },
     "who": {
       "title": "Wie het kan zien",
-      "others": "Andere gebruikers kunnen uw bestanden, uw chats en wat er in het geheugen staat niet zien. De enige uitzondering is een chat die u zelf via een link deelt. Wie deze server beheert, kan bij de database en de opslag ervan.",
+      "others": "Andere gebruikers kunnen uw bestanden, uw chats en wat er in het geheugen staat niet zien. De enige uitzondering is een chat die u zelf via een link deelt. Apps die u koppelt, zien wat u ze laat lezen. Wie deze server beheert, kan bij de database en de opslag ervan.",
       "ratings": "Als u een antwoord beoordeelt, ziet de eigenaar van deze website de beoordeling en uw opmerking, zonder uw naam, uw vraag, het antwoord of uw bestanden."
     },
     "sharing": {
@@ -414,6 +432,12 @@
       "link": "De link is niet te raden en zoekmachines krijgen de instructie de pagina niet op te nemen. Maar wie de link heeft, kan die doorgeven.",
       "ownDomain": "Als u een eigen domein koppelt, gaat de naam ervan naar Vercel, dat deze website host en het certificaat voor het domein maakt. Chats die u op dat domein deelt, tonen ook de naam, het logo en de voorbeeldafbeelding die u ervoor hebt gekozen. Dit alles eindigt wanneer u ze in Instellingen verwijdert of uw account verwijdert.",
       "off": "U kunt een link uitzetten boven de chat of in Instellingen, en dan is de pagina meteen weg. Hetzelfde gebeurt als u de chat, het project ervan of uw account verwijdert. Wat iemand al heeft opgeslagen of gekopieerd, is niet terug te halen."
+    },
+    "apps": {
+      "title": "Apps die u koppelt",
+      "what": "U kunt een AI-app zoals Claude of ChatGPT koppelen, of er een sleutel voor maken. Die kan dan uw bestanden lezen, en ook uw chats als u dat toestaat. De app kan niets veranderen of verwijderen en krijgt uw wachtwoord, uw e-mailadres en het geheugen niet.",
+      "where": "Wat een app leest, gaat naar het bedrijf achter die app, en daar gelten de regels van dat bedrijf. Koppel alleen apps waaraan u uw bestanden toevertrouwt.",
+      "stored": "We bewaren de naam van de app, wat u hebt toegestaan, en wanneer de app is toegevoegd en voor het laatst is gebruikt. Sleutels en tokens worden alleen onherkenbaar opgeslagen. In Instellingen kunt u een app ontkoppelen. Die verliest dan meteen de toegang. Wat al gelezen is, kan niet worden teruggehaald."
     },
     "memory": {
       "title": "Geheugen",
@@ -1471,6 +1495,213 @@
       "google": "Doorgaan met Google"
     }
   },
+  "connect": {
+    "title": "Mag {name} uw bestanden lezen?",
+    "signedIn": "U bent ingelogd als {email}.",
+    "other": "Ander account gebruiken",
+    "may": "Wat de app mag",
+    "files": {
+      "title": "Bestanden",
+      "text": "Uw bestanden en projecten zien, doorzoeken en de tekst lezen"
+    },
+    "chats": {
+      "title": "Chats",
+      "text": "Uw chats zien, doorzoeken en de antwoorden lezen"
+    },
+    "ask": {
+      "title": "Vragen",
+      "text": "AskMyStuff laten antwoorden uit uw bestanden. Elke vraag telt mee als een van uw vragen voor de dag"
+    },
+    "always": "Altijd aan",
+    "never": "De app kan niets veranderen of verwijderen en ziet uw wachtwoord, uw e-mailadres en het geheugen niet.",
+    "goes": "Wat de app leest, gaat naar het bedrijf erachter, en daar gelten de regels van dat bedrijf.",
+    "back": "Daarna gaat u terug naar",
+    "thisComputer": "{place}, op deze computer",
+    "named": "De app heeft de naam ‘{name}’ zelf gekozen. We hebben die niet gecontroleerd.",
+    "namedFrom": "De naam ‘{name}’ komt van {website}. We hebben die niet gecontroleerd.",
+    "local": "Ga alleen verder als u dit net zelf hebt gestart. Een ander programma op uw computer kan dezelfde naam gebruiken.",
+    "allow": "Toestaan",
+    "later": "U kunt de app altijd ontkoppelen in Instellingen, onder ‘Gekoppelde apps’.",
+    "done": "Ga terug naar {name}",
+    "doneText": "U kunt deze pagina nu sluiten.",
+    "doneAgain": "Gebeurt er niets? Open {name}",
+    "problem": "{name} kan niet worden gekoppeld",
+    "problemText": "De app vroeg toegang op een manier die niet veilig is of hier niet werkt. Werk de app bij en probeer het opnieuw.",
+    "problemBack": "Terug naar {place}",
+    "empty": "Er is niets om toe te staan",
+    "emptyText": "Een app opent deze pagina als u hem koppelt. In de handleiding staat hoe.",
+    "guide": "Handleiding lezen",
+    "failed": "Dat is niet gelukt"
+  },
+  "connections": {
+    "title": "Gekoppelde apps",
+    "text": "AI-apps en sleutels die uw bestanden kunnen lezen, zoals Claude of ChatGPT",
+    "address": "Adres voor uw app",
+    "copy": "Adres kopiëren",
+    "copied": "Gekopieerd",
+    "copyFailed": "Uw browser stond kopiëren niet toe. Selecteer de tekst en kopieer die.",
+    "guide": "Zo koppelt u Claude, ChatGPT, Cursor en andere apps",
+    "empty": "Er is nog geen app gekoppeld.",
+    "list": "Gekoppelde apps en sleutels",
+    "app": "App",
+    "key": "Sleutel",
+    "ending": "Sleutel die eindigt op {hint}",
+    "files": "Bestanden",
+    "chats": "Chats",
+    "ask": "Vragen",
+    "used": "Toegevoegd op {added}. Laatst gebruikt op {used}.",
+    "unused": "Toegevoegd op {added}. Nog niet gebruikt.",
+    "until": "Werkt tot {date}.",
+    "over": "Verlopen op {date}.",
+    "disconnect": "Ontkoppelen",
+    "disconnectThis": "{name} ontkoppelen",
+    "confirm": "{name} ontkoppelen?",
+    "confirmText": "De toegang stopt meteen. Wat al gelezen is, blijft daar.",
+    "done": "Ontkoppeld",
+    "all": "Alles ontkoppelen",
+    "allConfirm": "Alle apps en sleutels ontkoppelen?",
+    "allText": "Ze verliezen allemaal meteen de toegang. Om er een weer te gebruiken, moet u die opnieuw koppelen.",
+    "make": "Sleutel maken",
+    "makeText": "Voor apps die niet kunnen inloggen en voor uw eigen scripts. Wie de sleutel heeft, kan lezen wat u hier toestaat.",
+    "name": "Naam",
+    "example": "Mijn script",
+    "life": "Werkt",
+    "days": "{days, number} dagen",
+    "forever": "Tot ik hem ontkoppel",
+    "may": "Wat de sleutel mag",
+    "ready": "Kopieer nu uw sleutel",
+    "once": "Hierna kunt u hem niet meer zien. Bewaar hem zo veilig als een wachtwoord.",
+    "yourKey": "Uw sleutel",
+    "copyKey": "Sleutel kopiëren",
+    "finish": "Klaar"
+  },
+  "docs": {
+    "title": "Handleidingen",
+    "intro": "Stap voor stap meer uit AskMyStuff halen.",
+    "ownDomain": "Koppel een eigen domein en deel chats op een adres met uw eigen naam en logo.",
+    "jump": "Op deze pagina",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "mcp": {
+      "title": "Uw bestanden in Claude, ChatGPT en andere apps",
+      "intro": "AskMyStuff is ook een MCP-server. Vul één adres in uw AI-app in, en die kan uw bestanden doorzoeken en lezen, en bij elk feit de pagina noemen. De app leest alleen.",
+      "card": "Koppel Claude, ChatGPT, Cursor, VS Code of een andere MCP-app, zodat die uw bestanden kan doorzoeken en lezen.",
+      "address": "Het adres om in te vullen",
+      "does": {
+        "title": "Waar het goed voor is",
+        "text": "MCP is een open standaard waarmee AI-apps andere diensten gebruiken. Zo kan de app waarin u al werkt iets opzoeken in de bestanden die u hier bewaart. U kunt bijvoorbeeld vragen:",
+        "first": "‘Zoek de opzegtermijn in mijn huurcontract en noem de pagina.’",
+        "second": "‘Vergelijk mijn twee verzekeringsoffertes punt voor punt.’",
+        "third": "‘Schrijf tests voor deze functie volgens de regels in mijn API-handboek.’"
+      },
+      "start": {
+        "title": "Voordat u begint",
+        "account": "U hebt een AskMyStuff-account met ten minste één bestand nodig.",
+        "allow": "Als u een app koppelt, opent die een pagina op {host}. Log daar in, controleer wat de app mag lezen en druk op ‘Toestaan’. Typ uw wachtwoord nooit op een pagina met een ander adres."
+      },
+      "claude": {
+        "title": "Claude op het web, de computer en de telefoon",
+        "open": "Open in Claude ‘Customize’ en dan ‘Connectors’.",
+        "add": "Druk op ‘Add’ en dan op ‘Add custom connector’.",
+        "enter": "Vul het adres in en ga verder. Laat de instellingen die Claude herkent staan en druk op ‘Add’.",
+        "connect": "Druk op ‘Connect’ en sta het toe op de pagina die opent.",
+        "use": "Druk in een chat op ‘+’ en zet AskMyStuff aan onder ‘Connectors’.",
+        "team": "Bij een Team- of Enterprise-abonnement voegt eerst een owner het adres toe in de instellingen van de organisatie. Daarna koppelt iedereen zijn eigen account."
+      },
+      "claudeCode": {
+        "title": "Claude Code",
+        "run": "Voer dit één keer uit in een terminal:",
+        "signIn": "Start daarna Claude Code, typ /mcp, kies askmystuff en log in."
+      },
+      "chatgpt": {
+        "title": "ChatGPT",
+        "open": "Open chatgpt.com/plugins op een computer.",
+        "add": "Druk op de plusknop en kies ‘Add custom MCP server’.",
+        "enter": "Vul een naam in, zoals AskMyStuff, en het adres. Log in met OAuth.",
+        "create": "Lees de waarschuwing, bevestig die en kies ‘Create as a plugin’.",
+        "allow": "Sta het toe op de pagina die opent.",
+        "plans": "OpenAI bepaalt met welke abonnementen u een eigen server kunt toevoegen. Ziet u de knop niet, dan heeft uw abonnement of werkruimte die niet. ChatGPT accepteert geen sleutels."
+      },
+      "cursor": {
+        "title": "Cursor",
+        "file": "Zet dit in het bestand ~/.cursor/mcp.json, of in .cursor/mcp.json binnen één project:",
+        "signIn": "Cursor toont askmystuff dan in de MCP-instellingen en vraagt u om in te loggen."
+      },
+      "vscode": {
+        "title": "VS Code",
+        "run": "Open het opdrachtenpalet, voer ‘MCP: Add Server’ uit, kies HTTP en vul het adres in. VS Code opent de pagina om in te loggen.",
+        "file": "Wilt u de instelling met uw team delen, zet dit dan in een bestand met de naam .mcp.json in de bovenste map van het project. Iedereen logt in met zijn eigen account:"
+      },
+      "key": {
+        "title": "Elke andere app, of een script",
+        "text": "Apps die MCP via HTTP ondersteunen, hebben alleen het adres nodig. Kan een app niet inloggen, geef die dan een sleutel.",
+        "make": "Open Instellingen in AskMyStuff, ga naar ‘Gekoppelde apps’ en druk op ‘Sleutel maken’.",
+        "choose": "Kies wat de sleutel mag lezen en wanneer die stopt. Kopieer de sleutel, want u ziet hem maar één keer.",
+        "header": "Voeg de sleutel in de app toe als header. In veel apps ziet de instelling er zo uit:",
+        "test": "U kunt een sleutel uitproberen in een terminal. Dit toont wat de server kan:",
+        "safe": "Een sleutel is als een wachtwoord. Zet hem niet in een bestand dat anderen kunnen zien, en ontkoppel hem als u hem niet meer nodig hebt."
+      },
+      "tools": {
+        "title": "Wat een app kan doen",
+        "text": "De app kiest zelf de juiste stap. Dit zijn ze allemaal, en elke stap leest alleen.",
+        "list_files": "Toont uw bestanden met hun project en of ze klaar zijn.",
+        "list_projects": "Toont uw projecten.",
+        "search_files": "Vindt de beste passages bij een vraag, met bestand, pagina, sectie en een link.",
+        "get_outline": "Toont de koppen van een bestand en waar elke sectie begint.",
+        "read_pages": "Leest een bestand van de ene pagina tot de andere.",
+        "summarize_file": "Geeft een korte samenvatting en passages om naar te verwijzen.",
+        "compare_files": "Vindt wat twee bestanden over hetzelfde onderwerp zeggen.",
+        "ask": "Laat AskMyStuff antwoorden uit uw bestanden en controleert elke bron. Er wordt niets in uw chats bewaard.",
+        "list_chats": "Toont uw chats.",
+        "search_chats": "Vindt chats met bepaalde woorden.",
+        "read_chat": "Leest de vragen, antwoorden en bronnen van een chat.",
+        "search": "Zoeken in de vorm die ChatGPT verwacht.",
+        "fetch": "De tekst bij een zoekresultaat, in de vorm die ChatGPT verwacht."
+      },
+      "sees": {
+        "title": "Wat een app wel en niet kan zien",
+        "files": "De app ziet de namen en de tekst van al uw bestanden, ook van die in projecten.",
+        "chats": "Uw chats ziet de app alleen als u ‘Chats’ aan laat staan.",
+        "never": "Uw wachtwoord, uw e-mailadres, het geheugen en uw gedeelde links ziet de app niet. De app kan niets uploaden, veranderen of verwijderen.",
+        "goes": "Wat een app leest, gaat naar het bedrijf achter die app, en daar gelten de regels van dat bedrijf. Koppel alleen apps waaraan u uw bestanden toevertrouwt."
+      },
+      "off": {
+        "title": "Een app ontkoppelen",
+        "text": "Instellingen toont elke app en sleutel onder ‘Gekoppelde apps’, met wat die mag lezen en wanneer die voor het laatst is gebruikt. ‘Ontkoppelen’ werkt meteen.",
+        "password": "Een nieuw wachtwoord ontkoppelt alle apps en sleutels. Koppel ze daarna opnieuw."
+      },
+      "limits": {
+        "title": "Limieten",
+        "calls": "{calls, number} stappen per minuut, waarvan {searches, number} zoekopdrachten",
+        "ask": "{asks, number} vragen per minuut met ask, en elke vraag telt mee als een van uw vragen voor de dag",
+        "connections": "{apps, number} gekoppelde apps en {keys, number} sleutels",
+        "unused": "Een app die {days, number} dagen niet wordt gebruikt, wordt ontkoppeld"
+      },
+      "trouble": {
+        "title": "Als iets niet werkt",
+        "slow": {
+          "question": "Koppelen mislukt of duurt heel lang",
+          "answer": "De server slaapt als niemand hem gebruikt en heeft tot een minuut nodig om wakker te worden. Wacht even en probeer het opnieuw."
+        },
+        "again": {
+          "question": "De app vraagt u om opnieuw in te loggen",
+          "answer": "De koppeling is gestopt. De app is ontkoppeld, uw wachtwoord is veranderd of de app is {days, number} dagen niet gebruikt. Koppel de app opnieuw."
+        },
+        "missing": {
+          "question": "De app vindt iets in een bestand niet",
+          "answer": "Controleer onder Bestanden of het bestand klaar is. Vraag het daarna met de woorden uit het bestand, in de taal ervan."
+        },
+        "chats": {
+          "question": "De app kan uw chats niet lezen of geen vragen stellen",
+          "answer": "Dat stond uit toen u de app koppelde. Ontkoppel de app in Instellingen en koppel hem opnieuw."
+        },
+        "header": {
+          "question": "De app meldt 401 of ‘unauthorized’ met een sleutel",
+          "answer": "In de header staan het woord Bearer, een spatie en dan de hele sleutel. Controleer ook in Instellingen of de sleutel niet is verlopen."
+        }
+      }
+    }
+  },
   "export": {
     "files": "Uw bestanden, precies zoals u ze hebt geüpload, in mappen voor uw projecten",
     "chats": "Uw chats als leesbare tekst, met hun bronnen",
@@ -1506,7 +1737,7 @@
     "unauthorized": "Log in om door te gaan.",
     "bad_origin": "Dit verzoek kwam van een onbekende website.",
     "invalid_request": "{field, select, email {Dit e-mailadres lijkt niet te kloppen. Controleer het op typefouten.} password {Gebruik een wachtwoord van 8 tot 200 tekens.} name {Vul een naam in van 1 tot 80 tekens.} other {Er klopt iets niet in dit formulier. Controleer het en probeer het opnieuw.}}",
-    "not_found": "{what, select, file {Dit bestand is niet gevonden.} project {Dit project is niet gevonden.} chat {Deze chat is niet gevonden.} memory {Dit is niet in het geheugen gevonden.} passage {Deze passage is niet gevonden.} passkey {Deze passkey is niet gevonden.} message {Dit bericht is niet gevonden.} other {Deze pagina is niet gevonden.}}",
+    "not_found": "{what, select, file {Dit bestand is niet gevonden.} project {Dit project is niet gevonden.} chat {Deze chat is niet gevonden.} memory {Dit is niet in het geheugen gevonden.} passage {Deze passage is niet gevonden.} passkey {Deze passkey is niet gevonden.} message {Dit bericht is niet gevonden.} connection {Deze koppeling is niet gevonden.} other {Deze pagina is niet gevonden.}}",
     "rate_limited": "{unit, select, minutes {{amount, plural, one {Te veel verzoeken. Probeer het over # minuut opnieuw.} other {Te veel verzoeken. Probeer het over # minuten opnieuw.}}} other {{amount, plural, one {Te veel verzoeken. Probeer het over # seconde opnieuw.} other {Te veel verzoeken. Probeer het over # seconden opnieuw.}}}}",
     "email_taken": "Er is al een account met dit e-mailadres. Log daarmee in.",
     "bad_credentials": "Dit e-mailadres en dit wachtwoord horen niet bij elkaar.",
@@ -1527,7 +1758,10 @@
     "passkey_exists": "Dit apparaat heeft al een passkey voor uw account.",
     "passkey_no_place": "Dit apparaat kan geen passkeys bewaren. Stel eerst een schermvergrendeling in of gebruik uw telefoon.",
     "passkey_address": "Passkeys werken niet op dit adres.",
-    "passkey_failed": "De passkey werkte niet. Probeer het opnieuw of op een andere manier."
+    "passkey_failed": "De passkey werkte niet. Probeer het opnieuw of op een andere manier.",
+    "connect_unknown_app": "Deze app is hier niet bekend. Verwijder AskMyStuff in de app en voeg het opnieuw toe.",
+    "connect_bad_return": "Deze app wil u naar een adres sturen dat niet is aangemeld. Er is niets gekoppeld.",
+    "connect_lookup": "Deze app kon niet worden opgezocht. Probeer het over een minuut opnieuw."
   },
   "appErrors": {
     "proof_needed": "Bevestig eerst dat u het bent.",
@@ -1591,6 +1825,8 @@
     "web_too_large": "Deze pagina is groter dan een bestand mag zijn.",
     "web_type": "Via een adres kunt u alleen webpagina’s en PDF-, TXT- en MD-bestanden toevoegen.",
     "web_no_text": "Deze pagina heeft bijna geen tekst om te lezen. Sla de pagina in uw browser op als PDF en upload die.",
+    "connect_too_many": "U kunt {limit, number} apps koppelen. Ontkoppel er eerst een in Instellingen.",
+    "too_many_keys": "U kunt {limit, number} sleutels hebben. Verwijder er eerst een.",
     "file_locked": "Dit bestand is beveiligd met een wachtwoord. Verwijder het wachtwoord en upload het opnieuw.",
     "photo_damaged": "Deze afbeelding is beschadigd en kan niet worden geopend.",
     "no_operation": "Gebruik een van deze: {names}.",

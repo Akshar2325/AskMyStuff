@@ -87,6 +87,16 @@ older than ten minutes. New backup codes can be copied, downloaded and printed, 
 after "I have saved them". An older account whose address was never checked gets a code by email before its
 first method. "This wasn't me" in an email about a change leads to `/not-me`. What it all does: [Accounts](../../../backend/docs/features/accounts.md#two-step-login).
 
+## Connected apps
+
+Settings, Connected apps has the address for Claude, ChatGPT, Cursor and other apps, every app and key that can
+read the account, and "Make a key". A key is shown once, and the window then closes only with "Done".
+`/connect` is where an app sends people. It shows the app and what it may read, and nothing happens before a
+button is pressed. Someone who is signed out signs in first and comes back, also after signing up.
+How it works: [MCP server](../../../backend/docs/features/mcp.md).
+
+## Your data
+
 "Download my data" in Settings saves everything as one ZIP. The button shows how far it is, also after
 visiting another page of the app. Closing the tab stops it.
 

@@ -11,6 +11,8 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `/`, `/tour`, `/privacy`, `/terms`                                                 | `(site)/`                                                          |
 | `/docs/own-domain`, also as `/docs/own-domain.md`                                  | `(site)/docs/own-domain/`, `docs/own-domain.md/route.ts`           |
+| `/docs`, `/docs/mcp`                                                               | `(site)/docs/`                                                     |
+| `/connect`, where an app asks for access                                           | `connect/page.tsx`                                                 |
 | `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`                      | `(auth)/`                                                          |
 | `/verify-email`                                                                    | `(auth)/verify-email/page.tsx`                                     |
 | `/not-me`, from an email about a change                                            | `(auth)/not-me/page.tsx`                                           |
@@ -40,6 +42,7 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | `share-chat.tsx`, `shared-links.tsx`               | "Share" above a chat, and all links that are on in Settings                          |
 | `share-address.tsx`                                | In that window: which of two addresses to copy, and the short name                   |
 | `own-domain.tsx`, `domain-look.tsx`                | "Your own domain" in Settings: state and DNS records, and the look with its preview  |
+| `connections.tsx`                                  | "Connected apps" in Settings: apps, keys, the address, making a key                  |
 | `start-chat.tsx`                                   | The question box that opens a new chat, on `/app` and on a project                   |
 | `made-files.tsx`                                   | Files the AI made, to download                                                       |
 | `calculation.tsx`, `lib/calculation.ts`            | The table with the numbers of a sum                                                  |
@@ -120,12 +123,15 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | `messages/`                                                                                | All words. Each part is for one area of the site: `chat`, `files`, `landing`             |
 | `i18n/`, `proxy.ts`, `components/language-switcher.tsx`                                    | [Languages](../features/languages.md)                                                    |
 | `lib/content.ts`                                                                           | The public pages put together from `messages/`, for the page, the Markdown, the JSON-LD  |
+| `lib/docs.ts`, `components/marketing/guide.tsx`                                            | The guides under `/docs`, for the page and the Markdown                                  |
+| `components/connect-app.tsx`                                                               | The question if an app may read, on `/connect`                                           |
+| `components/copy-code.tsx`                                                                 | A command, an address or a key with a copy button                                        |
 | `lib/api-text.ts`                                                                          | Errors and stored sentences of the API, in the language of the page                      |
 | `lib/pictures.ts`, `public/pictures/`, `e2e/pictures.spec.ts`                              | The pictures of the app, and what takes them again                                       |
 | `lib/seo.ts`, `lib/markdown.ts`                                                            | Metadata, JSON-LD, Markdown versions, llms.txt                                           |
 | `lib/theme-script.ts`                                                                      | Runs before the first paint. Must stay free of React hooks: the server layout imports it |
 | `lib/theme.ts`, `lib/install.ts`                                                           | Theme and install state, client only                                                     |
-| `next.config.ts`                                                                           | Rewrite to the API, Markdown rewrites, security headers                                  |
+| `next.config.ts`                                                                           | Rewrites to the API, also for `/mcp`, Markdown rewrites, security headers                |
 | `public/sw.js`, `app/offline.html/route.ts`                                                | Stores only the offline page                                                             |
 
 ## Styling
@@ -163,6 +169,6 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 and deleted files), `chat.spec.ts` (a cut connection, closing the sidebar),
 `two-step.spec.ts` (passkeys with Chrome's test device, app codes, backup codes),
 `files.spec.ts` (totals over a sheet, pictures of a PDF),
-`memory.spec.ts` (a note of the AI, editing, undoing, the switches), `export.spec.ts` (downloading all data), `share.spec.ts` (sharing a chat, the page for strangers),
+`memory.spec.ts` (a note of the AI, editing, undoing, the switches), `export.spec.ts` (downloading all data), `share.spec.ts` (sharing a chat, the page for strangers), `mcp.spec.ts` (connecting an app, a key, the guide),
 `own-domain.spec.ts` (what another domain shows, connecting one with a stand-in for the API),
 `languages.spec.ts` (choosing a language, one address for all, signing in, a shared chat in Hindi). `tests/own-domain.test.ts` checks `proxy.ts` for each kind of host.

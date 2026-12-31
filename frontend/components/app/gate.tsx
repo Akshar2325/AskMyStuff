@@ -15,12 +15,20 @@ import type { Account } from "@/lib/types";
  * Shows its children only to a signed-in user. The API checks every request by itself, so this
  * is for a sensible page flow and not for security.
  */
-export function Gate({ children }: { children: (account: Account) => React.ReactNode }) {
+export function Gate({
+  from,
+  children,
+}: {
+  /** Where to come back to after signing in, if the path alone is not enough. */
+  from?: string;
+  children: (account: Account) => React.ReactNode;
+}) {
   const { data: account, error, refetch } = useAccount();
   const t = useTranslations();
   const errorText = useErrorText();
   const router = useRouter();
-  const path = usePathname();
+  const pathname = usePathname();
+  const path = from ?? pathname;
   const signedOut = error instanceof ApiError && error.status === 401;
   const waiting = !signedOut && account?.email_check_due;
 

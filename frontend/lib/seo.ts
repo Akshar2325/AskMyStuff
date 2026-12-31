@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { fileIn, type Language, LANGUAGES } from "@/i18n/languages";
 import type { AllWords } from "@/i18n/messages";
 import { MAKER, NAME, questions, SITE_URL, steps } from "./content";
+import type { Guide } from "./docs";
 import { allPictures, pictures } from "./pictures";
 import { BAR } from "./theme-script";
 
@@ -32,7 +33,8 @@ export const siteViewport: Viewport = {
 /** Metadata for a page that search engines and AI agents should find. The words are in "meta". */
 export async function publicPage(
   path: string,
-  name: "site" | "tour" | "ownDomain" | "privacy" | "terms" | "signIn" | "signUp",
+  name:
+    "site" | "tour" | "ownDomain" | "privacy" | "terms" | "guides" | "mcp" | "signIn" | "signUp",
   { markdown = false } = {},
 ): Promise<Metadata> {
   const [language, t] = [await getLocale(), await getTranslations()];
@@ -66,7 +68,14 @@ export async function publicPage(
 /** For pages that only make sense to the person using them. */
 export async function hiddenPage(
   name:
-    "verifyEmail" | "twoStep" | "notMe" | "forgotPassword" | "resetPassword" | "onboarding" | "app",
+    | "verifyEmail"
+    | "twoStep"
+    | "notMe"
+    | "forgotPassword"
+    | "resetPassword"
+    | "onboarding"
+    | "connect"
+    | "app",
 ): Promise<Metadata> {
   const t = await getTranslations("meta");
   return { title: t(name), robots: { index: false, follow: false } };
@@ -109,6 +118,7 @@ export function structuredData(t: AllWords, language: Language) {
             "projects",
             "sharing",
             "export",
+            "apps",
           ] as const
         ).map((fact) => t(`meta.facts.${fact}`)),
       },
@@ -133,6 +143,50 @@ export function structuredData(t: AllWords, language: Language) {
           acceptedAnswer: { "@type": "Answer", text: item.answer },
         })),
       },
+    ],
+  };
+}
+
+/** What a guide is about and where it stands, and its problems as questions. */
+export function guideData(t: AllWords, language: Language, guide: Guide, path: string) {
+  const url = SITE_URL + path;
+  const inLanguage = LANGUAGES[language].tag;
+  const problems = guide.sections.find((section) => section.id === "problems");
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": `${url}#guide`,
+        url,
+        inLanguage,
+        headline: guide.title,
+        description: guide.intro,
+        author: { "@type": "Person", name: MAKER.name, url: MAKER.url },
+        about: { "@id": `${SITE_URL}/#app` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: t("docs.title"), item: `${SITE_URL}/docs` },
+          { "@type": "ListItem", position: 2, name: guide.title, item: url },
+        ],
+      },
+      ...(problems?.blocks ?? []).flatMap((block) =>
+        "terms" in block
+          ? [
+              {
+                "@type": "FAQPage",
+                inLanguage,
+                mainEntity: block.terms.map((item) => ({
+                  "@type": "Question",
+                  name: item.name,
+                  acceptedAnswer: { "@type": "Answer", text: item.text },
+                })),
+              },
+            ]
+          : [],
+      ),
     ],
   };
 }

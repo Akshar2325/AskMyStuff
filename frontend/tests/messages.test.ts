@@ -68,6 +68,12 @@ describe.each(LANGUAGE_CODES)("messages/%s.json", (language) => {
       ["export.action", "privacy.export.text"],
       ["install.action", "questions.app.answer"],
       ["files.again", "settings.ai.offline"],
+      ["connections.title", "connect.later", "docs.mcp.key.make", "docs.mcp.off.text"],
+      ["connections.make", "docs.mcp.key.make"],
+      ["connections.disconnect", "docs.mcp.off.text"],
+      ["connect.allow", "docs.mcp.start.allow"],
+      ["connect.chats.title", "docs.mcp.sees.chats"],
+      ["footer.guides", "questions.apps.answer"],
     ])
       for (const place of places) expect(text.get(place), place).toContain(text.get(button));
   });

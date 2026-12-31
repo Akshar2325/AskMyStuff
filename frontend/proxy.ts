@@ -7,7 +7,7 @@ import { NO_CHAT } from "@/lib/shared-chat-address";
 
 const chooseLanguage = createMiddleware(routing);
 /** Pages with a Markdown version. The rewrites in next.config.ts answer agents that ask for it. */
-const HAS_MARKDOWN = /^\/(tour|privacy|terms|docs\/own-domain)?$/;
+const HAS_MARKDOWN = /^\/(tour|privacy|terms|docs(\/[a-z-]+)?)?$/;
 /** For a short time, languages had addresses of their own, such as /hi/privacy. */
 const OLD_ADDRESS = new RegExp(`^/(${LANGUAGE_CODES.join("|")})(?=/|$)`);
 /** All there is on someone's own domain: the long link of a chat, or its short name. */
@@ -43,5 +43,5 @@ function onOwnDomain(request: NextRequest) {
   return chooseLanguage(new NextRequest(url, request));
 }
 
-// Not for the API, for the files of Next.js and pdf.js, or for anything with a dot in its name.
-export const config = { matcher: "/((?!api/|_next/|_vercel/|pdfjs/|.*\\.).*)" };
+// Not for the API and its MCP address, for the files of Next.js and pdf.js, or for anything with a dot in its name.
+export const config = { matcher: "/((?!api/|mcp$|_next/|_vercel/|pdfjs/|.*\\.).*)" };
