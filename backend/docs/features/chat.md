@@ -1,7 +1,8 @@
 # Chat and sources
 
 **What you can do:** ask in plain words, limit a chat to some files, stop an answer, ask again, copy,
-and rate an answer. Each yellow number opens the source with the sentence highlighted.
+and rate an answer. Each yellow number opens the source with the sentence highlighted: on the real page of a
+PDF, or in the text of any other file.
 
 An answer keeps running when you refresh, navigate away, or close the tab. Reopen the chat to see
 the answer in progress or the saved result. Use Stop to interrupt it explicitly.
@@ -28,7 +29,25 @@ browser's print window.
 2. Search looks for matching words and matching meaning, and merges both lists.
 3. The agent writes the answer and marks each claim with the passage it used.
 4. The API checks every mark. Only passages really found in this turn can be cited. Others are removed.
+   Then it looks for the line to highlight (see below).
 5. If nothing in the files answers the question, the reply is "I couldn't find this in your files."
+
+**Which line is highlighted.** The API compares each claim with the sentences of the cited passage, by their
+words and numbers. An answer can also sum up a passage in other words, or in another language than the file.
+Then no sentence is a fair match, and picking one would mark a wrong line. So the citation has no quote, and
+the website marks the whole passage in a paler way and says so. The rules, in `best_quote` in
+`app/rag/text.py`:
+
+- A sentence counts when it shares a word with the claim and has at least 30% of its words and numbers. Rare
+  words count more than common ones, and numbers count twice.
+- A number above 12 that stands in only one sentence of the passage is enough by itself. This finds the line
+  for an answer in Hindi or Gujarati from an English file. Small numbers are too common for that.
+- "1,450", "1450.00" and "१४५०" are the same number, and "ten percent" has a 10.
+
+The limits were chosen with `evals/claims.json` and then checked with `evals/claims_heldout.json`: no wrong
+line in 82 claims, and the right one for 50 of the 54 that have one. The other four mark the whole passage.
+Answers saved before this rule are checked when they are read: a quote that shares nothing with its claim is
+left out.
 
 **It is not a general assistant.** Asked to make something new, like code or a poem, it says that it only
 helps with your files, without searching. A question is always searched first, whatever its subject,

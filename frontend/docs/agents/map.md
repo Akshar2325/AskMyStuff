@@ -33,7 +33,9 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | `composer.tsx`                                     | The question box, file picker for the scope, attached files                          |
 | `message.tsx`                                      | A question, an answer with source numbers, copy, retry, rating, "Reading your files" |
 | `tool-activity.tsx`                                | The steps above an answer                                                            |
-| `passage-panel.tsx`                                | A source with its sentence highlighted                                               |
+| `passage-panel.tsx`                                | The panel of a source, with its "Page" and "Text" tabs                               |
+| `pdf-page.tsx`                                     | The page of a PDF with the line marked: loading, zoom, turning, problems             |
+| `passage-text.tsx`                                 | The passage as text, with its sentence highlighted                                   |
 | `uploads.tsx`, `file-list.tsx`, `file-actions.tsx` | Upload zone, file rows, file menu                                                    |
 | `project-dialogs.tsx`                              | New project and rename                                                               |
 
@@ -76,6 +78,9 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | `lib/known-name.ts`                                                                        | The name shown in the public header before the API answers                               |
 | `lib/types.ts`                                                                             | Types of API answers                                                                     |
 | `lib/chat.ts`, `citations.ts`, `files.ts`                                                  | Pure helpers, tested in `tests/`                                                         |
+| `lib/pdf-marks.ts`                                                                         | Finds a quote on the pages of a PDF and says where to draw. Pure, tested in `tests/`     |
+| `lib/pdf.ts`                                                                               | Opens and draws a PDF with pdf.js, which is loaded only when a page is shown             |
+| `scripts/pdf-assets.mjs`                                                                   | Copies the worker and fonts of pdf.js to `public/pdfjs/` before `dev` and `build`        |
 | `lib/content.ts`                                                                           | All public words. The page, the Markdown and the JSON-LD read it                         |
 | `lib/seo.ts`, `lib/markdown.ts`                                                            | Metadata, JSON-LD, Markdown versions, llms.txt                                           |
 | `lib/theme-script.ts`                                                                      | Runs before the first paint. Must stay free of React hooks: the server layout imports it |
@@ -104,4 +109,5 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 
 `tests/` is Vitest for pure helpers. `e2e/` is Playwright with accessibility checks: `public.spec.ts`
 (themes, story, intro, footer, loading bar, 404 game, SEO, agents, install, offline), `journey.spec.ts` (upload to sign out, memory),
-`projects.spec.ts` (project scope, dark pages), `chat.spec.ts` (a cut connection, closing the sidebar).
+`projects.spec.ts` (project scope, dark pages), `source.spec.ts` (the marked line on a PDF page, scans, broken
+and deleted files), `chat.spec.ts` (a cut connection, closing the sidebar).

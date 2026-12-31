@@ -1,3 +1,6 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
+# pdfjs-dist needs it to draw in Node. Here only the browser draws.
+overrides:
+  "@napi-rs/canvas:optional": "-"

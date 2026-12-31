@@ -64,6 +64,18 @@
   }
 }
 
+/* The same stroke over a line of a drawn page. It lies on the picture, so there is no text in it. */
+@utility page-line {
+  background: linear-gradient(var(--color-yellow), var(--color-yellow)) 0 50% / 100% 82% no-repeat;
+  border-radius: 2px;
+}
+
+/* A whole passage instead of a line: a pale tint with a bar beside it, never the full stroke. */
+@utility page-passage {
+  background: color-mix(in srgb, var(--color-yellow) 26%, transparent);
+  border-left: 4px solid var(--color-yellow);
+}
+
 @utility enter {
   animation: enter 280ms var(--ease-out) both;
 }

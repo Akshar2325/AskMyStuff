@@ -78,7 +78,7 @@ export const QUESTIONS = [
   {
     question: "Can it still be wrong?",
     answer:
-      "Yes. It can misread a passage or miss one. That is why each claim links to its source: open the citation and you see the highlighted sentence with the text around it.",
+      "Yes. It can misread a passage or miss one. That is why each claim links to its source: open the citation and you see the sentence highlighted on the real page of your PDF. If an answer sums up a passage in other words, the whole passage is marked instead.",
   },
   {
     question: "Who can see my files?",

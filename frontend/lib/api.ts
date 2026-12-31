@@ -60,3 +60,37 @@ export async function uploadFile({ file, projectId }: Upload): Promise<StoredFil
 
 export const addWebPage = (url: string, projectId: string | null) =>
   api<StoredFile>("/documents/from-url", { method: "POST", body: { url, project_id: projectId } });
+
+/** The bytes of an uploaded file, with the share that has arrived, or null if that is unknown. */
+export async function downloadFile(
+  id: string,
+  onProgress: (share: number | null) => void,
+  signal: AbortSignal,
+): Promise<Uint8Array> {
+  onProgress(0);
+  const response = await send(`/api/v1/documents/${id}/file`, { signal });
+  // A compressed reply is longer than it says once it is unpacked.
+  const packed = response.headers.has("Content-Encoding");
+  const size = packed ? 0 : Number(response.headers.get("Content-Length"));
+  const parts: Uint8Array[] = [];
+  let arrived = 0;
+  try {
+    for (const reader = response.body!.getReader(); ;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      arrived += value.length;
+      onProgress(size ? Math.min(arrived / size, 1) : null);
+    }
+  } catch (error) {
+    if (signal.aborted) throw error;
+    throw new ApiError(0, "unavailable", "The connection broke while the file was loading.");
+  }
+  const bytes = new Uint8Array(arrived);
+  let position = 0;
+  for (const part of parts) {
+    bytes.set(part, position);
+    position += part.length;
+  }
+  return bytes;
+}

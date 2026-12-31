@@ -17,8 +17,11 @@ What people see after signing in. How each part works inside is described in
 ## Chat
 
 - The files button in the question box limits a chat to some files.
-- Each yellow number opens the source next to the chat, with its sentence highlighted.
-- From a source, "Open the original" shows the PDF at that page.
+- Each yellow number opens the source next to the chat. For a PDF it shows the real page with the line
+  marked, and "Text" shows the passage as it was read. Other files only have the text.
+- A page can be turned and zoomed. "Open the original" shows the PDF in a new tab.
+- If the answer sums up a passage in other words, the whole passage is marked in a paler way with a bar beside
+  it, and a sentence says so. A scan cannot be marked, because it has no text.
 - Under the newest answer are questions to ask next.
 - The microphone writes what you say into the question box. The browser does this, in the language set in
   Settings. Firefox cannot, so the button is not there.

@@ -35,7 +35,13 @@ A link to a section of the same page does not start it.
    `chat.tsx` sends it. In an existing chat, `chat.tsx` sends directly.
 2. The text streams in through `useChat`. Then the `data-answer` part arrives with the checked text and
    its citations, and replaces the streamed text.
-3. A source number opens `passage-panel.tsx`, which loads the passage and highlights the sentence.
+3. A source number opens `passage-panel.tsx`. For a file without pages it loads the passage and highlights
+   the sentence. For a PDF it draws the page:
+   - `useOriginal` downloads the file and `lib/pdf.ts` opens it with pdf.js in a worker.
+   - `lib/pdf-marks.ts` looks for the quotes on the pages of the passage. It compares only letters and
+     digits, because the API (pdfium) and pdf.js read spaces, hyphens and ligatures differently.
+   - No quote, or a quote that is not there: the whole passage is marked instead.
+   - The page is drawn first, then the marks, because measuring a part of a line needs the fonts of the page.
 4. Reopening a chat with an unanswered question reconnects to the active stream. So does an answer that
    ends without its `data-answer` part, because then the connection was cut. After that the chat shows
    its saved messages. Stop explicitly cancels generation.
