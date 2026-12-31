@@ -6,6 +6,11 @@ from app.rag.search import Passage
 from app.rag.text import best_quote
 
 REFUSAL = "I couldn't find this in your files."
+OFF_TOPIC = "I can only help with what is in your files. Ask me something about them."
+# Greetings, questions back and words about the app need no source, and they are short.
+MAX_UNCITED = 600
+# These tools return names and headings, which have no passage to cite.
+UNCITED_TOOLS = {"list_documents", "get_outline"}
 MARKER = re.compile(r"[ \t]?\[(S\d+(?:\s*[,;]\s*S\d+)*)\]")
 
 
@@ -38,6 +43,16 @@ def check_citations(text: str, sources: dict[str, Passage]) -> tuple[str, list[d
         return f" [{', '.join(kept)}]" if kept else ""
 
     return MARKER.sub(replace, text), list(cited.values())
+
+
+def is_ungrounded(text: str, citations: list[dict], tools: set[str]) -> bool:
+    """True for code or a long answer without one real source, so not from the files.
+
+    The rules forbid it, but a model can be talked out of its rules. It cannot change this.
+    """
+    if citations:
+        return False
+    return "```" in text or (len(text) > MAX_UNCITED and not tools & UNCITED_TOOLS)
 
 
 def _last_sentence(text: str) -> str:

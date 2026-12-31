@@ -55,7 +55,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/api/memories.py` | Memory and answer ratings |
 | `app/agent/agent.py` | The agent: RULES and tools. `_run` adds the cache, call limit, timeout and trace |
 | `app/agent/deps.py` | `ChatDeps`: everything one turn may touch, and the passages it found |
-| `app/agent/grounding.py` | `REFUSAL`, `check_citations` |
+| `app/agent/grounding.py` | `REFUSAL`, `OFF_TOPIC`, `check_citations`, `is_ungrounded` |
 | `app/agent/models.py` | Which AI to use, fallbacks, `ask_utility` for small jobs, error texts |
 | `app/agent/offline.py` | The rule-based stand-in for an AI |
 | `app/rag/embed.py` | Vectors: Gemini or local word hashing, both 768 long |

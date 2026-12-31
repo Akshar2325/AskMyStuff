@@ -14,6 +14,8 @@ export function answerOf(message: ChatMessage): AnswerData | null {
 }
 
 export function textOf(message: ChatMessage): string {
+  const checked = answerOf(message)?.text;
+  if (checked !== undefined) return checked;
   return message.parts
     .filter((part) => part.type === "text")
     .map((part) => part.text)

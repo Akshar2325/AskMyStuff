@@ -66,6 +66,8 @@ export type Passage = {
 export type Rating = "up" | "down" | null;
 
 export type AnswerData = {
+  /** The checked text. Sent with a live answer, where it replaces the streamed words. */
+  text?: string;
   messageId: string;
   citations: Citation[];
   model: string | null;

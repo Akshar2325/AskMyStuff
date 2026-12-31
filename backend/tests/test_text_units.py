@@ -8,7 +8,7 @@ import docx
 import pytest
 from fpdf import FPDF
 
-from app.agent.grounding import check_citations, strip_markers
+from app.agent.grounding import check_citations, is_ungrounded, strip_markers
 from app.ingestion.chunk import TARGET_TOKENS, make_chunks, make_tree
 from app.ingestion.parse import DOCX, MD, PDF, Block, UnreadableFile, parse, sniff_mime
 from app.rag.search import Passage, fuse
@@ -196,3 +196,12 @@ def test_adjacent_citations_share_the_same_claim():
 def test_strip_markers_and_best_quote():
     assert strip_markers("A [S1]. B [S2, S3].") == "A. B."
     assert best_quote("", "anything") == ""
+
+
+def test_only_long_or_code_answers_need_a_source():
+    long, code = "word " * 200, "```\nprint(1)\n```"
+    assert is_ungrounded(long, [], set()) and is_ungrounded(code, [], {"search_documents"})
+    assert not is_ungrounded(long, [{"id": "S1"}], set())
+    assert not is_ungrounded(code, [{"id": "S1"}], set())
+    assert not is_ungrounded(long, [], {"list_documents"})  # file names have no passage
+    assert not is_ungrounded("Hello. Which file do you mean?", [], set())
