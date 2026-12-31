@@ -40,6 +40,10 @@
       "title": "AskMyStuff : vos fichiers répondent, ligne à l’appui",
       "description": "Importez des PDF, des fichiers Word et des notes, puis posez vos questions. Chaque réponse vient de vos seuls fichiers et renvoie au passage exact."
     },
+    "tour": {
+      "title": "Captures d’écran et logo",
+      "description": "AskMyStuff en action : des réponses avec leur source, des pages PDF surlignées, des projets, le partage et la validation en deux étapes."
+    },
     "privacy": {
       "title": "Confidentialité",
       "description": "Ce qu’AskMyStuff conserve, ce qui est envoyé à un fournisseur d’IA, qui peut voir vos fichiers et comment les supprimer."
@@ -93,6 +97,8 @@
     "pages": "Pages",
     "home": "Accueil",
     "homeAbout": "ce que fait l’application, son mode d’emploi et les questions courantes",
+    "tour": "Visite guidée",
+    "tourAbout": "images de l’app et son logo",
     "privacy": "Confidentialité",
     "privacyAbout": "ce qui est conservé, ce qui est envoyé à un fournisseur d’IA et comment le supprimer",
     "terms": "Conditions",
@@ -124,6 +130,7 @@
     "explore": "Explorer",
     "how": "Mode d’emploi",
     "inside": "Fonctionnalités",
+    "tour": "Visite guidée",
     "questions": "Questions",
     "yourFiles": "Vos fichiers",
     "createAccount": "Créer un compte",
@@ -253,6 +260,64 @@
         "line": "Après une rotation, l’ancienne clé continue de fonctionner pendant 72 heures",
         "source": "fernhill-api-handbook.md, Authentification"
       }
+    },
+    "tour": {
+      "title": "Voyez-le en action",
+      "link": "Voir toutes les images"
+    }
+  },
+  "tour": {
+    "title": "AskMyStuff en action",
+    "intro": "De vrais écrans de l’app, avec des fichiers d’exemple. Appuyez sur une image pour l’ouvrir en taille réelle.",
+    "answer": {
+      "title": "Une réponse avec sa source juste à côté",
+      "text": "Posez votre question avec vos mots. Le numéro jaune après chaque affirmation ouvre la page du PDF dont elle provient."
+    },
+    "highlight": {
+      "title": "La phrase exacte, surlignée dans votre PDF",
+      "text": "La ligne sur laquelle repose la réponse est surlignée sur la vraie page. Vous pouvez zoomer, tourner les pages et ouvrir l’original. Voici le thème sombre."
+    },
+    "steps": {
+      "title": "Ce qui a été fait pour trouver la réponse",
+      "text": "Ouvrez la ligne au-dessus d’une réponse pour voir ce qui a été recherché, combien de passages ont été trouvés et en combien de temps."
+    },
+    "refusal": {
+      "title": "Un non clair si ce n’est pas dans vos fichiers",
+      "text": "Ce projet contient des fichiers sur un appartement. Une question sur une API n’obtient pas de réponse inventée."
+    },
+    "files": {
+      "title": "PDF, Word, texte et Markdown dans une seule liste",
+      "text": "Déposez des fichiers ou ajoutez une page web. Chaque fichier indique quand il est prêt et à quel projet il appartient."
+    },
+    "projects": {
+      "title": "Un projet pour chaque sujet",
+      "text": "Les discussions d’un projet répondent uniquement à partir de ses fichiers. Des questions vous sont proposées pour commencer."
+    },
+    "share": {
+      "title": "Une discussion partagée par lien",
+      "text": "Les autres lisent la question, la réponse et ses sources sans compte. Vous pouvez désactiver le lien à tout moment."
+    },
+    "twoStep": {
+      "title": "La validation en deux étapes avec une application",
+      "text": "Scannez le code une fois, puis saisissez six chiffres à la connexion. Une clé d’accès fonctionne aussi."
+    },
+    "languages": {
+      "title": "Le site en dix langues",
+      "text": "Voici la page d’accueil en hindi. Le site suit la langue de votre navigateur jusqu’à ce que vous en choisissiez une autre."
+    },
+    "phone": {
+      "title": "Sur votre téléphone",
+      "text": "Les mêmes discussions et fichiers, dans le navigateur ou dans l’app installée.",
+      "chat": "Une discussion sur un téléphone",
+      "source": "Une page PDF surlignée sur un téléphone",
+      "files": "Vos fichiers dans le thème sombre"
+    },
+    "logo": {
+      "title": "Le logo",
+      "text": "Pour les articles et les publications sur AskMyStuff.",
+      "light": "Logo sur fond blanc",
+      "dark": "Logo sur fond bleu foncé",
+      "yellow": "Logo sur fond jaune"
     }
   },
   "closing": {

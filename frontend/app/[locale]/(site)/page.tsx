@@ -6,6 +6,7 @@ import { Closing, Questions } from "@/components/marketing/questions";
 import { ScrollEffects } from "@/components/marketing/scroll-effects";
 import { ScrollLine } from "@/components/marketing/scroll-line";
 import { Story } from "@/components/marketing/story";
+import { TourTeaser } from "@/components/marketing/tour";
 import { Words } from "@/i18n/words";
 import { publicPage, structuredData } from "@/lib/seo";
 
@@ -29,6 +30,7 @@ export default async function LandingPage() {
         <Refusal />
         <WhatsInside />
       </Words>
+      <TourTeaser />
       <Questions />
       <Closing />
       <ScrollEffects />

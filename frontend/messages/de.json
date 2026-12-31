@@ -40,6 +40,10 @@
       "title": "AskMyStuff: Antworten aus Ihren Dateien, mit Beleg",
       "description": "Laden Sie PDFs, Word-Dateien und Notizen hoch und stellen Sie Fragen. Jede Antwort kommt nur aus Ihren Dateien und führt zur genauen Textstelle."
     },
+    "tour": {
+      "title": "Screenshots und Logo",
+      "description": "AskMyStuff in Aktion: Antworten mit Quelle, markierte PDF-Seiten, Projekte, Teilen per Link und Bestätigung in zwei Schritten."
+    },
     "privacy": {
       "title": "Datenschutz",
       "description": "Was AskMyStuff speichert, was an einen KI-Anbieter geht, wer Ihre Dateien sehen kann und wie Sie sie löschen."
@@ -93,6 +97,8 @@
     "pages": "Seiten",
     "home": "Startseite",
     "homeAbout": "was die App macht, wie sie funktioniert und häufige Fragen",
+    "tour": "Rundgang",
+    "tourAbout": "Bilder der App und ihr Logo",
     "privacy": "Datenschutz",
     "privacyAbout": "was gespeichert wird, was an einen KI-Anbieter geht und wie Sie es löschen",
     "terms": "Nutzungsbedingungen",
@@ -124,6 +130,7 @@
     "explore": "Entdecken",
     "how": "So geht’s",
     "inside": "Das steckt drin",
+    "tour": "Rundgang",
     "questions": "Fragen",
     "yourFiles": "Ihre Dateien",
     "createAccount": "Konto erstellen",
@@ -253,6 +260,64 @@
         "line": "Nach einem Schlüsselwechsel funktioniert der alte Schlüssel noch 72 Stunden",
         "source": "fernhill-api-handbook.md, Authentifizierung"
       }
+    },
+    "tour": {
+      "title": "So sieht es in Aktion aus",
+      "link": "Alle Bilder ansehen"
+    }
+  },
+  "tour": {
+    "title": "AskMyStuff in Aktion",
+    "intro": "Echte Ansichten der App mit Beispieldateien. Klicken Sie auf ein Bild, um es in voller Größe zu öffnen.",
+    "answer": {
+      "title": "Eine Antwort, die Quelle gleich daneben",
+      "text": "Fragen Sie in eigenen Worten. Die gelbe Nummer hinter jeder Aussage öffnet die Seite Ihrer PDF, von der sie stammt."
+    },
+    "highlight": {
+      "title": "Der genaue Satz, in Ihrer PDF markiert",
+      "text": "Die Zeile hinter der Antwort ist auf der echten Seite hervorgehoben. Sie können zoomen, blättern und das Original öffnen. Das ist das dunkle Design."
+    },
+    "steps": {
+      "title": "Was für die Antwort getan wurde",
+      "text": "Öffnen Sie die Zeile über einer Antwort. Sie sehen, wonach gesucht wurde, wie viele Textstellen gefunden wurden und wie lange es gedauert hat."
+    },
+    "refusal": {
+      "title": "Ein klares Nein, wenn es nicht in Ihren Dateien steht",
+      "text": "In diesem Projekt liegen Dateien zu einer Wohnung. Auf eine Frage zu einer API gibt es keine erfundene Antwort."
+    },
+    "files": {
+      "title": "PDF, Word, Text und Markdown in einer Liste",
+      "text": "Legen Sie Dateien ab oder fügen Sie eine Webseite hinzu. Jede Datei zeigt, wann sie bereit ist und zu welchem Projekt sie gehört."
+    },
+    "projects": {
+      "title": "Ein Projekt für jedes Thema",
+      "text": "Chats in einem Projekt antworten nur aus seinen Dateien. Für den Anfang werden Fragen vorgeschlagen."
+    },
+    "share": {
+      "title": "Ein per Link geteilter Chat",
+      "text": "Andere lesen die Frage, die Antwort und ihre Quellen ohne Konto. Sie können den Link jederzeit deaktivieren."
+    },
+    "twoStep": {
+      "title": "Bestätigung in zwei Schritten mit Authenticator-App",
+      "text": "Scannen Sie den Code einmal und geben Sie beim Anmelden sechs Ziffern ein. Ein Passkey geht auch."
+    },
+    "languages": {
+      "title": "Die Website in zehn Sprachen",
+      "text": "Das ist die Startseite auf Hindi. Die Website richtet sich nach Ihrem Browser, bis Sie eine andere Sprache wählen."
+    },
+    "phone": {
+      "title": "Auf Ihrem Smartphone",
+      "text": "Dieselben Chats und Dateien, im Browser oder als installierte App.",
+      "chat": "Ein Chat auf dem Smartphone",
+      "source": "Eine markierte PDF-Seite auf dem Smartphone",
+      "files": "Ihre Dateien im dunklen Design"
+    },
+    "logo": {
+      "title": "Das Logo",
+      "text": "Für Artikel und Beiträge über AskMyStuff.",
+      "light": "Logo auf Weiß",
+      "dark": "Logo auf Dunkelblau",
+      "yellow": "Logo auf Gelb"
     }
   },
   "closing": {
