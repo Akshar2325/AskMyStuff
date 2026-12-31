@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages --
    These pages send no referrer, and a browser then hides where a request comes from. The API refuses
    such requests, so going from here into the app has to load a new page. */
+import { CircleDashed } from "lucide-react";
 import { AnswerText, CHIP, QUESTION } from "@/components/answer-text";
 import { Mark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -140,6 +141,16 @@ function Message({ message, turn }: { message: SharedMessage; turn: number }) {
           ))}
         </ul>
       )}
+      {sources.some((source) => source.weak) && (
+        <p className="mt-3 flex max-w-prose items-start gap-2 text-sm">
+          <CircleDashed
+            className="mt-0.5 -ml-1 size-4 shrink-0 text-quiet"
+            strokeWidth={1.5}
+            aria-hidden
+          />
+          This answer rests on one passage that matches only loosely.
+        </p>
+      )}
     </article>
   );
 }
@@ -160,7 +171,9 @@ function SourceCard({ id, source }: { id: string; source: SharedSource }) {
         <span className="text-quiet">{citationPlace(source)}</span>
       </p>
       {source.quotes.length === 0 && (
-        <p className="mt-3 text-sm">No single line was marked for this source.</p>
+        <p className="mt-3 text-sm">
+          The answer sums up a passage of this file, so there is no single line to show.
+        </p>
       )}
       {source.quotes.map((quote) => (
         <blockquote

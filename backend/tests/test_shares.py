@@ -57,6 +57,7 @@ async def test_a_stranger_reads_the_copy_without_an_account(client, anonymous):
         "page_end",
         "section",
         "quotes",
+        "weak",
     }
     assert source["document_name"] == LEASE and source["page_start"] == 1
     assert source["quotes"] and " > " not in source["section"]
@@ -225,6 +226,20 @@ async def test_sources_are_numbered_as_people_see_them(client, anonymous):
     reply = (await anonymous.get(f"/shares/{token}")).json()["messages"][1]
     assert reply["text"] == "Both say so [S1, S2]. One does [S2]."
     assert [s["section"] for s in reply["sources"]] == ["4.2 Fees", None]
+
+
+async def test_a_copy_shows_no_wrong_line_and_keeps_the_warning(client, anonymous):
+    """Older answers were saved with the first line of a passage when no line fitted."""
+    await client.upload_sample(LEASE)
+    answer = await client.ask(FEE)
+    async with SessionLocal() as db:
+        message = await db.get(Message, uuid.UUID(answer.final["messageId"]))
+        wrong = message.citations[0] | {"quotes": ["Zebras graze quietly."], "weak": True}
+        message.citations = [wrong]
+        await db.commit()
+    made = (await client.put(f"/threads/{answer.thread_id}/share")).json()
+    reply = (await anonymous.get(f"/shares/{token_of(made)}")).json()["messages"][1]
+    assert reply["sources"][0]["quotes"] == [] and reply["sources"][0]["weak"] is True
 
 
 async def test_two_clicks_at_once_make_one_link(client):

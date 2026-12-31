@@ -15,7 +15,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
 
-from app.agent.grounding import MARKER
+from app.agent.grounding import MARKER, saved_citations
 from app.api.chat import is_running, message_text
 from app.api.deps import CurrentUser, Db, client_ip
 from app.api.threads import own_thread
@@ -55,6 +55,7 @@ def _source(citation: dict) -> dict:
         "page_end": citation["page_end"],
         "section": citation["section"].split(" > ")[-1] if citation["section"] else None,
         "quotes": citation["quotes"],
+        "weak": citation.get("weak", False),  # older answers were never checked for it
     }
 
 
@@ -65,10 +66,11 @@ def _answer(message: Message) -> dict:
         found = [f"S{numbers[i]}" for i in re.findall(r"S\d+", match[1]) if i in numbers]
         return f" [{', '.join(found)}]" if found else ""
 
+    text = message_text(message)
     return {
         "role": "assistant",
-        "text": MARKER.sub(by_number, message_text(message)),
-        "sources": [_source(citation) for citation in message.citations],
+        "text": MARKER.sub(by_number, text),
+        "sources": [_source(citation) for citation in saved_citations(text, message.citations)],
     }
 
 
