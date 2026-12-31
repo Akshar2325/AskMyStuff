@@ -755,6 +755,21 @@
       "check": "回答可能有误。请打开来源核对",
       "used": "今天已提问 {used, number} 次，上限为 {limit, number} 次"
     },
+    "length": {
+      "label": "回答长度",
+      "short": {
+        "name": "简短",
+        "text": "用几句话只说重点"
+      },
+      "normal": {
+        "name": "普通",
+        "text": "按问题需要的长度"
+      },
+      "detailed": {
+        "name": "详细",
+        "text": "涵盖每一点，包括条件和数字"
+      }
+    },
     "voice": {
       "start": "使用麦克风",
       "stop": "停用麦克风",

@@ -64,6 +64,7 @@ class ChatRequest(BaseModel):
     text: str = Field(default="", max_length=4000)
     document_ids: list[uuid.UUID] = []
     model: str | None = Field(default=None, max_length=100)  # one of chat_models() in the account
+    length: Literal["short", "normal", "detailed"] = "normal"
 
 
 class _EventStream(VercelAIEventStream):
@@ -210,6 +211,7 @@ async def chat(body: ChatRequest, request: Request, current: CurrentUser, db: Db
         embedder=get_embedder(),
         scope=scope,
         memory_enabled=user.memory_enabled,
+        length=body.length,
         message_id=question.id,
     )
     adapter = _Adapter(

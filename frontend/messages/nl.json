@@ -755,6 +755,21 @@
       "check": "Antwoorden kunnen fout zijn. Controleer de bron",
       "used": "Vandaag {used, number} van {limit, number} vragen gesteld"
     },
+    "length": {
+      "label": "Lengte van het antwoord",
+      "short": {
+        "name": "Kort",
+        "text": "Alleen de kern, in een paar zinnen"
+      },
+      "normal": {
+        "name": "Normaal",
+        "text": "Zo lang als de vraag nodig heeft"
+      },
+      "detailed": {
+        "name": "Uitgebreid",
+        "text": "Elk punt, met voorwaarden en getallen"
+      }
+    },
     "voice": {
       "start": "Microfoon gebruiken",
       "stop": "Microfoon uitzetten",

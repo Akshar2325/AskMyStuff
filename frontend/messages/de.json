@@ -755,6 +755,21 @@
       "check": "Antworten können falsch sein. Prüfen Sie die Quelle",
       "used": "Heute {used, number} von {limit, number} Fragen gestellt"
     },
+    "length": {
+      "label": "Länge der Antwort",
+      "short": {
+        "name": "Kurz",
+        "text": "Nur das Wichtigste, in wenigen Sätzen"
+      },
+      "normal": {
+        "name": "Normal",
+        "text": "So lang, wie die Frage es braucht"
+      },
+      "detailed": {
+        "name": "Ausführlich",
+        "text": "Jeder Punkt, mit Bedingungen und Zahlen"
+      }
+    },
     "voice": {
       "start": "Mikrofon verwenden",
       "stop": "Mikrofon ausschalten",

@@ -26,6 +26,7 @@ class ChatDeps:
     scope: list[uuid.UUID] | None = None
     memories: dict[str, tuple[uuid.UUID, str]] = field(default_factory=dict)  # "M1" -> row
     memory_enabled: bool = True
+    length: str = "normal"  # one of the keys of LENGTHS in agent.py, or "normal"
     message_id: uuid.UUID | None = None
     # Passages retrieved in this turn. Only these can be cited.
     sources: dict[str, Passage] = field(default_factory=dict)

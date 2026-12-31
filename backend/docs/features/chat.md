@@ -14,6 +14,10 @@ citation check. Under each answer stands the model that wrote it, which is Gemin
 times (`app/agent/models.py`). A connection that breaks in the middle of an answer is not tried again, because
 its words are on the screen already. Then the answer has a "Try again" button.
 
+**Answer length:** short, normal or detailed, chosen in the question box and kept in the browser. It adds one
+rule for the AI (`LENGTHS` in `app/agent/agent.py`) and changes nothing about sources: every statement of a
+detailed answer still needs its citation. A question that asks for a length itself wins.
+
 **Long chats:** the AI gets the last ten messages and a summary of everything before. A line in the chat shows
 where the summary ends. So a request stays far below the 200,000 tokens that DeepSeek and Gemini can read at once.
 

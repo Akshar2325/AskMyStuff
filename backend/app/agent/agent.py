@@ -76,11 +76,30 @@ Style
 - Answer in the language of the question, also when the file is in another one. Search in the
   language of the file. Keep names, numbers and citation ids as they are. The two fixed replies
   stay in English.
-- Answer first, in plain words. Be brief. Use Markdown lists or tables only when they help.
+- Answer first, in plain words. Be brief, unless detailed answers are chosen. Use Markdown lists
+  or tables only when they help.
 - Greetings and questions about this app need no tools and no citations.
 """
 
+# What the user chose in the question box. offline.py reads the first word.
+LENGTHS = {
+    "short": "Answer length: short. Use at most 3 sentences, or 5 short list items. Give only what "
+    "was asked, without an introduction or a closing sentence.",
+    "detailed": "Answer length: detailed. Cover every point of the passages that belongs to the "
+    "question, with its conditions, exceptions and numbers. Use headings or lists when there are "
+    "several points. Search again or read more pages when a point is missing. Each statement still "
+    "needs its citation. Never fill the answer up with words that no passage supports.",
+}
+
 agent = Agent[ChatDeps, str](deps_type=ChatDeps, instructions=RULES, retries=2)
+
+
+@agent.instructions
+def answer_length(ctx: RunContext[ChatDeps]) -> str:
+    text = LENGTHS.get(ctx.deps.length)
+    if not text:
+        return ""
+    return f"{text} If the question itself asks for another length, follow the question."
 
 
 @agent.instructions
