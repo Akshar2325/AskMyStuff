@@ -1,3 +1,4 @@
+import { gapAfter } from "./line-breaks";
 import { cn } from "@/lib/utils";
 import type { PilePage } from "./pile-content";
 
@@ -15,8 +16,10 @@ export function PaperSheet({ page, className }: { page: PilePage; className?: st
         <p className="mt-3 text-quiet">{page.before[0]}</p>
         <p className="mt-4 text-lg font-medium text-ink">{page.heading}</p>
         <p className="mt-1">
-          {page.lead}{" "}
-          <mark className="highlight highlight-draw [--draw-delay:350ms]">{page.line}</mark>{" "}
+          {page.lead}
+          {gapAfter(page.lead)}
+          <mark className="highlight highlight-draw [--draw-delay:350ms]">{page.line}</mark>
+          {gapAfter(page.line)}
           {page.rest}
         </p>
         <p className="mt-3 text-quiet">{page.after[0]}</p>

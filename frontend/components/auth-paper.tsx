@@ -1,5 +1,6 @@
 "use client";
 
+import { gapAfter } from "@/components/marketing/line-breaks";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Mark } from "@/components/logo";
@@ -58,7 +59,10 @@ export function AuthPaper() {
               <p className="mt-3 text-quiet">{before[0]}</p>
               <p className="mt-5 text-xl font-medium text-ink">{heading}</p>
               <p className="mt-2 text-ink">
-                {lead} <span className="highlight highlight-draw [--draw-delay:450ms]">{line}</span>{" "}
+                {lead}
+                {gapAfter(lead)}
+                <span className="highlight highlight-draw [--draw-delay:450ms]">{line}</span>
+                {gapAfter(line)}
                 {rest}
               </p>
             </div>
@@ -75,7 +79,8 @@ export function AuthPaper() {
           turned && "opacity-0",
         )}
       >
-        {answer}{" "}
+        {answer}
+        {gapAfter(answer)}
         <span className="inline-grid h-5 min-w-5 place-items-center rounded-xs bg-yellow px-1 align-[1px] text-xs font-medium text-on-yellow">
           1
         </span>

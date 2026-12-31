@@ -1,5 +1,5 @@
 import { CanvasTexture, SRGBColorSpace } from "three";
-import { hasSpaces, pieces } from "./line-breaks";
+import { gapAfter, hasSpaces, pieces } from "./line-breaks";
 import type { PilePage } from "./pile-content";
 
 const WIDTH = 1024;
@@ -69,7 +69,9 @@ export function drawPage(
   write([{ text: page.heading }], { size: 54, weight: 500, leading: 1.2, after: 12 });
   write([{ text: page.lead }, { text: page.line, mark: true }, { text: page.rest }]);
   for (const text of page.after) write([{ text }], { color: QUIET });
-  write([{ text: page.before.join(" ") }], { color: QUIET });
+  write([{ text: page.before.reduce((all, text) => all + gapAfter(all) + text, "") }], {
+    color: QUIET,
+  });
 
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
