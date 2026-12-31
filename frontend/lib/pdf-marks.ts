@@ -206,6 +206,10 @@ export function pagesOf(letters: Letters, pages: PageText[], spans: Span[]): num
 /** How wide a text is in a font, in any unit. */
 export type Measure = (text: string, fontName: string) => number;
 
+/** The marked page to offer next. After the last one it is the first again. */
+export const nextMarked = (marked: number[], page: number): number | undefined =>
+  marked.find((other) => other > page) ?? marked.find((other) => other !== page);
+
 type Box = { along: number; across: number; length: number; height: number; angle: number };
 
 /** One box for each piece of a line. `along` runs with the text and `across` from line to line. */

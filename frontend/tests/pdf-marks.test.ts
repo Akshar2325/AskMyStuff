@@ -6,6 +6,7 @@ import { readPage } from "@/lib/pdf";
 import {
   findEvidence,
   marksOn,
+  nextMarked,
   pagesOf,
   readLetters,
   type PageText,
@@ -100,6 +101,14 @@ describe("finding a quote", () => {
     ).toEqual({ kind: "none", texts: [], pages: [], marks: [[]] });
     expect(search([typed([])], ["Anything at all on a scanned page."]).kind).toBe("none");
   });
+});
+
+it("offers every marked page in turn", () => {
+  expect([113, 114, 120].map((page) => nextMarked([113, 114, 120], page))).toEqual([114, 120, 113]);
+  // From a page without a mark it goes on, or back to the first one after the last.
+  expect(nextMarked([113, 114, 120], 116)).toBe(120);
+  expect(nextMarked([113, 114, 120], 130)).toBe(113);
+  expect(nextMarked([113], 113)).toBeUndefined();
 });
 
 describe("the whole passage", () => {
