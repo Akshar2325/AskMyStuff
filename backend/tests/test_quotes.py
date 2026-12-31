@@ -119,6 +119,19 @@ def test_a_claim_that_no_line_proves_is_cited_without_a_quote():
     assert cited[0]["quotes"] == ["Rent is 1,450 per month."]
 
 
+def test_a_word_next_to_the_ids_does_not_lose_the_source():
+    """Gemini Flash-Lite wrote this under a summary, and the reader saw it as text."""
+    sources = {"S1": passage(LEASE), "S2": passage("Pets are allowed.")}
+    answer = "Rent is 1,450 per month [S1, summary]. Pets are allowed [summary; S2, S9]."
+    text, cited = check_citations(answer, sources)
+    assert text == "Rent is 1,450 per month [S1]. Pets are allowed [S2]."
+    assert [c["id"] for c in cited] == ["S1", "S2"]
+    # A word is no source, and neither is a source that was not found in this turn.
+    assert check_citations("It is so [S9, summary].", sources) == ("It is so.", [])
+    for other in ("See [the summary].", "[S1](https://example.org)", "Sizes [S, M, L]."):
+        assert check_citations(other, sources) == (other, [])
+
+
 def test_a_hindi_sentence_is_a_claim_of_its_own():
     _, cited = check_citations(
         "किराया 1450 है। वापसी 21 दिनों में होती है। [S1]", {"S1": passage(LEASE)}

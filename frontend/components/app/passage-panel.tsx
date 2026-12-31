@@ -1,12 +1,21 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Maximize2,
+  Minimize2,
+  PanelRight,
+  X,
+} from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { Tabs } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Tip } from "@/components/ui/misc";
 import { Resizer, usePanelWidth } from "@/components/ui/resizer";
 import { Link } from "@/i18n/navigation";
 import { citationPlace } from "@/lib/citations";
@@ -68,6 +77,8 @@ export function PassagePanel(props: Props) {
 function Side(props: Props) {
   const t = useTranslations("chat.source");
   const [width, setWidth] = usePanelWidth("askmystuff.sourceWidth", standard(), MIN, MAX);
+  const [large, setLarge] = useState(false);
+  const full = large && !props.closing;
   return (
     <aside
       id={PANEL}
@@ -76,26 +87,41 @@ function Side(props: Props) {
       className={cn(
         "shrink-0 border-l border-hairline print:hidden",
         // Out of the row at once, so that the chat takes the room while it slides away.
-        props.closing ? "panel-out absolute inset-y-0 right-0 z-10" : "panel-in relative",
+        props.closing ? "panel-out absolute inset-y-0 right-0 z-10" : "panel-in",
+        !props.closing && !full && "relative",
       )}
     >
-      <Resizer
-        label={t("resize")}
-        panel={PANEL}
-        side="left"
-        width={width}
-        min={MIN}
-        max={MAX}
-        spare={CHAT}
-        onWidth={setWidth}
-        className="after:absolute after:top-1/2 after:left-0.5 after:h-10 after:w-1 after:-translate-y-1/2 after:rounded-full after:bg-border-strong"
-      />
-      <Content {...props} />
+      {!full && (
+        <Resizer
+          label={t("resize")}
+          panel={PANEL}
+          side="left"
+          width={width}
+          min={MIN}
+          max={MAX}
+          spare={CHAT}
+          onWidth={setWidth}
+        />
+      )}
+      {/* Large, it lies over the chat. The panel keeps its place below, so the chat does not move. */}
+      <div data-full={full || undefined} className={full ? "absolute inset-0 z-10" : "h-full"}>
+        <Content {...props} full={full} onFull={setLarge} />
+      </div>
     </aside>
   );
 }
 
-function Content({ open: { citations, index }, onMove, onClose }: Props) {
+function Content({
+  open: { citations, index },
+  onMove,
+  onClose,
+  full = false,
+  onFull,
+}: Props & {
+  full?: boolean;
+  /** Only beside the chat. On a small screen the source fills the screen already. */
+  onFull?: (full: boolean) => void;
+}) {
   const t = useTranslations("chat.source");
   const files = useTranslations("files");
   const pdf = useTranslations("pdf");
@@ -134,9 +160,23 @@ function Content({ open: { citations, index }, onMove, onClose }: Props) {
             </a>
           )}
         </div>
-        <Button variant="ghost" size="icon" aria-label={t("close")} onClick={onClose}>
-          <X strokeWidth={1.5} />
-        </Button>
+        {onFull && (
+          <Tip label={t(full ? "smaller" : "larger")}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t(full ? "smaller" : "larger")}
+              onClick={() => onFull(!full)}
+            >
+              {full ? <Minimize2 strokeWidth={1.5} /> : <Maximize2 strokeWidth={1.5} />}
+            </Button>
+          </Tip>
+        )}
+        <Tip label={t("close")}>
+          <Button variant="ghost" size="icon" aria-label={t("close")} onClick={onClose}>
+            {onFull ? <PanelRight strokeWidth={1.5} /> : <X strokeWidth={1.5} />}
+          </Button>
+        </Tip>
       </div>
       {paged ? (
         <Tabs.Root

@@ -1,9 +1,10 @@
 import type { WordsOf } from "@/i18n/messages";
 import type { Citation } from "./types";
 
-const MARKER = /[ \t]?\[(S\d+(?:\s*[,;]\s*S\d+)*)\]/g;
+/** The same as MARKER in backend/app/agent/grounding.py. A word next to the ids does not count. */
+const MARKER = /[ \t]?\[((?:[^[\],;\n]{1,24}[,;]\s*)*S\d+(?:\s*[,;][^[\],;\n]{1,24})*)\](?!\()/g;
 /** A marker still being typed at the end of a stream, such as "[S1, S". */
-const UNFINISHED = /[ \t]?\[(?:S[\dS,; ]*)?$/;
+const UNFINISHED = /[ \t]?\[(?:S(?:\d[^[\]\n]{0,60})?)?$/;
 
 /**
  * Turn [S1] markers into links the Markdown renderer shows as citation chips. While the answer
@@ -18,7 +19,7 @@ export function linkCitations(
   citations?.forEach((citation) => order.set(citation.id, citation.number));
   const linked = text.replace(MARKER, (_, ids: string) =>
     ids
-      .match(/S\d+/g)!
+      .match(/\bS\d+\b/g)!
       .map((id) => {
         if (!order.has(id)) {
           if (citations) return "";

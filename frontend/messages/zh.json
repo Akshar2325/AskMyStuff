@@ -793,6 +793,8 @@
       "all": "显示全部 {count, number} 个来源",
       "allTitle": "全部来源",
       "resize": "调整来源面板宽度",
+      "larger": "放大来源",
+      "smaller": "重新显示对话",
       "number": "来源 {number, number}",
       "open": "来源 {number, number}：{file}，{place}",
       "page": "第 {page, number} 页",

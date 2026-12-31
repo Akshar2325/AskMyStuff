@@ -793,6 +793,8 @@
       "all": "Ver las {count, number} fuentes",
       "allTitle": "Todas las fuentes",
       "resize": "Cambiar el ancho de la fuente",
+      "larger": "Ampliar la fuente",
+      "smaller": "Volver a mostrar el chat",
       "number": "Fuente {number, number}",
       "open": "Fuente {number, number}: {file}, {place}",
       "page": "Página {page, number}",
