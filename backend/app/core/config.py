@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     google_client_secret: str = ""
 
     session_days: int = 30
+    admin_emails: str = ""  # who may open the Feedback page, separated by commas
 
     gemini_api_key: str = ""
     groq_api_key: str = ""
@@ -68,6 +69,10 @@ class Settings(BaseSettings):
     def origins(self) -> list[str]:
         others = [o.strip().rstrip("/") for o in self.cors_origins.split(",") if o.strip()]
         return [self.web_url, *others]
+
+    def is_admin(self, email: str) -> bool:
+        admins = {address.strip().lower() for address in self.admin_emails.split(",")}
+        return email.lower() in admins - {""}
 
     @property
     def cookie_secure(self) -> bool:

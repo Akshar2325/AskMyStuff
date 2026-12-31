@@ -54,6 +54,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/api/chat_export.py` | A chat as Markdown with footnotes |
 | `app/api/chat.py` | One chat turn: limits, history, streaming, saving, follow-up work |
 | `app/api/memories.py` | Memory and answer ratings |
+| `app/api/usage.py` | What is used today, and the ratings for the owner |
 | `app/agent/agent.py` | The agent: RULES and tools. `_run` adds the cache, call limit, timeout and trace |
 | `app/agent/deps.py` | `ChatDeps`: everything one turn may touch, and the passages it found |
 | `app/agent/grounding.py` | `REFUSAL`, `OFF_TOPIC`, `check_citations`, `is_ungrounded` |

@@ -6,6 +6,7 @@ import Markdown, { type Components } from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
 import { Tip } from "@/components/ui/misc";
 import { api } from "@/lib/api";
 import { answerOf, textOf, toolSteps } from "@/lib/chat";
@@ -251,80 +252,115 @@ function Actions({
 }) {
   const [copied, setCopied] = useState(false);
   const [rating, setRating] = useState<Rating>(answer?.rating ?? null);
-  const rate = useAction((next: Rating) =>
-    api("/feedback", { method: "POST", body: { message_id: answer!.messageId, rating: next } }),
-  );
+  const [explaining, setExplaining] = useState(false);
+  const send = (next: Rating, note?: string) =>
+    api("/feedback", {
+      method: "POST",
+      body: { message_id: answer!.messageId, rating: next, note },
+    });
+  const rate = useAction((next: Rating) => send(next));
+  const explain = useAction((note: string) => send("down", note), { done: "Thank you" });
   const choose = (value: "up" | "down") => {
     const next = rating === value ? null : value;
     setRating(next);
+    setExplaining(next === "down");
     rate.mutate(next, { onError: () => setRating(rating) });
   };
   const small = "size-8 text-quiet";
   return (
-    <div className="enter mt-3 -ml-2 flex gap-0.5 print:hidden">
-      <Tip label={copied ? "Copied" : "Copy answer"}>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={small}
-          aria-label="Copy answer"
-          onClick={async () => {
-            await navigator.clipboard.writeText(plainText(text));
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1600);
-          }}
-        >
-          {copied ? (
-            <Check key="done" className="pop text-success" strokeWidth={2} />
-          ) : (
-            <Copy strokeWidth={1.5} />
-          )}
-        </Button>
-      </Tip>
-      {onRegenerate && (
-        <Tip label="Answer again">
+    <>
+      <div className="enter mt-3 -ml-2 flex gap-0.5 print:hidden">
+        <Tip label={copied ? "Copied" : "Copy answer"}>
           <Button
             variant="ghost"
             size="icon"
             className={small}
-            aria-label="Answer again"
-            onClick={onRegenerate}
+            aria-label="Copy answer"
+            onClick={async () => {
+              await navigator.clipboard.writeText(plainText(text));
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1600);
+            }}
           >
-            <RefreshCw
-              className="transition-transform duration-500 ease-out hover:rotate-180"
-              strokeWidth={1.5}
-            />
+            {copied ? (
+              <Check key="done" className="pop text-success" strokeWidth={2} />
+            ) : (
+              <Copy strokeWidth={1.5} />
+            )}
           </Button>
         </Tip>
-      )}
-      {answer && (
-        <>
-          <Tip label="Good answer">
+        {onRegenerate && (
+          <Tip label="Answer again">
             <Button
               variant="ghost"
               size="icon"
-              className={cn(small, "aria-pressed:bg-mint aria-pressed:text-ink")}
-              aria-label="Good answer"
-              aria-pressed={rating === "up"}
-              onClick={() => choose("up")}
+              className={small}
+              aria-label="Answer again"
+              onClick={onRegenerate}
             >
-              <ThumbsUp className={rating === "up" ? "pop" : ""} strokeWidth={1.5} />
+              <RefreshCw
+                className="transition-transform duration-500 ease-out hover:rotate-180"
+                strokeWidth={1.5}
+              />
             </Button>
           </Tip>
-          <Tip label="Bad answer">
-            <Button
-              variant="ghost"
-              size="icon"
-              className={cn(small, "aria-pressed:bg-peach aria-pressed:text-ink")}
-              aria-label="Bad answer"
-              aria-pressed={rating === "down"}
-              onClick={() => choose("down")}
-            >
-              <ThumbsDown className={rating === "down" ? "pop" : ""} strokeWidth={1.5} />
+        )}
+        {answer && (
+          <>
+            <Tip label="Good answer">
+              <Button
+                variant="ghost"
+                size="icon"
+                className={cn(small, "aria-pressed:bg-mint aria-pressed:text-ink")}
+                aria-label="Good answer"
+                aria-pressed={rating === "up"}
+                onClick={() => choose("up")}
+              >
+                <ThumbsUp className={rating === "up" ? "pop" : ""} strokeWidth={1.5} />
+              </Button>
+            </Tip>
+            <Tip label="Bad answer">
+              <Button
+                variant="ghost"
+                size="icon"
+                className={cn(small, "aria-pressed:bg-peach aria-pressed:text-ink")}
+                aria-label="Bad answer"
+                aria-pressed={rating === "down"}
+                onClick={() => choose("down")}
+              >
+                <ThumbsDown className={rating === "down" ? "pop" : ""} strokeWidth={1.5} />
+              </Button>
+            </Tip>
+          </>
+        )}
+      </div>
+      {explaining && (
+        <form
+          className="enter mt-2 max-w-md print:hidden"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const note = String(new FormData(event.currentTarget).get("note")).trim();
+            setExplaining(false);
+            if (note) explain.mutate(note);
+          }}
+        >
+          <Field
+            label="What was wrong?"
+            name="note"
+            hint="The owner of this site reads this, without your question or your files."
+            maxLength={1000}
+            autoFocus
+          />
+          <div className="mt-3 flex gap-2">
+            <Button type="submit" size="sm">
+              Send
             </Button>
-          </Tip>
-        </>
+            <Button variant="ghost" size="sm" onClick={() => setExplaining(false)}>
+              No thanks
+            </Button>
+          </div>
+        </form>
       )}
-    </div>
+    </>
   );
 }

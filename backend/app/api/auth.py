@@ -69,6 +69,7 @@ def account_out(user: User) -> dict:
         "onboarded": user.onboarded,
         "has_password": user.password_hash is not None,
         "ai_mode": get_settings().ai_mode,
+        "is_admin": get_settings().is_admin(user.email),
     }
 
 
@@ -100,15 +101,19 @@ def limit_auth(request: Request) -> None:
 @router.post("/auth/sign-up", status_code=201)
 async def sign_up(body: SignUp, request: Request, response: Response, db: Db) -> dict:
     limit_auth(request)
+    taken = AppError(
+        409, "email_taken", "An account with this email already exists. Sign in instead."
+    )
+    # Nobody checks who owns an address here, so an owner's address cannot be claimed this way.
+    if get_settings().is_admin(body.email):
+        raise taken
     user = User(email=body.email, name=body.name, password_hash=hash_password(body.password))
     db.add(user)
     try:
         await db.flush()
     except IntegrityError:
         await db.rollback()
-        raise AppError(
-            409, "email_taken", "An account with this email already exists. Sign in instead."
-        ) from None
+        raise taken from None
     db.add(Workspace(owner_id=user.id, name="Personal"))
     await start_session(db, user, response)
     return account_out(user)
