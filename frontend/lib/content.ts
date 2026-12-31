@@ -68,7 +68,7 @@ export const QUESTIONS = [
   {
     question: "Which files can I upload?",
     answer:
-      "PDF, DOCX, TXT and MD. A file can be up to 10 MB and 200 pages, and you can keep 20 files at a time. Scanned PDFs work when the server has a Gemini API key.",
+      "PDF, DOCX, TXT, MD and public web pages. A file can be up to 10 MB and 200 pages, and you can keep 20 files at a time. Scanned PDFs work when the server has a Gemini API key.",
   },
   {
     question: "Can I keep topics apart?",

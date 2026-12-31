@@ -57,3 +57,6 @@ export async function uploadFile({ file, projectId }: Upload): Promise<StoredFil
   await send(upload_url, { method: "PUT", body: file });
   return api<StoredFile>(`/documents/${document.id}/complete`, { method: "POST" });
 }
+
+export const addWebPage = (url: string, projectId: string | null) =>
+  api<StoredFile>("/documents/from-url", { method: "POST", body: { url, project_id: projectId } });
