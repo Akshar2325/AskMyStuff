@@ -128,7 +128,8 @@ export const PRIVACY: Article = {
         "To answer a question, the question and the passages it needs go to an AI provider: Google Gemini, or Groq when Gemini is unavailable. When a file is indexed, its text goes to Gemini too.",
         "On Gemini’s free tier, Google can use that content to improve its products, and people at Google may read it. Do not upload private, confidential or client documents while the app runs on the free tier.",
         "If you use the microphone button, your browser turns the speech into text. Chrome and some others send the sound to their maker for that. It never reaches this server.",
-        "When no AI key is set up, the app runs in offline mode and nothing leaves the server.",
+        "When no AI key is set up, the app runs in offline mode and none of your files or questions leave the server.",
+        "Your email address goes to a mail service when we write to you: to verify it, to reset your password, or to tell you about a change to your account.",
       ],
     },
     {

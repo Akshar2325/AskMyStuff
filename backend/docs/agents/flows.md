@@ -61,5 +61,10 @@ depends on the running API process.
 - Google: `/auth/google` sets a short cookie with state and PKCE verifier and sends the browser to
   Google. `/auth/google/callback` checks the state, swaps the code for a profile, finds or makes the
   user, and calls `start_session`. Any failure goes to `/sign-in?error=google`.
-- Each request: `get_current` finds the session. A request that changes something must come from an
+- Sign-up, if there is a mail server: the account is made with `email_check_due`. After the session is
+  saved, `send_check` stores hashes of a code and a link token and sends the email. If the mail server
+  does not take it, the flag is cleared again. `verify_code` or `verify_link` ends the wait through
+  `confirm_address`. Each change locks the user's row first.
+- Each request: `get_signed_in` finds the session, and `get_current` refuses an account that waits with
+  403 `verify_email`. A request that changes something must come from an
   address in `Settings.origins`.

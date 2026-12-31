@@ -11,6 +11,8 @@ export type Account = {
   ai_mode: "gemini" | "offline";
   /** Listed in ADMIN_EMAILS. Only decides if the link to Feedback shows. */
   is_admin: boolean;
+  /** True from sign-up until the address is verified. The API then allows little else. */
+  email_check_due: boolean;
 };
 
 export type FileStatus = "uploaded" | "parsing" | "indexing" | "ready" | "failed";
@@ -134,3 +136,6 @@ export type FeedbackReport = {
 };
 
 export type Memory = { id: string; content: string; updated_at: string };
+
+/** An account that waits for its email check, and when it may ask for the next email. */
+export type EmailCheck = { due: boolean; email: string; resend_in: number; expired: boolean };

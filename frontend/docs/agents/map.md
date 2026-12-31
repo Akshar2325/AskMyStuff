@@ -9,6 +9,7 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | ---------------------------------------------------------------------- | -------------------------------------------- |
 | `/`, `/privacy`, `/terms`                                              | `app/(site)/`                                |
 | `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`          | `app/(auth)/`                                |
+| `/verify-email`                                                        | `app/(auth)/verify-email/page.tsx`           |
 | `/onboarding`                                                          | `app/onboarding/page.tsx`                    |
 | `/app` (new chat)                                                      | `app/app/page.tsx`                           |
 | `/app/chat/[id]`, `/app/files`, `/app/files/[id]`                      | `app/app/…`                                  |
@@ -72,6 +73,7 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
 | `components/ui/`                                                                           | Button, dialog, field, menu, small parts. Reuse them                                     |
 | `components/auth-form.tsx`, `auth-paper.tsx`, `google-sign-in.tsx`                         | Account pages                                                                            |
+| `components/verify-email.tsx`, `code-input.tsx`                                            | Entering the code from the email, the page behind its button, and the six boxes          |
 | `components/theme-toggle.tsx`, `install-button.tsx`, `service-worker.tsx`, `providers.tsx` | Theme, install, offline page, query client                                               |
 | `components/page-progress.tsx`, `instrumentation-client.ts`                                | The bar at the top while a page loads, and the event that starts it                      |
 | `lib/api.ts`                                                                               | `api()`, `uploadFile()`, `ApiError`                                                      |
@@ -110,5 +112,6 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 
 `tests/` is Vitest for pure helpers. `e2e/` is Playwright with accessibility checks: `public.spec.ts`
 (themes, story, intro, footer, loading bar, 404 game, SEO, agents, install, offline), `journey.spec.ts` (upload to sign out, memory),
+`verify-email.spec.ts` (codes and links, with a stand-in for the API),
 `projects.spec.ts` (project scope, dark pages), `source.spec.ts` (the marked line on a PDF page, scans, broken
 and deleted files), `chat.spec.ts` (a cut connection, closing the sidebar).

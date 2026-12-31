@@ -53,9 +53,17 @@ On desktop, drag the sidebar edge or focus the separator and use the arrow keys 
 Ctrl+B (⌘B on a Mac) or the button at the top closes and opens it. On a phone the same keys open the
 menu. The browser remembers the width and whether it is closed.
 
+## Verifying an email
+
+`/verify-email` shows the code page while `account.email_check_due` is true. It asks for the account every
+five seconds, so it also moves on when the button in the email is pressed on a phone. With `?token=` it is
+the page behind that button. Opening it changes nothing, because mail scanners open links. It sends the
+token by itself only in the browser where the account waits, and after a press everywhere else.
+
 ## Who may see the app
 
-`gate.tsx` asks for the account and sends signed-out people to `/sign-in?next=…`. `shell.tsx` sends new
-people to `/onboarding`. This only decides what is shown. The API checks every request itself.
+`gate.tsx` asks for the account and sends signed-out people to `/sign-in?next=…`, and people who still
+have to verify their email to `/verify-email`. `shell.tsx` sends new people to `/onboarding`. This only
+decides what is shown. The API checks every request itself.
 The public header checks the same account. For signed-in people, their name links to the app.
 The browser remembers the name (`lib/known-name.ts`), so the header is complete before the API answers.

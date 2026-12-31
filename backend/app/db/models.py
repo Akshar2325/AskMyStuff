@@ -58,6 +58,11 @@ class User(Base):
     google_id: Mapped[str | None] = mapped_column(unique=True)
     memory_enabled: Mapped[bool] = mapped_column(server_default="true", default=True)
     onboarded: Mapped[bool] = mapped_column(server_default="false", default=False)
+    # When the person proved that the address is theirs. Empty for older accounts and for people who
+    # were never asked because no email could be sent.
+    email_verified_at: Mapped[dt.datetime | None]
+    # True while a code is on its way and the account waits for it. See api/email_check.py.
+    email_check_due: Mapped[bool] = mapped_column(server_default="false", default=False)
     created_at: Mapped[dt.datetime] = _now()
 
 
@@ -73,6 +78,17 @@ class PasswordReset(Base):
     token_hash: Mapped[str] = mapped_column(primary_key=True)
     user_id: Mapped[uuid.UUID] = _fk("users.id")
     expires_at: Mapped[dt.datetime]
+
+
+class EmailCheck(Base):
+    """The one code and link that can verify an address now. A new email replaces them."""
+
+    __tablename__ = "email_checks"
+    user_id: Mapped[uuid.UUID] = _fk("users.id", index=False, primary_key=True)
+    code_hash: Mapped[str]
+    token_hash: Mapped[str] = mapped_column(unique=True)
+    wrong_tries: Mapped[int] = mapped_column(server_default="0", default=0)
+    sent_at: Mapped[dt.datetime]
 
 
 class Workspace(Base):

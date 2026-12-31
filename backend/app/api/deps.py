@@ -25,7 +25,9 @@ class Current:
     token_hash: str
 
 
-async def get_current(request: Request, db: Db) -> Current:
+async def get_signed_in(request: Request, db: Db) -> Current:
+    """Who is signed in, even while the account waits for its email check. Only the few endpoints
+    that person needs may use this. Everything else takes `CurrentUser`."""
     header = request.headers.get("authorization", "")
     token = header.removeprefix("Bearer ") if header.startswith("Bearer ") else None
     if token is None:
@@ -53,6 +55,15 @@ async def get_current(request: Request, db: Db) -> Current:
         if row:
             return Current(*row)
     raise AppError(401, "unauthorized", "Sign in to continue.")
+
+
+SignedIn = Annotated[Current, Depends(get_signed_in)]
+
+
+async def get_current(current: SignedIn) -> Current:
+    if current.user.email_check_due:
+        raise AppError(403, "verify_email", "Verify your email to continue.")
+    return current
 
 
 CurrentUser = Annotated[Current, Depends(get_current)]

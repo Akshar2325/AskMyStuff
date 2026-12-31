@@ -9,6 +9,7 @@
 | Questions per person | 20 a minute, 200 a day | `CHAT_PER_MINUTE`, `DAILY_REQUEST_LIMIT` |
 | AI tokens per person | 300,000 a day | `DAILY_TOKEN_LIMIT` |
 | Sign-in attempts | 20 a minute for each address and each account | `AUTH_PER_MINUTE` |
+| Emails to verify an address | One a minute, five an hour | in `app/api/email_check.py` |
 
 People see what they have used in Settings, and under the question box from 75% of the daily questions on.
 

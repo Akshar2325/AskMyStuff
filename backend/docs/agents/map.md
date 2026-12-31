@@ -28,6 +28,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | Why did a file fail? | `app/ingestion/worker.py`, `app/ingestion/parse.py` |
 | Which files may a chat see? | `chat_scope` in `app/api/threads.py` |
 | Who is signed in? | `get_current` in `app/api/deps.py` |
+| Who must verify an email? | `app/api/email_check.py` |
 | Every setting | `app/core/config.py` |
 | Every table | `app/db/models.py` |
 
@@ -41,14 +42,17 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/core/config.py` | All settings, read from `.env`. `get_settings()` is cached |
 | `app/core/errors.py` | `AppError(status, code, message)`. The message is shown to users |
 | `app/core/logging.py` | JSON logs, request ids, `event(...)` |
-| `app/core/mail.py` | Password reset email, or a log line without SMTP |
-| `app/core/mail_assets/` | Password reset HTML and the inline animated paper mark |
-| `app/core/ratelimit.py` | `check_rate(key, per_minute)`, in memory |
+| `app/core/mail.py` | The words of each email, and sending over SMTP. `False` if it was not handed over |
+| `app/core/mail_layout.py` | How emails look: `compose` and the parts `say`, `note`, `code`, `button` |
+| `app/core/mail_assets/` | The HTML layout, the pictures, and `make_images.py`, which draws them |
+| `app/core/ratelimit.py` | `check_rate(key, limit, seconds)`, in memory |
 | `app/core/security.py` | Password hashes, random tokens |
 | `app/db/models.py` | Every table |
 | `app/db/session.py` | Engine, `SessionLocal`, `get_db` |
-| `app/api/deps.py` | `Db`, `CurrentUser`, the session cookie and the Origin check |
+| `app/api/deps.py` | `Db`, `CurrentUser`, the session cookie and the Origin check. `SignedIn` also lets in an account that waits for its email check |
 | `app/api/auth.py` | Sign-up, sign-in, sign-out, reset, account |
+| `app/api/email_check.py` | The rules for verifying an email: codes, limits, replacing an unproven account |
+| `app/api/verify_email.py` | Its endpoints |
 | `app/api/google.py` | Google sign-in (code flow with state and PKCE) and `/auth/options` |
 | `app/api/documents.py` | Upload in three steps, list, rename, move, delete, retry, one passage |
 | `app/api/projects.py` | Projects, `own_project` |
@@ -73,7 +77,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/ingestion/worker.py` | The job queue in Postgres: parse, embed, save |
 | `app/memory/service.py` | Save, find and extract memories. Refuses secrets |
 | `evals/` | Sample files, questions and `run.py`, which scores answers. `claims.py` scores the marked lines and the label for a weak source |
-| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in |
+| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification |
 
 ## Tables
 
@@ -81,7 +85,8 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 
 | Table | Notes |
 |---|---|
-| `users` | `password_hash` is null for Google users. `google_id` is unique |
+| `users` | `password_hash` is null for Google users. `google_id` is unique. `email_check_due` is true while the account waits, `email_verified_at` is set once the address is proven |
+| `email_checks` | The one code and link that are valid now, as hashes. One row for each account that waits |
 | `auth_sessions`, `password_resets` | Hold only hashes of tokens |
 | `projects` | Deleting one deletes its threads and sets `documents.project_id` to null |
 | `documents` | `status`: uploaded, parsing, indexing, ready, failed. `sha256` stays null until the bytes arrive |
@@ -104,6 +109,8 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message"}}`.
 | `GET /health` | Status and AI mode |
 | `POST /auth/sign-up`, `/auth/sign-in`, `/auth/sign-out` | Sessions |
 | `POST /auth/forgot-password`, `/auth/reset-password` | Reset |
+| `GET`, `POST /auth/verify-email` | Is a check due, and enter the code |
+| `POST /auth/verify-email/link`, `/resend`, `/address` | The button in the email (no session), a new email, another address |
 | `GET /auth/options`, `/auth/google`, `/auth/google/callback` | Google sign-in |
 | `GET`, `PATCH`, `DELETE /account` | The signed-in user |
 | `POST /documents/upload-url` | Step 1: name, size, optional `project_id` |
@@ -124,6 +131,8 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message"}}`.
 | File | Covers |
 |---|---|
 | `test_api.py` | Accounts, files, chat, memory, limits |
+| `test_email_check.py` | Verifying an email, and what an account may do until then |
+| `test_mail.py` | The emails, and a mail server that fails |
 | `test_isolation.py` | One user can never reach another's data |
 | `test_projects.py` | Project scope, moving, deleting |
 | `test_production.py` | Google sign-in and Supabase Storage against fakes, hosted settings |
