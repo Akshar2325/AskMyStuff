@@ -39,7 +39,8 @@ export function Sidebar({ account, onNavigate }: { account: Account; onNavigate?
   const path = usePathname();
   return (
     <div className="flex h-full flex-col bg-surface-soft">
-      <div className="flex h-16 shrink-0 items-center justify-between pr-3 pl-5">
+      {/* On a wide screen the button that closes the sidebar sits at the right end. */}
+      <div className="flex h-16 shrink-0 items-center justify-between pr-3 pl-5 md:pr-12">
         <Logo href="/app" className="text-base" />
         <ThemeToggle />
       </div>

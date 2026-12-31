@@ -26,7 +26,8 @@ export const keys = {
   files: ["files"],
   file: (id: string) => ["files", id],
   threads: ["threads"],
-  thread: (id: string) => ["threads", id],
+  // Not under "threads": refreshing the list must not load an open chat again and cut its answer.
+  thread: (id: string) => ["thread", id],
   memories: ["memories"],
   projects: ["projects"],
 };
@@ -99,6 +100,8 @@ export function useUpload(projectId: string | null = null) {
   const client = useQueryClient();
   const { mutateAsync } = useMutation({
     mutationKey: UPLOAD,
+    // One after another. Many files at once are too much for a small server.
+    scope: { id: "upload" },
     mutationFn: uploadFile,
     onSettled: () =>
       Promise.all([

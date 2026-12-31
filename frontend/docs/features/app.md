@@ -25,6 +25,10 @@ What people see after signing in. How each part works inside is described in
 A project is a folder for one topic. Its chats use only its files. Make one with the plus next to
 "Projects" in the sidebar. Files dropped into a project chat go into that project.
 
+## Sidebar
+
+Close or open it with Ctrl+B (⌘B on a Mac) or the button at its top. Drag its edge to make it wider.
+
 ## Accounts
 
 Sign-up, sign-in, forgotten password and, once its keys are set, "Continue with Google". On these pages

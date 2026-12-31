@@ -8,6 +8,7 @@ import {
   toolSteps,
 } from "@/lib/chat";
 import { rejectReason } from "@/lib/files";
+import { keys } from "@/lib/queries";
 import { safeNext } from "@/lib/safe-next";
 import type { ChatMessage } from "@/lib/types";
 
@@ -31,6 +32,10 @@ it("joins tool calls with their result details", () => {
   const [step] = toolSteps(message);
   expect(step).toMatchObject({ status: "done", preview: "8 passages", durationMs: 31 });
   expect(toolLabel(step)).toBe("Searched for “rent”");
+});
+
+it("keeps an open chat apart from the chat list, so refreshing the list leaves it alone", () => {
+  expect(keys.thread("1")[0]).not.toBe(keys.threads[0]);
 });
 
 it("formats durations", () => {

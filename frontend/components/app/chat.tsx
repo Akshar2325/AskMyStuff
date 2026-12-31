@@ -10,7 +10,7 @@ import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { api, ApiError, errorFrom } from "@/lib/api";
-import { takeFirstQuestion, textOf } from "@/lib/chat";
+import { answerOf, takeFirstQuestion, textOf } from "@/lib/chat";
 import { keys, useProjects, useUpload } from "@/lib/queries";
 import type { ChatMessage, Citation, Thread } from "@/lib/types";
 import { Composer } from "./composer";
@@ -24,6 +24,9 @@ async function fetchChat(input: RequestInfo | URL, init?: RequestInit) {
   return response;
 }
 
+const RECONNECTS = 5;
+const questions = (messages: ChatMessage[]) => messages.filter(({ role }) => role === "user");
+
 export function Chat({ thread }: { thread: Thread }) {
   const client = useQueryClient();
   const upload = useUpload(thread.project_id);
@@ -33,6 +36,9 @@ export function Chat({ thread }: { thread: Thread }) {
   const [open, setOpen] = useState<OpenPassage | null>(null);
   const [reconnecting, setReconnecting] = useState(() => thread.messages.at(-1)?.role === "user");
   const [stopping, setStopping] = useState(false);
+  /** The server has the question that is being answered. */
+  const [stored, setStored] = useState(reconnecting);
+  const dropped = useRef(false);
 
   const transport = useMemo(
     () =>
@@ -65,13 +71,22 @@ export function Chat({ thread }: { thread: Thread }) {
     id: thread.id,
     messages: thread.messages,
     transport,
-    onFinish: () => client.invalidateQueries({ queryKey: keys.threads, exact: true }),
+    onFinish: ({ message, isAbort, isDisconnect, isError }) => {
+      void client.invalidateQueries({ queryKey: keys.threads });
+      // Every full answer ends with its checked version. Without it, the connection was cut.
+      if (isDisconnect || (!isAbort && !isError && !answerOf(message))) {
+        setStored(true);
+        setReconnecting(true);
+      }
+      dropped.current = isDisconnect;
+    },
   });
   const busy = reconnecting || stopping || status === "submitted" || status === "streaming";
 
   const send = useCallback(
     (question: string) => {
       clearError();
+      setStored(false);
       setText("");
       setAdded([]);
       sendMessage({ text: question }, { body: { document_ids: scope } });
@@ -90,27 +105,45 @@ export function Chat({ thread }: { thread: Thread }) {
     return () => clearTimeout(timer);
   }, [sendMessage, thread.id, thread.document_ids]);
 
+  // The server keeps writing when someone leaves or the connection drops. Follow that answer
+  // again from its start, then show what was saved.
   useEffect(() => {
+    if (!reconnecting) return;
     let mounted = true;
-    const timer = setTimeout(async () => {
-      if (thread.messages.at(-1)?.role !== "user") return;
-      await resumeStream();
-      // The answer may have finished between loading history and requesting the stream.
-      const saved = await api<Thread>(`/threads/${thread.id}`).catch(() => null);
+    const catchUp = async () => {
+      let saved: Thread | null = null;
+      for (let attempt = 0; attempt < RECONNECTS; attempt++) {
+        if (attempt) await new Promise((resolve) => setTimeout(resolve, 2000));
+        if (!mounted) return;
+        dropped.current = false;
+        await resumeStream();
+        saved = await api<Thread>(`/threads/${thread.id}`).catch(() => null);
+        if (saved && !dropped.current) break;
+      }
       if (!mounted) return;
-      if (saved) setMessages(saved.messages);
+      if (saved) {
+        const { messages } = saved;
+        setMessages((current) => {
+          // The connection broke before the question arrived, so put it back in the box.
+          const asked = questions(current);
+          if (asked.length > questions(messages).length)
+            setText((typed) => typed || textOf(asked.at(-1)!));
+          return messages;
+        });
+      }
       setReconnecting(false);
-      void client.invalidateQueries({ queryKey: keys.threads, exact: true });
-    });
+      void client.invalidateQueries({ queryKey: keys.threads });
+    };
+    // Wait until React's development double mount is over.
+    const timer = setTimeout(catchUp);
     return () => {
       mounted = false;
       clearTimeout(timer);
-      void stop();
     };
-  }, [client, resumeStream, setMessages, stop, thread.id, thread.messages]);
+  }, [client, reconnecting, resumeStream, setMessages, thread.id]);
 
-  // A refused question was never stored, so put it back in the box.
-  const refused = error instanceof ApiError;
+  // A new question that was refused is not stored, so put it back in the box.
+  const refused = error instanceof ApiError && !stored;
   useEffect(() => {
     if (!refused) return;
     setMessages((current) => {
@@ -154,6 +187,7 @@ export function Chat({ thread }: { thread: Thread }) {
   }, []);
   const again = useCallback(() => {
     clearError();
+    setStored(true);
     setOpen(null);
     regenerate({ body: { document_ids: scope } });
   }, [clearError, regenerate, scope]);
@@ -193,7 +227,7 @@ export function Chat({ thread }: { thread: Thread }) {
                 Try again
               </Button>
             )}
-            {error && (
+            {error && !reconnecting && (
               <div
                 role="alert"
                 className="flex items-center gap-4 rounded-md bg-cream p-4 text-ink"

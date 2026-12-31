@@ -36,14 +36,16 @@ A link to a section of the same page does not start it.
 2. The text streams in through `useChat`. Then the `data-answer` part arrives with the checked text and
    its citations, and replaces the streamed text.
 3. A source number opens `passage-panel.tsx`, which loads the passage and highlights the sentence.
-4. Reopening a chat with an unanswered question reconnects to the active stream. If it finished
-   during navigation, the chat reloads its saved messages. Stop explicitly cancels generation.
+4. Reopening a chat with an unanswered question reconnects to the active stream. So does an answer that
+   ends without its `data-answer` part, because then the connection was cut. After that the chat shows
+   its saved messages. Stop explicitly cancels generation.
 
 What the API does in between: [backend flows](../../../backend/docs/agents/flows.md).
 
 Project chats appear underneath their project in the sidebar. Long titles are truncated to fit.
 On desktop, drag the sidebar edge or focus the separator and use the arrow keys to resize it.
-The browser remembers the width.
+Ctrl+B (⌘B on a Mac) or the button at the top closes and opens it. On a phone the same keys open the
+menu. The browser remembers the width and whether it is closed.
 
 ## Who may see the app
 

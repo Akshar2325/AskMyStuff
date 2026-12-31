@@ -99,4 +99,4 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 
 `tests/` is Vitest for pure helpers. `e2e/` is Playwright with accessibility checks: `public.spec.ts`
 (themes, story, intro, footer, loading bar, 404 game, SEO, agents, install, offline), `journey.spec.ts` (upload to sign out, memory),
-`projects.spec.ts` (project scope, dark pages).
+`projects.spec.ts` (project scope, dark pages), `chat.spec.ts` (a cut connection, closing the sidebar).
