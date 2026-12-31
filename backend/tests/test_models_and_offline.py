@@ -1,14 +1,22 @@
 """Model fallback, friendly errors, and the offline model's rules."""
 
+import asyncio
+
 import pytest
 from pydantic_ai import Agent
-from pydantic_ai.exceptions import FallbackExceptionGroup, ModelHTTPError
+from pydantic_ai.exceptions import (
+    FallbackExceptionGroup,
+    ModelConnectionError,
+    ModelHTTPError,
+    ModelRequestTimeout,
+)
 from pydantic_ai.messages import ModelResponse, TextPart
 from pydantic_ai.models.fallback import FallbackModel
 from pydantic_ai.models.function import FunctionModel
 
 from app.agent import models
 from app.agent.offline import Call, compose_answer, decide
+from app.api import chat
 from app.core.config import get_settings
 from app.rag.embed import LocalEmbedder
 
@@ -24,7 +32,7 @@ def working() -> FunctionModel:
     return FunctionModel(lambda messages, info: ModelResponse(parts=[TextPart("from fallback")]))
 
 
-@pytest.mark.parametrize("status", [429, 500, 503])
+@pytest.mark.parametrize("status", [413, 429, 500, 503])
 async def test_quota_and_server_errors_use_the_fallback(status):
     model = FallbackModel(failing(status), working(), fallback_on=models.is_temporary)
     assert (await Agent(model).run("hi")).output == "from fallback"
@@ -34,6 +42,42 @@ async def test_a_bad_request_does_not_use_the_fallback():
     model = FallbackModel(failing(400), working(), fallback_on=models.is_temporary)
     with pytest.raises(ModelHTTPError):
         await Agent(model).run("hi")
+
+
+async def test_a_model_that_says_nothing_uses_the_fallback():
+    async def silent(messages, info):
+        await asyncio.sleep(60)
+        yield "too late"
+
+    async def answers(messages, info):
+        yield "from fallback"
+
+    model = FallbackModel(
+        FunctionModel(stream_function=silent, settings={"first_event_timeout": 0.05}),
+        FunctionModel(stream_function=answers),
+        fallback_on=models.is_temporary,
+    )
+    async with asyncio.timeout(5), Agent(model).run_stream("hi") as result:
+        assert await result.get_output() == "from fallback"
+
+
+def test_every_chat_model_has_a_limited_wait(monkeypatch):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "gemini_api_key", "test")
+    monkeypatch.setattr(settings, "groq_api_key", "test")
+    waits = [m.settings["first_event_timeout"] for m in models.chat_model().models]
+    # Even if every model is silent, there is time left to say so.
+    assert sum(waits) < chat.TURN_TIMEOUT
+
+
+async def test_a_small_task_that_hangs_gives_up(monkeypatch):
+    async def hang(messages, info):
+        await asyncio.sleep(60)
+
+    monkeypatch.setattr(get_settings(), "gemini_api_key", "test")
+    monkeypatch.setattr(models, "_one", lambda name: FunctionModel(hang))
+    async with asyncio.timeout(5):
+        assert await models.ask_utility("Summarize", "text", seconds=0.05) is None
 
 
 def test_the_chain_follows_the_settings(monkeypatch):
@@ -51,6 +95,8 @@ def test_errors_are_explained_without_provider_details():
     assert "quota" in models.explain_failure(quota)
     assert "GEMINI_API_KEY" in models.explain_failure(ModelHTTPError(403, "m"))
     assert "SECRET" not in models.explain_failure(ValueError("SECRET"))
+    for silent in (ModelRequestTimeout("m", 30), ModelConnectionError("m", "SECRET")):
+        assert "not responding" in models.explain_failure(silent)
 
 
 # --- offline rules ---

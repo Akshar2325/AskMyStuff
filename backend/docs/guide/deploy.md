@@ -27,7 +27,8 @@ Run **one** copy of the API. The worker that reads files and the rate limits liv
 ## 3. Keep it awake
 
 Free databases pause when nobody uses them. In GitHub, add a repository **variable** `API_URL` with the
-API's address. `.github/workflows/keep-alive.yml` then calls it once a day. The free Render plan still
+API's address, under Settings, Secrets and variables, Actions, Variables. Without it the job is skipped.
+`.github/workflows/keep-alive.yml` then calls it once a day, from the `main` branch. The free Render plan still
 sleeps between visits, so the first request after a pause takes about a minute.
 
 ## 4. Check the real thing

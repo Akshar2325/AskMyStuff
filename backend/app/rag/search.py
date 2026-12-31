@@ -1,5 +1,6 @@
 """Hybrid search: vector and full-text results merged with Reciprocal Rank Fusion."""
 
+import logging
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -9,6 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Chunk, Document
 from app.rag.embed import Embedder
+
+log = logging.getLogger("askmystuff")
 
 CANDIDATES = 20
 KEEP = 8
@@ -72,14 +75,20 @@ async def hybrid_search(
     if document_ids is not None:
         ids = ids.where(Chunk.document_id.in_(document_ids))
 
-    vector = await embedder.embed_query(query)
-    # Keeps filtered HNSW searches from returning too few rows.
-    await db.execute(text("SET LOCAL hnsw.iterative_scan = strict_order"))
-    by_vector = await db.scalars(
-        ids.where(Chunk.embed_model == embedder.model)
-        .order_by(Chunk.embedding.cosine_distance(vector))
-        .limit(CANDIDATES)
-    )
+    rankings: list[list[uuid.UUID]] = []
+    try:
+        vector = await embedder.embed_query(query)
+    except Exception:  # often the quota, right after many uploads
+        log.warning("no vector for this question, searching by words only", exc_info=True)
+    else:
+        # Keeps filtered HNSW searches from returning too few rows.
+        await db.execute(text("SET LOCAL hnsw.iterative_scan = strict_order"))
+        by_vector = await db.scalars(
+            ids.where(Chunk.embed_model == embedder.model)
+            .order_by(Chunk.embedding.cosine_distance(vector))
+            .limit(CANDIDATES)
+        )
+        rankings.append(list(by_vector))
     # A question rarely shares every word with its answer, so match any word, not all of them.
     any_word = func.replace(cast(func.plainto_tsquery("english", query), Text), "&", "|")
     tsquery = func.to_tsquery("english", any_word)
@@ -88,7 +97,8 @@ async def hybrid_search(
         .order_by(desc(func.ts_rank_cd(Chunk.tsv, tsquery)))
         .limit(CANDIDATES)
     )
-    best = fuse([list(by_vector), list(by_words)])
+    rankings.append(list(by_words))
+    best = fuse(rankings)
     rows = await db.execute(passages_query(workspace_id).where(Chunk.id.in_(best)))
     found = {chunk.id: to_passage(chunk, document) for chunk, document in rows}
     return [found[i] for i in best if i in found]

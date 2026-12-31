@@ -1,11 +1,13 @@
 """Accounts, files, chat, memory and limits, through the real API and a real database."""
 
 import asyncio
+import uuid
 from io import BytesIO
 from unittest.mock import MagicMock, call
 
 import pytest
 from fpdf import FPDF
+from google.genai import errors
 from PIL import Image
 from pydantic_ai.exceptions import ModelHTTPError
 from pydantic_ai.models.function import DeltaToolCall, FunctionModel
@@ -20,6 +22,8 @@ from app.core.mail import send_reset_link
 from app.db.models import Chunk, Document, Job, ToolCall
 from app.db.session import SessionLocal, engine
 from app.ingestion import worker
+from app.rag import summary
+from app.rag.embed import GeminiEmbedder, LocalEmbedder
 from tests.conftest import SAMPLES
 
 LEASE = "rental-agreement.pdf"
@@ -163,6 +167,17 @@ async def test_uploads_are_validated(client, monkeypatch):
     monkeypatch.setattr(get_settings(), "max_files", 1)
     assert (await client.upload("c.txt", b"hi")).json()["error"]["code"] == "too_many_files"
     assert [d["name"] for d in (await client.get("/documents")).json()] == ["one.pdf"]
+
+
+async def test_uploads_at_the_same_time_cannot_pass_the_file_limit(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "max_files", 3)
+    made = await asyncio.gather(
+        *(
+            client.post("/documents/upload-url", json={"name": f"{i}.txt", "size": 5})
+            for i in range(8)
+        )
+    )
+    assert sorted(r.status_code for r in made) == [201] * 3 + [409] * 5
 
 
 async def test_a_file_name_cannot_choose_its_folder(client):
@@ -401,6 +416,50 @@ async def test_disconnected_chat_can_be_resumed_or_stopped(client, make_client, 
         finally:
             finish.set()
             await chat.stop_active_turns()
+
+
+async def test_search_works_while_embeddings_are_over_quota(client, monkeypatch):
+    """A bulk upload can use up the embedding quota. Questions must not wait for it."""
+    await client.upload_sample(LEASE)
+
+    async def over_quota(self, question):
+        raise RuntimeError("429")
+
+    monkeypatch.setattr(LocalEmbedder, "embed_query", over_quota)
+    answer = await client.ask("How much is the late fee?")
+    assert answer.citations and "35" in answer.text
+
+
+async def test_a_question_asks_for_its_vector_once(monkeypatch):
+    calls = 0
+
+    async def over_quota(**_):
+        nonlocal calls
+        calls += 1
+        raise errors.APIError(429, {})
+
+    embedder = GeminiEmbedder("test", "gemini-embedding-2")
+    monkeypatch.setattr(embedder._client.aio.models, "embed_content", over_quota)
+    async with asyncio.timeout(5):
+        with pytest.raises(errors.APIError):
+            await embedder.embed_query("How much is the late fee?")
+    assert calls == 1
+
+
+async def test_a_summary_that_failed_is_not_kept(client, monkeypatch):
+    document_id = await client.upload_sample(LEASE)
+    answers = iter([None, "A lease for a flat."])
+
+    async def utility(*_, **__):
+        return next(answers)
+
+    monkeypatch.setattr(summary, "ask_utility", utility)
+    monkeypatch.setattr(get_settings(), "gemini_api_key", "test")
+    async with SessionLocal() as db:
+        document = await db.get(Document, uuid.UUID(document_id))
+        assert await summary.get_summary(db, document) != "A lease for a flat."
+        assert await summary.get_summary(db, document) == "A lease for a flat."
+        assert document.summary == "A lease for a flat."
 
 
 # --- memory ---

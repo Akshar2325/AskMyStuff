@@ -30,7 +30,8 @@ If Google renames a model, change `CHAT_MODEL`, `UTILITY_MODEL` or `EMBED_MODEL`
 ## Groq
 
 1. Create a key at https://console.groq.com
-2. Set `GROQ_API_KEY`. It is used only when Gemini answers with a quota or server error.
+2. Set `GROQ_API_KEY`. It is used only when Gemini answers with a quota or server
+   error, or does not answer.
 
 ## Supabase database
 
