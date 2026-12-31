@@ -770,6 +770,12 @@
         "text": "Todos os pontos, com condições e números"
       }
     },
+    "edit": {
+      "action": "Editar pergunta",
+      "label": "Altere sua pergunta",
+      "hint": "A resposta abaixo será substituída",
+      "send": "Perguntar de novo"
+    },
     "voice": {
       "start": "Usar o microfone",
       "stop": "Parar o microfone",
@@ -1306,6 +1312,7 @@
     "scope_gone": "Os arquivos que você selecionou não existem mais. Escolha outros.",
     "chat_running": "Espere a resposta atual desta conversa ou pare-a primeiro.",
     "nothing_to_redo": "Não há pergunta para responder de novo.",
+    "question_changed": "Este chat mudou desde que você o abriu. Carregue a página de novo.",
     "memory_full": "A memória está cheia. Primeiro exclua algo.",
     "memory_off": "A memória está desativada. Você pode ativá-la em Memória.",
     "sensitive": "Senhas, chaves, números de cartão e números de documentos nunca são salvos.",

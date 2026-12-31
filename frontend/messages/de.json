@@ -770,6 +770,12 @@
         "text": "Jeder Punkt, mit Bedingungen und Zahlen"
       }
     },
+    "edit": {
+      "action": "Frage bearbeiten",
+      "label": "Ändern Sie Ihre Frage",
+      "hint": "Die Antwort darunter wird ersetzt",
+      "send": "Neu fragen"
+    },
     "voice": {
       "start": "Mikrofon verwenden",
       "stop": "Mikrofon ausschalten",
@@ -1306,6 +1312,7 @@
     "scope_gone": "Die ausgewählten Dateien gibt es nicht mehr. Wählen Sie andere.",
     "chat_running": "Warten Sie zuerst auf die laufende Antwort in diesem Chat oder stoppen Sie sie.",
     "nothing_to_redo": "Es gibt keine Frage, die neu beantwortet werden könnte.",
+    "question_changed": "Dieser Chat hat sich geändert, seit Sie ihn geöffnet haben. Laden Sie die Seite neu.",
     "memory_full": "Das Gedächtnis ist voll. Löschen Sie zuerst etwas.",
     "memory_off": "Das Gedächtnis ist ausgeschaltet. Sie können es unter „Gedächtnis“ einschalten.",
     "sensitive": "Passwörter, Schlüssel, Kartennummern und Ausweisnummern werden nie gespeichert.",

@@ -14,6 +14,9 @@ citation check. Under each answer stands the model that wrote it, which is Gemin
 times (`app/agent/models.py`). A connection that breaks in the middle of an answer is not tried again, because
 its words are on the screen already. Then the answer has a "Try again" button.
 
+**Changing the last question:** the pencil under it opens the question. Sending it replaces the question and its
+answer. The website sends the old question along, so a chat that went on in another tab is left as it is.
+
 **Answer length:** short, normal or detailed, chosen in the question box and kept in the browser. It adds one
 rule for the AI (`LENGTHS` in `app/agent/agent.py`) and changes nothing about sources: every statement of a
 detailed answer still needs its citation. A question that asks for a length itself wins.

@@ -20,6 +20,7 @@ import { flyBack, flyToPanel } from "@/lib/paper-plane";
 import { keys, useProjects, useThreads, useUpload } from "@/lib/queries";
 import type { ChatMessage, Citation, Thread } from "@/lib/types";
 import { Composer } from "./composer";
+import { EditableQuestion } from "./edit-question";
 import { AssistantMessage, Failed, FollowUps, Reading, Summarized, UserMessage } from "./message";
 import { PassagePanel, sourcePanel, type OpenPassage } from "./passage-panel";
 import { ShareChat } from "./share-chat";
@@ -53,6 +54,9 @@ export function Chat({ thread }: { thread: Thread }) {
   /** The server has the question that is being answered. */
   const [stored, setStored] = useState(reconnecting);
   const dropped = useRef(false);
+  /** The last question while it is being changed, and the chat as it was before that was sent. */
+  const [draft, setDraft] = useState<string | null>(null);
+  const beforeEdit = useRef<ChatMessage[] | null>(null);
 
   const transport = useMemo(
     () =>
@@ -65,7 +69,7 @@ export function Chat({ thread }: { thread: Thread }) {
             thread_id: thread.id,
             trigger,
             text: trigger === "submit-message" ? textOf(messages.at(-1)!) : "",
-            ...body,
+            ...body, // an edit has its own trigger
           },
         }),
       }),
@@ -104,6 +108,8 @@ export function Chat({ thread }: { thread: Thread }) {
       setStored(false);
       setText("");
       setAdded([]);
+      setDraft(null);
+      beforeEdit.current = null;
       sendMessage({ text: question }, { body: { document_ids: scope, model, length } });
     },
     [clearError, length, model, scope, sendMessage],
@@ -144,8 +150,10 @@ export function Chat({ thread }: { thread: Thread }) {
         setMessages((current) => {
           // The connection broke before the question arrived, so put it back in the box.
           const asked = questions(current);
-          if (asked.length > questions(messages).length)
-            setText((typed) => typed || textOf(asked.at(-1)!));
+          const saved = questions(messages);
+          if (asked.length > saved.length) setText((typed) => typed || textOf(asked.at(-1)!));
+          else if (beforeEdit.current && textOf(asked.at(-1)!) !== textOf(saved.at(-1)!))
+            setDraft(textOf(asked.at(-1)!));
           return messages;
         });
       }
@@ -160,13 +168,18 @@ export function Chat({ thread }: { thread: Thread }) {
     };
   }, [client, reconnecting, resumeStream, setMessages, thread.id]);
 
-  // A new question that was refused is not stored, so put it back in the box.
+  // A new question that was refused is not stored, so put it back in the box. After a refused
+  // change the chat is as it was, and the new words are still in the open question.
   const refused = error instanceof ApiError && !stored;
   useEffect(() => {
     if (!refused) return;
     setMessages((current) => {
       const last = current.at(-1);
       if (last?.role !== "user") return current;
+      if (beforeEdit.current) {
+        setDraft(textOf(last));
+        return beforeEdit.current;
+      }
       setText((typed) => typed || textOf(last));
       return current.slice(0, -1);
     });
@@ -222,8 +235,30 @@ export function Chat({ thread }: { thread: Thread }) {
     regenerate({ body: { document_ids: scope, model, length } });
   }, [clearError, length, model, regenerate, scope]);
 
+  const edit = (question: string) => {
+    const old = messages.findLast(({ role }) => role === "user")!;
+    clearError();
+    setStored(false);
+    setOpen(null);
+    setDraft(null);
+    beforeEdit.current = messages;
+    sendMessage(
+      { text: question, messageId: old.id },
+      {
+        body: {
+          trigger: "edit-message",
+          before: textOf(old),
+          document_ids: scope,
+          model,
+          length,
+        },
+      },
+    );
+  };
+
   const scroller = useStickToBottom(messages);
   const last = messages.at(-1);
+  const lastQuestion = busy ? null : messages.findLast(({ role }) => role === "user");
   const answer = last?.role === "assistant" && !busy && !error ? answerOf(last) : null;
   // The list knows a title that was changed after this chat was opened.
   const { data: threads } = useThreads();
@@ -253,7 +288,14 @@ export function Chat({ thread }: { thread: Thread }) {
             {messages.map((message, index) => (
               <Fragment key={message.id}>
                 {index > 0 && index === messages.length - RECENT_MESSAGES && <Summarized />}
-                {message.role === "user" ? (
+                {message === lastQuestion ? (
+                  <EditableQuestion
+                    text={textOf(message)}
+                    draft={draft}
+                    onDraft={setDraft}
+                    onSend={edit}
+                  />
+                ) : message.role === "user" ? (
                   <UserMessage message={message} />
                 ) : (
                   <AssistantMessage

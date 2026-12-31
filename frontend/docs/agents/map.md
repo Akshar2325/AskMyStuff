@@ -38,6 +38,7 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | `search-chats.tsx`                                 | The search window for chats                                                          |
 | `share-chat.tsx`, `shared-links.tsx`               | "Share" above a chat, and all links that are on in Settings                          |
 | `start-chat.tsx`                                   | The question box that opens a new chat, on `/app` and on a project                   |
+| `edit-question.tsx`                                | The last question, and the box to change it                                          |
 | `length-picker.tsx`                                | Short, normal or detailed answers. The choice is in `lib/answer-length.ts`           |
 | `composer.tsx`                                     | The question box, file picker for the scope, attached files                          |
 | `message.tsx`                                      | A question, an answer with source numbers, copy, retry, rating, "Reading your files" |
