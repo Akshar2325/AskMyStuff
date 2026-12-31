@@ -47,7 +47,10 @@ from app.rag.embed import get_embedder
 router = APIRouter(tags=["chat"])
 log = logging.getLogger("askmystuff")
 
-RECENT_MESSAGES = 10
+RECENT_MESSAGES = 10  # older ones are in the summary. The website says so: frontend/lib/chat.ts
+# Characters of one message. With the limits on tools and passages, no request comes near the
+# 200,000 tokens that a model can read at once.
+MAX_REMEMBERED = 12_000
 SDK_VERSION = 7
 TURN_TIMEOUT = 180
 
@@ -60,6 +63,7 @@ class ChatRequest(BaseModel):
     trigger: Literal["submit-message", "regenerate-message"] = "submit-message"
     text: str = Field(default="", max_length=4000)
     document_ids: list[uuid.UUID] = []
+    model: str | None = Field(default=None, max_length=100)  # one of chat_models() in the account
 
 
 class _EventStream(VercelAIEventStream):
@@ -172,7 +176,7 @@ async def _history(db: AsyncSession, thread_id: uuid.UUID, before: int) -> list[
     )
     history: list[ModelMessage] = []
     for row in reversed(rows.all()):
-        text = message_text(row)
+        text = message_text(row)[:MAX_REMEMBERED]
         if row.role == "user":
             history.append(ModelRequest(parts=[UserPromptPart(text)]))
         elif text:
@@ -217,7 +221,7 @@ async def chat(body: ChatRequest, request: Request, current: CurrentUser, db: Db
         accept=request.headers.get("accept"),
         sdk_version=SDK_VERSION,
     )
-    turn = _Turn(thread.id, question.seq + 1, deps, adapter)
+    turn = _Turn(thread.id, question.seq + 1, deps, adapter, body.model)
     history = await _history(db, thread.id, question.seq)
     instructions = f"Earlier in this chat: {thread.summary}" if thread.summary else None
     _active_turns[thread.id] = turn
@@ -284,11 +288,19 @@ async def suggest_follow_ups(thread_id: uuid.UUID, current: CurrentUser, db: Db)
 class _Turn:
     """One server-owned generation, with a replay buffer for its HTTP subscribers."""
 
-    def __init__(self, thread_id: uuid.UUID, seq: int, deps: ChatDeps, adapter: _Adapter):
+    def __init__(
+        self,
+        thread_id: uuid.UUID,
+        seq: int,
+        deps: ChatDeps,
+        adapter: _Adapter,
+        model: str | None,
+    ):
         self.thread_id = thread_id
         self.seq = seq
         self.deps = deps
         self.adapter = adapter
+        self.model = model  # what the user chose. The message keeps the one that answered.
         self.text = ""
         self.started = time.perf_counter()
         self.saved = False
@@ -339,7 +351,7 @@ class _Turn:
                     except Exception:
                         log.exception("memory lookup failed")
                 events = self.adapter.run_stream(
-                    model=chat_model(),
+                    model=chat_model(self.model, self.waiting),
                     deps=self.deps,
                     message_history=history,
                     instructions=instructions,
@@ -370,6 +382,10 @@ class _Turn:
                     await self.save(model=None, tokens_in=None, tokens_out=None)
                 except Exception:
                     log.exception("could not save partial answer")
+
+    def waiting(self) -> None:
+        """Shown until the next step or word. It is not saved with the answer."""
+        self.publish(DataChunk(type="data-waiting", data={}))
 
     def fail(self, reason: str) -> None:
         self.failure = reason

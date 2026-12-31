@@ -10,6 +10,13 @@ export type ToolStep = {
   durationMs: number | null;
 };
 
+/** The AI reads this many messages in full, and older ones as a summary. The same number as in
+ *  backend/app/api/chat.py. */
+export const RECENT_MESSAGES = 10;
+
+/** The AI is too busy to go on right now. True until the next step or word arrives. */
+export const isWaiting = (message: ChatMessage) => message.parts.at(-1)?.type === "data-waiting";
+
 export function answerOf(message: ChatMessage): AnswerData | null {
   return message.parts.find((part) => part.type === "data-answer")?.data ?? null;
 }

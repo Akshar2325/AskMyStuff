@@ -379,6 +379,7 @@
     "leaves": {
       "title": "Wat de server verlaat",
       "provider": "Om een vraag te beantwoorden, gaan de vraag en de passages die ervoor nodig zijn naar een AI-aanbieder: Google Gemini, of Groq als Gemini niet beschikbaar is. Als een bestand wordt geïndexeerd, gaat de tekst ervan ook naar Gemini.",
+      "deepseek": "Als u in een chat DeepSeek kiest, gaan de vraag, de recente berichten en de passages naar MegaSeek.dev, een dienst die dit model draait en eigen regels heeft voor wat hij ontvangt. Als dat mislukt, antwoordt Gemini in plaats daarvan.",
       "freeTier": "In de gratis versie van Gemini kan Google die inhoud gebruiken om zijn producten te verbeteren, en mensen bij Google kunnen de inhoud lezen. Upload geen privédocumenten, vertrouwelijke documenten of documenten van klanten zolang de app op de gratis versie draait.",
       "microphone": "Als u de microfoonknop gebruikt, zet uw browser de spraak om in tekst. Chrome en sommige andere browsers sturen het geluid daarvoor naar hun maker. Het komt nooit op deze server.",
       "offline": "Als er geen AI-sleutel is ingesteld, werkt de app in de offlinemodus en verlaat geen van uw bestanden of vragen de server.",
@@ -734,6 +735,8 @@
     "print": "Opslaan als PDF of afdrukken",
     "markdown": "Markdown-bestand",
     "reading": "Uw bestanden worden gelezen",
+    "waiting": "De AI heeft het nu erg druk. Uw antwoord kan iets langer duren.",
+    "summarized": "De AI onthoudt alles boven deze lijn als een korte samenvatting",
     "askNext": "Verder vragen",
     "box": {
       "label": "Uw vraag",
@@ -745,6 +748,7 @@
       "allFiles": "Alle bestanden",
       "allInProject": "Alle bestanden in dit project",
       "someFiles": "{count, plural, one {# bestand} other {# bestanden}}",
+      "model": "AI-model",
       "send": "Vraag versturen",
       "stop": "Stoppen",
       "offline": "Offlinemodus: antwoorden zijn zinnen die uit uw bestanden worden geciteerd",
@@ -771,6 +775,7 @@
       "questionOn": "Vergelijk {first} en {second} op het punt van {topic}"
     },
     "answer": {
+      "by": "Beantwoord door",
       "copy": "Antwoord kopiëren",
       "copied": "Gekopieerd",
       "again": "Nieuw antwoord",
@@ -1063,7 +1068,8 @@
       "title": "AI-aanbieder",
       "text": "Waar uw vragen en passages naartoe worden gestuurd",
       "offline": "Offlinemodus. Er is geen API-sleutel ingesteld, dus niets verlaat deze server en antwoorden zijn zinnen die uit uw bestanden worden geciteerd. Zet <code>GEMINI_API_KEY</code> in het bestand <code>.env</code> en start de API opnieuw om uitgeschreven antwoorden te krijgen. Kies daarna “Opnieuw verwerken” bij uw bestanden.",
-      "gemini": "Google Gemini. In de gratis versie kan Google wat u stuurt gebruiken om zijn producten te verbeteren. Upload daarom geen privédocumenten en geen documenten van klanten. <link>Lees de privacyverklaring</link>"
+      "gemini": "Google Gemini. In de gratis versie kan Google wat u stuurt gebruiken om zijn producten te verbeteren. Upload daarom geen privédocumenten en geen documenten van klanten. <link>Lees de privacyverklaring</link>",
+      "deepseek": "Als u in een chat DeepSeek kiest, gaan uw vragen en passages naar MegaSeek.dev."
     },
     "shares": {
       "title": "Gedeelde links",

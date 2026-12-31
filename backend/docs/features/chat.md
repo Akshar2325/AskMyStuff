@@ -8,6 +8,15 @@ An answer keeps running when you refresh, navigate away, or close the tab. Reope
 the answer in progress or the saved result. Use Stop to interrupt it explicitly.
 An answer that failed stays in the chat with the reason and a "Try again" button.
 
+**Which AI answers:** with `MEGASEEK_API_KEY` set, the question box offers Gemini and DeepSeek V4.1 Flash. The
+choice stays in the browser and counts from the next question on. Both work with the same rules, tools and
+citation check. Under each answer stands the model that wrote it, which is Gemini when DeepSeek failed three
+times (`app/agent/models.py`). A connection that breaks in the middle of an answer is not tried again, because
+its words are on the screen already. Then the answer has a "Try again" button.
+
+**Long chats:** the AI gets the last ten messages and a summary of everything before. A line in the chat shows
+where the summary ends. So a request stays far below the 200,000 tokens that DeepSeek and Gemini can read at once.
+
 **What to ask next:** under the newest answer with sources are up to three questions. They come from the
 section names of the cited files, are written once and kept with the answer.
 
