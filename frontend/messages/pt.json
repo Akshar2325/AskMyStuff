@@ -52,6 +52,10 @@
       "title": "Termos",
       "description": "Regras simples para usar o AskMyStuff: seus arquivos, as respostas e o uso justo."
     },
+    "ownDomain": {
+      "title": "Seu próprio domínio para chats compartilhados",
+      "description": "Conecte um subdomínio ou domínio seu com um registro DNS e compartilhe chats no seu endereço, com seu nome e logotipo."
+    },
     "signIn": {
       "title": "Entrar",
       "description": "Entre no AskMyStuff para fazer perguntas sobre os seus próprios arquivos."
@@ -103,6 +107,8 @@
     "privacyAbout": "o que é guardado, o que vai para um provedor de IA e como excluir",
     "terms": "Termos",
     "termsAbout": "regras para usar o app",
+    "ownDomain": "Seu próprio domínio",
+    "ownDomainAbout": "como compartilhar chats em um endereço seu",
     "optional": "Opcional",
     "allPages": "Todas as páginas em um só arquivo"
   },
@@ -354,6 +360,10 @@
       "question": "Posso mostrar uma conversa para outra pessoa?",
       "answer": "Sim. “Compartilhar”, acima de uma conversa, cria um link para uma cópia somente leitura com as fontes. As pessoas veem suas perguntas, as respostas, os nomes dos arquivos e as linhas citadas, mas nunca seu nome nem os próprios arquivos. Você pode desativar o link a qualquer momento."
     },
+    "ownDomain": {
+      "question": "Os chats compartilhados podem abrir no meu próprio domínio?",
+      "answer": "Sim, se “Seu próprio domínio” aparecer nas suas Configurações. Conecte um subdomínio ou domínio seu com um registro DNS e escolha um nome, um logotipo e uma imagem de prévia. Cada uma dessas páginas termina com um link para o AskMyStuff, e os links normais continuam funcionando."
+    },
     "export": {
       "question": "Posso levar meus dados comigo?",
       "answer": "Sim. Um botão em Configurações salva tudo em um arquivo ZIP: seus arquivos como você os enviou, suas conversas com as fontes e tudo isso de novo como dados para outros programas."
@@ -394,6 +404,7 @@
       "title": "Conversas que você compartilha por link",
       "copy": "“Compartilhar”, acima de uma conversa, faz uma cópia dela que qualquer pessoa com o link pode ler, sem ter uma conta. A cópia tem o título, suas perguntas, as respostas e, para cada fonte, o nome do arquivo, a página, a seção e as frases citadas. Ela não tem seu nome, seu e-mail, o próprio arquivo, o resto do trecho nem nada do que você escrever depois.",
       "link": "O link não pode ser adivinhado, e os mecanismos de busca são instruídos a não listar a página. Mas quem tem o link pode passá-lo adiante.",
+      "ownDomain": "Se você conectar seu próprio domínio, o nome dele vai para a Vercel, que hospeda este site e cria o certificado do domínio. Os chats que você compartilha nesse domínio também mostram o nome, o logotipo e a imagem de prévia que você escolheu para eles. Tudo isso termina quando você os remove em Configurações ou exclui sua conta.",
       "off": "Você pode desativar um link acima da conversa ou em Configurações, e a página some na hora. Excluir a conversa, o projeto dela ou a sua conta faz o mesmo. O que alguém já salvou ou copiou não pode ser recolhido."
     },
     "memory": {
@@ -428,6 +439,54 @@
     "fair": {
       "title": "Uso justo",
       "text": "O app funciona com serviços gratuitos que têm limites compartilhados, por isso cada conta tem um limite diário. Não tente burlá-lo nem acessar os dados de outras pessoas."
+    }
+  },
+  "ownDomainGuide": {
+    "title": "Compartilhe chats no seu próprio domínio",
+    "intro": "Conecte um subdomínio ou domínio seu, e seus chats compartilhados abrem no seu endereço, com seu nome e logotipo. É preciso um registro DNS e, em geral, alguns minutos.",
+    "before": {
+      "title": "O que você precisa",
+      "domain": "Um domínio seu e acesso às configurações de DNS dele. O melhor é um subdomínio como chat.example.com, porque seu site e seu e-mail ficam como estão. Um domínio inteiro como example.com também serve, se não mostrar outro site.",
+      "offered": "Procure “Seu próprio domínio” em Configurações. Se não estiver lá, o AskMyStuff que você usa não pode conectar domínios. Isso pode acontecer em uma cópia que alguém mantém no próprio servidor."
+    },
+    "connect": {
+      "title": "Conecte",
+      "enter": "Em Configurações, em “Seu próprio domínio”, digite o nome, como chat.example.com, e pressione “Conectar”.",
+      "record": "Abra as configurações de DNS na empresa que administra seu domínio. Adicione o registro que as Configurações mostram: CNAME para um subdomínio, A para um domínio inteiro. Copie o nome e o valor de lá, não de outro guia.",
+      "proof": "Se as Configurações também mostrarem um registro TXT, adicione-o. Ele prova que o domínio é seu. É necessário quando o nome é usado em outro lugar ou já levava para cá antes.",
+      "others": "Exclua outros registros A, AAAA e CNAME com o mesmo nome. Eles levariam os visitantes para outro lugar.",
+      "wait": "Deixe as Configurações abertas ou pressione “Verificar agora”. Quando aparecer “Funcionando”, está pronto."
+    },
+    "providers": {
+      "title": "No seu provedor de DNS",
+      "cloudflare": "Cloudflare: abra seu domínio, depois DNS e Records. Adicione o registro e coloque o proxy status em “DNS only”, para que a nuvem fique cinza.",
+      "godaddy": "GoDaddy: abra seu domínio, depois DNS, e adicione um registro. O nome é só a parte antes do seu domínio.",
+      "namecheap": "Namecheap: abra Domain List, depois Manage e Advanced DNS, e adicione um registro. “Host” é o nome.",
+      "hostinger": "Hostinger: abra os registros DNS do seu domínio. “Points to” ou “Target” é o valor.",
+      "others": "Em outros lugares: a maioria pede só a parte antes do seu domínio, como chat. Um @ representa o próprio domínio. Se o ponto no final do valor for recusado, deixe-o de fora."
+    },
+    "share": {
+      "title": "Compartilhe um chat",
+      "address": "“Compartilhar”, acima de um chat, agora oferece dois endereços: o seu domínio e o normal. Os dois abrem a mesma cópia, e “Desativar link” encerra os dois.",
+      "short": "No seu domínio, você pode dar a um link um nome curto, como chat.example.com/lease. Outros podem adivinhar um nome curto. O link longo não pode ser adivinhado, então use esse para tudo o que não for para todos."
+    },
+    "visitors": {
+      "title": "O que os visitantes veem",
+      "page": "O chat com suas fontes, sob o nome e o logotipo que você escolheu em Configurações. Os aplicativos de mensagem mostram sua imagem de prévia com o link. Cada página termina com “Feito com AskMyStuff” e um link para este site.",
+      "only": "Nada mais abre no seu domínio: nem o login, nem o aplicativo. O endereço sem um chat, como chat.example.com, leva ao AskMyStuff. Os mecanismos de busca são instruídos a não listar estas páginas."
+    },
+    "trouble": {
+      "title": "Se não funcionar",
+      "wait": "As mudanças de DNS costumam chegar em minutos, mas podem levar um ou dois dias.",
+      "name": "Confira o nome do registro. Muitos provedores acrescentam seu domínio sozinhos, e então chat.example.com vira chat.example.com.example.com.",
+      "proxy": "No Cloudflare, uma nuvem laranja esconde para onde o nome leva. Mude para “DNS only”.",
+      "caa": "Se o HTTPS não aparecer depois de uma hora, procure registros CAA do seu domínio. Eles precisam permitir letsencrypt.org.",
+      "broken": "Se as Configurações disserem “Não funciona mais”, um registro DNS foi alterado ou excluído. Adicione-o de novo, e os links voltam a abrir."
+    },
+    "remove": {
+      "title": "Remova",
+      "press": "Pressione “Remover domínio” em Configurações. Os links no seu domínio param na hora, e os links normais continuam funcionando. Depois exclua os registros DNS, para que o nome não leve mais para cá.",
+      "auto": "Um domínio que não funciona em 7 dias é removido automaticamente, assim como um que não funciona há 30 dias. Excluir sua conta também o remove."
     }
   },
   "paper": {
@@ -638,6 +697,7 @@
     "ownTitle": "Pergunte aos seus próprios arquivos",
     "ownText": "Adicione um PDF ou uma anotação, pergunte com suas próprias palavras e veja a frase de onde vem cada resposta.",
     "seeHow": "Ver como funciona",
+    "madeWith": "Feito com <name></name>",
     "note": "As respostas podem estar erradas. Os números mostram as linhas em que elas se baseiam. Os arquivos em si não são compartilhados, nem nada do que foi escrito depois que esta cópia foi feita.",
     "busy": {
       "title": "Visitas demais ao mesmo tempo",
@@ -911,6 +971,83 @@
       "allOff": "Links desativados"
     }
   },
+  "ownDomain": {
+    "guide": "Guia passo a passo",
+    "intro": "Mostre seus chats compartilhados em um endereço seu. Digite um subdomínio, ou um domínio inteiro que ainda não tenha site. Os links que você já compartilhou continuam funcionando.",
+    "label": "Domínio ou subdomínio",
+    "connect": "Conectar",
+    "check": "Verificar agora",
+    "checked": "Última verificação às {time}",
+    "records": "Registros DNS para adicionar",
+    "until": "Se não funcionar até {date}, ele será removido automaticamente.",
+    "remove": "Remover domínio",
+    "removed": "O domínio foi removido",
+    "removeTitle": "Remover este domínio?",
+    "removeText": "Os links em {domain} param de funcionar na hora. Os links normais dos seus chats continuam funcionando. Exclua também os registros DNS.",
+    "status": {
+      "waiting": "Aguardando seu DNS",
+      "securing": "Preparando o HTTPS",
+      "working": "Funcionando",
+      "broken": "Não funciona mais"
+    },
+    "about": {
+      "waiting": "Adicione o que está abaixo na empresa que administra seu domínio. Esta página verifica de novo sozinha. Costuma levar alguns minutos e, às vezes, um dia.",
+      "securing": "Seu DNS está certo. O certificado deste endereço costuma levar alguns minutos.",
+      "working": "Ao compartilhar um chat, você pode escolher um link neste domínio.",
+      "broken": "Este domínio não leva mais para cá, então os links dele não abrem. Os links normais abrem. Confira os registros DNS."
+    },
+    "record": {
+      "leads": "Este registro traz os visitantes para cá.",
+      "proves": "Este registro prova que o domínio é seu.",
+      "type": "Tipo",
+      "name": "Nome",
+      "value": "Valor",
+      "full": "Completo: {name}",
+      "copyName": "Copiar nome",
+      "copyValue": "Copiar valor",
+      "copied": "Copiado",
+      "copyFailed": "Seu navegador não permitiu copiar. Selecione o texto e copie."
+    },
+    "share": {
+      "address": "Endereço a usar",
+      "short": "Nome curto (opcional)",
+      "save": "Salvar",
+      "saved": "Link salvo",
+      "hint": "Fácil de dizer e de lembrar, mas outros podem adivinhá-lo. O link longo não pode ser adivinhado."
+    },
+    "look": {
+      "title": "Como fica",
+      "text": "Todos que abrem um link no seu domínio veem isto. Os links normais ficam como estão.",
+      "name": "Nome no topo",
+      "pen": "Marca-texto",
+      "pens": {
+        "yellow": "Amarelo",
+        "mint": "Menta",
+        "peach": "Pêssego",
+        "blue": "Azul"
+      },
+      "save": "Salvar aparência",
+      "saved": "Aparência salva",
+      "choose": "Escolher imagem",
+      "replace": "Trocar",
+      "logo": {
+        "title": "Logotipo",
+        "text": "PNG, JPEG ou WebP, até 2 MB",
+        "remove": "Remover logotipo"
+      },
+      "preview": {
+        "title": "Imagem para a prévia do link",
+        "text": "Os aplicativos de mensagem a mostram com o link. O ideal é 1200 × 630.",
+        "remove": "Remover imagem"
+      },
+      "example": {
+        "title": "Prévia",
+        "chat": "Quando recebo meu depósito de volta?",
+        "answer": "Em até 30 dias depois da sua saída.",
+        "quote": "O depósito é devolvido em até 30 dias."
+      }
+    }
+  },
   "steps": {
     "count": "{count, plural, one {# etapa} many {# de etapas} other {# etapas}}",
     "ms": "{value, number} ms",
@@ -1115,6 +1252,10 @@
     "shares": {
       "title": "Links compartilhados",
       "text": "Cópias de conversas que qualquer pessoa com o link pode ler"
+    },
+    "ownDomain": {
+      "title": "Seu próprio domínio",
+      "text": "Chats compartilhados no seu endereço, com seu nome e logotipo"
     },
     "data": {
       "title": "Seus dados",
@@ -1342,7 +1483,21 @@
     "web_status": "O site respondeu com o erro {status}.",
     "web_too_large": "Esta página passa do limite de tamanho de um arquivo.",
     "web_type": "A partir de um endereço, só é possível adicionar páginas da web e arquivos PDF, TXT e MD.",
-    "web_no_text": "Esta página quase não tem texto para ler. Salve-a como PDF no seu navegador e envie o arquivo."
+    "web_no_text": "Esta página quase não tem texto para ler. Salve-a como PDF no seu navegador e envie o arquivo.",
+    "domain_invalid": "Digite só o nome do domínio, como chat.example.com.",
+    "domain_not_allowed": "Este nome não pode ser conectado. Use um que seja seu.",
+    "domain_taken": "Outra conta conectou este domínio.",
+    "domain_refused": "Não foi possível conectar este domínio. Talvez outro site já o use.",
+    "one_domain": "Remova primeiro o seu domínio atual.",
+    "domains_full": "Não é possível conectar mais domínios no momento.",
+    "domains_down": "O serviço que conecta os domínios não está respondendo. Tente de novo em alguns minutos.",
+    "domain_not_working": "Primeiro, seu domínio precisa funcionar. Veja as Configurações.",
+    "short_name_invalid": "Use de 3 a 40 letras sem acento, números e hifens. Não pode começar nem terminar com hífen.",
+    "short_name_reserved": "Este nome é reservado. Escolha outro.",
+    "short_name_taken": "Outro chat seu tem este nome.",
+    "picture_unreadable": "Use uma imagem PNG, JPEG ou WebP.",
+    "picture_too_many_pixels": "Esta imagem é grande demais. Use uma de até 4000 × 4000.",
+    "picture_too_large": "Esta imagem passa do limite de {limit, number} MB."
   },
   "saved": {
     "notFound": "Não encontrei isso nos seus arquivos.",

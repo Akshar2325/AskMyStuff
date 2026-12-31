@@ -8,7 +8,7 @@ The website has its own documentation in [frontend/docs](../../frontend/docs/REA
 | Page | Read it to |
 |---|---|
 | [Work on the code](guide/develop.md) | Run, test and change the API |
-| [Connect your keys](guide/connect-keys.md) | Add Gemini, Groq, Supabase, Google sign-in or email |
+| [Connect your keys](guide/connect-keys.md) | Add Gemini, Groq, Supabase, Google sign-in, people's own domains or email |
 | [Deploy](guide/deploy.md) | Put the database, the files and the API online |
 | [Troubleshooting](guide/troubleshooting.md) | Fix a problem |
 
@@ -18,7 +18,7 @@ The website has its own documentation in [frontend/docs](../../frontend/docs/REA
 |---|---|
 | [Files](features/files.md) | PDF, DOCX, TXT and MD become passages that can be searched |
 | [Chat and sources](features/chat.md) | Answers from the files, each claim linked to its sentence |
-| [Sharing](features/sharing.md) | A copy of a chat for everyone with its link, until it is turned off |
+| [Sharing](features/sharing.md) | A copy of a chat for everyone with its link, until it is turned off, also on a domain of one's own |
 | [Projects](features/projects.md) | Folders whose chats see only their own files |
 | [Memory](features/memory.md) | Remembers how someone likes answers |
 | [Accounts](features/accounts.md) | Sign up, sign in, reset, delete |

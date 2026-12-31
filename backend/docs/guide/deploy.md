@@ -92,6 +92,6 @@ and the first one deletes data:
 - Put a proxy with HTTPS (Caddy or nginx) in front of port 3000.
 - Set `WEB_URL` in `.env` to your https address.
 - In `docker-compose.yml`, change the database password, and give `web` a build argument
-  `NEXT_PUBLIC_SITE_URL` with the same address.
+  `NEXT_PUBLIC_SITE_URL` with the same address. At any other domain the site shows shared chats only.
 - Back up the `db-data` and `file-data` volumes.
 - Do not let a cache in front of it keep pages: one address has ten languages.

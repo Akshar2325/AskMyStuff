@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { cache } from "react";
+import { ownDomain } from "./hosts";
 import type { SharedChat } from "./types";
 
 /** A free server that slept needs about a minute. Until then the page says so and tries again. */
@@ -20,13 +21,19 @@ const REASONS: Record<number, NoChat> = {
   504: "waking",
 };
 
+/** The domain this page is on when it is not the website's own address. */
+export const sharedOn = cache(async () => ownDomain((await headers()).get("host")));
+
 /** Read on the server. `cache` lasts for one request: the page and its metadata ask only once. */
 export const loadSharedChat = cache(async (token: string): Promise<SharedChat | NoChat> => {
   if (!/^[\w-]+$/.test(token)) return "off";
   // The API limits visits per address, and without this every visitor would have ours.
   const visitor = (await headers()).get("x-forwarded-for");
+  // There, a short name opens a chat too, and only chats of the owner of that domain open.
+  const domain = await sharedOn();
+  const address = domain ? `at/${encodeURIComponent(domain)}/${token}` : token;
   try {
-    const response = await fetch(`${process.env.API_URL}/api/v1/shares/${token}`, {
+    const response = await fetch(`${process.env.API_URL}/api/v1/shares/${address}`, {
       cache: "no-store",
       headers: visitor ? { "X-Forwarded-For": visitor } : undefined,
       signal: AbortSignal.timeout(PATIENCE),

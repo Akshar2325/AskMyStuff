@@ -52,6 +52,10 @@
       "title": "Conditions",
       "description": "Des règles simples pour utiliser AskMyStuff : vos fichiers, les réponses et l’usage raisonnable."
     },
+    "ownDomain": {
+      "title": "Votre propre domaine pour les chats partagés",
+      "description": "Reliez un sous-domaine ou un domaine à vous avec un enregistrement DNS, et partagez des chats à votre adresse, avec votre nom et votre logo."
+    },
     "signIn": {
       "title": "Se connecter",
       "description": "Connectez-vous à AskMyStuff pour poser des questions sur vos propres fichiers."
@@ -103,6 +107,8 @@
     "privacyAbout": "ce qui est conservé, ce qui est envoyé à un fournisseur d’IA et comment le supprimer",
     "terms": "Conditions",
     "termsAbout": "les règles d’utilisation de l’application",
+    "ownDomain": "Votre propre domaine",
+    "ownDomainAbout": "comment partager des chats à une adresse à vous",
     "optional": "Facultatif",
     "allPages": "Toutes les pages dans un seul fichier"
   },
@@ -354,6 +360,10 @@
       "question": "Puis-je montrer une discussion à quelqu’un d’autre ?",
       "answer": "Oui. « Partager », au-dessus d’une discussion, crée un lien vers une copie en lecture seule avec ses sources. On y voit vos questions, les réponses, les noms des fichiers et les lignes citées, mais jamais votre nom ni les fichiers eux-mêmes. Vous pouvez désactiver le lien à tout moment."
     },
+    "ownDomain": {
+      "question": "Les chats partagés peuvent-ils s’ouvrir sur mon propre domaine ?",
+      "answer": "Oui, si « Votre propre domaine » figure dans vos Paramètres. Reliez un sous-domaine ou un domaine à vous avec un enregistrement DNS, et choisissez un nom, un logo et une image d’aperçu. Chacune de ces pages se termine par un lien vers AskMyStuff, et les liens habituels continuent de fonctionner."
+    },
     "export": {
       "question": "Puis-je emporter mes données ?",
       "answer": "Oui. Un bouton dans les paramètres enregistre tout dans un fichier ZIP : vos fichiers tels que vous les avez importés, vos discussions avec leurs sources, et le tout une seconde fois sous forme de données pour d’autres programmes."
@@ -394,6 +404,7 @@
       "title": "Les discussions que vous partagez par lien",
       "copy": "« Partager », au-dessus d’une discussion, en crée une copie que toute personne disposant du lien peut lire, sans compte. La copie contient le titre, vos questions, les réponses et, pour chaque source, le nom du fichier, la page, la section et les phrases citées. Elle ne contient pas votre nom, votre adresse e-mail, le fichier lui-même, le reste du passage ni rien de ce que vous écrivez ensuite.",
       "link": "Le lien ne peut pas être deviné, et les moteurs de recherche ont pour consigne de ne pas afficher la page. Mais toute personne qui a le lien peut le transmettre.",
+      "ownDomain": "Si vous reliez votre propre domaine, son nom est transmis à Vercel, qui héberge ce site et crée le certificat du domaine. Les chats que vous partagez sur ce domaine affichent aussi le nom, le logo et l’image d’aperçu que vous avez choisis pour eux. Tout cela prend fin quand vous les retirez dans les Paramètres ou que vous supprimez votre compte.",
       "off": "Vous pouvez désactiver un lien au-dessus de la discussion ou dans les paramètres, et la page disparaît aussitôt. Supprimer la discussion, son projet ou votre compte a le même effet. Ce que quelqu’un a déjà enregistré ou copié ne peut pas être repris."
     },
     "memory": {
@@ -428,6 +439,54 @@
     "fair": {
       "title": "Usage raisonnable",
       "text": "L’application repose sur des services gratuits dont les limites sont partagées, et chaque compte a donc une limite quotidienne. N’essayez pas de la contourner ni d’accéder aux données d’autres personnes."
+    }
+  },
+  "ownDomainGuide": {
+    "title": "Partager des chats sur votre propre domaine",
+    "intro": "Reliez un sous-domaine ou un domaine à vous, et vos chats partagés s’ouvrent à votre adresse, avec votre nom et votre logo. Il faut un enregistrement DNS et, en général, quelques minutes.",
+    "before": {
+      "title": "Ce qu’il vous faut",
+      "domain": "Un domaine à vous et l’accès à ses réglages DNS. Un sous-domaine comme chat.example.com est le meilleur choix, car votre site et vos e-mails restent tels quels. Un domaine entier comme example.com convient aussi, s’il n’affiche pas un autre site.",
+      "offered": "Cherchez « Votre propre domaine » dans les Paramètres. S’il n’y est pas, l’AskMyStuff que vous utilisez ne peut pas relier de domaines. C’est possible pour une copie que quelqu’un exploite sur son propre serveur."
+    },
+    "connect": {
+      "title": "Reliez-le",
+      "enter": "Dans les Paramètres, sous « Votre propre domaine », saisissez le nom, par exemple chat.example.com, et appuyez sur « Relier ».",
+      "record": "Ouvrez les réglages DNS chez l’entreprise qui gère votre domaine. Ajoutez l’enregistrement indiqué dans les Paramètres : CNAME pour un sous-domaine, A pour un domaine entier. Copiez-y le nom et la valeur, et non depuis un autre guide.",
+      "proof": "Si les Paramètres indiquent aussi un enregistrement TXT, ajoutez-le. Il prouve que le domaine est à vous. Il est nécessaire quand le nom est utilisé ailleurs ou menait déjà ici auparavant.",
+      "others": "Supprimez les autres enregistrements A, AAAA et CNAME du même nom. Ils mèneraient les visiteurs ailleurs.",
+      "wait": "Laissez les Paramètres ouverts, ou appuyez sur « Vérifier ». Quand il est indiqué « Fonctionne », c’est terminé."
+    },
+    "providers": {
+      "title": "Chez votre fournisseur DNS",
+      "cloudflare": "Cloudflare : ouvrez votre domaine, puis DNS et Records. Ajoutez l’enregistrement et réglez son proxy status sur « DNS only », pour que le nuage soit gris.",
+      "godaddy": "GoDaddy : ouvrez votre domaine, puis DNS, et ajoutez un enregistrement. Le nom est seulement la partie avant votre domaine.",
+      "namecheap": "Namecheap : ouvrez Domain List, puis Manage et Advanced DNS, et ajoutez un enregistrement. « Host » est le nom.",
+      "hostinger": "Hostinger : ouvrez les enregistrements DNS de votre domaine. « Points to » ou « Target » est la valeur.",
+      "others": "Ailleurs : la plupart demandent seulement la partie avant votre domaine, par exemple chat. Un @ désigne le domaine lui-même. Si le point à la fin de la valeur est refusé, omettez-le."
+    },
+    "share": {
+      "title": "Partagez un chat",
+      "address": "« Partager », au-dessus d’un chat, propose maintenant deux adresses : votre domaine et l’adresse habituelle. Les deux ouvrent la même copie, et « Désactiver le lien » met fin aux deux.",
+      "short": "Sur votre domaine, vous pouvez donner un nom court à un lien, comme chat.example.com/lease. D’autres peuvent deviner un nom court. Le lien long ne peut pas être deviné : utilisez-le pour tout ce qui n’est pas destiné à tout le monde."
+    },
+    "visitors": {
+      "title": "Ce que voient les visiteurs",
+      "page": "Le chat avec ses sources, sous le nom et le logo choisis dans les Paramètres. Les messageries affichent votre image d’aperçu avec le lien. Chaque page se termine par « Fait avec AskMyStuff » et un lien vers ce site.",
+      "only": "Rien d’autre ne s’ouvre sur votre domaine : ni la connexion, ni l’application. L’adresse sans chat, comme chat.example.com, mène à AskMyStuff. Les moteurs de recherche ont pour consigne de ne pas afficher ces pages."
+    },
+    "trouble": {
+      "title": "Si cela ne fonctionne pas",
+      "wait": "Les changements de DNS arrivent en général en quelques minutes, mais peuvent demander un jour ou deux.",
+      "name": "Vérifiez le nom de l’enregistrement. Beaucoup de fournisseurs ajoutent votre domaine d’eux-mêmes, et chat.example.com devient alors chat.example.com.example.com.",
+      "proxy": "Chez Cloudflare, un nuage orange cache où mène le nom. Passez-le sur « DNS only ».",
+      "caa": "Si le HTTPS n’est pas là après une heure, cherchez des enregistrements CAA de votre domaine. Ils doivent autoriser letsencrypt.org.",
+      "broken": "Si les Paramètres indiquent « Ne fonctionne plus », un enregistrement DNS a été modifié ou supprimé. Ajoutez-le à nouveau, et les liens s’ouvriront de nouveau."
+    },
+    "remove": {
+      "title": "Retirez-le",
+      "press": "Appuyez sur « Retirer le domaine » dans les Paramètres. Les liens sur votre domaine s’arrêtent aussitôt, et les liens habituels continuent de fonctionner. Supprimez ensuite les enregistrements DNS, pour que le nom ne mène plus ici.",
+      "auto": "Un domaine qui ne fonctionne pas sous 7 jours est retiré automatiquement, tout comme un domaine qui ne fonctionne plus depuis 30 jours. Supprimer votre compte le retire aussi."
     }
   },
   "paper": {
@@ -638,6 +697,7 @@
     "ownTitle": "Interrogez vos propres fichiers",
     "ownText": "Ajoutez un PDF ou une note, posez vos questions avec vos mots et voyez la phrase dont vient chaque réponse.",
     "seeHow": "Voir comment ça marche",
+    "madeWith": "Fait avec <name></name>",
     "note": "Les réponses peuvent être fausses. Les numéros montrent les lignes sur lesquelles elles reposent. Les fichiers eux-mêmes ne sont pas partagés, ni rien de ce qui a été écrit après cette copie.",
     "busy": {
       "title": "Trop de visites à la fois",
@@ -911,6 +971,83 @@
       "allOff": "Tous les liens sont désactivés"
     }
   },
+  "ownDomain": {
+    "guide": "Guide pas à pas",
+    "intro": "Affichez vos chats partagés à une adresse à vous. Saisissez un sous-domaine, ou un domaine entier qui n’a pas encore de site. Les liens déjà partagés continuent de fonctionner.",
+    "label": "Domaine ou sous-domaine",
+    "connect": "Relier",
+    "check": "Vérifier",
+    "checked": "Dernière vérification à {time}",
+    "records": "Enregistrements DNS à ajouter",
+    "until": "S’il ne fonctionne pas d’ici le {date}, il est retiré automatiquement.",
+    "remove": "Retirer le domaine",
+    "removed": "Le domaine est retiré",
+    "removeTitle": "Retirer ce domaine ?",
+    "removeText": "Les liens sur {domain} cessent aussitôt de fonctionner. Les liens habituels de vos chats continuent de fonctionner. Supprimez aussi les enregistrements DNS.",
+    "status": {
+      "waiting": "En attente de votre DNS",
+      "securing": "Mise en place du HTTPS",
+      "working": "Fonctionne",
+      "broken": "Ne fonctionne plus"
+    },
+    "about": {
+      "waiting": "Ajoutez ce qui suit chez l’entreprise qui gère votre domaine. Cette page vérifie à nouveau d’elle-même. Cela prend souvent quelques minutes, et parfois une journée.",
+      "securing": "Votre DNS est correct. Le certificat de cette adresse demande en général quelques minutes.",
+      "working": "Quand vous partagez un chat, vous pouvez choisir un lien sur ce domaine.",
+      "broken": "Ce domaine ne mène plus ici, donc ses liens ne s’ouvrent pas. Les liens habituels s’ouvrent toujours. Vérifiez ses enregistrements DNS."
+    },
+    "record": {
+      "leads": "Cet enregistrement amène les visiteurs ici.",
+      "proves": "Cet enregistrement prouve que le domaine est à vous.",
+      "type": "Type",
+      "name": "Nom",
+      "value": "Valeur",
+      "full": "En entier : {name}",
+      "copyName": "Copier le nom",
+      "copyValue": "Copier la valeur",
+      "copied": "Copié",
+      "copyFailed": "Votre navigateur n’a pas autorisé la copie. Sélectionnez le texte et copiez-le."
+    },
+    "share": {
+      "address": "Adresse à utiliser",
+      "short": "Nom court (facultatif)",
+      "save": "Enregistrer",
+      "saved": "Lien enregistré",
+      "hint": "Facile à dire et à retenir, mais d’autres peuvent le deviner. Le lien long ne peut pas être deviné."
+    },
+    "look": {
+      "title": "L’apparence",
+      "text": "Toute personne qui ouvre un lien sur votre domaine la voit. Les liens habituels restent tels quels.",
+      "name": "Nom en haut de la page",
+      "pen": "Surligneur",
+      "pens": {
+        "yellow": "Jaune",
+        "mint": "Menthe",
+        "peach": "Pêche",
+        "blue": "Bleu"
+      },
+      "save": "Enregistrer l’apparence",
+      "saved": "Apparence enregistrée",
+      "choose": "Choisir une image",
+      "replace": "Remplacer",
+      "logo": {
+        "title": "Logo",
+        "text": "PNG, JPEG ou WebP, 2 MB au plus",
+        "remove": "Retirer le logo"
+      },
+      "preview": {
+        "title": "Image pour l’aperçu des liens",
+        "text": "Les messageries l’affichent avec le lien. 1200 × 630 convient le mieux.",
+        "remove": "Retirer l’image"
+      },
+      "example": {
+        "title": "Aperçu",
+        "chat": "Quand ma caution m’est-elle rendue ?",
+        "answer": "Dans les 30 jours après votre départ.",
+        "quote": "La caution est restituée sous 30 jours."
+      }
+    }
+  },
   "steps": {
     "count": "{count, plural, one {# étape} many {# d’étapes} other {# étapes}}",
     "ms": "{value, number} ms",
@@ -1115,6 +1252,10 @@
     "shares": {
       "title": "Liens partagés",
       "text": "Des copies de discussions que toute personne disposant du lien peut lire"
+    },
+    "ownDomain": {
+      "title": "Votre propre domaine",
+      "text": "Les chats partagés à votre adresse, avec votre nom et votre logo"
     },
     "data": {
       "title": "Vos données",
@@ -1342,7 +1483,21 @@
     "web_status": "Le site a répondu avec l’erreur {status}.",
     "web_too_large": "Cette page dépasse la taille limite d’un fichier.",
     "web_type": "Seules les pages web et les fichiers PDF, TXT et MD peuvent être ajoutés à partir d’une adresse.",
-    "web_no_text": "Cette page n’a presque pas de texte à lire. Enregistrez-la en PDF dans votre navigateur et importez-la."
+    "web_no_text": "Cette page n’a presque pas de texte à lire. Enregistrez-la en PDF dans votre navigateur et importez-la.",
+    "domain_invalid": "Saisissez seulement le nom du domaine, par exemple chat.example.com.",
+    "domain_not_allowed": "Ce nom ne peut pas être relié. Utilisez-en un qui vous appartient.",
+    "domain_taken": "Un autre compte a relié ce domaine.",
+    "domain_refused": "Ce domaine n’a pas pu être relié. Il est peut-être déjà utilisé par un autre site.",
+    "one_domain": "Retirez d’abord votre domaine actuel.",
+    "domains_full": "Aucun autre domaine ne peut être relié pour le moment.",
+    "domains_down": "Le service qui relie les domaines ne répond pas. Réessayez dans quelques minutes.",
+    "domain_not_working": "Votre domaine doit d’abord fonctionner. Consultez les Paramètres.",
+    "short_name_invalid": "Utilisez 3 à 40 lettres sans accent, chiffres et traits d’union, sans trait d’union au début ni à la fin.",
+    "short_name_reserved": "Ce nom est réservé. Choisissez-en un autre.",
+    "short_name_taken": "Un autre de vos chats porte déjà ce nom.",
+    "picture_unreadable": "Utilisez une image PNG, JPEG ou WebP.",
+    "picture_too_many_pixels": "Cette image est trop grande. Utilisez-en une de 4000 × 4000 au plus.",
+    "picture_too_large": "Cette image dépasse la limite de {limit, number} MB."
   },
   "saved": {
     "notFound": "Je n’ai pas trouvé cela dans vos fichiers.",

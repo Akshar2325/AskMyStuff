@@ -11,6 +11,9 @@
 | Downloads of all data | 3 a minute and one at a time for each person, 5 at a time together. At most 3 to 17 minutes, by size | in `app/api/account_export.py` |
 | Making or updating shared links | 20 a minute for each person | in `app/api/shares.py` |
 | Opening shared chats | 60 a minute for each address | in `app/api/shares.py` |
+| Own domains | One for each person, 40 for all together | in `app/domains/service.py`, `MAX_OWN_DOMAINS` |
+| Connecting a domain | 10 an hour for each person, 12 checks a minute | in `app/api/own_domain.py` |
+| Logo and preview picture | 2 MB and 16 million pixels, 20 changes a minute | in `app/domains/pictures.py` |
 | Sign-in attempts | 20 a minute for each address and each account | `AUTH_PER_MINUTE` |
 | Emails to verify an address | One a minute, five an hour for each account and each visitor, 20 an hour to one address | in `app/api/email_check.py` |
 | Password reset emails | Five an hour for each account | in `app/api/auth.py` |

@@ -41,12 +41,12 @@ the number in `public/sw.js`.
 
 ## Search engines and AI agents
 
-| Address                                             | What it is                        |
-| --------------------------------------------------- | --------------------------------- |
-| `/llms.txt` (also `/llm.txt`)                       | Short index for AI agents         |
-| `/llms-full.txt`                                    | All public pages in one text file |
-| `/index.md`, `/tour.md`, `/privacy.md`, `/terms.md` | Each public page as Markdown      |
-| `/robots.txt`, `/sitemap.xml`                       | For search engines                |
+| Address                                                                    | What it is                        |
+| -------------------------------------------------------------------------- | --------------------------------- |
+| `/llms.txt` (also `/llm.txt`)                                              | Short index for AI agents         |
+| `/llms-full.txt`                                                           | All public pages in one text file |
+| `/index.md`, `/tour.md`, `/docs/own-domain.md`, `/privacy.md`, `/terms.md` | Each public page as Markdown      |
+| `/robots.txt`, `/sitemap.xml`                                              | For search engines                |
 
 The first three rows exist in every language, such as `/hi/llms.txt`. Only files have such addresses.
 

@@ -3,16 +3,16 @@
 What people see after signing in. How each part works inside is described in
 [backend/docs](../../../backend/docs/README.md).
 
-| Page              | What it is for                                                                                                           |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `/app`            | Ask a new question                                                                                                       |
-| `/app/chat/…`     | One chat. Drop files on it to add them                                                                                   |
-| `/app/files`      | Upload, rename, move, process again, delete                                                                              |
-| `/app/files/…`    | One file: summary, outline and state                                                                                     |
-| `/app/projects/…` | One project: its files, its chats, a new question                                                                        |
-| `/app/memory`     | Read, add, edit, delete or switch off what is remembered                                                                 |
-| `/app/feedback`   | Ratings of all answers, for the owner of the site only                                                                   |
-| `/app/settings`   | Security, usage, language, theme, installing, which AI is used, shared links, downloading all data, deleting the account |
+| Page              | What it is for                                                                                                                            |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `/app`            | Ask a new question                                                                                                                        |
+| `/app/chat/…`     | One chat. Drop files on it to add them                                                                                                    |
+| `/app/files`      | Upload, rename, move, process again, delete                                                                                               |
+| `/app/files/…`    | One file: summary, outline and state                                                                                                      |
+| `/app/projects/…` | One project: its files, its chats, a new question                                                                                         |
+| `/app/memory`     | Read, add, edit, delete or switch off what is remembered                                                                                  |
+| `/app/feedback`   | Ratings of all answers, for the owner of the site only                                                                                    |
+| `/app/settings`   | Security, usage, language, theme, installing, which AI is used, shared links, your own domain, downloading all data, deleting the account |
 
 ## Chat
 
@@ -47,7 +47,9 @@ What people see after signing in. How each part works inside is described in
 - Search all chats with Ctrl+K (⌘K on a Mac) or "Search chats" in the sidebar.
 - Rename, pin, export or delete a chat with the dots next to its name.
 - "Share" above a chat makes a link to a read-only copy. It says what others will see, updates the copy
-  and turns the link off. A chat with a link has a small sign in the sidebar.
+  and turns the link off. A chat with a link has a small sign in the sidebar. With a domain of your own it
+  offers that address too, and a short name for it
+  ([how it works](../../../backend/docs/features/sharing.md#on-a-domain-of-ones-own)).
 - "Export" above a chat saves it as Markdown, or as a PDF through the print window, always in light.
 
 "Add a web page" under the upload box takes an address and adds the text of that page.

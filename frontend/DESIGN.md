@@ -314,6 +314,8 @@ kept as published below. Where these notes and the rest differ, these notes win.
 - **Five pens.** Yellow, coral, mint, peach and the info blue, as `--pen-…` tokens that are the same in
   both themes. They are for play: the intro, the big name at the end of the page, the scroll line,
   the loading bar and the 404 game. Each letter of the name keeps its pen. Interface text and buttons never use them.
+  People can choose yellow, mint, peach or blue as the highlighter for shared chats on their own domain. Coral is not
+  offered, because dark letters on it are hard to read.
 - **Motion, app.** CSS only, short, and always an answer to something: a message is sent, a file is
   read, a button is pressed. Reduced motion is respected everywhere.
 - Tokens live in `app/design-tokens.css`.

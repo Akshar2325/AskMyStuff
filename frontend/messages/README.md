@@ -21,7 +21,9 @@ English does not make. The privacy notice and the terms must say exactly what th
 ## Leave as it is
 
 - Names: `AskMyStuff`, `Google`, `Google Authenticator`, `Microsoft Authenticator`, `1Password`, `Gemini`, `DeepSeek`, `MegaSeek.dev`,
-  `Groq`, `Fernhill`, `GitHub`, `LinkedIn`, `Chrome`, `Edge`, `Safari`, `Android`, `iPhone`, `iPad`, `Mac`
+  `Groq`, `Vercel`, `Cloudflare`, `GoDaddy`, `Namecheap`, `Hostinger`, `Fernhill`, `GitHub`, `LinkedIn`, `Chrome`, `Edge`, `Safari`, `Android`, `iPhone`, `iPad`, `Mac`
+- `DNS`, `HTTPS`, record types such as `CNAME` and `TXT`, `chat.example.com`, and the English names in the menus
+  of the DNS providers
 - `PDF`, `DOCX`, `TXT`, `MD`, `Markdown`, `ZIP`, `QR`, `API`, `ATP`, `NADH`, `HMAC-SHA256`, `UTC`, `MB`,
   file names such as `rental-agreement.pdf`, and `GEMINI_API_KEY`
 - Everything in braces: `{name}`, `{count, number}`. You may move it in the sentence.

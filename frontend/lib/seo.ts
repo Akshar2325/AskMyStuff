@@ -32,7 +32,7 @@ export const siteViewport: Viewport = {
 /** Metadata for a page that search engines and AI agents should find. The words are in "meta". */
 export async function publicPage(
   path: string,
-  name: "site" | "tour" | "privacy" | "terms" | "signIn" | "signUp",
+  name: "site" | "tour" | "ownDomain" | "privacy" | "terms" | "signIn" | "signUp",
   { markdown = false } = {},
 ): Promise<Metadata> {
   const [language, t] = [await getLocale(), await getTranslations()];

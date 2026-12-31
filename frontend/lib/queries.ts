@@ -16,6 +16,7 @@ import {
   ApiError,
   downloadData,
   downloadFile,
+  savePicture,
   uploadFile,
   type Upload,
 } from "./api";
@@ -28,13 +29,17 @@ import type {
   FeedbackReport,
   FileDetail,
   FoundChat,
+  LookPicture,
   Memory,
+  OwnDomain,
+  OwnDomainSettings,
   OwnShare,
   Passage,
   Project,
   SecondStep,
   Security,
   Share,
+  ShareLook,
   StoredFile,
   Thread,
   ThreadSummary,
@@ -323,3 +328,81 @@ export function useTurnOffAllShares() {
     done: t("allOff"),
   });
 }
+
+const OWN_DOMAIN = ["own-domain"];
+const saveOwn = (client: QueryClient, found: Partial<OwnDomainSettings>) =>
+  client.setQueryData<OwnDomainSettings>(OWN_DOMAIN, (before) => before && { ...before, ...found });
+
+export const useOwnDomain = () =>
+  useQuery({ queryKey: OWN_DOMAIN, queryFn: () => api<OwnDomainSettings>("/own-domain") });
+
+export function useConnectDomain() {
+  return useAction(async (name: string, client) => {
+    const domain = await api<OwnDomain>("/own-domain", { method: "POST", body: { name } });
+    saveOwn(client, { domain });
+  });
+}
+
+/** Looks at once and then again and again until the domain works, while someone has the page open.
+ *  DNS often needs a few minutes. After five of them it looks less often. */
+export function useDomainCheck({ name, status }: OwnDomain) {
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: [...OWN_DOMAIN, "check", name],
+    queryFn: async () => {
+      const domain = await api<OwnDomain>("/own-domain/check", { method: "POST" }).catch(
+        (error) => {
+          // Taken off meanwhile, on another device or because it never worked.
+          if (error instanceof ApiError && error.status === 404) saveOwn(client, { domain: null });
+          throw error;
+        },
+      );
+      saveOwn(client, { domain });
+      if (domain.status !== status) client.invalidateQueries({ queryKey: SHARES });
+      return domain;
+    },
+    refetchInterval: ({ state }) =>
+      status === "working" ? false : state.dataUpdateCount < 20 ? 15_000 : 60_000,
+    retry: false,
+  });
+}
+
+export function useRemoveDomain(done: string) {
+  return useAction(
+    async (_: void, client) => {
+      await api("/own-domain", { method: "DELETE" });
+      saveOwn(client, { domain: null });
+    },
+    { refresh: [SHARES], done },
+  );
+}
+
+export const useSaveLook = (done: string) =>
+  useAction(
+    async (body: Pick<ShareLook, "name" | "accent">, client) =>
+      saveOwn(client, {
+        look: await api<ShareLook>("/own-domain/look", { method: "PUT", body }),
+      }),
+    { done },
+  );
+
+/** Null takes the picture away. */
+export const useLookPicture = (kind: LookPicture) =>
+  useAction(async (file: File | null, client) =>
+    saveOwn(client, {
+      look: file
+        ? await savePicture(kind, file)
+        : await api<ShareLook>(`/own-domain/pictures/${kind}`, { method: "DELETE" }),
+    }),
+  );
+
+/** A short name for the link on the own domain. An empty one takes it away. */
+export const useNameShare = (threadId: string, done: string) =>
+  useAction(
+    async (name: string, client) => {
+      const path = `/threads/${threadId}/share/name`;
+      const share = await api<OwnShare>(path, { method: "PUT", body: { name } });
+      client.setQueryData([...SHARES, threadId], share);
+    },
+    { refresh: [SHARES], done },
+  );

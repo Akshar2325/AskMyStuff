@@ -534,6 +534,20 @@ async def test_removing_the_domain_ends_its_addresses_but_not_the_normal_link(
     assert (await client.get(f"/threads/{thread_id}/share")).json()["own"]["name"] is None
 
 
+async def test_a_name_does_not_follow_to_the_next_domain(client, fake):
+    """Not even while the old one is still at Vercel."""
+    await connected(client, fake)
+    thread_id, _ = await shared_chat(client)
+    await client.put(f"/threads/{thread_id}/share/name", json={"name": "rent"})
+    await age(user_id=None)  # as the loop does after 30 days without working
+    await connected(client, fake, "other.org")
+    assert (await client.get(f"/threads/{thread_id}/share")).json()["own"]["name"] is None
+    [share] = (await client.get("/shares")).json()
+    assert share["own"]["name"] is None
+    again = await client.put(f"/threads/{thread_id}/share/name", json={"name": "lease"})
+    assert again.json()["own"]["url"] == "https://other.org/lease"
+
+
 async def test_neither_tokens_nor_short_names_are_in_the_log(client, anonymous, fake, monkeypatch):
     await connected(client, fake)
     thread_id, token = await shared_chat(client)

@@ -52,6 +52,10 @@
       "title": "Terms",
       "description": "Plain rules for using AskMyStuff: your files, answers and fair use."
     },
+    "ownDomain": {
+      "title": "Use your own domain for shared chats",
+      "description": "Connect a subdomain or domain you own with one DNS record, and share chats at your own address, with your name and logo."
+    },
     "signIn": {
       "title": "Sign in",
       "description": "Sign in to AskMyStuff to ask questions about your own files."
@@ -103,6 +107,8 @@
     "privacyAbout": "what is stored, what goes to an AI provider and how to delete it",
     "terms": "Terms",
     "termsAbout": "rules for using the app",
+    "ownDomain": "Your own domain",
+    "ownDomainAbout": "how to share chats at an address of your own",
     "optional": "Optional",
     "allPages": "All pages in one file"
   },
@@ -354,6 +360,10 @@
       "question": "Can I show a chat to someone else?",
       "answer": "Yes. “Share” above a chat makes a link to a read-only copy with its sources. People see your questions, the answers, the names of the files and the quoted lines, but never your name or the files themselves. You can turn the link off at any time."
     },
+    "ownDomain": {
+      "question": "Can shared chats open on my own domain?",
+      "answer": "Yes, if “Your own domain” is in your Settings. Connect a subdomain or a domain you own with one DNS record, and choose a name, a logo and a preview picture. Each of these pages ends with a link to AskMyStuff, and the normal links go on working."
+    },
     "export": {
       "question": "Can I take my data with me?",
       "answer": "Yes. One button in Settings saves everything as a ZIP file: your files as you uploaded them, your chats with their sources, and all of it again as data for other programs."
@@ -394,6 +404,7 @@
       "title": "Chats you share by link",
       "copy": "“Share” above a chat makes a copy of it that everyone with the link can read, without an account. The copy has the title, your questions, the answers and, for each source, the name of the file, the page, the section and the quoted sentences. It does not have your name, your email, the file itself, the rest of the passage or anything you write later.",
       "link": "The link cannot be guessed, and search engines are told not to list the page. But whoever has the link can pass it on.",
+      "ownDomain": "If you connect your own domain, its name goes to Vercel, which hosts this website and makes the certificate for it. Chats you share on that domain also show the name, the logo and the preview picture that you chose for them. All of this ends when you remove them in Settings or delete your account.",
       "off": "You can turn a link off above the chat or in Settings, and the page is gone at once. Deleting the chat, its project or your account does the same. What someone has already saved or copied cannot be taken back."
     },
     "memory": {
@@ -428,6 +439,54 @@
     "fair": {
       "title": "Fair use",
       "text": "The app runs on free services with shared limits, so each account has a daily limit. Do not try to get around it or to reach other people’s data."
+    }
+  },
+  "ownDomainGuide": {
+    "title": "Share chats on your own domain",
+    "intro": "Connect a subdomain or a domain you own, and your shared chats open at your address, with your name and logo. It takes one DNS record and usually a few minutes.",
+    "before": {
+      "title": "What you need",
+      "domain": "A domain you own, and access to its DNS settings. A subdomain such as chat.example.com is best, because your website and your email stay as they are. A whole domain such as example.com works too, if it does not show another website.",
+      "offered": "Look for “Your own domain” in Settings. If it is not there, the AskMyStuff you use cannot connect domains. That can be so for a copy that someone runs on a server of their own."
+    },
+    "connect": {
+      "title": "Connect it",
+      "enter": "In Settings, under “Your own domain”, enter the name, such as chat.example.com, and press “Connect”.",
+      "record": "Open the DNS settings at the company that manages your domain. Add the record that Settings shows: CNAME for a subdomain, A for a whole domain. Copy the name and the value from there, not from another guide.",
+      "proof": "If Settings also shows a TXT record, add that one too. It proves that the domain is yours. It is needed when the name is used elsewhere or already led here before.",
+      "others": "Delete other A, AAAA and CNAME records with the same name. They would lead visitors somewhere else.",
+      "wait": "Leave Settings open, or press “Check now”. When it says “Working”, you are done."
+    },
+    "providers": {
+      "title": "At your DNS provider",
+      "cloudflare": "Cloudflare: open your domain, then DNS and Records. Add the record and set its proxy status to “DNS only”, so that the cloud is grey.",
+      "godaddy": "GoDaddy: open your domain, then DNS, and add a record. The name is only the part before your domain.",
+      "namecheap": "Namecheap: open Domain List, then Manage and Advanced DNS, and add a record. “Host” is the name.",
+      "hostinger": "Hostinger: open the DNS records of your domain. “Points to” or “Target” is the value.",
+      "others": "Elsewhere: most want only the part before your domain, such as chat. An @ stands for the domain itself. If the dot at the end of the value is refused, leave it out."
+    },
+    "share": {
+      "title": "Share a chat",
+      "address": "“Share” above a chat now offers two addresses: your domain and the normal one. Both open the same copy, and “Turn off link” ends both.",
+      "short": "On your domain you can give a link a short name, such as chat.example.com/lease. Others can guess a short name. The long link cannot be guessed, so use that one for anything that is not for everyone."
+    },
+    "visitors": {
+      "title": "What visitors see",
+      "page": "The chat with its sources, under the name and logo you chose in Settings. Messengers show your preview picture with the link. Every page ends with “Made with AskMyStuff” and a link to this website.",
+      "only": "Nothing else opens on your domain: no sign-in and no app. The address without a chat, such as chat.example.com, leads to AskMyStuff. Search engines are told not to list these pages."
+    },
+    "trouble": {
+      "title": "If it does not work",
+      "wait": "DNS changes usually arrive within minutes, but can take a day or two.",
+      "name": "Check the name of the record. Many providers add your domain by themselves, and then chat.example.com becomes chat.example.com.example.com.",
+      "proxy": "At Cloudflare, an orange cloud hides where the name leads. Switch it to “DNS only”.",
+      "caa": "If HTTPS is not there after an hour, look for CAA records of your domain. They have to allow letsencrypt.org.",
+      "broken": "If Settings says “Not working any more”, a DNS record was changed or deleted. Add it again, and the links open again."
+    },
+    "remove": {
+      "title": "Remove it",
+      "press": "Press “Remove domain” in Settings. Links on your domain stop at once, and the normal links go on working. Then delete the DNS records, so that the name no longer leads here.",
+      "auto": "A domain that does not work within 7 days is removed by itself, and so is one that has not worked for 30 days. Deleting your account removes it too."
     }
   },
   "paper": {
@@ -638,6 +697,7 @@
     "ownTitle": "Ask your own files",
     "ownText": "Add a PDF or a note, ask in plain words, and see the sentence each answer comes from.",
     "seeHow": "See how it works",
+    "madeWith": "Made with <name></name>",
     "note": "Answers can be wrong. The numbers show the lines they rest on. The files themselves are not shared, and neither is anything written after this copy was made.",
     "busy": {
       "title": "Too many visits at once",
@@ -911,6 +971,83 @@
       "allOff": "All links are off"
     }
   },
+  "ownDomain": {
+    "guide": "Step-by-step guide",
+    "intro": "Show your shared chats at an address of your own. Enter a subdomain, or a whole domain that has no website yet. Links you shared before go on working.",
+    "label": "Domain or subdomain",
+    "connect": "Connect",
+    "check": "Check now",
+    "checked": "Last checked at {time}",
+    "records": "DNS records to add",
+    "until": "If it does not work by {date}, it is removed by itself.",
+    "remove": "Remove domain",
+    "removed": "The domain is removed",
+    "removeTitle": "Remove this domain?",
+    "removeText": "Links on {domain} stop working at once. The normal links of your chats go on working. Delete the DNS records too.",
+    "status": {
+      "waiting": "Waiting for your DNS",
+      "securing": "Setting up HTTPS",
+      "working": "Working",
+      "broken": "Not working any more"
+    },
+    "about": {
+      "waiting": "Add what is below at the company that manages your domain. This page looks again by itself. It often takes a few minutes, and sometimes a day.",
+      "securing": "Your DNS is right. The certificate for this address usually takes a few minutes.",
+      "working": "When you share a chat, you can choose a link on this domain.",
+      "broken": "This domain does not lead here any more, so its links do not open. The normal links still do. Check its DNS records."
+    },
+    "record": {
+      "leads": "This record leads visitors here.",
+      "proves": "This record proves that the domain is yours.",
+      "type": "Type",
+      "name": "Name",
+      "value": "Value",
+      "full": "In full: {name}",
+      "copyName": "Copy name",
+      "copyValue": "Copy value",
+      "copied": "Copied",
+      "copyFailed": "Your browser did not allow copying. Select the text and copy it."
+    },
+    "share": {
+      "address": "Address to use",
+      "short": "Short name (optional)",
+      "save": "Save",
+      "saved": "Link saved",
+      "hint": "Easy to say and to remember, but others can guess it. The long link cannot be guessed."
+    },
+    "look": {
+      "title": "How it looks",
+      "text": "Everyone who opens a link on your domain sees this. The normal links stay as they are.",
+      "name": "Name at the top",
+      "pen": "Highlighter",
+      "pens": {
+        "yellow": "Yellow",
+        "mint": "Mint",
+        "peach": "Peach",
+        "blue": "Blue"
+      },
+      "save": "Save look",
+      "saved": "Look saved",
+      "choose": "Choose picture",
+      "replace": "Replace",
+      "logo": {
+        "title": "Logo",
+        "text": "PNG, JPEG or WebP, up to 2 MB",
+        "remove": "Remove logo"
+      },
+      "preview": {
+        "title": "Picture for link previews",
+        "text": "Messengers show it with the link. 1200 × 630 fits best.",
+        "remove": "Remove picture"
+      },
+      "example": {
+        "title": "Preview",
+        "chat": "When do I get my deposit back?",
+        "answer": "Within 30 days after you move out.",
+        "quote": "The deposit is returned within 30 days."
+      }
+    }
+  },
   "steps": {
     "count": "{count, plural, one {# step} other {# steps}}",
     "ms": "{value, number} ms",
@@ -1115,6 +1252,10 @@
     "shares": {
       "title": "Shared links",
       "text": "Copies of chats that everyone with the link can read"
+    },
+    "ownDomain": {
+      "title": "Your own domain",
+      "text": "Shared chats at your address, with your name and logo"
     },
     "data": {
       "title": "Your data",
@@ -1342,7 +1483,21 @@
     "web_status": "The website answered with error {status}.",
     "web_too_large": "This page is over the size limit for a file.",
     "web_type": "Only web pages, PDF, TXT and MD files can be added from an address.",
-    "web_no_text": "This page has almost no text to read. Save it as a PDF in your browser and upload it."
+    "web_no_text": "This page has almost no text to read. Save it as a PDF in your browser and upload it.",
+    "domain_invalid": "Enter just the name of the domain, such as chat.example.com.",
+    "domain_not_allowed": "This name can’t be connected. Use one that you own.",
+    "domain_taken": "Another account has connected this domain.",
+    "domain_refused": "This domain could not be connected. It may already be in use by another website.",
+    "one_domain": "Remove your current domain first.",
+    "domains_full": "No more domains can be connected right now.",
+    "domains_down": "The service that connects domains is not answering. Try again in a few minutes.",
+    "domain_not_working": "Your domain has to work first. See Settings.",
+    "short_name_invalid": "Use 3 to 40 letters, digits and hyphens. It can’t start or end with a hyphen.",
+    "short_name_reserved": "This name is reserved. Choose another one.",
+    "short_name_taken": "Another chat of yours has this name.",
+    "picture_unreadable": "Use a PNG, JPEG or WebP picture.",
+    "picture_too_many_pixels": "This picture is too large. Use one up to 4000 × 4000.",
+    "picture_too_large": "This picture is over the {limit, number} MB limit."
   },
   "saved": {
     "notFound": "I couldn't find this in your files.",

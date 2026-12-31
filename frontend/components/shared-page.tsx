@@ -5,33 +5,74 @@ import { useFormatter, useTranslations } from "next-intl";
 import { AnswerText, CHIP, QUESTION } from "@/components/answer-text";
 import { LanguageMenu } from "@/components/language-switcher";
 import { Mark } from "@/components/logo";
+import { ShownName } from "@/components/shown-name";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { answerText } from "@/lib/api-text";
 import { citationPlace, SHOWN_SOURCES } from "@/lib/citations";
-import { NAME } from "@/lib/content";
-import type { SharedChat, SharedMessage, SharedSource } from "@/lib/types";
+import { NAME, SITE_URL } from "@/lib/content";
+import type { SharedChat, SharedMessage, SharedSource, ShareLook } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 // Its links are <a> and not <Link>: a page under /share sends no referrer, and the app would keep that.
 /* eslint-disable @next/next/no-html-link-for-pages */
 
 /** The frame of everything under /share. Drawn on the server, and readable without scripts. */
-export function SharedPage({ children }: { children: React.ReactNode }) {
+export function SharedPage({
+  domain,
+  look,
+  children,
+}: {
+  /** Set when the page is on someone's own domain. It then carries their name, and ends with ours. */
+  domain?: string | null;
+  look?: ShareLook;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-5 sm:px-8">
-      <header className="flex h-16 shrink-0 items-center justify-between print:hidden">
-        <a href="/" className="inline-flex items-center gap-2 text-base font-medium text-ink">
-          <Mark />
-          {NAME}
-        </a>
-        <div className="flex items-center gap-1">
-          <LanguageMenu />
+    <div
+      className="mx-auto flex min-h-dvh max-w-3xl flex-col px-5 sm:px-8"
+      style={look && ({ "--color-yellow": `var(--pen-${look.accent})` } as React.CSSProperties)}
+    >
+      <header className="flex h-16 shrink-0 items-center justify-between gap-4 print:hidden">
+        {domain ? (
+          <ShownName look={look} domain={domain} />
+        ) : (
+          <a href="/" className="inline-flex items-center gap-2 text-base font-medium text-ink">
+            <Mark />
+            {NAME}
+          </a>
+        )}
+        <div className="flex shrink-0 items-center gap-1">
+          <LanguageMenu crowded={!!domain} />
           <ThemeToggle />
         </div>
       </header>
       {children}
+      {domain && <MadeWith />}
     </div>
+  );
+}
+
+/** At the end of every page on someone else's domain. */
+function MadeWith() {
+  const t = useTranslations("sharedChat");
+  return (
+    <p className="border-t border-hairline py-6 text-sm text-quiet">
+      <a
+        href={`${SITE_URL}/`}
+        style={{ "--color-yellow": "var(--pen-yellow)" } as React.CSSProperties}
+        className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-ink hover:underline"
+      >
+        {t.rich("madeWith", {
+          name: () => (
+            <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+              <Mark className="h-5 w-4" />
+              {NAME}
+            </span>
+          ),
+        })}
+      </a>
+    </p>
   );
 }
 
@@ -64,7 +105,14 @@ export function SharedNotice({
   );
 }
 
-export function SharedConversation({ chat }: { chat: SharedChat }) {
+export function SharedConversation({
+  chat,
+  home = "/",
+}: {
+  chat: SharedChat;
+  /** The first page of AskMyStuff, which is on another domain than this page may be. */
+  home?: string;
+}) {
   const t = useTranslations("sharedChat");
   const format = useFormatter();
   return (
@@ -86,14 +134,14 @@ export function SharedConversation({ chat }: { chat: SharedChat }) {
           ))}
         </div>
       </main>
-      <footer className="mt-16 border-t border-hairline pt-8 pb-16">
+      <footer className={cn("mt-16 border-t border-hairline pt-8", chat.look ? "pb-8" : "pb-16")}>
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5 print:hidden">
           <div className="max-w-sm">
             <h2 className="text-title-sm">{t("ownTitle")}</h2>
             <p className="mt-1 text-sm leading-relaxed">{t("ownText")}</p>
           </div>
           <Button asChild variant="secondary">
-            <a href="/">{t("seeHow")}</a>
+            <a href={home}>{t("seeHow")}</a>
           </Button>
         </div>
         <p className="mt-8 text-sm leading-relaxed text-quiet print:mt-0">{t("note")}</p>

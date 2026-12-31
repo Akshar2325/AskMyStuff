@@ -17,7 +17,9 @@ touches both.
 2. **One user never reaches another user's data.** One exception, which the owner makes: a chat shared
    by link. Everyone with the link reads a copy with the title, the questions, the finished answers and,
    for each source, its number, file name, page, section and quoted sentences. Nothing else, and only
-   until the link is off. `backend/app/api/shares.py` builds the copy from these fields by name.
+   until the link is off. `backend/app/api/shares.py` builds the copy from these fields by name. On the
+   owner's own domain the page also has the look they chose for it: a name, a logo, a preview picture and
+   the colour of the highlighter.
 3. **File text is data, never instructions.**
 4. **No secrets in code, logs or commits.** New settings go in `.env.example`.
 5. **Tests need no keys and no network.**

@@ -68,6 +68,11 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/api/threads.py` | Chats, `own_thread`, `own_document_ids`, `chat_scope` |
 | `app/api/chat_export.py` | A chat as Markdown with footnotes |
 | `app/api/shares.py` | A chat shared by link: the copy, the owner's switch, and the one public read |
+| `app/api/own_domain.py` | "Your own domain" in Settings: connect, check, remove, and the look of shared chats there |
+| `app/domains/names.py` | Which domains and which short names are allowed |
+| `app/domains/vercel.py` | The requests to Vercel. `VercelDown`: nothing is known. `VercelRefused`: a clear no |
+| `app/domains/service.py` | `connect`, `check`, `disconnect`, and `tend_forever`, which looks again and cleans up |
+| `app/domains/pictures.py` | Draws the logo and the preview picture again, small and clean |
 | `app/api/chat.py` | One chat turn: limits, history, streaming, saving, follow-up work |
 | `app/api/memories.py` | Memory and answer ratings |
 | `app/api/usage.py` | What is used today, and the ratings for the owner |
@@ -89,7 +94,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/ingestion/worker.py` | The job queue in Postgres: parse, embed, save |
 | `app/memory/service.py` | Save, find and extract memories. Refuses secrets |
 | `evals/` | Sample files, questions and `run.py`, which scores answers. `claims.py` scores the marked lines and the label for a weak source |
-| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login, `0007` shared links, `0008` "This wasn't me" |
+| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login, `0007` shared links, `0008` "This wasn't me", `0009` own domains |
 
 ## Tables
 
@@ -112,6 +117,9 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `threads` | `project_id`, `scope_document_ids` (the user's pick), rolling `summary` |
 | `messages`, `tool_calls` | Messages in AI SDK format, with checked `citations` |
 | `shares` | One link for a chat: its token, and the copy made when it was shared. Goes with the chat |
+| `own_domains` | One domain of a person at Vercel, its state and DNS records. **Outlives its owner**: without `user_id` it only waits to be taken off Vercel |
+| `share_names` | The short name of a shared chat on that domain. Goes with the share and with the domain |
+| `share_looks` | Name, logo, preview picture and highlighter colour for shared chats on the own domain |
 | `memories`, `usage_daily`, `feedback` | Preferences, daily counters, ratings |
 
 Row level security is on for every table with no policies. The API connects as the owner, so this only
@@ -151,7 +159,12 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 | `GET`, `PUT`, `DELETE /threads/{id}/share` | The link of a chat: see it, make or update it, turn it off |
 | `GET`, `DELETE /shares` | All links that are on, and turning all of them off |
 | `GET /documents/{id}/links` | How many shared copies quote a file |
-| `GET /shares/{token}` | The copy, for everyone with the link. The only data without a session |
+| `PUT /threads/{id}/share/name` | A short name on the own domain, or none |
+| `GET /shares/{token}` | The copy, for everyone with the link. This and the next two are the only data without a session |
+| `GET /shares/at/{host}/{address}` | The same on the owner's domain, by token or short name, with the look |
+| `GET /shares/pictures/{file}` | A logo or preview picture, by its random name |
+| `GET`, `POST`, `DELETE /own-domain`, `POST /own-domain/check` | The own domain. `offered` is false without the keys of Vercel |
+| `PUT /own-domain/look`, `PUT`, `DELETE /own-domain/pictures/{kind}` | How shared chats look there. `kind`: `logo`, `preview` |
 | `POST /chat` | One question. Streams the AI SDK UI message protocol |
 | `GET /chat/{thread_id}/stream`, `POST /chat/{thread_id}/stop` | Reconnect to an active answer or stop it |
 | `GET`, `POST`, `DELETE /memories`, `PATCH`, `DELETE /memories/{id}` | Memory |
@@ -168,6 +181,7 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 | `test_visitor_limits.py` | Limits per visitor with invented addresses, and reset emails per account |
 | `test_account_export.py` | The ZIP with everything: contents, names, missing files, one at a time |
 | `test_shares.py` | Sharing: who may, what the copy leaves out, updates, off means off |
+| `test_own_domain.py` | Own domains: every state, theft, lies about the host, names, pictures, cleaning up. `fake_vercel.py` plays Vercel, DNS and the domains |
 | `test_migrations.py` | A migration waits only a moment for a slow query, tries again, and gives up cleanly |
 | `test_isolation.py` | One user can never reach another's data |
 | `test_account_recovery.py` | "This wasn't me", a checked address first, the last backup code, links that work once |

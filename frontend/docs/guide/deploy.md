@@ -9,6 +9,7 @@ Nobody has done these steps with this project yet, so follow the checks.
 2. Add two environment variables before the first build, because they are read during the build:
    - `API_URL`: `https://<your-api>.onrender.com`
    - `NEXT_PUBLIC_SITE_URL`: the website's own address
+     Any other domain that leads to the project shows shared chats only, so let `www` and the like redirect to it.
 3. Deploy. If the address is not what you put in `WEB_URL`, change it in Render.
 4. For Google sign-in, add `https://<your-site>/api/v1/auth/google/callback` in Google's console.
 

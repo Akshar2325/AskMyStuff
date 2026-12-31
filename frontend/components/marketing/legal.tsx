@@ -16,6 +16,15 @@ export function LegalPage({ title, intro, sections }: Article) {
               {section.text.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
+              {section.steps && (
+                <ol className="list-decimal space-y-3 pl-5 marker:text-quiet marker:[font-variant-numeric:normal]">
+                  {section.steps.map((step) => (
+                    <li key={step} className="pl-2">
+                      {step}
+                    </li>
+                  ))}
+                </ol>
+              )}
             </div>
           </section>
         ))}

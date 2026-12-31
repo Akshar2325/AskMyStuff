@@ -17,6 +17,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         "files",
         "install",
         "memory",
+        "ownDomain",
         "pdf",
         "projects",
         "saved",

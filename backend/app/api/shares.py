@@ -67,7 +67,9 @@ def _on_domain(share: Share, domain: OwnDomain | None, short_name: str | None) -
 async def _share_out(db: AsyncSession, current: CurrentUser, share: Share) -> dict:
     domain = await service.of_user(db, current.user.id)
     short = await db.get(ShareName, share.thread_id) if domain else None
-    return share_out(share, domain, short.name if short else None)
+    # A name from a domain they had before may still be there, until Vercel has let go of it.
+    named = short and short.domain_id == domain.id
+    return share_out(share, domain, short.name if named else None)
 
 
 def share_out(share: Share, domain: OwnDomain | None, short_name: str | None) -> dict:
@@ -199,7 +201,11 @@ async def list_shares(current: CurrentUser, db: Db) -> list[dict]:
     rows = await db.execute(
         select(Share, ShareName.name)
         .join(Thread, Thread.id == Share.thread_id)
-        .outerjoin(ShareName, ShareName.thread_id == Share.thread_id)
+        .outerjoin(
+            ShareName,
+            (ShareName.thread_id == Share.thread_id)
+            & (ShareName.domain_id == (domain.id if domain else None)),
+        )
         .where(Thread.workspace_id == current.workspace_id)
         .order_by(Share.updated_at.desc())
         .options(defer(Share.messages))
