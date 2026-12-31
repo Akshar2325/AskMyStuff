@@ -58,6 +58,7 @@
     },
     "verifyEmail": "Verify your email",
     "twoStep": "Confirm it’s you",
+    "notMe": "This wasn’t me",
     "forgotPassword": "Reset your password",
     "resetPassword": "Choose a new password",
     "onboarding": "Get started",
@@ -480,6 +481,7 @@
       "introNewSignIn": "That was one of your backup codes. Choose a new password, then sign in with it. Every device will be signed out.",
       "introFirst": "Your backup code worked. Until now you signed in with Google only. With a password you have a second way in. Every other device will be signed out.",
       "introFirstSignIn": "That was one of your backup codes. Until now you signed in with Google only. Choose a password, then sign in with it.",
+      "introNotMe": "Everyone is signed out, and what was added since then is gone. Now choose a password that nobody else knows, then sign in with it.",
       "label": "New password",
       "action": "Save password",
       "actionSignIn": "Save and sign in",
@@ -546,6 +548,17 @@
       "title": "Use a backup code",
       "intro": "It works once. You’ll choose a new password next, in case someone else has what you lost.",
       "instead": "Use a backup code"
+    }
+  },
+  "notMe": {
+    "title": "Wasn’t this you?",
+    "text": "Press the button if you did not make the change in the email. Everyone is signed out, passkeys and authenticator apps added since then are removed, and all backup codes stop working. Then you choose a new password.",
+    "action": "This wasn’t me",
+    "itWasMe": "It was you? Then there is nothing to do. <link>Open AskMyStuff</link>",
+    "dead": {
+      "title": "This link does not work anymore",
+      "text": "It works once, for 7 days. If something still looks wrong, choose a new password, then look at Security in Settings.",
+      "action": "Choose a new password"
     }
   },
   "sharedChat": {
@@ -1085,6 +1098,11 @@
       "sheetMade": "Made on {date}. Each code works once.",
       "sheetHow": "On the sign-in page, type one of these instead of your password or your second step."
     },
+    "verifyFirst": {
+      "title": "Verify your email first",
+      "text": "With two-step login, your email is the way back if something goes wrong. We’ll send a 6-digit code to {email} to make sure that it is yours.",
+      "sending": "Sending the code"
+    },
     "prove": {
       "title": "Confirm it’s you",
       "text": "You signed in a while ago. Security settings only change for someone who can show it is still you.",
@@ -1146,6 +1164,8 @@
     "email_on_its_way": "{seconds, plural, one {An email is on its way. You can send another one in # second.} other {An email is on its way. You can send another one in # seconds.}}",
     "sign_in_again": "{reason, select, tries {Too many wrong codes. Sign in again.} other {This sign-in took too long. Sign in again.}}",
     "bad_code": "{kind, select, backup {That backup code is not right.} setup {That code is not right. Check that your phone shows the right time.} other {That code is not right. Codes change every 30 seconds, and each one works once.}}",
+    "last_backup_code": "This is your last backup code, so keep it. Reset your password by email, then sign in and use this code as the second step.",
+    "notice_over": "This link does not work anymore. It works once, for 7 days.",
     "wrong_codes_today": "Too many wrong codes today. Use a passkey or a backup code, or try tomorrow.",
     "bad_passkey": "{kind, select, new {The passkey could not be saved. Try again.} other {That passkey did not work. Try again, or sign in another way.}}",
     "passkey_not_used": "No passkey was used. Try again when you’re ready.",
@@ -1157,6 +1177,8 @@
   "appErrors": {
     "proof_needed": "Confirm that it is you first.",
     "bad_proof": "{kind, select, password {That password is not right.} passkey {That passkey did not work. Try again, or sign in another way.} other {That code is not right. Codes change every 30 seconds, and each one works once.}}",
+    "verify_first": "Verify your email first.",
+    "email_not_sent": "The email could not be sent. Try again later.",
     "nothing_changed": "Nothing was changed.",
     "setup_expired": "This took too long. Close this window and try again.",
     "too_many_passkeys": "Remove a passkey you no longer use first.",

@@ -8,13 +8,14 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { FormError } from "@/components/auth-form";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/misc";
-import { ApiError } from "@/lib/api";
 import { useErrorText } from "@/lib/api-text";
-import { signInWithPasskey, usePasskeySupport } from "@/lib/passkeys";
+import { askForPasskey, checkPasskey, signInWithPasskey, usePasskeySupport } from "@/lib/passkeys";
 import { useSignInAnswer } from "@/lib/signed-in";
 
 /** The API forgets a challenge after ten minutes, so the email field gets a new one before that. */
 const RENEW = 9 * 60_000;
+/** When the field could not get one, for example because the server was asleep. */
+const RETRY = 30_000;
 const PATH = "/auth/passkey-options";
 
 /** A button, and passkeys in the browser's own list under the email field. */
@@ -37,20 +38,29 @@ export function PasskeySignIn({ next }: { next: string }) {
   useEffect(() => {
     if (!waiting) return;
     const leave = new AbortController();
+    const again = () => setRound((current) => current + 1);
+    let renew = setTimeout(again, RENEW);
     const wait = async () => {
       if (!(await browserSupportsWebAuthnAutofill()) || leave.signal.aborted) return;
+      let picked = false;
       try {
-        filled(await signInWithPasskey(PATH, { autofill: leave.signal }));
+        const passkey = await askForPasskey(PATH, { autofill: leave.signal });
+        picked = true;
+        filled(await checkPasskey(passkey));
       } catch (problem) {
-        // Someone picked a passkey that the API did not accept. Anything else goes unnoticed.
-        if (leave.signal.aborted || !(problem instanceof ApiError && problem.status === 401))
-          return;
-        setRefused(problem);
-        setRound((current) => current + 1);
+        if (leave.signal.aborted) return;
+        if (picked) {
+          // Someone chose a passkey here, so they hear what went wrong and can choose it again.
+          setRefused(problem as Error);
+          again();
+        } else {
+          // Nobody did anything yet, so nobody needs to know.
+          clearTimeout(renew);
+          renew = setTimeout(again, RETRY);
+        }
       }
     };
     void wait();
-    const renew = setTimeout(() => setRound((current) => current + 1), RENEW);
     return () => {
       clearTimeout(renew);
       leave.abort();

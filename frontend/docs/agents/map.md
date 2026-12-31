@@ -12,6 +12,7 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | `/`, `/privacy`, `/terms`                                              | `(site)/`                                                          |
 | `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`          | `(auth)/`                                                          |
 | `/verify-email`                                                        | `(auth)/verify-email/page.tsx`                                     |
+| `/not-me`, from an email about a change                                | `(auth)/not-me/page.tsx`                                           |
 | `/sign-in/two-step`                                                    | `(auth)/sign-in/two-step/page.tsx`                                 |
 | `/onboarding`                                                          | `onboarding/page.tsx`                                              |
 | `/app` (new chat)                                                      | `app/page.tsx`                                                     |
@@ -48,7 +49,7 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | `project-dialogs.tsx`                              | New project and rename                                                               |
 | `security.tsx`                                     | Security in Settings: passkeys, app, backup codes, turning it off                    |
 | `authenticator-setup.tsx`, `backup-codes.tsx`      | The QR code window, and the window with new backup codes and its printed sheet       |
-| `prove-it.tsx`                                     | `useProof`: makes a request again after "Confirm it's you"                           |
+| `prove-it.tsx`, `verify-first.tsx`                 | `useProof`: makes a request again after "Confirm it's you" or "Verify your email"    |
 
 ## Landing page: `components/marketing/`
 

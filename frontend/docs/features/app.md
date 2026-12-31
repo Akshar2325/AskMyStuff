@@ -60,7 +60,8 @@ the password field, and leads to `/reset-password`.
 
 Settings, Security turns two-step login on and off. A change there asks "Confirm it's you" if the sign-in is
 older than ten minutes. New backup codes can be copied, downloaded and printed, and the window closes only
-after "I have saved them". What it all does: [Accounts](../../../backend/docs/features/accounts.md#two-step-login).
+after "I have saved them". An older account whose address was never checked gets a code by email before its
+first method. "This wasn't me" in an email about a change leads to `/not-me`. What it all does: [Accounts](../../../backend/docs/features/accounts.md#two-step-login).
 
 "Download my data" in Settings saves everything as one ZIP. The button shows how far it is, also after
 visiting another page of the app. Closing the tab stops it.

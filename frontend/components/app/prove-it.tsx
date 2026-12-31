@@ -12,26 +12,33 @@ import { api, ApiError } from "@/lib/api";
 import { useErrorText } from "@/lib/api-text";
 import { askForPasskey, usePasskeySupport } from "@/lib/passkeys";
 import type { Account, Security } from "@/lib/types";
+import { VerifyFirst } from "./verify-first";
 
-type Waiting = { resolve: () => void; reject: (reason: Error) => void };
+/** What the API can ask for before it makes a change. Each has its own window. */
+const NEEDS = ["proof_needed", "verify_first"] as const;
+type Need = (typeof NEEDS)[number];
+type Waiting = { need: Need; resolve: () => void; reject: (reason: Error) => void };
 
 /**
- * For changes that need a fresh proof. `guard` makes the request. If the API wants to know first that
- * it is really you, it opens the window, waits, and makes the request again.
+ * For changes to the security of an account. `guard` makes the request. If the API wants to know first
+ * that it is really you, or that the address is yours, it opens that window, waits, and makes the
+ * request again.
  */
 export function useProof() {
   const [waiting, setWaiting] = useState<Waiting | null>(null);
   const guard = async <T,>(request: () => Promise<T>): Promise<T> => {
-    try {
-      return await request();
-    } catch (error) {
-      if (!(error instanceof ApiError && error.code === "proof_needed")) throw error;
+    for (;;) {
+      try {
+        return await request();
+      } catch (error) {
+        const need = NEEDS.find((code) => error instanceof ApiError && error.code === code);
+        if (!need) throw error;
+        await new Promise<void>((resolve, reject) => setWaiting({ need, resolve, reject }));
+      }
     }
-    await new Promise<void>((resolve, reject) => setWaiting({ resolve, reject }));
-    return request();
   };
   const proof = {
-    open: waiting !== null,
+    need: waiting?.need,
     onProven: () => {
       waiting?.resolve();
       setWaiting(null);
@@ -58,8 +65,12 @@ export function ProveIt({
   const passkey = supported && security.passkeys.length > 0;
   const app = Boolean(security.app?.works);
   const password = account.has_password;
+  if (proof.need === "verify_first")
+    return (
+      <VerifyFirst email={account.email} onVerified={proof.onProven} onClose={proof.onClose} />
+    );
   return (
-    <Dialog open={proof.open} onOpenChange={proof.onClose}>
+    <Dialog open={proof.need === "proof_needed"} onOpenChange={proof.onClose}>
       {password || app || passkey ? (
         <DialogContent title={t("title")} description={t("text")}>
           <Ways password={password} app={app} passkey={passkey} onProven={proof.onProven} />

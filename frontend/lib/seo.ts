@@ -79,7 +79,8 @@ export async function publicPage(
 
 /** For pages that only make sense to the person using them. */
 export async function hiddenPage(
-  name: "verifyEmail" | "twoStep" | "forgotPassword" | "resetPassword" | "onboarding" | "app",
+  name:
+    "verifyEmail" | "twoStep" | "notMe" | "forgotPassword" | "resetPassword" | "onboarding" | "app",
 ): Promise<Metadata> {
   const t = await getTranslations("meta");
   return { title: t(name), robots: { index: false, follow: false } };

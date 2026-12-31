@@ -158,12 +158,18 @@ function CodeForm({
   );
 }
 
-function Resend({ onSent }: { onSent: (check: EmailCheck) => Promise<void> }) {
+export function Resend({
+  onSent,
+  path = "/auth/verify-email/resend",
+}: {
+  onSent: (check: EmailCheck) => Promise<void> | void;
+  path?: string;
+}) {
   const t = useTranslations("verify");
   const { data: check, dataUpdatedAt } = useEmailCheck();
   const seconds = useSecondsUntil(dataUpdatedAt + (check?.resend_in ?? 0) * 1000);
   const { mutate, isPending } = useAction(
-    async () => onSent(await api<EmailCheck>("/auth/verify-email/resend", { method: "POST" })),
+    async () => onSent(await api<EmailCheck>(path, { method: "POST" })),
     { refresh: [keys.emailCheck] },
   );
   return (

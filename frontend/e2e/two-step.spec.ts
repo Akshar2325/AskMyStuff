@@ -249,3 +249,125 @@ test("a second step without a sign-in leads back", async ({ page }) => {
   await page.getByRole("link", { name: "Back to sign in" }).click();
   await page.waitForURL("**/sign-in?next=%2Fapp");
 });
+
+const refusal = (status: number, code: string) => ({
+  status,
+  json: { error: { code, message: code } },
+});
+
+test("an address nobody checked is verified before the first method", async ({ page }) => {
+  const email = await signUp(page);
+  await openSecurity(page);
+  // The API under test has no mail server, so it never asks. These answers stand in for it.
+  let verified = false;
+  let tries = 0;
+  const state = () => {
+    const sent = tries > 1; // the mail server takes the second one
+    return { due: false, email, resend_in: sent ? 60 : 0, sent, expired: !sent };
+  };
+  await page.route("**/api/v1/security/app", (route) =>
+    verified ? route.continue() : route.fulfill(refusal(403, "verify_first")),
+  );
+  await page.route("**/api/v1/auth/verify-email**", (route) => {
+    if (route.request().method() === "GET") return route.fulfill({ json: state() });
+    verified = route.request().postDataJSON().code === "482913";
+    return route.fulfill(verified ? { status: 204 } : refusal(400, "wrong_code"));
+  });
+  await page.route("**/api/v1/auth/verify-email/start", (route) => {
+    tries++;
+    return route.fulfill(tries > 1 ? { json: state() } : refusal(503, "email_not_sent"));
+  });
+
+  await page.getByRole("button", { name: "Set up", exact: true }).click();
+  const window = page.getByRole("dialog", { name: "Verify your email first" });
+  await expect(window.getByText(email)).toBeVisible();
+  await expect(window.getByRole("alert")).toHaveText(
+    "The email could not be sent. Try again later.",
+  );
+  await window.getByRole("button", { name: "Send a new code" }).click();
+  const box = window.getByLabel("Your code");
+  await expect(box).toBeFocused();
+  await expect(window.getByRole("button", { name: /^Send a new code in/ })).toBeDisabled();
+  await expectAccessible(page);
+  await page.keyboard.type("111111");
+  await expect(window.getByRole("alert")).toContainText("That code is not right");
+  await expect(box).toHaveValue("");
+  await page.keyboard.type("482913");
+  // It goes on with what was asked for.
+  await expect(page.getByRole("dialog", { name: "Set up an authenticator app" })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+
+  verified = false;
+  await page.getByRole("button", { name: "Set up", exact: true }).click();
+  await window.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByText("Nothing was changed.")).toBeVisible();
+});
+
+test("a passkey picked in the email field is offered again after an error", async ({ page }) => {
+  const device = await addDevice(page);
+  await signUp(page);
+  await openSecurity(page);
+  await page.getByRole("button", { name: "Add a passkey" }).click();
+  await saveCodes(page);
+  await signOut(page);
+
+  await device.touch(false);
+  let broken = true;
+  let asked = 0;
+  await page.route("**/api/v1/auth/passkey", (route) => {
+    asked++;
+    return broken ? route.fulfill({ status: 503, body: "asleep" }) : route.continue();
+  });
+  await page.goto("/sign-in?next=/app/memory");
+  await expect(page.getByRole("button", { name: "Use a passkey" })).toBeVisible();
+  await device.touch(true);
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Can't reach the server");
+  // Chrome's test device picks each offer in the field straight away, so a second one was made.
+  await expect.poll(() => asked).toBeGreaterThan(1);
+  broken = false;
+  await page.waitForURL("**/app/memory");
+});
+
+test("“This wasn’t me” needs a press and leads to a new password", async ({ page }) => {
+  const pressed: string[] = [];
+  let saved = false;
+  await page.route("**/api/v1/auth/not-me", (route) => {
+    pressed.push(route.request().postDataJSON().token);
+    return pressed.length === 1
+      ? route.fulfill({ json: { new_password: true } })
+      : route.fulfill(refusal(400, "notice_over"));
+  });
+  await page.route("**/api/v1/auth/new-password", (route) => {
+    if (route.request().method() === "GET")
+      return route.fulfill({ json: { has_password: true, signs_in: false } });
+    saved = true;
+    return route.fulfill({ json: { account: null } });
+  });
+  await page.goto("/not-me?token=from-the-email");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Wasn’t this you?");
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
+  await expectAccessible(page);
+  // Mail scanners open links. Opening the page alone changes nothing.
+  expect(pressed).toEqual([]);
+  await page.getByRole("button", { name: "This wasn’t me" }).click();
+  await page.waitForURL("**/reset-password?why=not-me");
+  await expect(page.getByText("Everyone is signed out", { exact: false })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByLabel("New password").fill("another-long-pass");
+  await page.getByRole("button", { name: "Save password" }).click();
+  await page.waitForURL("**/sign-in");
+  expect(saved).toBe(true);
+  expect(pressed).toEqual(["from-the-email"]);
+
+  for (const address of ["/not-me?token=from-the-email", "/not-me"]) {
+    await page.goto(address);
+    if (address.includes("token"))
+      await page.getByRole("button", { name: "This wasn’t me" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "This link does not work anymore",
+    );
+  }
+  await expectAccessible(page);
+  await page.getByRole("link", { name: "Choose a new password" }).click();
+  await page.waitForURL("**/forgot-password");
+});
