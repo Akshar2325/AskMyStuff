@@ -20,9 +20,17 @@ a sign-in, or that are drawn by scripts, do not work.
 **Scanned PDFs** have no text. With a Gemini key those pages are read by the AI. Without one, the file
 fails and says why.
 
+**Hindi, Gujarati and other Indian scripts in a PDF.** The PDF reader puts a space after a syllable that is
+drawn with several signs ("कि रा या"). The API takes such a space out when nobody could see one on the page
+(`_spaces_in_words` in `app/ingestion/parse.py`). In 40 test files from Chrome this brought the words that are
+read right from 49% to 84%, nearly all in Hindi and Gujarati, and never joined two words. In very tight text
+it can. Files from Word and other programs were not tested. A file from before has to be processed again.
+
+**A PDF that is bold from start to end:** bold marks a heading only when less than half of the text is bold.
+
 **An upload that breaks off** counts toward the limit for an hour, then it is cleared at the next upload.
 
-**Opening the original:** a PDF opens in a new tab, from a source at the cited page. TXT and MD open as plain
+**Opening the original:** a source shows the page of a PDF with the line marked. The PDF also opens in a new tab, from a source at the cited page. TXT and MD open as plain
 text, so nothing inside them runs. A Word file is downloaded. Only the owner can open a file.
 
 **Deleting** a file removes its bytes, passages, vectors and outline. Quotes in old chats stay until

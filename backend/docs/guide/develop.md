@@ -38,7 +38,12 @@ uv run python -m evals.run                          # the questions it was tuned
 uv run python -m evals.run questions_heldout.json   # everyday wording it was not tuned on
 ```
 
-Run both before and after a change to search or to answers.
+Run both before and after a change to search or to answers. After a change to which line is marked, or to
+which source is called weak, run this too. It needs no database:
+
+```bash
+uv run python -m evals.claims                       # lines and weak sources, for both sets of claims
+```
 
 ## Change the database
 
@@ -46,3 +51,7 @@ Run both before and after a change to search or to answers.
 2. `uv run alembic revision --autogenerate -m "what changed"`, then read and tidy the new file.
 3. Turn on row level security for a new table, as `0002_projects.py` does.
 4. `uv run alembic upgrade head`, then `uv run alembic check` must find nothing.
+
+The old API still runs while a deploy changes the tables, so a new column needs a default or must allow
+null. A change waits at most 5 seconds for a table that is in use, lets the other queries through and tries
+again, five times (`migrations/env.py`).

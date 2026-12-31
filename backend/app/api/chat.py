@@ -91,6 +91,10 @@ async def background_done() -> None:
         _background.difference_update(tasks)
 
 
+def is_running(thread_id: uuid.UUID) -> bool:
+    return thread_id in _active_turns
+
+
 async def stop_active_turns() -> None:
     tasks = [turn.task for turn in _active_turns.values() if turn.task]
     for task in tasks:
@@ -143,7 +147,7 @@ async def _question(db: AsyncSession, thread: Thread, body: ChatRequest) -> Mess
             raise AppError(409, "nothing_to_redo", "There is no question to answer again.")
         return last
     if not body.text.strip():
-        raise AppError(422, "empty", "Type a question first.")
+        raise AppError(422, "empty_question", "Type a question first.")
     question = Message(
         thread_id=thread.id,
         seq=(last.seq + 1) if last else 1,

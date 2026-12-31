@@ -1,5 +1,6 @@
 """Turn an uploaded file into text blocks that remember their page and heading level."""
 
+import ctypes
 import io
 import re
 import statistics
@@ -9,6 +10,8 @@ from dataclasses import dataclass, field
 import docx
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
+
+from app.core.errors import Values
 
 PDF = "application/pdf"
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -20,11 +23,25 @@ PART_CHARS = 3000
 MAX_UNZIPPED = 100 * 1024 * 1024
 
 _NUMBERED = re.compile(r"^(?:(?:chapter|section|part|article)\s+)?(\d+(?:\.\d+)*)[.):]?\s+\S", re.I)
+# From Devanagari to Sinhala. Other scripts never get this far.
+_SPACE_IN_INDIC = re.compile(r"(?<=[\u0900-\u0dff]) (?=\S)")
+# A narrower gap is no space, as a share of the height of the line. In the files this was tried with
+# gaps inside words were below 0.02 and spaces above 0.1.
+MIN_SPACE = 0.06
+MAX_SIGNS = 12  # more than one syllable is ever drawn with
 _BULLET = re.compile(r"^\s*(?:[•◦▪*-]|\(?[a-z0-9]{1,2}[.)])\s+")
 
 
 class UnreadableFile(Exception):
-    """The file cannot be processed. The message is shown to the user and there is no retry."""
+    """The file cannot be processed. The message is shown to the user and there is no retry.
+
+    The code and the values are for an error that is answered at once, like those of AppError.
+    """
+
+    def __init__(self, message: str, code: str = "unreadable", values: Values | None = None):
+        super().__init__(message)
+        self.code = code
+        self.values = values
 
 
 @dataclass
@@ -57,7 +74,10 @@ def sniff_mime(data: bytes, extension: str) -> str:
         except UnicodeDecodeError:
             actual = None
     if actual is None or actual != EXTENSIONS.get(extension):
-        raise UnreadableFile(f"The content of this file is not a valid {extension[1:].upper()}.")
+        kind = extension[1:].upper()
+        raise UnreadableFile(
+            f"The content of this file is not a valid {kind}.", "bad_content", {"type": kind}
+        )
     return actual
 
 
@@ -65,7 +85,7 @@ def _sniff_zip(data: bytes) -> str | None:
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             if sum(item.file_size for item in archive.infolist()) > MAX_UNZIPPED:
-                raise UnreadableFile("This file is too large once unpacked.")
+                raise UnreadableFile("This file is too large once unpacked.", "too_large_unpacked")
             return DOCX if "word/document.xml" in archive.namelist() else None
     except zipfile.BadZipFile:
         return None
@@ -112,6 +132,13 @@ def _parse_pdf(data: bytes, max_pages: int) -> Parsed:
         line.size for lines in pages for line in lines for _ in range(len(line.text) // 20 + 1)
     ]
     body = statistics.median(sizes) if sizes else 0
+    # Some files are bold from start to end, or their font says so. Then bold is not a heading.
+    letters = sum(len(line.text) for lines in pages for line in lines)
+    bold = sum(len(line.text) for lines in pages for line in lines if line.bold)
+    if bold > letters / 2:
+        for lines in pages:
+            for line in lines:
+                line.bold = False
     heading_sizes = sorted(
         {round(line.size) for lines in pages for line in lines if line.size >= body * 1.15},
         reverse=True,
@@ -126,6 +153,7 @@ def _parse_pdf(data: bytes, max_pages: int) -> Parsed:
 def _pdf_lines(page: pdfium.PdfPage) -> list[_Line]:
     textpage = page.get_textpage()
     text = textpage.get_text_range()
+    broken = _spaces_in_words(page, textpage, text)
     lines, index = [], 0
     for raw in text.split("\n"):
         stripped = raw.strip()
@@ -135,7 +163,7 @@ def _pdf_lines(page: pdfium.PdfPage) -> list[_Line]:
             _, bottom, _, top = textpage.get_charbox(first, loose=True)
             lines.append(
                 _Line(
-                    text=stripped,
+                    text=_without(raw, index, broken).strip() if broken else stripped,
                     size=pdfium_c.FPDFText_GetFontSize(textpage, first),
                     bold=pdfium_c.FPDFText_GetFontWeight(textpage, first) >= 600,
                     top=top,
@@ -144,6 +172,57 @@ def _pdf_lines(page: pdfium.PdfPage) -> list[_Line]:
             )
         index += len(raw) + 1
     return lines
+
+
+def _without(raw: str, index: int, broken: set[int]) -> str:
+    return "".join(char for i, char in enumerate(raw, start=index) if i not in broken)
+
+
+def _spaces_in_words(page: pdfium.PdfPage, textpage: pdfium.PdfTextPage, text: str) -> set[int]:
+    """Where pdfium put a space into a word of an Indian script.
+
+    There, several signs often stand for one syllable, and the file gives the text of all of them to
+    the first. pdfium skips the others and takes the room they fill for a space: "कि रा या". So this
+    looks at what is drawn in that room. A space that people can see is much wider.
+    """
+    spaces = [
+        match.start()
+        for match in _SPACE_IN_INDIC.finditer(text)
+        if pdfium_c.FPDFText_IsGenerated(textpage, match.start()) == 1
+    ]
+    if not spaces:
+        return set()
+    # The pieces of text on the page in the order they are drawn, so a skipped sign comes right
+    # after the one that has its text. A dense page has thousands, so the buffers are used again.
+    pieces = [
+        pdfium_c.FPDFPage_GetObject(page, i) for i in range(pdfium_c.FPDFPage_CountObjects(page))
+    ]
+    order = {_address(piece): i for i, piece in enumerate(pieces)}
+    left, low, right, high = (ctypes.c_float() for _ in range(4))
+    x, y = ctypes.c_double(), ctypes.c_double()
+    broken = set()
+    for i in spaces:
+        first = order.get(_address(pdfium_c.FPDFText_GetTextObject(textpage, i - 1)))
+        after = order.get(_address(pdfium_c.FPDFText_GetTextObject(textpage, i + 1)))
+        if first is None or after is None or not first < after <= first + MAX_SIGNS:
+            continue
+        _, bottom, _, top = textpage.get_charbox(i - 1, loose=True)
+        pdfium_c.FPDFText_GetCharOrigin(textpage, i + 1, x, y)
+        if not bottom - (top - bottom) / 4 < y.value < top:
+            continue  # the next line
+        end = 0.0
+        for piece in pieces[first:after]:
+            pdfium_c.FPDFPageObj_GetBounds(piece, left, low, right, high)
+            end = max(end, right.value)
+        # A letter can begin a little before its place, and a thin one like "।" well after it.
+        pdfium_c.FPDFPageObj_GetBounds(pieces[after], left, low, right, high)
+        if min(x.value, left.value) - end < (top - bottom) * MIN_SPACE:
+            broken.add(i)
+    return broken
+
+
+def _address(piece) -> bytes:
+    return bytes(piece)
 
 
 def _pdf_blocks(

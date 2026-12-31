@@ -27,9 +27,11 @@ What the browser does before and after: [website flows](../../../frontend/docs/a
    `GET /chat/{thread_id}/stream` and replays the active answer from the beginning.
    Nothing here waits for long: a model that is silent for 30 seconds is swapped for the next one, and
    a question's vector gets one try of 8 seconds. Without a vector, search uses words only.
-5. `_Turn.save` runs `check_citations`: unknown ids are removed, and each real one gets its best matching
-   sentence. An answer with code, or over 600 characters, without one real source becomes the refusal
-   (`is_ungrounded`). The checked text goes out as the `data-answer` part and replaces the streamed text.
+5. `_Turn.save` runs `check_citations`: unknown ids are removed, and each real one gets the sentence that
+   supports it, or no quote if none does by its words. The only passage of an answer also gets `weak` if it
+   hardly matches. Read saved citations through `saved_citations`. An answer with code, or over 600
+   characters, without one real source becomes the refusal (`is_ungrounded`). The checked text goes out as
+   the `data-answer` part and replaces the streamed text.
 6. `_Turn.follow_up` runs after the reply: save memories, write a title, update the rolling summary.
    It may fail without the user noticing.
 
@@ -52,12 +54,49 @@ depends on the running API process.
 `[]` finds nothing, and `_why_empty` explains it. The three tools that take a file id go through
 `_document`, which refuses a file outside the scope.
 
+## A shared chat
+
+1. "Share" above a chat calls `PUT /threads/{id}/share`. It locks the chat, refuses one that is being
+   answered, and stores a copy in `shares`: title, questions, finished answers, and what each source
+   shows. The same call later puts a new copy behind the same link.
+2. A visitor opens `/share/<token>` on the website. Its server asks `GET /shares/{token}` and passes the
+   visitor's address along in `X-Forwarded-For`, because visits are limited per address.
+3. Turning the link off deletes the row, and so does deleting the chat, its project or the account. The
+   next visit gets the 404 of a link that never was. Nothing on the way may keep a copy: `no-store`.
+
+The token is stored as it is, unlike the others, because its owner has to see the link again. It is left
+out of the log.
+
 ## Sign-in
 
-- Password: `sign_in` checks the hash, `start_session` stores the hash of a random token and sets the
-  `ams_session` cookie.
-- Google: `/auth/google` sets a short cookie with state and PKCE verifier and sends the browser to
-  Google. `/auth/google/callback` checks the state, swaps the code for a profile, finds or makes the
-  user, and calls `start_session`. Any failure goes to `/sign-in?error=google`.
-- Each request: `get_current` finds the session. A request that changes something must come from an
+- Password: `sign_in` checks the hash and calls `first_step_done`.
+- Google: `/auth/google` sets a short cookie with state, PKCE verifier and the page to return to, and
+  sends the browser to Google. `/auth/google/callback` checks the state, swaps the code for a profile,
+  finds or makes the user, and calls `first_step_done`. Any failure goes to `/sign-in?error=google`.
+- `first_step_done` calls `start_session`, which stores the hash of a random token and sets the
+  `ams_session` cookie. With two-step login on, it stores an `auth_challenges` row instead, sets the
+  `ams_second_step` cookie and answers `{"second_step": {"passkey", "app"}}`. **Never call `start_session`
+  right after a password or Google.**
+- Second step: `POST /auth/second-step` takes an app code or a backup code. It counts the try before it
+  checks. `POST /auth/passkey` takes a passkey, with or without a password before it.
+- Backup code: at the second step or in the password field. Both add a `password_resets` row, set the
+  `ams_new_password` cookie and answer `{"new_password": true}`. `POST /auth/new-password` saves the
+  password, and signs in only if `signs_in` is set, which takes a password or Google before the code.
+- Passkeys: every challenge is a row in `auth_challenges` with a purpose. The answer names its challenge,
+  and `finish` deletes the row, so it works once and for that purpose only.
+- Sign-up, if there is a mail server: the account is made with `email_check_due`. After the session is
+  saved, `start_check` looks at the limits, and `send_check` stores hashes of a code and a link token and
+  sends the email. If the mail server does not take it, the flag is cleared again. `verify_code` or
+  `verify_link` ends the wait through `confirm_address`. Each change locks the user's row first.
+- Security settings: `ProvenUser` answers 403 `proof_needed` when `proved_at` of the session is older than
+  ten minutes. `POST /security/proof` renews it. `ReachableUser` answers 403 `verify_first` for a new method
+  while `email_verified_at` is empty and the server can send email. `POST /auth/verify-email/start` and the
+  usual `POST /auth/verify-email` change that. The account stays open meanwhile.
+- A change ends in `service.save`: it writes a `security_notices` row in the same transaction, so its
+  `changed_at` equals the `created_at` of a new method, then commits and wakes the loop that sends it.
+  Every change first locks the user and looks its session up again. `POST /auth/not-me`
+  calls `take_back` and then sets the `ams_new_password` cookie.
+- Every flow locks the row in `users` first, then takes its token out with `DELETE ... RETURNING`.
+- Each request: `get_signed_in` finds the session, and `get_current` refuses an account that waits with
+  403 `verify_email`. A request that changes something must come from an
   address in `Settings.origins`.

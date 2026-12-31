@@ -1,8 +1,11 @@
 "use client";
 
+import { gapAfter } from "@/components/marketing/line-breaks";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Mark } from "@/components/logo";
-import { PILE } from "@/components/marketing/pile-content";
+import { pilePages } from "@/components/marketing/pile-content";
+import { usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 /** The page shown for each field. Typing a password turns the paper over. */
@@ -10,21 +13,25 @@ const PAGE_FOR: Record<string, number> = { name: 3, email: 0 };
 
 /** A pile of paper that follows the form: another page for each field, face down for passwords. */
 export function AuthPaper() {
+  const t = useTranslations("paper");
   const [page, setPage] = useState(0);
-  const [turned, setTurned] = useState(false);
+  // Kept with its page, so the paper turns back when the next page has no password field.
+  const path = usePathname();
+  const [turnedOn, setTurnedOn] = useState<string | null>(null);
+  const turned = turnedOn === path;
 
   useEffect(() => {
     const follow = (event: FocusEvent) => {
       if (!(event.target instanceof HTMLInputElement)) return;
-      setTurned(event.target.name === "password");
+      setTurnedOn(event.target.name === "password" ? path : null);
       const next = PAGE_FOR[event.target.name];
       if (next !== undefined) setPage(next);
     };
     document.addEventListener("focusin", follow);
     return () => document.removeEventListener("focusin", follow);
-  }, []);
+  }, [path]);
 
-  const { question, title, before, heading, lead, line, rest, answer } = PILE[page];
+  const { question, title, before, heading, lead, line, rest, answer } = pilePages(t)[page];
   return (
     <div className="mx-auto w-full max-w-lg [perspective:1400px]">
       <p
@@ -52,14 +59,17 @@ export function AuthPaper() {
               <p className="mt-3 text-quiet">{before[0]}</p>
               <p className="mt-5 text-xl font-medium text-ink">{heading}</p>
               <p className="mt-2 text-ink">
-                {lead} <span className="highlight highlight-draw [--draw-delay:450ms]">{line}</span>{" "}
+                {lead}
+                {gapAfter(lead)}
+                <span className="highlight highlight-draw [--draw-delay:450ms]">{line}</span>
+                {gapAfter(line)}
                 {rest}
               </p>
             </div>
           </div>
           <div className="absolute inset-0 grid -rotate-1 place-content-center justify-items-center gap-4 rounded-xs bg-paper text-center shadow-xl [backface-visibility:hidden] [transform:rotateY(180deg)]">
             <Mark className="h-12 w-10 text-ink" />
-            <p className="max-w-56 text-quiet">Face down while you type your password</p>
+            <p className="max-w-56 text-quiet">{t("faceDown")}</p>
           </div>
         </div>
       </div>
@@ -69,7 +79,8 @@ export function AuthPaper() {
           turned && "opacity-0",
         )}
       >
-        {answer}{" "}
+        {answer}
+        {gapAfter(answer)}
         <span className="inline-grid h-5 min-w-5 place-items-center rounded-xs bg-yellow px-1 align-[1px] text-xs font-medium text-on-yellow">
           1
         </span>

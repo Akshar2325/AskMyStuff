@@ -2,8 +2,11 @@
 
 import re
 
-from app.agent.grounding import MARKER
+from app.agent.grounding import MARKER, saved_citations
 from app.db.models import Message, Thread
+
+# For the only source of an answer if it hardly matches it. Older answers do not say.
+WEAK = "This answer is based on one passage that matches only loosely. Check it in the file."
 
 
 def _place(citation: dict) -> str:
@@ -18,7 +21,8 @@ def _place(citation: dict) -> str:
 def _answer(message: Message, turn: int) -> str:
     text = "".join(p["text"] for p in message.parts if p["type"] == "text")
     failed = [p["data"]["message"] for p in message.parts if p["type"] == "data-failed"]
-    numbers = {c["id"]: c["number"] for c in message.citations}
+    citations = saved_citations(text, message.citations)
+    numbers = {c["id"]: c["number"] for c in citations}
 
     def note(match: re.Match[str]) -> str:
         found = [numbers[i] for i in re.findall(r"S\d+", match[1]) if i in numbers]
@@ -26,7 +30,9 @@ def _answer(message: Message, turn: int) -> str:
 
     lines = [MARKER.sub(note, text)] if text else []
     lines += [f"*{reason}*" for reason in failed]
-    for citation in message.citations:
+    if any(c.get("weak") for c in citations):
+        lines.append(f"*{WEAK}*")
+    for citation in citations:
         quotes = " … ".join(" ".join(q.split()) for q in citation["quotes"])
         lines.append(
             f"[^{turn}-{citation['number']}]: {_place(citation)}" + (f': "{quotes}"' * bool(quotes))

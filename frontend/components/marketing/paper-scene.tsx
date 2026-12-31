@@ -1,9 +1,11 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import { type Group, MathUtils } from "three";
 import { PaperStage } from "./paper-stage";
+import { type PilePage, pilePages } from "./pile-content";
 
 type SceneProps = {
   active: number;
@@ -14,8 +16,16 @@ type SceneProps = {
   progress: () => number;
 };
 
-function Sheets({ active, dark, still, progress, serif }: SceneProps & { serif: string }) {
-  const [stage] = useState(() => new PaperStage(serif));
+function Sheets({
+  active,
+  dark,
+  still,
+  progress,
+  texts,
+  language,
+  serif,
+}: SceneProps & { texts: PilePage[]; language: string; serif: string }) {
+  const [stage] = useState(() => new PaperStage(texts, language, serif));
   const lean = useRef<Group>(null);
   const invalidate = useThree((state) => state.invalidate);
   const camera = useThree((state) => state.camera);
@@ -67,14 +77,17 @@ function Sheets({ active, dark, still, progress, serif }: SceneProps & { serif: 
 }
 
 export default function PaperScene({ onReady, ...scene }: SceneProps & { onReady: () => void }) {
+  const t = useTranslations("paper");
+  const language = useLocale();
   const [serif, setSerif] = useState<string | null>(null);
   useEffect(() => {
+    // With the fonts for other scripts behind it, which the browser has already.
     const family = getComputedStyle(document.documentElement)
-      .getPropertyValue("--font-newsreader")
+      .getPropertyValue("--font-file")
       .trim();
     Promise.all([400, 500].map((weight) => document.fonts.load(`${weight} 31px ${family}`)))
       .catch(() => {})
-      .then(() => setSerif(`${family}, serif`));
+      .then(() => setSerif(family));
   }, []);
   if (!serif) return null;
   const { dark } = scene;
@@ -105,7 +118,7 @@ export default function PaperScene({ onReady, ...scene }: SceneProps & { onReady
         shadow-radius={7}
         shadow-blurSamples={12}
       />
-      <Sheets {...scene} serif={serif} />
+      <Sheets {...scene} texts={pilePages(t)} language={language} serif={serif} />
     </Canvas>
   );
 }

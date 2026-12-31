@@ -23,7 +23,8 @@ Pages, public text and colors: [website recipes](../../../frontend/docs/agents/r
 ## Add a table or column
 
 Follow "Change the database" in [the develop guide](../guide/develop.md#change-the-database). A table with user data needs a
-path to `workspaces` or `users` with `ON DELETE CASCADE`, so deleting an account removes it.
+path to `workspaces` or `users` with `ON DELETE CASCADE`, so deleting an account removes it. Add what
+belongs to the person to `app/api/account_export.py` too, because the download promises everything.
 
 ## Add a setting
 
@@ -33,7 +34,7 @@ Add it to `Settings` in `core/config.py` with a default that works locally, to `
 ## Add a file type
 
 1. `ingestion/parse.py`: `EXTENSIONS`, `sniff_mime`, and a function that returns blocks.
-2. `frontend/lib/files.ts`: the accepted types. `frontend/lib/content.ts`: the public text.
+2. `frontend/lib/files.ts`: the accepted types. `frontend/messages/`: the text that names them.
 3. Add a sample and a test in `test_text_units.py`.
 
 ## Change search or offline answers

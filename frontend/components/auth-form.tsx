@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/misc";
+import { useErrorText } from "@/lib/api-text";
 
 /** Heading, fields, one button and the error, shared by every account page. */
 export function AuthForm({
@@ -13,17 +14,21 @@ export function AuthForm({
   onSubmit,
   children,
   before,
+  after,
   footer,
 }: {
   title: string;
   intro?: string;
   action: string;
   onSubmit: (values: Record<string, string>) => Promise<void>;
-  children: React.ReactNode;
+  children?: React.ReactNode;
   /** Other ways to sign in, above the fields. */
   before?: React.ReactNode;
+  /** And below the button. */
+  after?: React.ReactNode;
   footer?: React.ReactNode;
 }) {
+  const errorText = useErrorText();
   const { mutate, isPending, isSuccess, error } = useMutation({ mutationFn: onSubmit });
   return (
     <>
@@ -38,23 +43,27 @@ export function AuthForm({
         }}
       >
         {children}
-        {error && (
-          <p
-            key={error.message}
-            role="alert"
-            className="shake rounded-sm bg-danger/10 px-3 py-2.5 text-sm font-medium text-danger"
-          >
-            {error.message}
-          </p>
-        )}
+        {error && <FormError key={error.message}>{errorText(error)}</FormError>}
         <Button type="submit" size="lg" disabled={isPending || isSuccess}>
           {isPending && <Spinner />}
           {isSuccess && <Check className="pop" strokeWidth={2} />}
           {action}
         </Button>
       </form>
+      {after}
       {footer && <p className="mt-6 text-sm">{footer}</p>}
     </>
+  );
+}
+
+export function FormError({ children }: { children: string }) {
+  return (
+    <p
+      role="alert"
+      className="shake rounded-sm bg-danger/10 px-3 py-2.5 text-sm font-medium text-danger"
+    >
+      {children}
+    </p>
   );
 }
 

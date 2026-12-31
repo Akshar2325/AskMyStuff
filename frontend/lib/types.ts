@@ -11,6 +11,8 @@ export type Account = {
   ai_mode: "gemini" | "offline";
   /** Listed in ADMIN_EMAILS. Only decides if the link to Feedback shows. */
   is_admin: boolean;
+  /** True from sign-up until the address is verified. The API then allows little else. */
+  email_check_due: boolean;
 };
 
 export type FileStatus = "uploaded" | "parsing" | "indexing" | "ready" | "failed";
@@ -50,7 +52,10 @@ export type Citation = {
   page_start: number | null;
   page_end: number | null;
   section: string | null;
+  /** The sentences that prove the claims. Empty when the answer sums up the whole passage. */
   quotes: string[];
+  /** True for the only source of an answer if it hardly matches it. Missing in older answers. */
+  weak?: boolean;
 };
 
 export type Passage = {
@@ -131,3 +136,65 @@ export type FeedbackReport = {
 };
 
 export type Memory = { id: string; content: string; updated_at: string };
+
+/** An account that waits for its email check, and when it may ask for the next email. */
+export type EmailCheck = {
+  due: boolean;
+  email: string;
+  resend_in: number;
+  /** False when too many emails went to the address, so none was sent for this account. */
+  sent: boolean;
+  expired: boolean;
+};
+
+/** What the second step of a sign-in can ask for. A backup code always works too. */
+export type SecondStep = { passkey: boolean; app: boolean };
+
+/** What a password can lead to: signed in, one more step, or a new password after a backup code. */
+export type SignInAnswer = Account | { second_step: SecondStep } | { new_password: true };
+
+export type Passkey = {
+  id: string;
+  name: string;
+  created_at: string;
+  last_used_at: string | null;
+};
+
+export type Security = {
+  /** Two-step login is on as soon as there is one method. */
+  on: boolean;
+  /** False when the server has no SECRET_KEY. */
+  app_offered: boolean;
+  /** `works` is false when the server lost the key that its secret was encrypted with. */
+  app: { created_at: string; works: boolean } | null;
+  passkeys: Passkey[];
+  backup_codes_left: number;
+};
+
+/** The link of a chat, for its owner. */
+export type Share = {
+  thread_id: string;
+  title: string;
+  url: string;
+  created_at: string;
+  /** When the copy behind the link was made. */
+  updated_at: string;
+};
+
+/** Outdated when the chat has changed since the copy was made. */
+export type OwnShare = Share & { outdated: boolean };
+
+export type SharedSource = Omit<Citation, "id" | "document_id" | "chunk_id">;
+export type SharedMessage =
+  { role: "user"; text: string } | { role: "assistant"; text: string; sources: SharedSource[] };
+
+/** What everyone with the link gets. */
+export type SharedChat = { title: string; shared_at: string; messages: SharedMessage[] };
+
+/** Whoever may choose a new password without the old one, after a backup code or "This wasn't me". */
+export type NewPasswordCheck = {
+  has_password: boolean;
+  signs_in: boolean;
+  /** Changes from before the one that was taken back, whose emails still have a working button. */
+  older_changes: number;
+};

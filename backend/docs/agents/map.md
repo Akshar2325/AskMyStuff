@@ -21,11 +21,15 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | Question | File |
 |---|---|
 | Why did it cite, or refuse? | `app/agent/grounding.py`, `app/agent/agent.py` (RULES) |
+| Why is this line marked, or none? | `best_quote` in `app/rag/text.py` |
+| Why is this source called weak? | `matches_loosely` in `app/rag/text.py` |
 | Why did search return this? | `app/rag/search.py` |
 | Why is the offline answer odd? | `app/agent/offline.py` |
 | Why did a file fail? | `app/ingestion/worker.py`, `app/ingestion/parse.py` |
 | Which files may a chat see? | `chat_scope` in `app/api/threads.py` |
 | Who is signed in? | `get_current` in `app/api/deps.py` |
+| Who must verify an email? | `app/api/email_check.py` |
+| Who must do a second step? | `first_step_done` in `app/api/auth.py` |
 | Every setting | `app/core/config.py` |
 | Every table | `app/db/models.py` |
 
@@ -37,41 +41,53 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/storage.py` | `save`, `load`, `delete` for file bytes: Supabase if its keys are set, else disk |
 | `app/seed.py` | Makes the demo account |
 | `app/core/config.py` | All settings, read from `.env`. `get_settings()` is cached |
-| `app/core/errors.py` | `AppError(status, code, message)`. The message is shown to users |
+| `app/core/errors.py` | `AppError(status, code, message)`. Users see the message, or its translation, which is found by the code |
 | `app/core/logging.py` | JSON logs, request ids, `event(...)` |
-| `app/core/mail.py` | Password reset email, or a log line without SMTP |
-| `app/core/mail_assets/` | Password reset HTML and the inline animated paper mark |
-| `app/core/ratelimit.py` | `check_rate(key, per_minute)`, in memory |
+| `app/core/mail.py` | The words of each email, and sending over SMTP in three lines. `False` if the server failed, `MailBusy` if a code never got its turn |
+| `app/core/mail_layout.py` | How emails look: `compose` and the parts `say`, `note`, `code`, `button` |
+| `app/core/mail_assets/` | The HTML layout, the pictures, and `make_images.py`, which draws them |
+| `app/core/ratelimit.py` | `check_rate(key, limit, seconds)` and `forget(key)`, in memory. For a limit per visitor use `limit_visitor` in `app/api/deps.py` |
 | `app/core/security.py` | Password hashes, random tokens |
 | `app/db/models.py` | Every table |
 | `app/db/session.py` | Engine, `SessionLocal`, `get_db` |
-| `app/api/deps.py` | `Db`, `CurrentUser`, the session cookie and the Origin check |
+| `app/api/deps.py` | `Db`, `CurrentUser`, the session cookie and the Origin check. `SignedIn` also lets in an account that waits for its email check |
 | `app/api/auth.py` | Sign-up, sign-in, sign-out, reset, account |
+| `app/api/email_check.py` | The rules for verifying an email: codes, limits, replacing an unproven account |
+| `app/api/verify_email.py` | Its endpoints |
+| `app/api/account_export.py` | Everything of one account as a ZIP that is streamed while it is made |
 | `app/api/google.py` | Google sign-in (code flow with state and PKCE) and `/auth/options` |
+| `app/api/two_step.py` | The second step, signing in with a passkey, the new password after a backup code, "This wasn't me" |
+| `app/api/security.py` | Security settings. `ProvenUser` is a signed-in user who proved it in the last ten minutes, `ReachableUser` also has a checked address |
+| `app/two_step/codes.py` | App codes (TOTP), backup codes, and the encryption with `SECRET_KEY` |
+| `app/two_step/passkeys.py` | What a browser is asked for, and the check of its answer |
+| `app/two_step/service.py` | Methods, codes and begun steps in the database. `save` ends every change with a notice, `take_back` undoes it |
+| `app/two_step/notices.py` | The emails about changes: `write` in the same transaction, `send_forever` with retries |
 | `app/api/documents.py` | Upload in three steps, list, rename, move, delete, retry, one passage |
 | `app/api/projects.py` | Projects, `own_project` |
 | `app/api/threads.py` | Chats, `own_thread`, `own_document_ids`, `chat_scope` |
 | `app/api/chat_export.py` | A chat as Markdown with footnotes |
+| `app/api/shares.py` | A chat shared by link: the copy, the owner's switch, and the one public read |
 | `app/api/chat.py` | One chat turn: limits, history, streaming, saving, follow-up work |
 | `app/api/memories.py` | Memory and answer ratings |
 | `app/api/usage.py` | What is used today, and the ratings for the owner |
 | `app/agent/agent.py` | The agent: RULES and tools. `_run` adds the cache, call limit, timeout and trace |
 | `app/agent/deps.py` | `ChatDeps`: everything one turn may touch, and the passages it found |
-| `app/agent/grounding.py` | `REFUSAL`, `OFF_TOPIC`, `check_citations`, `is_ungrounded` |
+| `app/agent/grounding.py` | `REFUSAL`, `OFF_TOPIC`, `check_citations`, `saved_citations`, `is_ungrounded` |
 | `app/agent/models.py` | Which AI to use, fallbacks, `ask_utility` for small jobs, error texts |
 | `app/agent/offline.py` | The rule-based stand-in for an AI |
 | `app/rag/embed.py` | Vectors: Gemini or local word hashing, both 768 long |
 | `app/rag/search.py` | `hybrid_search`: vectors and full text, merged by rank |
 | `app/rag/summary.py` | File summaries |
 | `app/rag/follow_ups.py` | Questions to ask next, from the sections of the cited files |
-| `app/rag/text.py` | Words, sentences, `best_quote` |
+| `app/rag/numbers.py` | Numbers in one spelling, also written out or with "million" and "lakh", and which ones a source lacks |
+| `app/rag/text.py` | Words, sentences, `best_quote`: the line that proves a claim, or none, and `matches_loosely`: is a source weak |
 | `app/ingestion/parse.py` | File bytes to blocks with page and heading level |
 | `app/ingestion/web.py` | Fetches a public web page safely and turns it into Markdown |
 | `app/ingestion/chunk.py` | Blocks to passages, and the outline |
 | `app/ingestion/worker.py` | The job queue in Postgres: parse, embed, save |
 | `app/memory/service.py` | Save, find and extract memories. Refuses secrets |
-| `evals/` | Sample files, questions and `run.py`, which scores answers |
-| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in |
+| `evals/` | Sample files, questions and `run.py`, which scores answers. `claims.py` scores the marked lines and the label for a weak source |
+| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login, `0007` shared links, `0008` "This wasn't me" |
 
 ## Tables
 
@@ -79,8 +95,13 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 
 | Table | Notes |
 |---|---|
-| `users` | `password_hash` is null for Google users. `google_id` is unique |
-| `auth_sessions`, `password_resets` | Hold only hashes of tokens |
+| `users` | `password_hash` is null for Google users. `google_id` is unique. `email_check_due` is true while the account waits, `email_verified_at` is set once the address is proven |
+| `email_checks` | The one code and link that are valid now, as hashes. One row for each account that waits |
+| `auth_sessions`, `password_resets` | Hold only hashes of tokens. `proved_at`: last sign-in or confirmation. `signs_in`: a reset after password and backup code |
+| `authenticator_apps`, `passkeys` | The methods of two-step login. A row in either turns it on |
+| `backup_codes` | Hashes. Using one deletes it |
+| `security_notices` | One email about a change: the hash behind its button, when the change was, and `sent_at`, `tries`, `next_try_at` for sending it |
+| `auth_challenges` | Second steps and passkey requests that were begun, for ten minutes |
 | `projects` | Deleting one deletes its threads and sets `documents.project_id` to null |
 | `documents` | `status`: uploaded, parsing, indexing, ready, failed. `sha256` stays null until the bytes arrive |
 | `chunks` | One passage: text, section, pages, vector, `embed_model`, and a generated `tsv` |
@@ -88,6 +109,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `jobs` | Queue for the worker |
 | `threads` | `project_id`, `scope_document_ids` (the user's pick), rolling `summary` |
 | `messages`, `tool_calls` | Messages in AI SDK format, with checked `citations` |
+| `shares` | One link for a chat: its token, and the copy made when it was shared. Goes with the chat |
 | `memories`, `usage_daily`, `feedback` | Preferences, daily counters, ratings |
 
 Row level security is on for every table with no policies. The API connects as the owner, so this only
@@ -95,15 +117,27 @@ shuts out other ways in, such as Supabase's public API.
 
 ## API
 
-All under `/api/v1`. Errors look like `{"error": {"code", "message"}}`.
+All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`. `values` is only there when the message has some, such as a limit.
 
 | Method and path | Does |
 |---|---|
 | `GET /health` | Status and AI mode |
 | `POST /auth/sign-up`, `/auth/sign-in`, `/auth/sign-out` | Sessions |
 | `POST /auth/forgot-password`, `/auth/reset-password` | Reset |
+| `GET`, `POST /auth/verify-email` | Is a check due, and enter the code |
+| `POST /auth/verify-email/link`, `/resend`, `/address` | The button in the email (only for the account that is signed in), a new email, another address |
 | `GET /auth/options`, `/auth/google`, `/auth/google/callback` | Google sign-in |
+| `GET`, `POST /auth/second-step`, `POST /auth/second-step/passkey-options` | The second step |
+| `POST /auth/passkey-options`, `/auth/passkey` | Sign in with a passkey |
+| `GET`, `POST /auth/new-password` | A new password after a backup code |
+| `POST /auth/verify-email/start` | A code for an open account whose address was never checked |
+| `POST /auth/not-me` | "This wasn't me" in an email about a change |
+| `GET /security`, `POST /security/proof`, `/security/proof/passkey-options` | What is set up, and proving who is there |
+| `POST`, `DELETE /security/app`, `POST /security/app/confirm` | Authenticator app |
+| `POST /security/passkeys/options`, `/security/passkeys`, `PATCH`, `DELETE /security/passkeys/{id}` | Passkeys |
+| `POST /security/backup-codes`, `DELETE /security/two-step` | New codes, turn everything off |
 | `GET`, `PATCH`, `DELETE /account` | The signed-in user |
+| `GET /account/export` | A ZIP with all files, chats and data of the signed-in user |
 | `POST /documents/upload-url` | Step 1: name, size, optional `project_id` |
 | `PUT /documents/{id}/content` | Step 2: the bytes |
 | `POST /documents/{id}/complete` | Step 3: queue it |
@@ -112,6 +146,10 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message"}}`.
 | `GET /documents/{id}/passages/{chunk_id}` | A passage with the text around it |
 | `GET`, `POST /projects`, `PATCH`, `DELETE /projects/{id}` | Projects |
 | `GET`, `POST /threads`, `GET`, `DELETE /threads/{id}` | Chats. `POST` takes `project_id` |
+| `GET`, `PUT`, `DELETE /threads/{id}/share` | The link of a chat: see it, make or update it, turn it off |
+| `GET`, `DELETE /shares` | All links that are on, and turning all of them off |
+| `GET /documents/{id}/links` | How many shared copies quote a file |
+| `GET /shares/{token}` | The copy, for everyone with the link. The only data without a session |
 | `POST /chat` | One question. Streams the AI SDK UI message protocol |
 | `GET /chat/{thread_id}/stream`, `POST /chat/{thread_id}/stop` | Reconnect to an active answer or stop it |
 | `GET`, `POST`, `DELETE /memories`, `PATCH`, `DELETE /memories/{id}` | Memory |
@@ -122,11 +160,21 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message"}}`.
 | File | Covers |
 |---|---|
 | `test_api.py` | Accounts, files, chat, memory, limits |
+| `test_email_check.py` | Verifying an email, and what an account may do until then |
+| `test_notices.py` | Notices and reset links arrive whatever the mail server does, and a full line opens no account |
+| `test_mail.py` | The emails, and a mail server that fails or hangs |
+| `test_visitor_limits.py` | Limits per visitor with invented addresses, and reset emails per account |
+| `test_account_export.py` | The ZIP with everything: contents, names, missing files, one at a time |
+| `test_shares.py` | Sharing: who may, what the copy leaves out, updates, off means off |
+| `test_migrations.py` | A migration waits only a moment for a slow query, tries again, and gives up cleanly |
 | `test_isolation.py` | One user can never reach another's data |
+| `test_account_recovery.py` | "This wasn't me", a checked address first, the last backup code, links that work once |
+| `test_two_step.py` | Second step, passkeys, backup codes, proof. `passkey_device.py` plays the device |
 | `test_projects.py` | Project scope, moving, deleting |
 | `test_production.py` | Google sign-in and Supabase Storage against fakes, hosted settings |
 | `test_models_and_offline.py` | Model choice, fallback, offline answers |
 | `test_text_units.py` | Parsing, chunking, quotes, citations |
+| `test_quotes.py` | Which line proves a claim, in several languages, when none does, and when a source is weak |
 
 `conftest.py` gives a signed-in `client` and `make_client` with helpers: `upload`, `upload_sample`,
 `thread`, `ask`. Tests use the database `askmystuff_test` and empty it. Never point them at another.

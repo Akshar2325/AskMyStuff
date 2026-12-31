@@ -3,5 +3,10 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL(".", import.meta.url)) } },
-  test: { include: ["tests/**/*.test.{ts,tsx}"], environment: "jsdom" },
+  test: {
+    include: ["tests/**/*.test.{ts,tsx}"],
+    environment: "jsdom",
+    // It imports "next/navigation", which only Vite finds.
+    server: { deps: { inline: ["next-intl"] } },
+  },
 });

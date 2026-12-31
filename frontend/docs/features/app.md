@@ -3,30 +3,36 @@
 What people see after signing in. How each part works inside is described in
 [backend/docs](../../../backend/docs/README.md).
 
-| Page              | What it is for                                                   |
-| ----------------- | ---------------------------------------------------------------- |
-| `/app`            | Ask a new question                                               |
-| `/app/chat/…`     | One chat. Drop files on it to add them                           |
-| `/app/files`      | Upload, rename, move, process again, delete                      |
-| `/app/files/…`    | One file: summary, outline and state                             |
-| `/app/projects/…` | One project: its files, its chats, a new question                |
-| `/app/memory`     | Read, add, edit, delete or switch off what is remembered         |
-| `/app/feedback`   | Ratings of all answers, for the owner of the site only           |
-| `/app/settings`   | Usage, theme, installing, which AI is used, deleting the account |
+| Page              | What it is for                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `/app`            | Ask a new question                                                                                                       |
+| `/app/chat/…`     | One chat. Drop files on it to add them                                                                                   |
+| `/app/files`      | Upload, rename, move, process again, delete                                                                              |
+| `/app/files/…`    | One file: summary, outline and state                                                                                     |
+| `/app/projects/…` | One project: its files, its chats, a new question                                                                        |
+| `/app/memory`     | Read, add, edit, delete or switch off what is remembered                                                                 |
+| `/app/feedback`   | Ratings of all answers, for the owner of the site only                                                                   |
+| `/app/settings`   | Security, usage, language, theme, installing, which AI is used, shared links, downloading all data, deleting the account |
 
 ## Chat
 
 - The files button in the question box limits a chat to some files.
-- Each yellow number opens the source next to the chat, with its sentence highlighted.
-- From a source, "Open the original" shows the PDF at that page.
+- Each yellow number opens the source next to the chat. For a PDF it shows the real page with the line
+  marked, and "Text" shows the passage as it was read. Other files only have the text.
+- "Based on one passage that matches only loosely" under an answer asks you to open its only source and check.
+- A page can be turned and zoomed. "Open the original" shows the PDF in a new tab.
+- If the answer sums up a passage in other words, the whole passage is marked in a paler way with a bar beside
+  it, and a sentence says so. A scan cannot be marked, because it has no text.
 - Under the newest answer are questions to ask next.
-- The microphone writes what you say into the question box. The browser does this, in the language set in
-  Settings. Firefox cannot, so the button is not there.
+- The microphone writes what you say into the question box. The browser does this, in the language of the
+  website or the one set in Settings. Firefox cannot, so the button is not there.
 - "Compare two files" on a new chat puts two files side by side.
 - The steps above an answer show what was searched and read, and how long it took.
 - An answer can be stopped, copied, asked again and rated.
 - Search all chats with Ctrl+K (⌘K on a Mac) or "Search chats" in the sidebar.
 - Rename, pin, export or delete a chat with the dots next to its name.
+- "Share" above a chat makes a link to a read-only copy. It says what others will see, updates the copy
+  and turns the link off. A chat with a link has a small sign in the sidebar.
 - "Export" above a chat saves it as Markdown, or as a PDF through the print window, always in light.
 
 "Add a web page" under the upload box takes an address and adds the text of that page.
@@ -45,7 +51,20 @@ and your account.
 ## Accounts
 
 Sign-up, sign-in, forgotten password and, once its keys are set, "Continue with Google". On these pages
-the sheet of paper turns face down while a password is typed. New people see `/onboarding` once.
+the sheet of paper turns face down while a password is typed. If the API can send email, new people first
+enter the code from `/verify-email`. They see `/onboarding` once, and then the page they first asked for.
+
+"Use a passkey" signs in without a password. Browsers that can also offer passkeys in the email field.
+With two-step login on, `/sign-in/two-step` asks for a passkey or a code. A backup code works there and in
+the password field, and leads to `/reset-password`.
+
+Settings, Security turns two-step login on and off. A change there asks "Confirm it's you" if the sign-in is
+older than ten minutes. New backup codes can be copied, downloaded and printed, and the window closes only
+after "I have saved them". An older account whose address was never checked gets a code by email before its
+first method. "This wasn't me" in an email about a change leads to `/not-me`. What it all does: [Accounts](../../../backend/docs/features/accounts.md#two-step-login).
+
+"Download my data" in Settings saves everything as one ZIP. The button shows how far it is, also after
+visiting another page of the app. Closing the tab stops it.
 
 ## Motion
 

@@ -39,13 +39,16 @@
   }
 }
 
-/* The signature: a highlighter stroke over words from a file. */
+/* The signature: a highlighter stroke over words from a file. On paper it is a little lower than the
+   letters, like a real one. On a dark ground --stroke makes it cover them all, or their tops would be
+   dark on dark. design-tokens.css sets it. */
 @utility highlight {
-  background: linear-gradient(var(--color-yellow), var(--color-yellow)) 0 62% / 100% 82% no-repeat;
+  background: linear-gradient(var(--color-yellow), var(--color-yellow)) 0 62% / 100%
+    var(--stroke, 82%) no-repeat;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   color: var(--color-on-yellow);
-  padding: 0 0.12em;
+  padding: var(--stroke-top, 0) 0.12em var(--stroke-bottom, 0);
   margin: 0 -0.12em;
   border-radius: 2px;
 }
@@ -57,11 +60,23 @@
 
 @keyframes highlight-draw {
   from {
-    background-size: 0% 82%;
+    background-size: 0% var(--stroke, 82%);
   }
   to {
-    background-size: 100% 82%;
+    background-size: 100% var(--stroke, 82%);
   }
+}
+
+/* The same stroke over a line of a drawn page. It lies on the picture, so there is no text in it. */
+@utility page-line {
+  background: linear-gradient(var(--color-yellow), var(--color-yellow)) 0 50% / 100% 82% no-repeat;
+  border-radius: 2px;
+}
+
+/* A whole passage instead of a line: a pale tint with a bar beside it, never the full stroke. */
+@utility page-passage {
+  background: color-mix(in srgb, var(--color-yellow) 26%, transparent);
+  border-left: 4px solid var(--color-yellow);
 }
 
 @utility enter {
@@ -118,12 +133,13 @@
 
 /* A highlighter stroke under the pointer, for things to ask. */
 @utility hover-highlight {
-  background: linear-gradient(var(--color-yellow), var(--color-yellow)) 0 60% / 0% 78% no-repeat;
+  background: linear-gradient(var(--color-yellow), var(--color-yellow)) 0 60% / 0%
+    var(--stroke, 78%) no-repeat;
   transition:
     background-size 320ms var(--ease-out),
     color 200ms;
   &:is(:hover > *, :focus-visible > *) {
-    background-size: 100% 78%;
+    background-size: 100% var(--stroke, 78%);
     color: var(--color-on-yellow);
   }
 }
@@ -336,6 +352,41 @@ body:has(.page-progress[data-state="loading"]) .scroll-line {
   }
   to {
     clip-path: circle(var(--reveal-reach, 150vmax) at var(--reveal-x, 50%) var(--reveal-y, 0));
+  }
+}
+
+/* While a page has a sheet for printing, only the sheet goes on paper. */
+@media print {
+  body:has(> [data-print-sheet]) > :not([data-print-sheet]) {
+    display: none !important;
+  }
+}
+
+/* The quoted line behind a source number on a shared page. The browser opens it, without scripts. It
+   sits next to its number, or at the bottom of the screen where a browser cannot place it there. */
+.source-card {
+  inset: auto 0 1rem;
+  margin-inline: auto;
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: 60dvh;
+  overflow-y: auto;
+  &:popover-open {
+    animation: enter 200ms var(--ease-out);
+  }
+  @supports (position-area: block-end) {
+    inset: auto;
+    margin: 8px 1rem;
+    position-area: block-end span-all;
+    position-try-fallbacks: flip-block;
+  }
+  @media print {
+    display: block;
+    position: static;
+    width: auto;
+    max-height: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0 0 0 1.25rem;
   }
 }
 

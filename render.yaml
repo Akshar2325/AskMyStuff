@@ -24,6 +24,9 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
+      # Render makes this once and keeps it. Changing it stops every authenticator app from working.
+      - key: SECRET_KEY
+        generateValue: true
       - key: ADMIN_EMAILS
         sync: false
       - key: SMTP_HOST

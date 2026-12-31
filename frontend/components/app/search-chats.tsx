@@ -1,11 +1,11 @@
 "use client";
 
 import { Search } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useDeferredValue, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/field";
+import { Link, useRouter } from "@/i18n/navigation";
 import { markQuotes } from "@/lib/citations";
 import { useFoundChats, useThreads } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -20,9 +20,10 @@ export function SearchChats({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("shell.search");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Search chats" className="max-w-xl">
+      <DialogContent title={t("title")} className="max-w-xl">
         <Finder onDone={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
@@ -30,6 +31,7 @@ export function SearchChats({
 }
 
 function Finder({ onDone }: { onDone: () => void }) {
+  const t = useTranslations("shell.search");
   const router = useRouter();
   const [text, setText] = useState("");
   const words = useDeferredValue(text.trim());
@@ -58,8 +60,8 @@ function Finder({ onDone }: { onDone: () => void }) {
           type="search"
           value={text}
           onChange={(event) => setText(event.target.value)}
-          aria-label="Words to find"
-          placeholder="A title, a question or a word from an answer"
+          aria-label={t("label")}
+          placeholder={t("placeholder")}
           maxLength={200}
           autoFocus
           className="pl-10"
@@ -67,12 +69,12 @@ function Finder({ onDone }: { onDone: () => void }) {
       </div>
       <p role="status" className="mt-5 text-xs font-medium text-quiet">
         {!words
-          ? "Recent"
+          ? t("recent")
           : chats
             ? chats.length === 0
-              ? "No chat has these words"
-              : `${chats.length} ${chats.length === 1 ? "chat" : "chats"}`
-            : "Searching"}
+              ? t("none")
+              : t("found", { count: chats.length })
+            : t("searching")}
       </p>
       <ul className={cn("mt-1 -mx-2.5 transition-opacity", isFetching && "opacity-60")}>
         {chats?.map((chat) => (

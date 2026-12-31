@@ -1,7 +1,8 @@
 # Chat and sources
 
 **What you can do:** ask in plain words, limit a chat to some files, stop an answer, ask again, copy,
-and rate an answer. Each yellow number opens the source with the sentence highlighted.
+and rate an answer. Each yellow number opens the source with the sentence highlighted: on the real page of a
+PDF, or in the text of any other file.
 
 An answer keeps running when you refresh, navigate away, or close the tab. Reopen the chat to see
 the answer in progress or the saved result. Use Stop to interrupt it explicitly.
@@ -21,6 +22,9 @@ searched by itself, so one long file cannot push out the other.
 pinned to the top, and exported as Markdown with its sources as footnotes, or as a PDF through the
 browser's print window.
 
+**Sharing a chat:** "Share" above a chat makes a link that everyone can open without an account. See
+[Sharing](sharing.md).
+
 **How an answer is made**
 
 1. The question goes to an agent with a few tools: list files, search, read an outline, read pages,
@@ -28,10 +32,54 @@ browser's print window.
 2. Search looks for matching words and matching meaning, and merges both lists.
 3. The agent writes the answer and marks each claim with the passage it used.
 4. The API checks every mark. Only passages really found in this turn can be cited. Others are removed.
+   Then it looks for the line to highlight (see below).
 5. If nothing in the files answers the question, the reply is "I couldn't find this in your files."
 
-**It is not a general assistant.** Asked for code, a poem or general knowledge, it says that it only helps
-with your files, without searching. The API also replaces an answer that has code or a long text but no
+**Which line is highlighted.** The API compares each claim with the sentences of the cited passage, by their
+words and numbers. An answer can also sum up a passage in other words, or in another language than the file.
+Then no sentence is a fair match, and picking one would mark a wrong line. So the citation has no quote, and
+the website marks the whole passage in a paler way and says so. The rules, in `best_quote` in
+`app/rag/text.py`:
+
+- A sentence counts when it shares a word with the claim and has at least 30% of its words and numbers. Rare
+  words count more than common ones, and numbers count twice.
+- A number above 12 that stands in only one sentence of the passage is enough by itself. This finds the line
+  for an answer in Hindi or Gujarati from an English file. Small numbers are too common for that.
+- "1,450", "1450.00" and "१४५०" are the same number. English number words are read too ("twenty-one days",
+  "two crore fifty lakh"), and so are "1.2 million", "₹1.5 lakh" and "2.5 लाख" (`app/rag/numbers.py`).
+
+The limits were chosen with `evals/claims.json` and then checked with `evals/claims_heldout.json`: no wrong
+line in 136 claims, and the right one for 88 of the 97 that have one. The other nine mark the whole passage.
+Answers saved before this rule are checked when they are read: a quote that shares nothing with its claim is
+left out.
+
+**When an answer rests on one weak source.** Under such an answer stands "Based on one passage that matches
+only loosely. Open it to check." The API decides it by rules when it saves the answer (`matches_loosely` in
+`app/rag/text.py`), without asking an AI. It only looks at answers that cite exactly one passage, and calls
+that passage weak in two cases:
+
+- A claim has a number above 12 that is not in the passage in any form, such as a wrong amount, or a sum that
+  the AI worked out. Smaller numbers are skipped, because files spell them out and answers count things. If a
+  line supports the claim by its words, a length of time there counts in every unit: "two years" is 24
+  months. "1.2 million" from "1.2 billion" stays wrong. A file in another language that has no digits may
+  spell its numbers out in a way the API cannot read, so there no number is missed.
+- The passage has less than a tenth of the words and numbers of the claims, and no sentence supports one.
+  This is only looked at when both are in the same language. An answer in Hindi from an English file is never
+  weak because its words differ, and neither is a text in a language the API does not know.
+
+How the tenth was chosen: in `evals/claims.json` no good paraphrase had less, and all but one of the claims that
+have nothing to do with their passage had no word at all. In all 136 claims it finds 29 of the 32 weak ones and
+raises no false alarm. Two false alarms in `evals/claims_heldout.json` led to a change ("12 °C or warmer", and
+"3.5 million" that was read as two numbers), so for those rules only the claims written afterwards are a clean
+test: 16 and 12 of them, with no false alarm. It misses a claim that shares a word by chance, and it may flag a
+paraphrase without one shared word.
+
+There is no label for a good source, because the app never says that an answer is certain. Refusals, greetings,
+lists of files and older answers have no label either. The Markdown export says it too.
+
+**It is not a general assistant.** Asked to make something new, like code or a poem, it says that it only
+helps with your files, without searching. A question is always searched first, whatever its subject,
+because only the search shows what the files cover. The API also replaces an answer that has code or a long text but no
 source, in case the AI is talked out of its rules.
 
 The steps are listed above each answer, with how long each took.

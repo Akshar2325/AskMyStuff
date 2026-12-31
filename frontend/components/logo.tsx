@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { NAME } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 /** A page with one line highlighted, which is what the product does. */
@@ -19,7 +20,7 @@ export function Logo({ href = "/", className }: { href?: string; className?: str
       className={cn("inline-flex items-center gap-2 text-lg font-medium text-ink", className)}
     >
       <Mark />
-      AskMyStuff
+      {NAME}
     </Link>
   );
 }

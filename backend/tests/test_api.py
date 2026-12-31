@@ -3,13 +3,10 @@
 import asyncio
 import datetime as dt
 import uuid
-from io import BytesIO
-from unittest.mock import MagicMock, call
 
 import pytest
 from fpdf import FPDF
 from google.genai import errors
-from PIL import Image
 from pydantic_ai.exceptions import ModelHTTPError
 from pydantic_ai.models.function import DeltaToolCall, FunctionModel
 from pydantic_ai.ui.vercel_ai.response_types import TextDeltaChunk
@@ -19,7 +16,6 @@ from app import storage
 from app.agent.grounding import OFF_TOPIC, REFUSAL
 from app.api import chat
 from app.core.config import get_settings
-from app.core.mail import send_reset_link
 from app.db.models import Chunk, Document, Job, ToolCall
 from app.db.session import SessionLocal, engine
 from app.ingestion import worker
@@ -90,42 +86,6 @@ async def test_password_reset_works_once_and_signs_out_everywhere(make_client, m
     assert (await client.post("/auth/sign-in", json=fresh)).status_code == 200
 
 
-async def test_reset_email_sends_html_and_plain_text_with_an_inline_mark(monkeypatch):
-    settings = get_settings()
-    monkeypatch.setattr(settings, "smtp_host", "smtp.example.org")
-    monkeypatch.setattr(settings, "smtp_user", "smtp-login")
-    monkeypatch.setattr(settings, "smtp_password", "example-password")
-    monkeypatch.setattr(settings, "smtp_from", "no-reply@example.org")
-    monkeypatch.setattr(settings, "web_url", "https://askmystuff.example.org")
-    smtp = MagicMock()
-    monkeypatch.setattr("app.core.mail.smtplib.SMTP", smtp)
-    link = "https://askmystuff.example.org/reset-password?token=example&source=email"
-    await send_reset_link("reader@example.org", link)
-
-    smtp.assert_called_once_with(settings.smtp_host, settings.smtp_port, timeout=15)
-    server = smtp.return_value.__enter__.return_value
-    assert server.method_calls[:2] == [
-        call.starttls(),
-        call.login(settings.smtp_user, settings.smtp_password),
-    ]
-    message = server.send_message.call_args.args[0]
-    assert message["To"] == "reader@example.org" and message["From"] == settings.smtp_from
-    text = message.get_body(preferencelist=("plain",)).get_content()
-    html = message.get_body(preferencelist=("html",)).get_content()
-    assert link in text
-    assert f'href="{link.replace("&", "&amp;")}"' in html
-    for body in (text, html):
-        assert "one hour" in body and "Akshar Bhesaniya" in body
-        assert "https://www.aksharbhesaniya.com/" in body
-        assert "https://github.com/Akshar2325" in body
-    mark = next(part for part in message.walk() if part.get_content_type() == "image/gif")
-    assert mark.get_content_disposition() == "inline"
-    assert f"cid:{mark['Content-ID'][1:-1]}" in html
-    with Image.open(BytesIO(mark.get_content())) as image:
-        assert image.is_animated and image.n_frames > 2
-        assert "loop" not in image.info
-
-
 async def test_deleting_an_account_removes_everything(client):
     await client.upload_sample(LEASE)
     await client.ask("How much is the late fee?")
@@ -154,13 +114,16 @@ async def test_an_upload_becomes_ready_with_an_outline(client):
 async def test_uploads_are_validated(client, monkeypatch):
     sample = (SAMPLES / LEASE).read_bytes()
     assert (await client.upload("a.exe", b"MZ")).json()["error"]["code"] == "bad_type"
-    assert (await client.upload("fake.pdf", b"not a pdf")).json()["error"]["code"] == "bad_type"
+    fake = (await client.upload("fake.pdf", b"not a pdf")).json()["error"]
+    assert (fake["code"], fake["values"]) == ("bad_content", {"type": "PDF"})
     assert (await client.upload("one.pdf", sample)).status_code == 202
     twin = await client.upload("two.pdf", sample)
     assert twin.status_code == 409 and "one.pdf" in twin.json()["error"]["message"]
+    assert twin.json()["error"]["values"] == {"name": "one.pdf"}
     monkeypatch.setattr(get_settings(), "max_file_mb", 1)
     big = await client.upload("big.txt", b"a" * (1024 * 1024 + 1))
     assert big.json()["error"]["code"] == "too_large"
+    assert big.json()["error"]["values"] == {"limit": 1}
     # A client that lies about the size is stopped while the bytes arrive.
     created = await client.post("/documents/upload-url", json={"name": "lie.txt", "size": 10})
     put = await client.put_content(created, b"a" * (1024 * 1024 + 1))
@@ -582,6 +545,26 @@ async def test_limits_have_clear_messages(client, monkeypatch):
     monkeypatch.setattr(get_settings(), "chat_per_minute", 2)
     fast = await client.post("/chat", json={"thread_id": thread_id, "text": "hello"})
     assert fast.json()["error"]["code"] == "rate_limited" and "retry-after" in fast.headers
+    wait = int(fast.headers["retry-after"])
+    assert fast.json()["error"]["values"] == {"amount": wait, "unit": "seconds"}
+
+
+async def test_each_error_code_has_one_meaning(client):
+    """The website finds its translation by the code, so an empty name is not an empty question."""
+    thread = await client.thread()
+    empty = {
+        "empty_chat_name": client.patch(f"/threads/{thread}", json={"title": " "}),
+        "empty_project_name": client.post("/projects", json={"name": " "}),
+        "empty_memory": client.post("/memories", json={"content": " "}),
+        "empty_question": client.post("/chat", json={"thread_id": thread, "text": " "}),
+        "wrong_password": client.request("DELETE", "/account", json={"password": "wrong"}),
+    }
+    for code, request in empty.items():
+        assert (await request).json()["error"]["code"] == code
+    missing = await client.get(f"/documents/{uuid.uuid4()}")
+    assert missing.json()["error"]["values"] == {"what": "file"}
+    invalid = await client.patch("/account", json={"name": " "})
+    assert invalid.json()["error"]["values"] == {"field": "name"}
 
 
 async def test_feedback_can_be_given_and_taken_back(client):

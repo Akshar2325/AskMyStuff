@@ -1,3 +1,4 @@
+import type { WordsOf } from "@/i18n/messages";
 import type { Citation } from "./types";
 
 const MARKER = /[ \t]?\[(S\d+(?:\s*[,;]\s*S\d+)*)\]/g;
@@ -9,7 +10,10 @@ const UNFINISHED = /[ \t]?\[(?:S[\dS,; ]*)?$/;
  * is streaming there is no checked citation list yet, so chips are numbered in order. Afterwards
  * any marker the server did not confirm is removed.
  */
-export function linkCitations(text: string, citations: Citation[] | null): string {
+export function linkCitations(
+  text: string,
+  citations: Pick<Citation, "id" | "number">[] | null,
+): string {
   const order = new Map<string, number>();
   citations?.forEach((citation) => order.set(citation.id, citation.number));
   const linked = text.replace(MARKER, (_, ids: string) =>
@@ -32,14 +36,15 @@ export function plainText(text: string): string {
 }
 
 /** "Page 2, 4. Deposit" or just the section when the file has no pages. */
-export function citationPlace(source: {
-  page_start: number | null;
-  page_end: number | null;
-  section: string | null;
-}): string {
+export function citationPlace(
+  t: WordsOf<"chat.source">,
+  source: { page_start: number | null; page_end: number | null; section: string | null },
+): string {
   const { page_start: from, page_end: to } = source;
-  const page = from ? (to && to !== from ? `Pages ${from} to ${to}` : `Page ${from}`) : null;
-  return [page, source.section?.split(" > ").at(-1)].filter(Boolean).join(", ");
+  const section = source.section?.split(" > ").at(-1) ?? "";
+  if (!from) return section;
+  const page = to && to !== from ? t("pages", { from, to }) : t("page", { page: from });
+  return section ? t("pageAndSection", { page, section }) : page;
 }
 
 export type Piece = { text: string; marked: boolean };

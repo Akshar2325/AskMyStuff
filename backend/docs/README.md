@@ -18,6 +18,7 @@ The website has its own documentation in [frontend/docs](../../frontend/docs/REA
 |---|---|
 | [Files](features/files.md) | PDF, DOCX, TXT and MD become passages that can be searched |
 | [Chat and sources](features/chat.md) | Answers from the files, each claim linked to its sentence |
+| [Sharing](features/sharing.md) | A copy of a chat for everyone with its link, until it is turned off |
 | [Projects](features/projects.md) | Folders whose chats see only their own files |
 | [Memory](features/memory.md) | Remembers how someone likes answers |
 | [Accounts](features/accounts.md) | Sign up, sign in, reset, delete |
@@ -42,3 +43,4 @@ from the code, the code is right:
 - The section outline is our own code and lives in Postgres. The PageIndex library is not used.
 - The folders are `backend/` and `frontend/`, not `apps/api` and `apps/web`.
 - Projects, Google sign-in without Supabase, dark theme and the installable app were added later.
+- [07_TELEGRAM_BOT.md](plan/07_TELEGRAM_BOT.md) is newer: the plan for a feature that is not built yet.

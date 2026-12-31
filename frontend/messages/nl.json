@@ -1,0 +1,1268 @@
+{
+  "common": {
+    "add": "Toevoegen",
+    "atLeast": "Minstens {count, number} tekens",
+    "backupCode": "Back-upcode",
+    "cancel": "Annuleren",
+    "close": "Sluiten",
+    "delete": "Verwijderen",
+    "loading": "Laden",
+    "menu": "Menu",
+    "notifications": "Meldingen",
+    "openMenu": "Menu openen",
+    "rename": "Naam wijzigen",
+    "save": "Opslaan",
+    "serverDown": "De server reageert niet",
+    "showPassword": "Toon wat ik typ",
+    "sixDigits": "6-cijferige code",
+    "tryAgain": "Opnieuw",
+    "usePasskey": "Passkey gebruiken"
+  },
+  "language": {
+    "title": "Taal",
+    "change": "Taal wijzigen"
+  },
+  "theme": {
+    "title": "Thema",
+    "useDark": "Donker thema gebruiken",
+    "useLight": "Licht thema gebruiken",
+    "light": "Licht",
+    "dark": "Donker",
+    "system": "Zoals mijn apparaat"
+  },
+  "crash": {
+    "title": "Deze pagina is verfrommeld",
+    "text": "Uw bestanden en chats zijn veilig. Meestal helpt het om de pagina opnieuw te laden.",
+    "action": "Opnieuw laden"
+  },
+  "meta": {
+    "site": {
+      "title": "AskMyStuff: antwoord uit uw bestanden, met bewijs",
+      "description": "Upload PDF’s, Word-bestanden en notities en stel uw vragen. Elk antwoord komt alleen uit uw bestanden en linkt naar de exacte passage."
+    },
+    "privacy": {
+      "title": "Privacy",
+      "description": "Wat AskMyStuff bewaart, wat er naar een AI-aanbieder gaat, wie uw bestanden kan zien en hoe u ze verwijdert."
+    },
+    "terms": {
+      "title": "Voorwaarden",
+      "description": "Duidelijke regels voor het gebruik van AskMyStuff: uw bestanden, de antwoorden en redelijk gebruik."
+    },
+    "signIn": {
+      "title": "Inloggen",
+      "description": "Log in bij AskMyStuff en stel vragen over uw eigen bestanden."
+    },
+    "signUp": {
+      "title": "Account maken",
+      "description": "Maak een account bij AskMyStuff, voeg een bestand toe en stel uw eerste vraag."
+    },
+    "verifyEmail": "Bevestig uw e-mailadres",
+    "twoStep": "Bevestig dat u het bent",
+    "notMe": "Dit was ik niet",
+    "forgotPassword": "Wachtwoord opnieuw instellen",
+    "resetPassword": "Kies een nieuw wachtwoord",
+    "onboarding": "Aan de slag",
+    "app": "Uw bestanden",
+    "notFound": "Pagina niet gevonden",
+    "shortcuts": {
+      "newChat": "Nieuwe chat",
+      "files": "Bestanden"
+    },
+    "facts": {
+      "requires": "Vereist JavaScript",
+      "howTo": "Zo stelt u vragen over uw bestanden",
+      "onlyFiles": "Antwoordt alleen uit geüploade bestanden",
+      "exactPassage": "Linkt elke bewering aan de exacte passage",
+      "saysNo": "Zegt het eerlijk als de bestanden een vraag niet beantwoorden",
+      "formats": "Leest PDF-, DOCX-, TXT- en MD-bestanden",
+      "projects": "Projecten die de bestanden over één onderwerp apart houden",
+      "sharing": "Deelt een chat via een link, alleen-lezen en met de bronnen, tot u de link uitzet",
+      "export": "Bewaart al uw gegevens als één ZIP-bestand"
+    }
+  },
+  "markdown": {
+    "webPage": "Webpagina: {address}",
+    "how": "Zo werkt het",
+    "inside": "Wat erin zit",
+    "questions": "Vragen",
+    "start": "Beginnen",
+    "createAccount": "Account maken",
+    "signIn": "Inloggen",
+    "madeBy": "Gemaakt door {maker}.",
+    "about": "AskMyStuff is een web-app. De app zoekt niet op internet en zegt het eerlijk als de bestanden een vraag niet beantwoorden. De app leest PDF-, DOCX-, TXT- en MD-bestanden tot 10 MB en 200 pagina’s. Voor het gebruik is een account nodig, en alles onder {address} is alleen toegankelijk voor dat account. De app is gemaakt door {maker}.",
+    "pages": "Pagina’s",
+    "home": "Startpagina",
+    "homeAbout": "wat de app doet, hoe het werkt en veelgestelde vragen",
+    "privacy": "Privacy",
+    "privacyAbout": "wat er wordt bewaard, wat er naar een AI-aanbieder gaat en hoe u het verwijdert",
+    "terms": "Voorwaarden",
+    "termsAbout": "regels voor het gebruik van de app",
+    "optional": "Optioneel",
+    "allPages": "Alle pagina’s in één bestand"
+  },
+  "offline": {
+    "pageTitle": "Geen verbinding",
+    "title": "U bent offline",
+    "text": "Uw bestanden staan veilig op de server. Deze pagina wordt vanzelf wakker als de verbinding terug is.",
+    "action": "Opnieuw"
+  },
+  "header": {
+    "label": "Hoofdmenu",
+    "how": "Zo werkt het",
+    "inside": "Wat erin zit",
+    "questions": "Vragen",
+    "signIn": "Inloggen",
+    "createAccount": "Account maken"
+  },
+  "footer": {
+    "label": "Voettekst",
+    "madeBy": "Met <heart></heart> gemaakt door <maker></maker>",
+    "love": "liefde",
+    "portfolio": "Portfolio",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "explore": "Ontdekken",
+    "how": "Zo werkt het",
+    "inside": "Wat erin zit",
+    "questions": "Vragen",
+    "yourFiles": "Uw bestanden",
+    "createAccount": "Account maken",
+    "signIn": "Inloggen",
+    "finePrint": "Kleine lettertjes",
+    "privacy": "Privacy",
+    "terms": "Voorwaarden"
+  },
+  "install": {
+    "action": "App installeren",
+    "title": "AskMyStuff installeren",
+    "text": "AskMyStuff opent in een eigen venster, net als elke andere app. U hebt er geen appstore en geen download voor nodig.",
+    "iphone": {
+      "where": "iPhone of iPad",
+      "how": "Tik in Safari op “Deel” en daarna op “Zet op beginscherm”."
+    },
+    "android": {
+      "where": "Android",
+      "how": "Open in Chrome het menu en tik op “Installeren en snelkoppeling maken” of “Toevoegen aan startscherm”."
+    },
+    "computer": {
+      "where": "Computer",
+      "how": "Klik in Chrome of Edge op het installatiepictogram in de adresbalk."
+    },
+    "mac": {
+      "where": "Mac met Safari",
+      "how": "Open het menu “Archief” en kies “Voeg toe aan Dock”."
+    }
+  },
+  "landing": {
+    "title": "Vraag het uw bestanden. Het bewijs staat erbij.",
+    "text": "Upload PDF’s, Word-bestanden en notities en stel uw vraag in gewone woorden. AskMyStuff antwoordt alleen uit wat u hebt geüpload en brengt u naar de exacte zin.",
+    "upload": "Upload uw eerste bestand",
+    "seeHow": "Bekijk hoe het werkt",
+    "ask": {
+      "title": "U vraagt, en de juiste pagina gaat open",
+      "try": "Probeer een vraag",
+      "source": "{file}, {place}",
+      "page": "Pagina {page, number} van {total, number}",
+      "previous": "Vorige pagina",
+      "next": "Volgende pagina"
+    },
+    "steps": {
+      "title": "Van een bestand dat u nooit uitlas naar een helder antwoord",
+      "add": {
+        "title": "Voeg een bestand toe",
+        "text": "Sleep er een PDF, Word-bestand, tekstbestand of Markdown-notitie in. U kunt er altijd meer toevoegen, ook midden in een chat."
+      },
+      "split": {
+        "title": "Het worden passages",
+        "text": "Het bestand wordt gesplitst bij de eigen koppen. Elke passage onthoudt de pagina en de sectie, en lange bestanden krijgen een inhoudsopgave die hoofdstuk voor hoofdstuk te lezen is."
+      },
+      "find": {
+        "title": "Een vraag vindt de juiste passage",
+        "text": "De zoekfunctie let tegelijk op dezelfde woorden en op dezelfde betekenis. Het antwoord wordt geschreven op basis van de gevonden passages, en elke bewering linkt terug naar een daarvan."
+      }
+    },
+    "refusal": {
+      "title": "Staat het antwoord er niet in, dan hoort u dat",
+      "text": "De meeste chatbots vullen een gat met een gok. AskMyStuff heeft niets om mee te gokken: als geen enkele passage in uw bestanden een antwoord ondersteunt, krijgt u een duidelijk nee.",
+      "question": "Hoort er een parkeerplaats bij de woning?",
+      "answer": "Ik heb dit niet gevonden in uw bestanden.",
+      "detail": "De huurovereenkomst gaat over huur, waarborgsom, huisdieren, reparaties en gasten, maar parkeren komt er niet in voor."
+    },
+    "activity": {
+      "title": "Elke stap staat op het scherm",
+      "text": "Open een antwoord en zie welke bestanden zijn bekeken, waarnaar is gezocht, welke pagina’s zijn gelezen en hoe lang elke stap duurde.",
+      "time": "{ms, number} ms",
+      "files": {
+        "label": "Uw bestanden bekeken",
+        "result": "3 bestanden"
+      },
+      "outline": {
+        "label": "Inhoudsopgave gelezen",
+        "result": "12 hoofdsecties"
+      },
+      "search": {
+        "label": "Gezocht naar “boete huur”",
+        "result": "8 passages in 2 bestanden"
+      },
+      "pages": {
+        "label": "Pagina 14 t/m 16 gelezen",
+        "result": "5 passages"
+      }
+    },
+    "projects": {
+      "title": "Projecten houden onderwerpen uit elkaar",
+      "text": "Zet de bestanden over één onderwerp in een project. Chats in een project antwoorden uit die bestanden en uit geen andere.",
+      "open": "Open een project",
+      "question": "Tot wanneer heb ik de tijd?",
+      "flat": {
+        "name": "Woning",
+        "line": "De huur moet op de eerste dag van elke maand betaald zijn.",
+        "source": "rental-agreement.pdf, pagina 1"
+      },
+      "biology": {
+        "name": "Biologie 201",
+        "line": "Practicumverslagen moeten uiterlijk vrijdag om 17.00 uur binnen zijn.",
+        "source": "biology-lecture-notes.docx"
+      }
+    },
+    "memory": {
+      "title": "De app onthoudt hoe u antwoorden wilt, niet wat erin staat",
+      "text": "Uw voorkeuren gelden in elke chat. Ze veranderen de toon en de vorm. De feiten komen nog steeds uit uw bestanden.",
+      "label": "Geheugen",
+      "preference": "Wil graag korte antwoorden",
+      "short": "24 uur van tevoren, schriftelijk.",
+      "long": "De verhuurder moet minstens 24 uur van tevoren schriftelijk aankondigen dat hij de woning betreedt, behalve in noodgevallen zoals brand of een overstroming."
+    },
+    "readers": {
+      "title": "Voor documenten waarin elk woord telt",
+      "leases": {
+        "who": "Huurcontracten, polissen en overeenkomsten",
+        "question": "Hoeveel mag de huur omhoog?",
+        "line": "met maximaal 4 procent, zestig dagen van tevoren schriftelijk aangekondigd",
+        "source": "rental-agreement.pdf, pagina 1"
+      },
+      "notes": {
+        "who": "Collegeaantekeningen en artikelen",
+        "question": "Wat is de laatste elektronenacceptor?",
+        "line": "Zuurstof is de laatste elektronenacceptor en vormt samen met protonen water.",
+        "source": "biology-lecture-notes.docx, De elektronentransportketen"
+      },
+      "manuals": {
+        "who": "Handleidingen en technische documentatie",
+        "question": "Hoe lang blijft een oude sleutel werken?",
+        "line": "Nadat een sleutel is vernieuwd, blijft de oude nog 72 uur werken",
+        "source": "fernhill-api-handbook.md, Authenticatie"
+      }
+    }
+  },
+  "closing": {
+    "title": "Pak dat document dat u al zo lang voor u uit schuift",
+    "text": "Geen bestand bij de hand? Begin met een van de voorbeelden."
+  },
+  "questions": {
+    "title": "Wat mensen vragen voordat ze uploaden",
+    "what": {
+      "question": "Wat is AskMyStuff?",
+      "answer": "Een chatbot die vragen alleen beantwoordt uit de bestanden die u uploadt. Elke bewering in een antwoord linkt naar de zin waar die vandaan komt, gemarkeerd op de pagina."
+    },
+    "files": {
+      "question": "Welke bestanden kan ik uploaden?",
+      "answer": "PDF, DOCX, TXT, MD en openbare webpagina’s. Een bestand mag maximaal 10 MB groot zijn en 200 pagina’s tellen, en u kunt 20 bestanden tegelijk bewaren. Gescande PDF’s werken als de server een Gemini-API-sleutel heeft."
+    },
+    "topics": {
+      "question": "Kan ik onderwerpen gescheiden houden?",
+      "answer": "Ja. Maak een project en zet er bestanden in. Chats in dat project gebruiken alleen die bestanden. Chats buiten een project kunnen ze allemaal gebruiken."
+    },
+    "wrong": {
+      "question": "Kan een antwoord toch fout zijn?",
+      "answer": "Ja. AskMyStuff kan een passage verkeerd lezen of over het hoofd zien. Daarom linkt elke bewering naar de bron: open de bron en u ziet de zin gemarkeerd op de echte pagina van uw PDF. Als een antwoord een passage in andere woorden samenvat, is in plaats daarvan de hele passage gemarkeerd."
+    },
+    "who": {
+      "question": "Wie kan mijn bestanden zien?",
+      "answer": "Alleen uw account kan ze openen. Als u een chat via een link deelt, zien mensen met de link de regels die erin worden geciteerd, niet het bestand. Om een antwoord te schrijven, gaan de relevante passages naar de AI-aanbieder. In de gratis versie van Google Gemini kan die inhoud worden gebruikt om de producten van Google te verbeteren. Upload daarom geen privédocumenten en geen documenten van klanten."
+    },
+    "deleting": {
+      "question": "Wat gebeurt er als ik een bestand verwijder?",
+      "answer": "Het bestand, de passages, de zoekindex en de inhoudsopgave worden verwijderd. Regels die een antwoord eruit citeert, blijven in die chat staan, en in een kopie die u hebt gedeeld, tot u de chat verwijdert. Als u uw account verwijdert, verdwijnt alles, ook de chats en het geheugen."
+    },
+    "sharing": {
+      "question": "Kan ik een chat aan iemand anders laten zien?",
+      "answer": "Ja. Met “Delen” boven een chat maakt u een link naar een alleen-lezen kopie met de bronnen. Anderen zien uw vragen, de antwoorden, de namen van de bestanden en de geciteerde regels, maar nooit uw naam of de bestanden zelf. U kunt de link op elk moment uitzetten."
+    },
+    "export": {
+      "question": "Kan ik mijn gegevens meenemen?",
+      "answer": "Ja. Met één knop in Instellingen bewaart u alles als ZIP-bestand: uw bestanden zoals u ze hebt geüpload, uw chats met hun bronnen, en alles nog eens als gegevens voor andere programma’s."
+    },
+    "web": {
+      "question": "Zoekt AskMyStuff op internet?",
+      "answer": "Nee. Het antwoordt uit uw geüploade bestanden en uit niets anders."
+    },
+    "app": {
+      "question": "Is er een app voor mijn telefoon of computer?",
+      "answer": "Ja. U kunt de website op telefoons, tablets en computers als app installeren, rechtstreeks vanuit de browser. Gebruik de knop “App installeren” op de website."
+    }
+  },
+  "privacy": {
+    "title": "Wat er met uw bestanden gebeurt",
+    "intro": "Kort gezegd: uw bestanden worden gebruikt om uw vragen te beantwoorden, en een AI-aanbieder ziet de delen die daarvoor nodig zijn.",
+    "stored": {
+      "title": "Wat er wordt bewaard",
+      "account": "Uw naam, uw e-mailadres en een onleesbaar gemaakte vorm van uw wachtwoord. Als u inlogt met Google, uw Google-accountnummer in plaats van een wachtwoord. De bestanden die u uploadt, de passages die daarvan zijn gemaakt, uw chats en alles wat in het geheugen is opgeslagen.",
+      "twoStep": "Als u verificatie in twee stappen aanzet: de openbare helft van elke passkey, de sleutel van uw authenticator-app in versleutelde vorm en uw back-upcodes in onleesbaar gemaakte vorm. Uw vingerafdruk en uw gezicht verlaten nooit uw apparaat.",
+      "browser": "Eén cookie houdt u ingelogd en een andere onthoudt uw taal. Uw lichte of donkere thema wordt in uw browser onthouden. Er is geen reclame en geen tracking."
+    },
+    "leaves": {
+      "title": "Wat de server verlaat",
+      "provider": "Om een vraag te beantwoorden, gaan de vraag en de passages die ervoor nodig zijn naar een AI-aanbieder: Google Gemini, of Groq als Gemini niet beschikbaar is. Als een bestand wordt geïndexeerd, gaat de tekst ervan ook naar Gemini.",
+      "freeTier": "In de gratis versie van Gemini kan Google die inhoud gebruiken om zijn producten te verbeteren, en mensen bij Google kunnen de inhoud lezen. Upload geen privédocumenten, vertrouwelijke documenten of documenten van klanten zolang de app op de gratis versie draait.",
+      "microphone": "Als u de microfoonknop gebruikt, zet uw browser de spraak om in tekst. Chrome en sommige andere browsers sturen het geluid daarvoor naar hun maker. Het komt nooit op deze server.",
+      "offline": "Als er geen AI-sleutel is ingesteld, werkt de app in de offlinemodus en verlaat geen van uw bestanden of vragen de server.",
+      "mail": "Uw e-mailadres gaat naar een maildienst als wij u schrijven: om het te bevestigen, om uw wachtwoord opnieuw in te stellen of om u te laten weten dat er iets aan uw account is veranderd."
+    },
+    "who": {
+      "title": "Wie het kan zien",
+      "others": "Andere gebruikers kunnen uw bestanden, uw chats en wat er in het geheugen staat niet zien. De enige uitzondering is een chat die u zelf via een link deelt. Wie deze server beheert, kan bij de database en de opslag ervan.",
+      "ratings": "Als u een antwoord beoordeelt, ziet de eigenaar van deze website de beoordeling en uw opmerking, zonder uw naam, uw vraag, het antwoord of uw bestanden."
+    },
+    "sharing": {
+      "title": "Chats die u via een link deelt",
+      "copy": "Met “Delen” boven een chat maakt u er een kopie van die iedereen met de link kan lezen, ook zonder account. In de kopie staan de titel, uw vragen, de antwoorden en voor elke bron de naam van het bestand, de pagina, de sectie en de geciteerde zinnen. Uw naam, uw e-mailadres, het bestand zelf, de rest van de passage en wat u later schrijft, staan er niet in.",
+      "link": "De link is niet te raden en zoekmachines krijgen de instructie de pagina niet op te nemen. Maar wie de link heeft, kan die doorgeven.",
+      "off": "U kunt een link uitzetten boven de chat of in Instellingen, en dan is de pagina meteen weg. Hetzelfde gebeurt als u de chat, het project ervan of uw account verwijdert. Wat iemand al heeft opgeslagen of gekopieerd, is niet terug te halen."
+    },
+    "memory": {
+      "title": "Geheugen",
+      "text": "De app kan blijvende voorkeuren onthouden, bijvoorbeeld dat u korte antwoorden wilt. U kunt het geheugen op elk moment lezen, bewerken, verwijderen of uitzetten. Wachtwoorden, sleutels en kaartnummers worden er nooit in opgeslagen."
+    },
+    "deleting": {
+      "title": "Verwijderen",
+      "file": "Als u een bestand verwijdert, verdwijnen het bestand, de passages, de index en de inhoudsopgave. Citaten in oude chats, en in kopieën die u hebt gedeeld, blijven staan tot u de chat verwijdert.",
+      "account": "Als u uw account verwijdert in Instellingen, verdwijnt alles in één keer. Dat kan niet ongedaan worden gemaakt."
+    },
+    "export": {
+      "title": "Uw gegevens meenemen",
+      "text": "“Mijn gegevens downloaden” in Instellingen bewaart alles wat over u is opgeslagen als één ZIP-bestand: uw bestanden zoals u ze hebt geüpload, uw chats, uw gedeelde links, uw projecten, wat er in het geheugen staat en hoeveel u hebt gebruikt. Uw wachtwoord en de zoekindex zitten er niet in."
+    }
+  },
+  "terms": {
+    "title": "Voorwaarden voor gebruik",
+    "intro": "Duidelijke regels voor het gebruik van een klein project.",
+    "what": {
+      "title": "Wat dit is",
+      "text": "AskMyStuff is een persoonlijk, niet-commercieel project. Het wordt aangeboden zoals het is, zonder belofte dat het altijd beschikbaar zal zijn."
+    },
+    "files": {
+      "title": "Uw bestanden",
+      "text": "Uw bestanden blijven van u. Upload alleen bestanden die u mag gebruiken, en niets wat illegaal of schadelijk is. Deel een chat alleen via een link als u de regels die erin worden geciteerd aan anderen mag laten zien."
+    },
+    "answers": {
+      "title": "Antwoorden",
+      "text": "Antwoorden kunnen fout of onvolledig zijn. Open de bron en lees de passage voordat u op een antwoord vertrouwt, vooral bij juridische, medische of financiële beslissingen."
+    },
+    "fair": {
+      "title": "Redelijk gebruik",
+      "text": "De app draait op gratis diensten met gedeelde limieten, daarom heeft elk account een daglimiet. Probeer die niet te omzeilen en probeer niet bij de gegevens van anderen te komen."
+    }
+  },
+  "paper": {
+    "faceDown": "Omgedraaid terwijl u uw wachtwoord typt",
+    "deposit": {
+      "question": "Wanneer krijg ik mijn borg terug?",
+      "answer": "Binnen 21 dagen na het einde van de huur, met een schriftelijk overzicht van alle inhoudingen.",
+      "place": "pagina 1, Waarborgsom",
+      "title": "Huurovereenkomst",
+      "before1": "De huur bedraagt 1.450 euro per maand en moet op de eerste dag van elke maand per bankoverschrijving zijn betaald.",
+      "before2": "Voor een betaling die meer dan vijf dagen te laat binnenkomt, geldt een boete van 35 euro.",
+      "heading": "4. Waarborgsom",
+      "lead": "De waarborgsom staat op een aparte, beschermde rekening.",
+      "line": "De verhuurder moet de waarborgsom binnen 21 dagen na het einde van de huur terugbetalen,",
+      "rest": "met een schriftelijk overzicht van alle inhoudingen.",
+      "after1": "De verhuurder mag alleen een deel van de waarborgsom inhouden voor onbetaalde huur, voor schade die verder gaat dan normale slijtage, of voor de schoonmaak die nodig is om de woning in de oorspronkelijke staat terug te brengen.",
+      "after2": "Water en onderhoud van het gebouw zijn bij de huur inbegrepen. De huurder betaalt zelf voor elektriciteit, gas en internet."
+    },
+    "glycolysis": {
+      "question": "Waar vindt de glycolyse plaats?",
+      "answer": "In het cytoplasma. Er is geen zuurstof voor nodig.",
+      "place": "Glycolyse",
+      "title": "Collegeaantekeningen Biologie 201",
+      "before1": "Celademhaling is het proces dat energie vrijmaakt uit glucose en die opslaat in ATP.",
+      "before2": "Dat gebeurt in elke levende cel, de hele tijd door.",
+      "heading": "Glycolyse",
+      "line": "De glycolyse vindt plaats in het cytoplasma en heeft geen zuurstof nodig.",
+      "rest": "Eén molecuul glucose wordt gesplitst in twee moleculen pyruvaat.",
+      "after1": "De netto-opbrengst van de glycolyse is twee ATP en twee NADH per molecuul glucose. Er worden vier ATP gemaakt, maar twee worden in de eerste stappen verbruikt.",
+      "after2": "Het pyruvaat gaat naar de matrix van de mitochondriën, waar het een koolstofatoom verliest als koolstofdioxide."
+    },
+    "webhooks": {
+      "question": "Wat gebeurt er als een webhook mislukt?",
+      "answer": "Fernhill probeert het binnen 24 uur tot 8 keer opnieuw.",
+      "place": "Webhooks",
+      "title": "Handboek Fernhill API",
+      "before1": "Fouten gebruiken de standaard HTTP-statuscodes. Status 409 betekent dat de boeking overlapt met een andere boeking.",
+      "before2": "Elk foutantwoord bevat een verzoek-ID. Vermeld die als u contact opneemt met support.",
+      "heading": "Webhooks",
+      "lead": "Uw endpoint moet binnen 10 seconden antwoorden met status 200.",
+      "line": "Gebeurt dat niet, dan probeert Fernhill het binnen 24 uur tot 8 keer opnieuw,",
+      "rest": "met steeds langere tussenpozen.",
+      "after1": "Elke webhook is in de signature-header ondertekend met HMAC-SHA256.",
+      "after2": "Elke versie wordt ondersteund tot 18 maanden na het uitkomen van de volgende versie."
+    },
+    "pets": {
+      "question": "Mag ik een hond houden?",
+      "answer": "Ja, één kleine hond, met schriftelijke toestemming en een extra waarborgsom van 300 euro.",
+      "place": "pagina 2, Huisdieren",
+      "title": "Huisregels",
+      "before1": "Water en onderhoud van het gebouw zijn bij de huur inbegrepen.",
+      "before2": "De huurder moet de verwarming van november tot en met maart op minstens 12 graden houden.",
+      "heading": "6. Huisdieren",
+      "line": "De huurder mag met schriftelijke toestemming één kat of één kleine hond houden.",
+      "rest": "Hiervoor geldt een extra waarborgsom van 300 euro.",
+      "after1": "Reptielen en vogels zijn in het gebouw niet toegestaan.",
+      "after2": "De huurder moet lekkages, elektrische storingen en kapotte sloten melden binnen 24 uur nadat hij die heeft opgemerkt."
+    },
+    "rubisco": {
+      "question": "Wat doet rubisco?",
+      "answer": "Rubisco is het enzym dat koolstofdioxide vastlegt in de calvincyclus.",
+      "place": "Fotosynthese",
+      "title": "Fotosynthese",
+      "before1": "De fotosynthese vindt plaats in de chloroplasten.",
+      "before2": "Chlorofyl absorbeert vooral rood en blauw licht en weerkaatst groen licht.",
+      "heading": "De calvincyclus",
+      "line": "Rubisco is het enzym dat koolstofdioxide vastlegt in de calvincyclus.",
+      "rest": "Het werkt traag en bindt soms zuurstof in plaats van koolstofdioxide, wat energie verspilt.",
+      "after1": "De lichtafhankelijke reacties vinden plaats in de thylakoïdmembranen, en de calvincyclus in het stroma.",
+      "after2": "Practicumverslagen moeten uiterlijk vrijdag om 17.00 uur binnen zijn."
+    }
+  },
+  "notFound": {
+    "title": "Pagina 404 is weggelopen",
+    "text": "Op dit adres woont niemand. Misschien is het verkeerd getypt, of de pagina is verwijderd.",
+    "home": "Naar de startpagina",
+    "game": "Een spel: een vel papier rent over een bureau en springt over potloden, gummen en boeken.",
+    "readyTitle": "Snel naar huis",
+    "readyText": "Tik, of druk op spatie of ↑ om te springen. Twee keer voor hoger.",
+    "arrived": "Pagina 404 is thuis. Hoe ver kunt u komen?",
+    "won": "Thuisgekomen en doorgerend tot {score, number}",
+    "lost": "Verfrommeld bij {score, number}",
+    "best": "Uw record is {score, number}",
+    "play": "Spelen",
+    "again": "Nog een keer"
+  },
+  "auth": {
+    "name": "Naam",
+    "email": "E-mail",
+    "password": "Wachtwoord",
+    "backToSignIn": "Terug naar inloggen",
+    "signIn": {
+      "title": "Welkom terug",
+      "intro": "Uw bestanden en chats staan waar u ze hebt achtergelaten.",
+      "action": "Inloggen",
+      "forgot": "Vergeten?",
+      "footer": "Nieuw hier? <link>Account maken</link>"
+    },
+    "signUp": {
+      "title": "Maak uw account",
+      "intro": "Voeg daarna een bestand toe en stel er een vraag over. Het duurt ongeveer een minuut.",
+      "action": "Account maken",
+      "footer": "Hebt u al een account? <signin>Inloggen</signin>. Lees in de <privacy>privacyverklaring</privacy> wat er met uw bestanden gebeurt."
+    },
+    "forgot": {
+      "title": "Stel uw wachtwoord opnieuw in",
+      "intro": "Vul uw e-mailadres in. Wij sturen u een link waarmee u een nieuw wachtwoord kiest.",
+      "action": "Link sturen",
+      "sentTitle": "Kijk in uw mailbox",
+      "sentText": "Als er een account is voor {email}, is er een link onderweg waarmee u een nieuw wachtwoord kiest. De link werkt één uur."
+    },
+    "reset": {
+      "title": "Kies een nieuw wachtwoord",
+      "titleFirst": "Kies een wachtwoord",
+      "intro": "U wordt op elk apparaat uitgelogd.",
+      "introNew": "Uw back-upcode werkte. Kies een nieuw wachtwoord, voor het geval er iets kwijt of gestolen is. Alle andere apparaten worden uitgelogd.",
+      "introNewSignIn": "Dat was een van uw back-upcodes. Kies een nieuw wachtwoord en log daarna daarmee in. Alle apparaten worden uitgelogd.",
+      "introFirst": "Uw back-upcode werkte. Tot nu toe logde u alleen in met Google. Met een wachtwoord hebt u een tweede manier om binnen te komen. Alle andere apparaten worden uitgelogd.",
+      "introFirstSignIn": "Dat was een van uw back-upcodes. Tot nu toe logde u alleen in met Google. Kies een wachtwoord en log daarna daarmee in.",
+      "introNotMe": "Alle apparaten zijn uitgelogd en inlogmethoden die sindsdien zijn toegevoegd, zijn verwijderd. Kies nu een wachtwoord dat niemand anders kent en log daarna daarmee in.",
+      "olderChanges": "{count, plural, one {In de dagen ervoor was er nog # andere wijziging. Hebt u die ook niet zelf gedaan, druk dan ook op de knop in die e-mail.} other {In de dagen ervoor waren er nog # andere wijzigingen. Hebt u een daarvan ook niet zelf gedaan, druk dan ook op de knop in die e-mail.}}",
+      "label": "Nieuw wachtwoord",
+      "action": "Wachtwoord opslaan",
+      "actionSignIn": "Opslaan en inloggen",
+      "saved": "Wachtwoord opgeslagen. Log in met het nieuwe.",
+      "savedSignedIn": "Wachtwoord opgeslagen",
+      "brokenTitle": "Deze link is niet compleet",
+      "brokenText": "Open de link uit uw e-mail opnieuw of <link>vraag een nieuwe aan</link>. Hebt u een back-upcode gebruikt, log dan opnieuw in."
+    },
+    "google": {
+      "action": "Doorgaan met Google",
+      "or": "of met uw e-mailadres",
+      "failed": "Het inloggen met Google is niet afgerond. Probeer het opnieuw of gebruik uw e-mailadres en wachtwoord."
+    }
+  },
+  "verify": {
+    "title": "Kijk in uw mailbox",
+    "intro": "Wij hebben een 6-cijferige code naar {email} gestuurd. De code werkt 15 minuten.",
+    "introExpired": "De code die wij naar {email} hebben gestuurd, werkt niet meer. Vraag een nieuwe aan om verder te gaan.",
+    "introNotSent": "Er is deze keer geen code naar {email} gestuurd, omdat er het afgelopen uur te veel naartoe zijn gestuurd. De knop hieronder laat zien wanneer u er weer een kunt sturen.",
+    "introNoCode": "Er is nog geen code naar {email} gestuurd. Stuur er een met de knop hieronder.",
+    "label": "Uw code",
+    "action": "E-mail bevestigen",
+    "wrongAddress": "Verkeerd adres? <change>Wijzigen</change>",
+    "notYou": "Bent u dit niet? <leave>Uitloggen</leave>",
+    "spam": "Niets ontvangen? Kijk ook in de spammap.",
+    "resend": "Nieuwe code sturen",
+    "resendIn": "Nieuwe code sturen over {seconds, number} s",
+    "resendInMinutes": "{minutes, plural, one {Nieuwe code sturen over # minuut} other {Nieuwe code sturen over # minuten}}",
+    "resent": "Er is een nieuwe code onderweg. Oudere codes werken niet meer.",
+    "change": {
+      "title": "Wijzig uw e-mailadres",
+      "intro": "Wij sturen een nieuwe code naar het adres dat u hier invult.",
+      "action": "Code sturen",
+      "back": "Terug naar de code"
+    },
+    "link": {
+      "title": "Bevestig uw e-mailadres"
+    },
+    "elsewhere": {
+      "title": "Typ in plaats daarvan de code",
+      "text": "De knop in de e-mail werkt alleen in de browser waarin u uw account hebt gemaakt. Ga daarnaar terug en typ de code uit de e-mail. Hebt u geen account gemaakt? Sluit dan deze pagina en er gebeurt niets."
+    },
+    "dead": {
+      "title": "Deze link werkt niet meer",
+      "text": "De link werkt maar één keer, 15 minuten lang, alleen in de nieuwste e-mail en alleen voor het account dat erom vroeg. Als uw e-mailadres al bevestigd is, hoeft u niets meer te doen.",
+      "useCode": "Liever een code gebruiken",
+      "open": "AskMyStuff openen",
+      "signIn": "Inloggen"
+    }
+  },
+  "twoStep": {
+    "again": "Opnieuw beginnen",
+    "proceed": "Doorgaan",
+    "passkey": {
+      "title": "Bevestig dat u het bent",
+      "intro": "Gebruik uw vingerafdruk, uw gezicht of uw schermvergrendeling. Een telefoon in de buurt of een beveiligingssleutel werkt ook.",
+      "instead": "Liever een passkey gebruiken"
+    },
+    "app": {
+      "title": "Vul uw code in",
+      "intro": "Open uw authenticator-app en typ de zes cijfers die de app voor AskMyStuff laat zien.",
+      "instead": "Liever een code uit uw app gebruiken"
+    },
+    "backup": {
+      "title": "Gebruik een back-upcode",
+      "intro": "De code werkt één keer. Daarna kiest u een nieuw wachtwoord, voor het geval iemand anders heeft wat u kwijt bent.",
+      "instead": "Back-upcode gebruiken"
+    }
+  },
+  "notMe": {
+    "title": "Was u dit niet?",
+    "text": "Druk op de knop als u de wijziging uit de e-mail niet zelf hebt gedaan. Alle apparaten worden dan uitgelogd. Passkeys en authenticator-apps die sindsdien zijn toegevoegd, worden verwijderd en geen enkele back-upcode werkt nog. Daarna kiest u een nieuw wachtwoord.",
+    "action": "Dit was ik niet",
+    "itWasMe": "Was u het wel? Dan hoeft u niets te doen. <link>AskMyStuff openen</link>",
+    "dead": {
+      "title": "Deze link werkt niet meer",
+      "text": "De link werkt maar één keer, 3 dagen lang. Vertrouwt u iets nog steeds niet, kies dan een nieuw wachtwoord en kijk daarna bij “Beveiliging” in Instellingen.",
+      "action": "Nieuw wachtwoord kiezen"
+    }
+  },
+  "sharedChat": {
+    "previewTitle": "Gedeelde chat",
+    "previewText": "Een kopie van een chat, gedeeld door iemand die AskMyStuff gebruikt. Elk antwoord laat de regel zien waar het vandaan komt.",
+    "by": "Een kopie, gedeeld door iemand die AskMyStuff gebruikt",
+    "weak": "Dit antwoord is gebaseerd op één passage die maar ongeveer past.",
+    "noLine": "Het antwoord vat een passage uit dit bestand samen, dus er is geen losse regel om te laten zien.",
+    "ownTitle": "Vraag het uw eigen bestanden",
+    "ownText": "Voeg een PDF of een notitie toe, stel uw vraag in gewone woorden en zie uit welke zin elk antwoord komt.",
+    "seeHow": "Bekijk hoe het werkt",
+    "note": "Antwoorden kunnen fout zijn. De nummers tonen de regels waarop ze steunen. De bestanden zelf zijn niet gedeeld, en ook niets wat na deze kopie is geschreven.",
+    "busy": {
+      "title": "Te veel bezoeken tegelijk",
+      "text": "Wacht een minuut en open de chat dan opnieuw."
+    },
+    "waking": {
+      "title": "De server wordt wakker",
+      "text": "Hij slaapt als er niemand is. De chat opent vanzelf, dat duurt hooguit een minuut."
+    },
+    "broken": {
+      "title": "Deze chat ging niet open",
+      "text": "Er ging iets mis aan onze kant. Probeer het over een paar minuten opnieuw."
+    },
+    "off": {
+      "title": "Hier staat geen gedeelde chat",
+      "text": "De eigenaar heeft de link uitgezet, of het adres is niet compleet. Vraag een nieuwe aan degene die u de link heeft gestuurd.",
+      "action": "Wat is AskMyStuff?"
+    }
+  },
+  "onboarding": {
+    "skip": "Overslaan",
+    "title": "Drie dingen om te weten",
+    "onlyFiles": {
+      "title": "Antwoorden komen alleen uit uw bestanden",
+      "text": "Staat iets er niet in, dan hoort u dat. U krijgt geen gok."
+    },
+    "source": {
+      "title": "Elke bewering heeft een bron",
+      "text": "Kies een geel nummer om de exacte zin te zien, gemarkeerd op de pagina."
+    },
+    "where": {
+      "title": "Weet waar uw tekst naartoe gaat",
+      "offline": "Deze server heeft geen AI-sleutel, dus er gaat niets naar buiten. Antwoorden worden letterlijk uit uw bestanden geciteerd.",
+      "gemini": "Passages worden naar Google Gemini gestuurd. In de gratis versie kan Google ze gebruiken om zijn producten te verbeteren. Upload daarom geen privédocumenten en geen documenten van klanten."
+    },
+    "next": "Eerste bestand toevoegen",
+    "addTitle": "Voeg uw eerste bestand toe",
+    "addText": "U kunt er altijd meer toevoegen.",
+    "start": "Vragen stellen",
+    "preparing": "Uw bestand wordt klaargezet"
+  },
+  "shell": {
+    "skip": "Naar de inhoud",
+    "openSidebar": "Zijbalk openen",
+    "closeSidebar": "Zijbalk sluiten",
+    "withKeys": "{label} ({keys})",
+    "resize": "Breedte van zijbalk wijzigen",
+    "label": "App",
+    "newChat": "Nieuwe chat",
+    "files": "Bestanden",
+    "memory": "Geheugen",
+    "projects": "Projecten",
+    "recentChats": "Recente chats",
+    "noProjects": "Houd bestanden en chats over één onderwerp bij elkaar",
+    "chatsIn": "Chats in {project}",
+    "pinned": "Vastgezet",
+    "shared": "Gedeeld via link",
+    "today": "Vandaag",
+    "yesterday": "Gisteren",
+    "week": "Afgelopen 7 dagen",
+    "older": "Ouder",
+    "options": "Opties voor {name}",
+    "pin": "Vastzetten",
+    "unpin": "Losmaken",
+    "export": "Exporteren als Markdown",
+    "deleteChat": "Chat verwijderen",
+    "chatDeleted": "Chat verwijderd",
+    "renameChat": "Naam van chat wijzigen",
+    "chatExample": "Vragen over de woning",
+    "account": "Account van {name}",
+    "settings": "Instellingen",
+    "feedback": "Feedback",
+    "signOut": "Uitloggen",
+    "search": {
+      "title": "Zoeken in chats",
+      "label": "Zoekwoorden",
+      "placeholder": "Een titel, vraag of woord uit een antwoord",
+      "recent": "Recent",
+      "searching": "Bezig met zoeken",
+      "none": "Geen chat bevat deze woorden",
+      "found": "{count, plural, one {# chat} other {# chats}}"
+    }
+  },
+  "chat": {
+    "newTitle": "Wat wilt u vinden?",
+    "emptyTitle": "Voeg eerst een bestand toe",
+    "emptyText": "Antwoorden komen alleen uit uw bestanden, dus er valt nog niets te vragen.",
+    "goneTitle": "Deze chat is er niet",
+    "goneText": "Misschien is de chat verwijderd.",
+    "startNew": "Nieuwe chat beginnen",
+    "notReady": "Uw bestanden zijn nog niet klaar. Bekijk bij <link>Bestanden</link> hoe het ermee staat.",
+    "drop": "Laat los om toe te voegen aan deze chat",
+    "project": "Project",
+    "export": "Exporteren",
+    "print": "Opslaan als PDF of afdrukken",
+    "markdown": "Markdown-bestand",
+    "reading": "Uw bestanden worden gelezen",
+    "askNext": "Verder vragen",
+    "box": {
+      "label": "Uw vraag",
+      "placeholder": "Vraag iets over uw bestanden",
+      "addHere": "Bestanden toevoegen aan deze chat",
+      "add": "Bestanden toevoegen",
+      "hide": "{name} verbergen",
+      "searchIn": "Zoeken in",
+      "allFiles": "Alle bestanden",
+      "allInProject": "Alle bestanden in dit project",
+      "someFiles": "{count, plural, one {# bestand} other {# bestanden}}",
+      "send": "Vraag versturen",
+      "stop": "Stoppen",
+      "offline": "Offlinemodus: antwoorden zijn zinnen die uit uw bestanden worden geciteerd",
+      "check": "Antwoorden kunnen fout zijn. Controleer de bron",
+      "used": "Vandaag {used, number} van {limit, number} vragen gesteld"
+    },
+    "voice": {
+      "start": "Microfoon gebruiken",
+      "stop": "Microfoon uitzetten",
+      "blocked": "Sta de microfoon voor deze website toe in uw browser en probeer het dan opnieuw.",
+      "failed": "Uw browser kon niet luisteren. Probeer het opnieuw."
+    },
+    "compare": {
+      "title": "Vergelijk twee bestanden",
+      "text": "U ziet naast elkaar wat elk bestand zegt, met bronnen uit allebei.",
+      "first": "Eerste bestand",
+      "second": "Tweede bestand",
+      "topic": "Onderwerp",
+      "topicExample": "Opzegtermijnen",
+      "topicHint": "Laat dit leeg om de hoofdpunten te vergelijken",
+      "same": "Kies twee verschillende bestanden.",
+      "action": "Vergelijken",
+      "question": "Vergelijk {first} en {second}",
+      "questionOn": "Vergelijk {first} en {second} op het punt van {topic}"
+    },
+    "answer": {
+      "copy": "Antwoord kopiëren",
+      "copied": "Gekopieerd",
+      "again": "Nieuw antwoord",
+      "good": "Goed antwoord",
+      "bad": "Slecht antwoord",
+      "why": "Wat was er mis?",
+      "whyHint": "De eigenaar van deze website leest dit, zonder uw vraag of uw bestanden.",
+      "send": "Versturen",
+      "noThanks": "Nee, bedankt",
+      "thanks": "Bedankt"
+    },
+    "source": {
+      "title": "Bron",
+      "list": "Bronnen",
+      "number": "Bron {number, number}",
+      "open": "Bron {number, number}: {file}, {place}",
+      "page": "Pagina {page, number}",
+      "pages": "Pagina {from, number} t/m {to, number}",
+      "pageAndSection": "{page}, {section}",
+      "passage": "Passage",
+      "close": "Bron sluiten",
+      "gone": "Deze passage is er niet meer. Het bestand is sinds dit antwoord verwijderd of opnieuw verwerkt.",
+      "whole": "Het antwoord vat deze passage samen, daarom is de hele passage gemarkeerd.",
+      "position": "Bron {number, number} van {total, number}",
+      "previous": "Vorige bron",
+      "next": "Volgende bron"
+    },
+    "suggest": {
+      "summary": "Vat {name} samen",
+      "deposit": "Binnen hoeveel dagen moet de verhuurder de waarborgsom terugbetalen?",
+      "dog": "Mag ik een hond houden in de woning?",
+      "glycolysis": "Waar vindt de glycolyse plaats?",
+      "atp": "Hoeveel ATP levert de glycolyse netto op?",
+      "limit": "Hoeveel verzoeken per minuut staat de API toe?",
+      "webhooks": "Hoe worden webhooks ondertekend?"
+    },
+    "weak": "Gebaseerd op één passage die maar ongeveer past. <open>Open en controleer</open>"
+  },
+  "pdf": {
+    "view": "Weergave van de bron",
+    "page": "Pagina",
+    "text": "Tekst",
+    "showText": "Tekst tonen",
+    "position": "Pagina {page, number} van {total, number}",
+    "previous": "Vorige pagina",
+    "next": "Volgende pagina",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen",
+    "fit": "Paginabreedte",
+    "region": "Pagina {page, number} van {name}",
+    "marked": "Gemarkeerd op pagina {page, number}: <mark></mark>",
+    "back": "Terug naar de gemarkeerde pagina {page, number}",
+    "also": "Ook gemarkeerd op pagina {page, number}",
+    "loading": "Pagina wordt opgehaald",
+    "loaded": "Geladen",
+    "basedOn": "Het antwoord is gebaseerd op deze regel:",
+    "deleted": "Dit bestand is verwijderd, dus de pagina kan niet worden getoond.",
+    "fileNotDrawn": "Deze PDF kon hier niet worden weergegeven. In de tekstweergave staat wat eruit is gelezen.",
+    "pageNotDrawn": "Deze pagina kon niet worden weergegeven. In de tekstweergave staat wat eruit is gelezen.",
+    "noExactLine": "De exacte regel kon op deze pagina niet worden aangewezen, daarom is de hele passage gemarkeerd.",
+    "scan": "Deze pagina is een scan, dus de regel kan er niet op worden gemarkeerd.",
+    "processedAgain": "Het bestand is sinds dit antwoord opnieuw verwerkt, dus er is niets gemarkeerd.",
+    "noLine": "De regel is op deze pagina niet gevonden."
+  },
+  "share": {
+    "action": "Delen",
+    "title": "Deel deze chat",
+    "text": "Iedereen met de link kan een kopie van deze chat lezen zoals die nu is, ook zonder account.",
+    "visible": "Anderen zien de titel, uw vragen en de antwoorden. Ze zien ook de namen van deze bestanden en de regels die eruit worden geciteerd:",
+    "visibleNoFiles": "Anderen zien de titel, uw vragen en de antwoorden. Er wordt geen bestand in geciteerd.",
+    "hidden": "Uw naam, uw e-mailadres, de bestanden zelf en alles wat u later schrijft, blijven privé. U kunt de link op elk moment uitzetten.",
+    "create": "Link maken",
+    "on": "Iedereen met deze link kan de kopie lezen die u op {date} hebt gemaakt.",
+    "label": "Link naar de gedeelde chat",
+    "outdated": "Deze chat is sindsdien veranderd. De link toont nog de oudere kopie, tot u de link bijwerkt.",
+    "current": "Wat u vanaf nu schrijft, staat er niet in, tot u de link hier bijwerkt.",
+    "update": "Link bijwerken",
+    "updated": "De link toont de chat zoals die nu is",
+    "turnOff": "Link uitzetten",
+    "isOff": "De link staat uit",
+    "send": "Versturen",
+    "open": "Openen",
+    "copy": "Link kopiëren",
+    "copied": "Gekopieerd",
+    "linkCopied": "Link gekopieerd",
+    "copyFailed": "Uw browser stond kopiëren niet toe. Open de link en kopieer het adres.",
+    "list": {
+      "empty": "Er staat geen link aan. Met “Delen” boven een chat maakt u er een.",
+      "copyOf": "Kopie van {date}",
+      "open": "{title} openen",
+      "turnOff": "Uitzetten",
+      "turnOffThis": "Link naar {title} uitzetten",
+      "turnOffAll": "Alles uitzetten",
+      "allTitle": "Alle links uitzetten?",
+      "allText": "Niemand kan deze pagina’s dan nog openen. Uw chats blijven zoals ze zijn.",
+      "allOff": "Alle links staan uit"
+    }
+  },
+  "steps": {
+    "count": "{count, plural, one {# stap} other {# stappen}}",
+    "ms": "{value, number} ms",
+    "seconds": "{value, number, ::.0} s",
+    "list": {
+      "running": "Bekijkt uw bestanden",
+      "done": "Uw bestanden bekeken"
+    },
+    "search": {
+      "running": "Zoekt",
+      "done": "Gezocht",
+      "runningFor": "Zoekt naar “{query}”",
+      "doneFor": "Gezocht naar “{query}”"
+    },
+    "outline": {
+      "running": "Leest de inhoudsopgave",
+      "done": "Inhoudsopgave gelezen"
+    },
+    "read": {
+      "running": "Leest pagina’s",
+      "done": "Pagina’s gelezen",
+      "runningPage": "Leest pagina {page, number}",
+      "donePage": "Pagina {page, number} gelezen",
+      "runningPages": "Leest pagina {start, number} t/m {end, number}",
+      "donePages": "Pagina {start, number} t/m {end, number} gelezen"
+    },
+    "compare": {
+      "running": "Vergelijkt",
+      "done": "Vergeleken",
+      "runningOn": "Vergelijkt “{topic}”",
+      "doneOn": "“{topic}” vergeleken"
+    },
+    "summary": {
+      "running": "Kiest belangrijke passages",
+      "done": "Belangrijke passages gekozen"
+    },
+    "remember": {
+      "running": "Slaat op in het geheugen",
+      "done": "Opgeslagen in het geheugen"
+    },
+    "forget": {
+      "running": "Haalt iets uit het geheugen",
+      "done": "Uit het geheugen gehaald"
+    }
+  },
+  "files": {
+    "title": "Bestanden",
+    "intro": "{count, number} van {limit, number} bestanden. Antwoorden komen hieruit en uit niets anders.",
+    "introUnknown": "Antwoorden komen uit deze bestanden en uit niets anders.",
+    "introEmpty": "Antwoorden komen uit de bestanden die u hier toevoegt en uit niets anders.",
+    "choose": "Bestanden kiezen",
+    "drop": "Sleep bestanden hierheen of kies ze",
+    "dropNow": "Laat los om te uploaden",
+    "limits": "PDF, DOCX, TXT of MD, elk maximaal 10 MB en 200 pagina’s",
+    "webPage": "Webpagina toevoegen",
+    "webAddress": "Adres van de pagina",
+    "webAdded": "Pagina toegevoegd",
+    "status": {
+      "uploading": "Uploaden",
+      "uploaded": "In de wacht",
+      "parsing": "Lezen",
+      "indexing": "Indexeren",
+      "ready": "Klaar",
+      "failed": "Mislukt"
+    },
+    "samples": {
+      "title": "Geen bestand bij de hand? Voeg een voorbeeld toe.",
+      "lease": "Een huurcontract van twee pagina’s",
+      "notes": "Aantekeningen over celademhaling",
+      "handbook": "API-documentatie voor ontwikkelaars"
+    },
+    "pageCount": "{count, plural, one {# pagina} other {# pagina’s}}",
+    "details": "{pages}, {size}",
+    "bytes": "{value, number} B",
+    "kilobytes": "{value, number} KB",
+    "megabytes": "{value, number, ::.0} MB",
+    "options": "Opties voor {name}",
+    "ask": "Vraag over dit bestand",
+    "again": "Opnieuw verwerken",
+    "move": "Verplaats naar project",
+    "moveTitle": "Bestand verplaatsen",
+    "moveText": "Chats in een project gebruiken alleen de bestanden van dat project.",
+    "noProject": "Geen project",
+    "hereNow": "Staat nu hier",
+    "moved": "Bestand verplaatst",
+    "name": "Naam",
+    "renameTitle": "Naam van bestand wijzigen",
+    "renamed": "Naam van bestand gewijzigd",
+    "deleteTitle": "Dit bestand verwijderen?",
+    "deleteText": "{name}, de passages en de index worden verwijderd. Antwoorden kunnen het bestand dan niet meer gebruiken.",
+    "deleteQuoted": "{count, plural, one {# gedeelde link citeert dit bestand. De geciteerde regels blijven daar zichtbaar tot u de link uitzet in Instellingen.} other {# gedeelde links citeren dit bestand. De geciteerde regels blijven daar zichtbaar tot u de links uitzet in Instellingen.}}",
+    "deleteAction": "Bestand verwijderen",
+    "deleted": "Bestand verwijderd",
+    "open": "Origineel openen",
+    "openAt": "Origineel openen op pagina {page, number}",
+    "download": "Origineel downloaden",
+    "goneTitle": "Dit bestand is er niet",
+    "goneText": "Misschien is het verwijderd.",
+    "all": "Alle bestanden",
+    "size": "Grootte",
+    "pages": "Pagina’s",
+    "passages": "Passages",
+    "added": "Toegevoegd",
+    "summary": "Samenvatting",
+    "outline": "Inhoudsopgave",
+    "noOutline": "Dit bestand heeft geen koppen, dus er is geen inhoudsopgave.",
+    "page": "Pagina {page, number}"
+  },
+  "projects": {
+    "new": "Nieuw project",
+    "newText": "Een map met eigen bestanden. De chats erin antwoorden uit die bestanden en uit geen andere.",
+    "create": "Project maken",
+    "name": "Naam",
+    "example": "Verhuizing",
+    "goneTitle": "Dit project is er niet",
+    "goneText": "Misschien is het verwijderd.",
+    "intro": "Chats hier antwoorden alleen uit de bestanden van dit project.",
+    "introEmpty": "Voeg eerst bestanden toe. Chats in dit project antwoorden daaruit en uit niets anders.",
+    "files": "Bestanden",
+    "moveHere": "Hierheen verplaatsen",
+    "moveHereText": "Een bestand kan maar in één project tegelijk zitten. Het verlaat dus het project waar het nu in zit.",
+    "noProject": "Geen project",
+    "move": "Verplaatsen",
+    "moveFile": "{name} verplaatsen",
+    "movedHere": "Bestand hierheen verplaatst",
+    "options": "Projectopties",
+    "renameTitle": "Naam van project wijzigen",
+    "renamed": "Naam van project gewijzigd",
+    "deleteTitle": "Dit project verwijderen?",
+    "deleteText": "De chats erin worden verwijderd. De bestanden blijven bij “Bestanden” staan, zonder project.",
+    "deleteAction": "Project verwijderen",
+    "deleted": "Project verwijderd"
+  },
+  "memory": {
+    "title": "Geheugen",
+    "intro": "Voorkeuren die in elke chat gelden. Ze bepalen hoe antwoorden worden geschreven, nooit wat de feiten zijn.",
+    "use": "Geheugen gebruiken in chats",
+    "on": "Nieuwe voorkeuren die u noemt, worden hier opgeslagen",
+    "off": "Zolang dit uit staat, wordt er niets opgeslagen of gebruikt",
+    "label": "Iets om te onthouden",
+    "example": "Ik wil korte antwoorden",
+    "empty": "Nog niets opgeslagen. Voeg hierboven iets toe of zeg in een chat “onthoud dat …”.",
+    "edit": "Geheugen bewerken",
+    "editThis": "Bewerken: {text}",
+    "deleteThis": "Verwijderen: {text}",
+    "deleteAll": "Alles verwijderen",
+    "deleteAllTitle": "Alles in het geheugen verwijderen?",
+    "deleteAllText": "Alle opgeslagen voorkeuren worden verwijderd. Uw bestanden en chats blijven.",
+    "cleared": "Geheugen gewist"
+  },
+  "settings": {
+    "title": "Instellingen",
+    "profile": {
+      "title": "Profiel",
+      "text": "Ingelogd als {email}",
+      "name": "Naam",
+      "saved": "Naam opgeslagen"
+    },
+    "signOut": "Uitloggen",
+    "security": {
+      "title": "Beveiliging",
+      "text": "Verificatie in twee stappen houdt anderen buiten, zelfs met uw wachtwoord"
+    },
+    "usage": {
+      "title": "Gebruik",
+      "text": "Wat er over is voordat u een limiet bereikt",
+      "questions": "Vragen vandaag",
+      "tokens": "AI-tokens vandaag",
+      "files": "Bestanden",
+      "value": "{used, number} van {limit, number}",
+      "resets": "Vragen en tokens beginnen opnieuw om {time} uur, uw tijd."
+    },
+    "language": {
+      "title": "Taal",
+      "text": "De taal van deze website. Antwoorden volgen de taal van uw vraag."
+    },
+    "theme": {
+      "title": "Thema",
+      "text": "Wordt in deze browser bewaard"
+    },
+    "speaking": {
+      "title": "Spraak",
+      "text": "De taal van de microfoonknop. Antwoorden volgen de taal van uw vraag.",
+      "label": "Taal die u spreekt",
+      "same": "Zoals deze website"
+    },
+    "app": {
+      "title": "App",
+      "text": "Open AskMyStuff vanaf uw beginscherm of het Dock"
+    },
+    "ai": {
+      "title": "AI-aanbieder",
+      "text": "Waar uw vragen en passages naartoe worden gestuurd",
+      "offline": "Offlinemodus. Er is geen API-sleutel ingesteld, dus niets verlaat deze server en antwoorden zijn zinnen die uit uw bestanden worden geciteerd. Zet <code>GEMINI_API_KEY</code> in het bestand <code>.env</code> en start de API opnieuw om uitgeschreven antwoorden te krijgen. Kies daarna “Opnieuw verwerken” bij uw bestanden.",
+      "gemini": "Google Gemini. In de gratis versie kan Google wat u stuurt gebruiken om zijn producten te verbeteren. Upload daarom geen privédocumenten en geen documenten van klanten. <link>Lees de privacyverklaring</link>"
+    },
+    "shares": {
+      "title": "Gedeelde links",
+      "text": "Kopieën van chats die iedereen met de link kan lezen"
+    },
+    "data": {
+      "title": "Uw gegevens",
+      "text": "Neem alles mee in één bestand"
+    },
+    "delete": {
+      "title": "Account verwijderen",
+      "text": "Dit kan niet ongedaan worden gemaakt",
+      "open": "Mijn account verwijderen",
+      "confirm": "Uw account verwijderen?",
+      "confirmText": "Uw bestanden, uw chats en alles in het geheugen worden definitief verwijderd.",
+      "password": "Uw wachtwoord",
+      "action": "Account verwijderen"
+    }
+  },
+  "security": {
+    "on": "Verificatie in twee stappen staat aan. Om in te loggen is ook iets nodig wat alleen u hebt.",
+    "offPassword": "Verificatie in twee stappen staat uit. Uw wachtwoord is genoeg om in te loggen.",
+    "offGoogle": "Verificatie in twee stappen staat uit. Uw Google-account is genoeg om in te loggen.",
+    "lost": "Bent u een apparaat kwijt? Verwijder het uit deze lijst, zodat niemand ermee kan inloggen.",
+    "remove": "Verwijderen",
+    "last": "Dit is uw enige methode. Verificatie in twee stappen gaat dus uit en uw back-upcodes werken niet meer.",
+    "passkeys": {
+      "title": "Passkeys",
+      "text": "Log in met uw vingerafdruk, uw gezicht of uw schermvergrendeling. U hoeft geen code te typen.",
+      "add": "Passkey toevoegen",
+      "addAnother": "Nog een passkey",
+      "unsupported": "Deze browser kan geen passkeys maken. Probeer een andere browser of uw telefoon.",
+      "list": "Uw passkeys",
+      "used": "Toegevoegd op {added}. Laatst gebruikt op {used}.",
+      "unused": "Toegevoegd op {added}. Nog niet gebruikt.",
+      "options": "Opties voor {name}",
+      "renameTitle": "Naam van passkey wijzigen",
+      "example": "Laptop van het werk",
+      "removeTitle": "{name} verwijderen?",
+      "removeText": "U kunt er niet meer mee inloggen. Uw apparaat kan de passkey nog blijven aanbieden tot u die daar ook verwijdert.",
+      "added": "Passkey toegevoegd",
+      "renamed": "Naam van passkey gewijzigd",
+      "removed": "Passkey verwijderd"
+    },
+    "app": {
+      "title": "Authenticator-app",
+      "text": "Typ een zescijferige code uit Google Authenticator of een andere app.",
+      "textOn": "Toegevoegd op {date}. De app toont elke 30 seconden een nieuwe code.",
+      "setUp": "Instellen",
+      "broken": "Deze server kan de codes uit uw app niet meer controleren. Verwijder de app hier en stel die daarna opnieuw in.",
+      "options": "Opties voor de authenticator-app",
+      "move": "Naar een andere telefoon",
+      "removeTitle": "De authenticator-app verwijderen?",
+      "removeText": "U kunt niet meer inloggen met de codes uit de app. Verwijder AskMyStuff ook in de app zelf.",
+      "added": "Authenticator-app toegevoegd",
+      "removed": "Authenticator-app verwijderd"
+    },
+    "codes": {
+      "title": "Back-upcodes",
+      "text": "Nog {count, number} van {total, number} over. Met een van deze codes komt u binnen als u uw apparaat kwijtraakt.",
+      "few": "Uw codes raken op. Maak nu nieuwe, anders kunt u buitengesloten raken als u uw apparaat kwijtraakt.",
+      "open": "Nieuwe codes",
+      "newTitle": "Nieuwe back-upcodes maken?",
+      "newText": "De codes die u eerder hebt bewaard, werken dan niet meer.",
+      "newAction": "Nieuwe codes maken"
+    },
+    "off": {
+      "open": "Tweede stap uitzetten",
+      "title": "Verificatie in twee stappen uitzetten?",
+      "text": "Uw passkeys, uw authenticator-app en uw back-upcodes worden verwijderd. Daarna is één stap genoeg om in te loggen.",
+      "action": "Uitzetten",
+      "done": "Verificatie in twee stappen staat uit"
+    },
+    "setup": {
+      "title": "Authenticator-app instellen",
+      "text": "Gebruik Google Authenticator, Microsoft Authenticator, 1Password of een andere app die zescijferige codes toont.",
+      "scan": "1. Scan deze code met de app",
+      "qr": "QR-code voor uw authenticator-app",
+      "openHere": "Openen in een app op deze telefoon",
+      "noScan": "Lukt het scannen niet? Typ deze sleutel in de app:",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd",
+      "type": "2. Typ de code die de app toont",
+      "action": "Aanzetten"
+    },
+    "save": {
+      "titleOn": "Verificatie in twee stappen staat aan. Bewaar uw back-upcodes",
+      "titleNew": "Bewaar uw nieuwe back-upcodes",
+      "list": "Back-upcodes",
+      "text": "Als u uw apparaat kwijtraakt, komt u met een van deze codes binnen en kiest u een nieuw wachtwoord. Elke code werkt één keer. U kunt de codes hierna niet meer bekijken.",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd",
+      "copyFailed": "Uw browser stond kopiëren niet toe. Download de codes of druk ze af.",
+      "download": "Downloaden",
+      "print": "Afdrukken",
+      "confirm": "Ik heb ze op een veilige plek bewaard, niet alleen op dit apparaat",
+      "done": "Klaar",
+      "sheetTitle": "AskMyStuff: back-upcodes voor {email}",
+      "sheetMade": "Gemaakt op {date}. Elke code werkt één keer.",
+      "sheetHow": "Typ op de inlogpagina een van deze codes in plaats van uw wachtwoord of uw tweede stap."
+    },
+    "verifyFirst": {
+      "title": "Bevestig eerst uw e-mailadres",
+      "text": "Met verificatie in twee stappen is uw e-mailadres de weg terug als er iets misgaat. Wij sturen een 6-cijferige code naar {email} om zeker te weten dat het adres van u is.",
+      "sending": "Code wordt gestuurd"
+    },
+    "prove": {
+      "title": "Bevestig dat u het bent",
+      "text": "Het is al even geleden dat u inlogde. Beveiligingsinstellingen kunt u alleen wijzigen als u laat zien dat u het nog steeds bent.",
+      "code": "Code uit uw app",
+      "password": "Uw wachtwoord",
+      "action": "Bevestigen",
+      "useCode": "Liever een code uit uw app gebruiken",
+      "usePassword": "Liever uw wachtwoord gebruiken",
+      "googleTitle": "Log opnieuw in met Google",
+      "googleText": "Het is al even geleden dat u inlogde. Beveiligingsinstellingen kunt u alleen direct na het inloggen wijzigen. Daarna komt u terug op deze pagina.",
+      "google": "Doorgaan met Google"
+    }
+  },
+  "export": {
+    "files": "Uw bestanden, precies zoals u ze hebt geüpload, in mappen voor uw projecten",
+    "chats": "Uw chats als leesbare tekst, met hun bronnen",
+    "data": "Alles als gegevens voor andere programma’s: chats, samenvattingen, geheugen en gebruik",
+    "action": "Mijn gegevens downloaden",
+    "preparing": "Uw download wordt gemaakt",
+    "small": "Eén ZIP-bestand, kleiner dan 1 MB",
+    "size": "Eén ZIP-bestand, ongeveer {size}",
+    "progress": "Download van uw gegevens",
+    "soFar": "Tot nu toe {size}.",
+    "ofAbout": "{size} van ongeveer {total}.",
+    "keepOpen": "U kunt de app blijven gebruiken, maar houd dit tabblad open.",
+    "saved": "Uw gegevens staan nu bij uw downloads"
+  },
+  "feedback": {
+    "title": "Feedback",
+    "intro": "Hoe mensen de antwoorden beoordelen. Hun vragen, antwoorden en bestanden zijn privé en worden hier dus niet getoond.",
+    "goneTitle": "Deze pagina is er niet",
+    "goneText": "Misschien is de pagina verplaatst.",
+    "empty": "Nog niemand heeft een antwoord beoordeeld.",
+    "byModel": "Per model",
+    "unfinished": "Onvoltooide antwoorden",
+    "score": "{share, number, percent} van {count, number} goed, gemiddeld {time}",
+    "newest": "Nieuwste beoordelingen",
+    "good": "Goed antwoord",
+    "bad": "Slecht antwoord",
+    "noComment": "Geen opmerking",
+    "sources": "{count, plural, one {# bron} other {# bronnen}}",
+    "steps": "{count, plural, one {# stap} other {# stappen}}"
+  },
+  "errors": {
+    "unavailable": "De server is niet bereikbaar. Controleer of de API draait en probeer het opnieuw.",
+    "unauthorized": "Log in om door te gaan.",
+    "bad_origin": "Dit verzoek kwam van een onbekende website.",
+    "invalid_request": "{field, select, email {Dit e-mailadres lijkt niet te kloppen. Controleer het op typefouten.} password {Gebruik een wachtwoord van 8 tot 200 tekens.} name {Vul een naam in van 1 tot 80 tekens.} other {Er klopt iets niet in dit formulier. Controleer het en probeer het opnieuw.}}",
+    "not_found": "{what, select, file {Dit bestand is niet gevonden.} project {Dit project is niet gevonden.} chat {Deze chat is niet gevonden.} memory {Dit is niet in het geheugen gevonden.} passage {Deze passage is niet gevonden.} passkey {Deze passkey is niet gevonden.} message {Dit bericht is niet gevonden.} other {Deze pagina is niet gevonden.}}",
+    "rate_limited": "{unit, select, minutes {{amount, plural, one {Te veel verzoeken. Probeer het over # minuut opnieuw.} other {Te veel verzoeken. Probeer het over # minuten opnieuw.}}} other {{amount, plural, one {Te veel verzoeken. Probeer het over # seconde opnieuw.} other {Te veel verzoeken. Probeer het over # seconden opnieuw.}}}}",
+    "email_taken": "Er is al een account met dit e-mailadres. Log daarmee in.",
+    "bad_credentials": "Dit e-mailadres en dit wachtwoord horen niet bij elkaar.",
+    "wrong_password": "Dit wachtwoord klopt niet.",
+    "bad_link": "{kind, select, verify {Deze link werkt niet meer.} other {Deze link om uw wachtwoord opnieuw in te stellen is verlopen. Vraag een nieuwe aan.}}",
+    "verify_email": "Bevestig uw e-mailadres om door te gaan.",
+    "already_verified": "Uw e-mailadres is al bevestigd.",
+    "wrong_code": "Deze code klopt niet. Kijk in de nieuwste e-mail.",
+    "code_expired": "{reason, select, tries {Te veel verkeerde codes. Vraag een nieuwe aan.} other {Deze code is verlopen. Vraag een nieuwe aan.}}",
+    "email_on_its_way": "{seconds, plural, one {Er is een e-mail onderweg. U kunt over # seconde een nieuwe sturen.} other {Er is een e-mail onderweg. U kunt over # seconden een nieuwe sturen.}}",
+    "sign_in_again": "{reason, select, tries {Te veel verkeerde codes. Log opnieuw in.} other {Het inloggen duurde te lang. Log opnieuw in.}}",
+    "bad_code": "{kind, select, backup {Deze back-upcode klopt niet.} setup {Deze code klopt niet. Controleer of uw telefoon de juiste tijd aangeeft.} other {Deze code klopt niet. Codes veranderen elke 30 seconden en elke code werkt één keer.}}",
+    "last_backup_code": "Dit is uw laatste back-upcode, dus bewaar die. Stel uw wachtwoord opnieuw in via e-mail, log daarna in en gebruik deze code als tweede stap.",
+    "notice_over": "Deze link werkt niet meer. De link werkt maar één keer, 3 dagen lang.",
+    "wrong_codes_today": "Te veel verkeerde codes vandaag. Gebruik een passkey of een back-upcode, of probeer het morgen.",
+    "bad_passkey": "{kind, select, new {De passkey kon niet worden opgeslagen. Probeer het opnieuw.} other {Deze passkey werkte niet. Probeer het opnieuw of log op een andere manier in.}}",
+    "passkey_not_used": "Er is geen passkey gebruikt. Probeer het opnieuw als u zover bent.",
+    "passkey_exists": "Dit apparaat heeft al een passkey voor uw account.",
+    "passkey_no_place": "Dit apparaat kan geen passkeys bewaren. Stel eerst een schermvergrendeling in of gebruik uw telefoon.",
+    "passkey_address": "Passkeys werken niet op dit adres.",
+    "passkey_failed": "De passkey werkte niet. Probeer het opnieuw of op een andere manier."
+  },
+  "appErrors": {
+    "proof_needed": "Bevestig eerst dat u het bent.",
+    "bad_proof": "{kind, select, password {Dit wachtwoord klopt niet.} passkey {Deze passkey werkte niet. Probeer het opnieuw of log op een andere manier in.} other {Deze code klopt niet. Codes veranderen elke 30 seconden en elke code werkt één keer.}}",
+    "verify_first": "Bevestig eerst uw e-mailadres.",
+    "email_not_sent": "De e-mail kon niet worden gestuurd. Probeer het later opnieuw.",
+    "nothing_changed": "Er is niets gewijzigd.",
+    "setup_expired": "Dit duurde te lang. Sluit dit venster en probeer het opnieuw.",
+    "too_many_passkeys": "Verwijder eerst een passkey die u niet meer gebruikt.",
+    "known_passkey": "Deze passkey is al in gebruik.",
+    "two_step_off": "Zet eerst verificatie in twee stappen aan.",
+    "export_running": "Uw gegevens worden al gedownload. Wacht tot dat klaar is.",
+    "export_busy": "Veel mensen downloaden nu hun gegevens. Probeer het over een paar minuten opnieuw.",
+    "cut_off": "De download is afgebroken. Controleer uw verbinding en probeer het opnieuw.",
+    "connection_broke": "De verbinding viel weg tijdens het laden van het bestand.",
+    "share_too_early": "Wacht tot het antwoord klaar is en deel de chat dan.",
+    "nothing_to_share": "Deze chat heeft nog geen compleet antwoord om te delen.",
+    "daily_limit": "U hebt de gratis vragen van vandaag gebruikt. Om middernacht UTC krijgt u nieuwe.",
+    "empty_chat_name": "Geef de chat een naam.",
+    "empty_file_name": "Geef het bestand een naam.",
+    "empty_memory": "Schrijf iets om te onthouden.",
+    "empty_project_name": "Geef het project een naam.",
+    "empty_question": "Typ eerst een vraag.",
+    "too_many_projects": "U kunt {limit, number} projecten bewaren. Verwijder er eerst een.",
+    "too_many_files": "U kunt {limit, number} bestanden bewaren. Verwijder er eerst een.",
+    "bad_type": "Alleen PDF-, DOCX-, TXT- en MD-bestanden werken.",
+    "bad_content": "De inhoud van dit bestand past niet bij het formaat {type}.",
+    "too_large": "Dit bestand is groter dan de limiet van {limit, number} MB.",
+    "too_large_unpacked": "Dit bestand is uitgepakt te groot.",
+    "empty_file": "Dit bestand is leeg.",
+    "already_uploaded": "Dit bestand is al geüpload.",
+    "no_content": "De inhoud van het bestand is nog niet aangekomen.",
+    "duplicate": "U hebt dit bestand al, opgeslagen als {name}.",
+    "busy": "Dit bestand wordt al verwerkt.",
+    "not_ready": "{name} is nog niet klaar.",
+    "no_pages": "{name} heeft geen tekst op die pagina’s.",
+    "out_of_scope": "Dit bestand hoort niet bij deze chat.",
+    "scope_gone": "De bestanden die u hebt gekozen, zijn er niet meer. Kies andere.",
+    "chat_running": "Wacht op het huidige antwoord in deze chat of stop het eerst.",
+    "nothing_to_redo": "Er is geen vraag om opnieuw te beantwoorden.",
+    "memory_full": "Het geheugen is vol. Verwijder eerst iets.",
+    "memory_off": "Het geheugen staat uit. U kunt het aanzetten bij “Geheugen”.",
+    "sensitive": "Wachtwoorden, sleutels, kaartnummers en identiteitsnummers worden nooit opgeslagen.",
+    "web_not_address": "Dit is geen webadres.",
+    "web_no_scheme": "Gebruik een adres dat begint met https:// of http://.",
+    "web_not_public": "Alleen openbare webpagina’s kunnen worden toegevoegd.",
+    "web_no_site": "Op dit adres staat geen website. Controleer het op typefouten.",
+    "web_no_answer": "Deze website reageerde niet. Probeer het later opnieuw.",
+    "web_moves": "Dit adres stuurt bezoekers steeds ergens anders heen.",
+    "web_sign_in": "Deze pagina laat bezoekers niet binnen zonder in te loggen.",
+    "web_status": "De website antwoordde met fout {status}.",
+    "web_too_large": "Deze pagina is groter dan een bestand mag zijn.",
+    "web_type": "Via een adres kunt u alleen webpagina’s en PDF-, TXT- en MD-bestanden toevoegen.",
+    "web_no_text": "Deze pagina heeft bijna geen tekst om te lezen. Sla de pagina in uw browser op als PDF en upload die."
+  },
+  "saved": {
+    "notFound": "Ik heb dit niet gevonden in uw bestanden.",
+    "offTopic": "Ik kan alleen helpen met wat er in uw bestanden staat. Stel me daar een vraag over.",
+    "noFilesInProject": "Dit project heeft nog geen bestanden.",
+    "noFiles": "U hebt nog geen bestanden geüpload.",
+    "stillProcessing": "Uw bestanden worden nog verwerkt.",
+    "tookTooLong": "Dit antwoord duurde te lang. Probeer het opnieuw.",
+    "wentWrong": "Er ging iets mis bij het schrijven van dit antwoord.",
+    "wentWrongRetry": "Er ging iets mis bij het schrijven van dit antwoord. Probeer het opnieuw.",
+    "quotaUsed": "Het gratis AI-tegoed is voorlopig op. Wacht een minuut en probeer het opnieuw.",
+    "keyRejected": "De AI-aanbieder heeft de API-sleutel geweigerd. Controleer GEMINI_API_KEY in uw .env-bestand.",
+    "providerSilent": "De AI-aanbieder reageert niet. Probeer het over een minuut opnieuw.",
+    "stopped": "Dit antwoord is gestopt voordat het begon.",
+    "cameBackEmpty": "Dit antwoord kwam leeg terug. Probeer het opnieuw.",
+    "fileTookTooLong": "Het lezen van dit bestand duurde te lang. Probeer een kleiner bestand.",
+    "fileNoText": "Er staat geen tekst in dit bestand.",
+    "fileFailed": "Dit bestand kon na 3 pogingen niet worden verwerkt. Probeer het opnieuw of upload het nog een keer.",
+    "pdfLocked": "Deze PDF is beveiligd met een wachtwoord. Verwijder het wachtwoord en upload de PDF opnieuw.",
+    "pdfDamaged": "Deze PDF is beschadigd en kan niet worden geopend.",
+    "pdfTooLong": "Deze PDF heeft {pages, number} pagina’s. De limiet is {limit, number}.",
+    "pdfScanned": "Deze PDF bestaat uit gescande afbeeldingen. Om scans te lezen is een Gemini-API-sleutel nodig.",
+    "wordDamaged": "Dit Word-bestand is beschadigd en kan niet worden geopend.",
+    "pagesSkipped": "{count, plural, one {# pagina zonder tekst is overgeslagen.} other {# pagina’s zonder tekst zijn overgeslagen.}}",
+    "scansUnread": "{count, plural, one {# gescande pagina kon niet worden gelezen.} other {# gescande pagina’s konden niet worden gelezen.}}",
+    "stepFiles": "{count, plural, one {# bestand} other {# bestanden}}",
+    "stepSections": "{count, plural, one {# hoofdsectie} other {# hoofdsecties}}",
+    "stepPassages": "{count, plural, one {# passage} other {# passages}}",
+    "stepKeyPassages": "{count, plural, one {# belangrijke passage} other {# belangrijke passages}}",
+    "stepNoPassages": "Geen passages",
+    "stepPassagesIn": "{passages, plural, one {# passage} other {# passages}} in {files, plural, one {# bestand} other {# bestanden}}",
+    "stepPassagesInBoth": "{count, plural, one {# passage} other {# passages}} in {first} en {second}",
+    "stepLimit": "Maximaal aantal stappen bereikt",
+    "stepTimedOut": "Tijd verstreken",
+    "stepFailed": "Mislukt"
+  }
+}

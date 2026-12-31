@@ -1,6 +1,7 @@
 "use client";
 
 import { Columns2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
@@ -17,54 +18,54 @@ export function CompareFiles({
   busy: boolean;
   onCompare: (question: string, ids: string[]) => void;
 }) {
+  const t = useTranslations("chat.compare");
+  const common = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [first, setFirst] = useState(files[0].id);
   const [second, setSecond] = useState(files[1].id);
-  const name = (id: string) => files.find((file) => file.id === id)?.name;
+  const name = (id: string) => files.find((file) => file.id === id)?.name ?? "";
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="secondary" disabled={busy}>
           <Columns2 strokeWidth={1.5} />
-          Compare two files
+          {t("title")}
         </Button>
       </DialogTrigger>
-      <DialogContent
-        title="Compare two files"
-        description="You get what each file says, side by side, with sources from both."
-      >
+      <DialogContent title={t("title")} description={t("text")}>
         <form
           className="mt-6 grid gap-5"
           onSubmit={(event) => {
             event.preventDefault();
             const topic = String(new FormData(event.currentTarget).get("topic")).trim();
             setOpen(false);
-            onCompare(`Compare ${name(first)} and ${name(second)}${topic && ` on ${topic}`}`, [
+            const names = { first: name(first), second: name(second) };
+            onCompare(topic ? t("questionOn", { ...names, topic }) : t("question", names), [
               first,
               second,
             ]);
           }}
         >
-          <FileChoice label="First file" files={files} value={first} onChange={setFirst} />
-          <FileChoice label="Second file" files={files} value={second} onChange={setSecond} />
+          <FileChoice label={t("first")} files={files} value={first} onChange={setFirst} />
+          <FileChoice label={t("second")} files={files} value={second} onChange={setSecond} />
           <Field
-            label="Topic"
+            label={t("topic")}
             name="topic"
-            placeholder="Notice periods"
-            hint="Leave it empty to compare the main points"
+            placeholder={t("topicExample")}
+            hint={t("topicHint")}
             maxLength={200}
           />
           {first === second && (
             <p role="alert" className="text-sm text-danger">
-              Pick two different files.
+              {t("same")}
             </p>
           )}
           <div className="flex justify-end gap-2">
             <DialogClose asChild>
-              <Button variant="secondary">Cancel</Button>
+              <Button variant="secondary">{common("cancel")}</Button>
             </DialogClose>
             <Button type="submit" disabled={first === second}>
-              Compare
+              {t("action")}
             </Button>
           </div>
         </form>

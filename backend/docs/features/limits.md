@@ -8,9 +8,19 @@
 | Projects per person | 50 | in `app/api/projects.py` |
 | Questions per person | 20 a minute, 200 a day | `CHAT_PER_MINUTE`, `DAILY_REQUEST_LIMIT` |
 | AI tokens per person | 300,000 a day | `DAILY_TOKEN_LIMIT` |
+| Downloads of all data | 3 a minute and one at a time for each person, 5 at a time together. At most 3 to 17 minutes, by size | in `app/api/account_export.py` |
+| Making or updating shared links | 20 a minute for each person | in `app/api/shares.py` |
+| Opening shared chats | 60 a minute for each address | in `app/api/shares.py` |
 | Sign-in attempts | 20 a minute for each address and each account | `AUTH_PER_MINUTE` |
+| Emails to verify an address | One a minute, five an hour for each account and each visitor, 20 an hour to one address | in `app/api/email_check.py` |
+| Password reset emails | Five an hour for each account | in `app/api/auth.py` |
+| Second step | 5 tries for one sign-in, 20 wrong app codes a day for each account | in `app/two_step/service.py` |
+| Security settings | 30 new methods or sets of codes an hour for each account, 10 wrong passwords an hour in one session | in `app/two_step/service.py` and `app/api/security.py` |
+
+"Each address" is the visitor's, as Vercel passes it on. Someone who calls the API directly can invent
+it, so those limits also count what Cloudflare saw (`CF-Connecting-IP`), with ten times as much room.
 
 People see what they have used in Settings, and under the question box from 75% of the daily questions on.
 
 The website checks the size before uploading (`frontend/lib/files.ts`) and mentions the limits in its
-text (`frontend/lib/content.ts`). Change those too if you change a file limit.
+text (`frontend/messages/`). Change those too if you change a file limit.

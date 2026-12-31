@@ -8,18 +8,33 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { addWebPage, api, ApiError, uploadFile, type Upload } from "./api";
-import { rejectReason } from "./files";
+import {
+  addWebPage,
+  api,
+  ApiError,
+  downloadData,
+  downloadFile,
+  uploadFile,
+  type Upload,
+} from "./api";
+import { useErrorText } from "./api-text";
+import { rejection } from "./files";
 import { rememberName } from "./known-name";
 import type {
   Account,
+  EmailCheck,
   FeedbackReport,
   FileDetail,
   FoundChat,
   Memory,
+  OwnShare,
   Passage,
   Project,
+  SecondStep,
+  Security,
+  Share,
   StoredFile,
   Thread,
   ThreadSummary,
@@ -36,6 +51,9 @@ export const keys = {
   memories: ["memories"],
   projects: ["projects"],
   usage: ["usage"],
+  emailCheck: ["email-check"],
+  security: ["security"],
+  secondStep: ["second-step"],
 };
 
 const isWorking = (file: StoredFile) => file.status !== "ready" && file.status !== "failed";
@@ -125,12 +143,13 @@ export function useAction<Input = void, Output = void>(
   { refresh = [], done }: { refresh?: string[][]; done?: string } = {},
 ) {
   const client = useQueryClient();
+  const errorText = useErrorText();
   return useMutation({
     mutationFn: (input: Input) => run(input, client),
     onSuccess: () => {
       if (done) toast.success(done);
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error) => toast.error(errorText(error)),
     onSettled: () => Promise.all(refresh.map((queryKey) => client.invalidateQueries({ queryKey }))),
   });
 }
@@ -140,6 +159,7 @@ const UPLOAD = ["upload"];
 /** Uploads go into the project, if one is given. */
 export function useUpload(projectId: string | null = null) {
   const client = useQueryClient();
+  const errorText = useErrorText();
   const { mutateAsync } = useMutation({
     mutationKey: UPLOAD,
     // One after another. Many files at once are too much for a small server.
@@ -157,11 +177,11 @@ export function useUpload(projectId: string | null = null) {
     const results = await Promise.all(
       files.map(async (file) => {
         try {
-          const reason = rejectReason(file);
-          if (reason) throw new Error(reason);
+          const problem = rejection(file);
+          if (problem) throw problem;
           return await mutateAsync({ file, projectId });
         } catch (error) {
-          toast.error(file.name, { description: (error as Error).message });
+          toast.error(file.name, { description: errorText(error as Error) });
           return null;
         }
       }),
@@ -172,9 +192,10 @@ export function useUpload(projectId: string | null = null) {
 
 /** Adds a public web page as a file. */
 export function useWebPage(projectId: string | null = null, onDone?: (file: StoredFile) => void) {
+  const t = useTranslations("files");
   return useAction(async (url: string) => onDone?.(await addWebPage(url, projectId)), {
     refresh: [keys.files, keys.projects, keys.usage],
-    done: "Page added",
+    done: t("webAdded"),
   });
 }
 
@@ -188,3 +209,117 @@ export const useUploading = (projectId?: string | null) =>
     },
     select: (mutation) => (mutation.state.variables as Upload).file.name,
   });
+
+/** The bytes of a file, kept for a moment so that the next source in it opens at once. Null for a
+ *  file that is not needed. */
+export const useOriginal = (id: string | null, onProgress: (share: number | null) => void) =>
+  useQuery<Uint8Array, ApiError>({
+    queryKey: ["original", id],
+    queryFn: ({ signal }) => downloadFile(id!, onProgress, signal),
+    enabled: id !== null,
+    staleTime: Infinity,
+    gcTime: 60_000,
+    retry: false,
+  });
+
+/** The account while it waits for its email check, which may happen on another device. */
+export const useWaitingAccount = () =>
+  useQuery({
+    queryKey: keys.account,
+    queryFn: loadAccount,
+    retry: false,
+    refetchInterval: (query) => (query.state.data?.email_check_due ? 5000 : false),
+  });
+
+export const useEmailCheck = () =>
+  useQuery({
+    queryKey: keys.emailCheck,
+    queryFn: () => api<EmailCheck>("/auth/verify-email"),
+  });
+
+export const useSecurity = () =>
+  useQuery({ queryKey: keys.security, queryFn: () => api<Security>("/security") });
+
+/** The sign-in this browser is in the middle of. The sign-in page fills it in after a password. */
+export const useSecondStep = () =>
+  useQuery({
+    queryKey: keys.secondStep,
+    queryFn: async () => (await api<{ second_step: SecondStep }>("/auth/second-step")).second_step,
+    staleTime: Infinity,
+    retry: false,
+  });
+
+const EXPORT = ["export"];
+
+/** The download of everything. It goes on when someone leaves the page, and so does its progress. */
+export function useDownloadData() {
+  const client = useQueryClient();
+  const t = useTranslations("export");
+  const errorText = useErrorText();
+  const { mutate } = useMutation({
+    mutationKey: EXPORT,
+    mutationFn: () => {
+      client.setQueryData(EXPORT, 0);
+      return downloadData((bytes) => client.setQueryData(EXPORT, bytes));
+    },
+    onSuccess: () => toast.success(t("saved")),
+    onError: (error) => toast.error(errorText(error)),
+  });
+  const { data: received = 0 } = useQuery<number>({ queryKey: EXPORT, enabled: false });
+  const running = useMutationState({ filters: { mutationKey: EXPORT, status: "pending" } }).length;
+  return { start: () => mutate(), running: running > 0, received };
+}
+
+const SHARES = ["shares"];
+
+/** Every link that is on. */
+export const useShares = () =>
+  useQuery({ queryKey: SHARES, queryFn: () => api<Share[]>("/shares") });
+
+/** The link of one chat, or null. Asked anew each time, because the chat may have gone on. */
+export const useShare = (threadId: string) =>
+  useQuery({
+    queryKey: [...SHARES, threadId],
+    queryFn: () => api<OwnShare | null>(`/threads/${threadId}/share`),
+    staleTime: 0,
+  });
+
+/** How many links quote a file. Without any link there is nothing to ask. */
+export function useLinksQuoting(fileId: string) {
+  const { data: shares } = useShares();
+  return useQuery({
+    queryKey: [...SHARES, "quoting", fileId],
+    queryFn: () => api<{ count: number }>(`/documents/${fileId}/links`),
+    enabled: !!shares?.length,
+    staleTime: 0,
+  });
+}
+
+/** Makes the link of a chat, or puts the chat as it is now behind it. */
+export const useShareChat = (threadId: string, done?: string) =>
+  useAction(
+    async (_: void, client) => {
+      const share = await api<OwnShare>(`/threads/${threadId}/share`, { method: "PUT" });
+      client.setQueryData([...SHARES, threadId], share);
+    },
+    { refresh: [SHARES], done },
+  );
+
+export function useTurnOffShare(threadId: string) {
+  const t = useTranslations("share");
+  return useAction(
+    async (_: void, client) => {
+      await api(`/threads/${threadId}/share`, { method: "DELETE" });
+      client.setQueryData([...SHARES, threadId], null);
+    },
+    { refresh: [SHARES], done: t("isOff") },
+  );
+}
+
+export function useTurnOffAllShares() {
+  const t = useTranslations("share.list");
+  return useAction(() => api("/shares", { method: "DELETE" }), {
+    refresh: [SHARES],
+    done: t("allOff"),
+  });
+}

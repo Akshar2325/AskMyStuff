@@ -26,7 +26,7 @@ import {
   WIDTH,
 } from "./paper-shapes";
 import { drawPage, type PaperTexture } from "./paper-texture";
-import { PILE } from "./pile-content";
+import type { PilePage } from "./pile-content";
 
 /** Where the readable pages sit among the sheets, in book order from the top. */
 const SLOTS = [12, 10, 7, 5, 2];
@@ -110,8 +110,8 @@ export class PaperStage {
     new ShadowMaterial({ color: "#071a0c", opacity: 0.3 }),
   );
 
-  constructor(serif: string) {
-    const pages = PILE.map((page) => drawPage(page, serif));
+  constructor(texts: PilePage[], language: string, serif: string) {
+    const pages = texts.map((page) => drawPage(page, serif, language));
     this.sheets = Array.from({ length: SHEETS }, (_, index) => {
       const slot = SLOTS.indexOf(index);
       const page = pages[slot >= 0 ? slot : index % pages.length];

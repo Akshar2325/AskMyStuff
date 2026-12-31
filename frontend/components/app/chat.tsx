@@ -4,19 +4,22 @@ import { useChat } from "@ai-sdk/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { DefaultChatTransport } from "ai";
 import { Download, Folder, Printer, Share } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
+import { Link } from "@/i18n/navigation";
 import { api, ApiError, errorFrom } from "@/lib/api";
+import { useErrorText } from "@/lib/api-text";
 import { answerOf, takeFirstQuestion, textOf } from "@/lib/chat";
 import { keys, useProjects, useThreads, useUpload } from "@/lib/queries";
 import type { ChatMessage, Citation, Thread } from "@/lib/types";
 import { Composer } from "./composer";
 import { AssistantMessage, Failed, FollowUps, Reading, UserMessage } from "./message";
 import { PassagePanel, type OpenPassage } from "./passage-panel";
+import { ShareChat } from "./share-chat";
 
 /** The API explains a refused request (limits, deleted chat) in a JSON body. */
 async function fetchChat(input: RequestInfo | URL, init?: RequestInit) {
@@ -29,6 +32,9 @@ const RECONNECTS = 5;
 const questions = (messages: ChatMessage[]) => messages.filter(({ role }) => role === "user");
 
 export function Chat({ thread }: { thread: Thread }) {
+  const t = useTranslations("chat");
+  const common = useTranslations("common");
+  const errorText = useErrorText();
   const client = useQueryClient();
   const upload = useUpload(thread.project_id);
   const [text, setText] = useState("");
@@ -165,7 +171,7 @@ export function Chat({ thread }: { thread: Thread }) {
       const saved = await api<Thread>(`/threads/${thread.id}`);
       setMessages(saved.messages);
     } catch (error) {
-      toast.error((error as Error).message);
+      toast.error(errorText(error as Error));
     } finally {
       setStopping(false);
     }
@@ -206,10 +212,12 @@ export function Chat({ thread }: { thread: Thread }) {
       <div {...getRootProps()} className="relative flex min-w-0 flex-1 flex-col">
         {isDragActive && (
           <div className="absolute inset-3 z-20 grid place-items-center rounded-lg border border-ink bg-yellow text-title-lg text-on-yellow">
-            Drop to add to this chat
+            {t("drop")}
           </div>
         )}
-        <ChatBar thread={thread} title={title} empty={messages.length === 0} />
+        <ChatBar thread={thread} title={title} empty={messages.length === 0}>
+          <ShareChat threadId={thread.id} messages={messages} busy={busy} />
+        </ChatBar>
         <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto print:overflow-visible">
           <div className="mx-auto grid max-w-3xl grid-cols-1 gap-10 px-5 py-10 sm:px-8" role="log">
             <h1 className="sr-only print:not-sr-only print:text-title-lg">{title}</h1>
@@ -238,11 +246,11 @@ export function Chat({ thread }: { thread: Thread }) {
             {busy && last?.role === "user" && <Reading />}
             {!busy && !error && last?.role === "user" && (
               <Button variant="secondary" size="sm" className="justify-self-start" onClick={again}>
-                Try again
+                {common("tryAgain")}
               </Button>
             )}
             {error && !reconnecting && (
-              <Failed text={error.message} onRetry={refused ? undefined : again} />
+              <Failed text={errorText(error)} onRetry={refused ? undefined : again} />
             )}
           </div>
         </div>
@@ -273,7 +281,18 @@ export function Chat({ thread }: { thread: Thread }) {
 }
 
 /** The title, the project the chat belongs to, and ways to take the chat along. */
-function ChatBar({ thread, title, empty }: { thread: Thread; title: string; empty: boolean }) {
+function ChatBar({
+  thread,
+  title,
+  empty,
+  children,
+}: {
+  thread: Thread;
+  title: string;
+  empty: boolean;
+  children: React.ReactNode;
+}) {
+  const t = useTranslations("chat");
   const { data: projects } = useProjects();
   const project = projects?.find((item) => item.id === thread.project_id);
   return (
@@ -285,7 +304,7 @@ function ChatBar({ thread, title, empty }: { thread: Thread; title: string; empt
             href={`/app/projects/${thread.project_id}`}
             className="max-w-[40%] truncate font-medium text-ink underline-offset-4 hover:underline"
           >
-            {project?.name ?? "Project"}
+            {project?.name ?? t("project")}
           </Link>
           <span className="text-quiet" aria-hidden>
             /
@@ -293,24 +312,25 @@ function ChatBar({ thread, title, empty }: { thread: Thread; title: string; empt
         </>
       )}
       <span className="min-w-0 flex-1 truncate text-quiet">{title}</span>
+      {!empty && children}
       {!empty && (
         <Menu>
           <MenuTrigger asChild>
             <Button variant="ghost" size="sm">
               <Share strokeWidth={1.5} />
-              Export
+              {t("export")}
             </Button>
           </MenuTrigger>
           <MenuContent align="end">
             {/* Printing waits until the menu is gone, or it would be on the paper. */}
             <MenuItem onSelect={() => setTimeout(() => printLight(title), 200)}>
               <Printer strokeWidth={1.5} />
-              Save as PDF or print
+              {t("print")}
             </MenuItem>
             <MenuItem asChild>
               <a href={`/api/v1/threads/${thread.id}/export`} download>
                 <Download strokeWidth={1.5} />
-                Markdown file
+                {t("markdown")}
               </a>
             </MenuItem>
           </MenuContent>

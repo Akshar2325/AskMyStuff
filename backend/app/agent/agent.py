@@ -33,10 +33,14 @@ general assistant.
 
 What you help with
 - Questions about the content of the files, the list of files, this app, and what to remember.
-- Anything else is off topic: writing code, games, stories or essays, homework, general knowledge,
-  news, advice or opinions that the user does not connect to their files. Then call no tool and
-  reply exactly: "{OFF_TOPIC}" For example "Give me snake game code" or "Write a poem".
-- When a question could be about a file, it is not off topic. Search first.
+- You cannot know what the files cover before you search. So for every question that asks for a
+  fact or an explanation, call search_documents first, whatever the subject: science, history,
+  law, people. "Where does glycolysis take place?" may be answered by lecture notes. If the
+  passages do not answer it, use the reply for that under Grounding.
+- Off topic is only a request to make something new or to chat about something else: write code,
+  a game, a story, a poem or an essay, tell a joke, give the news or your own opinion. Then call no
+  tool and reply exactly: "{OFF_TOPIC}" For example "Give me snake game code" or "Write a poem".
+- When you are not sure which of the two it is, search.
 - Code, commands and formulas may only be quoted from a passage, with its citation. Never write,
   complete or fix them yourself.
 
@@ -153,7 +157,8 @@ async def _document(db, deps: ChatDeps, document_id: str) -> Document:
     if deps.scope is not None and document.id not in deps.scope:
         raise AppError(403, "out_of_scope", "This file is not part of this chat.")
     if document.status != "ready":
-        raise AppError(409, "not_ready", f"{document.name} is not ready yet.")
+        message = f"{document.name} is not ready yet."
+        raise AppError(409, "not_ready", message, values={"name": document.name})
     return document
 
 
@@ -277,7 +282,8 @@ async def read_pages(
                     break
                 passages.append(_show(deps, passage))
         if not passages:
-            raise AppError(404, "no_pages", f"{document.name} has no text on those pages.")
+            message = f"{document.name} has no text on those pages."
+            raise AppError(404, "no_pages", message, values={"name": document.name})
         return {"passages": passages}, _count(len(passages), "passage")
 
     return await _run(ctx, {"document_id": document_id, "start": start, "end": end}, work)

@@ -1,28 +1,22 @@
 "use client";
 
 import { Download } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { install, useInstallState } from "@/lib/install";
 
-const STEPS = [
-  { where: "iPhone or iPad", how: "In Safari, tap Share, then “Add to Home Screen”." },
-  {
-    where: "Android",
-    how: "In Chrome, open the menu, then “Install app” or “Add to Home screen”.",
-  },
-  { where: "Computer", how: "In Chrome or Edge, use the install icon in the address bar." },
-  { where: "Mac with Safari", how: "Open the File menu, then “Add to Dock”." },
-];
+const DEVICES = ["iphone", "android", "computer", "mac"] as const;
 
 /** Installs right away where the browser allows it, and explains how everywhere else. */
 export function InstallButton(props: React.ComponentProps<typeof Button>) {
   const state = useInstallState();
+  const t = useTranslations("install");
   if (state === "installed") return null;
   const label = (
     <>
       <Download strokeWidth={1.5} />
-      Install app
+      {t("action")}
     </>
   );
   if (state === "ready") {
@@ -37,15 +31,12 @@ export function InstallButton(props: React.ComponentProps<typeof Button>) {
       <DialogTrigger asChild>
         <Button {...props}>{label}</Button>
       </DialogTrigger>
-      <DialogContent
-        title="Install AskMyStuff"
-        description="It opens in its own window, like any other app. There is no app store and no download."
-      >
+      <DialogContent title={t("title")} description={t("text")}>
         <dl className="mt-6 divide-y divide-hairline border-t border-hairline text-sm">
-          {STEPS.map((step) => (
-            <div key={step.where} className="grid gap-1 py-3 sm:grid-cols-[9rem_1fr]">
-              <dt className="font-medium text-ink">{step.where}</dt>
-              <dd>{step.how}</dd>
+          {DEVICES.map((device) => (
+            <div key={device} className="grid gap-1 py-3 sm:grid-cols-[9rem_1fr]">
+              <dt className="font-medium text-ink">{t(`${device}.where`)}</dt>
+              <dd>{t(`${device}.how`)}</dd>
             </div>
           ))}
         </dl>

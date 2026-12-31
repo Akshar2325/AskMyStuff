@@ -6,26 +6,43 @@ from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.api import auth, chat, documents, google, memories, projects, threads, usage
+from app.api import (
+    account_export,
+    auth,
+    chat,
+    documents,
+    google,
+    memories,
+    projects,
+    security,
+    shares,
+    threads,
+    two_step,
+    usage,
+    verify_email,
+)
 from app.api.deps import Db
 from app.core.config import get_settings
 from app.core.errors import install_error_handlers
 from app.core.logging import event, install_request_logging, setup_logging
 from app.db.session import engine
 from app.ingestion import worker
+from app.two_step import notices
 
 
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     setup_logging()
     event("starting", ai_mode=get_settings().ai_mode)
-    jobs = asyncio.create_task(worker.run_forever())
+    loops = [asyncio.create_task(run()) for run in (worker.run_forever, notices.send_forever)]
     yield
-    jobs.cancel()
-    with contextlib.suppress(asyncio.CancelledError):
-        await jobs
+    for loop in loops:
+        loop.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await loop
     await chat.stop_active_turns()
     await chat.background_done()
+    await notices.finished()
     await engine.dispose()
 
 
@@ -49,6 +66,20 @@ async def health(db: Db) -> dict:
     return {"status": "ok", "ai_mode": get_settings().ai_mode}
 
 
-for module in (auth, google, documents, projects, threads, chat, memories, usage):
+for module in (
+    auth,
+    account_export,
+    verify_email,
+    google,
+    two_step,
+    security,
+    documents,
+    projects,
+    threads,
+    shares,
+    chat,
+    memories,
+    usage,
+):
     v1.include_router(module.router)
 app.include_router(v1)

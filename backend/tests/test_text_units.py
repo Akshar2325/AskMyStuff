@@ -3,12 +3,14 @@
 import io
 import uuid
 import zipfile
+from pathlib import Path
 
 import docx
 import pytest
 from fpdf import FPDF
 
 from app.agent.grounding import check_citations, is_ungrounded, strip_markers
+from app.core import ratelimit
 from app.ingestion.chunk import TARGET_TOKENS, make_chunks, make_tree
 from app.ingestion.parse import DOCX, MD, PDF, Block, UnreadableFile, parse, sniff_mime
 from app.rag.search import Passage, fuse
@@ -165,6 +167,46 @@ def test_fusion_prefers_items_ranked_well_by_both():
     assert fuse([[], []]) == []
 
 
+def _weights(monkeypatch, bold):
+    """The fonts of fpdf have no weight, so this says which letters of the page are bold."""
+    monkeypatch.setattr(
+        "app.ingestion.parse.pdfium_c.FPDFText_GetFontWeight",
+        lambda _, index: 700 if bold(index) else 400,
+    )
+
+
+def _pdf(*paragraphs: str) -> bytes:
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Times", size=11)
+    for text in paragraphs:
+        pdf.multi_cell(90, 5, text, new_x="LMARGIN", new_y="NEXT")
+        pdf.ln(6)
+    return bytes(pdf.output())
+
+
+def test_a_pdf_that_is_bold_from_start_to_end_keeps_its_lines(monkeypatch):
+    """Bold marks a heading only where the rest is not bold. Some fonts call every weight bold."""
+    text = "The tenant pays the rent on the first day of each month and gives sixty days of written notice before the tenancy ends."
+    _weights(monkeypatch, lambda index: True)
+    assert [(b.level, b.text) for b in parse(_pdf(text), PDF, 10).blocks] == [(None, text)]
+
+
+def test_a_bold_line_is_still_a_heading_in_a_normal_pdf(monkeypatch):
+    _weights(monkeypatch, lambda index: index < len("Deposit"))
+    blocks = parse(_pdf("Deposit", "The deposit is returned within 21 days."), PDF, 10).blocks
+    assert [b.level is not None for b in blocks] == [True, False]
+
+
+def test_hindi_and_gujarati_words_of_a_pdf_are_whole():
+    """pdfium puts a space where one syllable is drawn with several signs: "कि रा या"."""
+    data = (Path(__file__).parent / "files" / "hindi-gujarati.pdf").read_bytes()
+    text = " ".join(" ".join(b.text for b in parse(data, PDF, 10).blocks).split())
+    assert "किराया हर महीने की पहली तारीख को देना है। देर होने पर 35 रुपये का जुर्माना" in text
+    assert "मकान मालिक को 21 दिनों के भीतर जमा राशि लौटानी होगी।" in text
+    assert "ભાડું દર મહિનાની પહેલી તારીખે ભરવાનું છે. મોડું થાય તો ૩૫ રૂપિયા દંડ લાગે છે." in text
+
+
 # --- citations ---
 
 
@@ -213,3 +255,19 @@ def test_hindi_and_gujarati_words_and_sentences_are_kept_whole():
     text = "किराया हर महीने की पहली तारीख को देना है। देर होने पर 35 रुपये लगते हैं।"
     assert len(sentences(text)) == 2
     assert best_quote(text, "देर होने पर कितने रुपये?").startswith("देर होने पर 35")
+
+
+def test_limits_forget_who_came_long_ago(monkeypatch):
+    now = 1_000_000.0
+    monkeypatch.setattr(ratelimit.time, "monotonic", lambda: now)
+    monkeypatch.setattr(ratelimit, "MANY_KEYS", 3)
+    ratelimit.reset()
+    for visitor in ("a", "b", "c"):
+        ratelimit.check_rate(visitor, 1)
+    now += ratelimit.LONGEST - 1
+    ratelimit.check_rate("d", 1)
+    assert set(ratelimit._hits) == {"a", "b", "c", "d"}  # an hourly limit may still need them
+    now += 2
+    ratelimit.check_rate("e", 1)
+    assert set(ratelimit._hits) == {"d", "e"}
+    ratelimit.reset()

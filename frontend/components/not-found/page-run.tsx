@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type Colors, draw, type Scrap, tear } from "./draw";
@@ -22,6 +23,7 @@ function readBest() {
 
 /** A page that got away. Space, an arrow key or a tap makes it jump. */
 export function PageRun() {
+  const t = useTranslations("notFound");
   const panel = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const points = useRef<HTMLSpanElement>(null);
@@ -158,12 +160,7 @@ export function PageRun() {
       data-state={view.state}
       className="relative h-64 touch-manipulation overflow-hidden rounded-lg bg-mint text-ink transition-colors duration-700 select-none sm:h-96"
     >
-      <canvas
-        ref={canvasRef}
-        role="img"
-        aria-label="A game: a sheet of paper runs across a desk and jumps over pencils, erasers and books."
-        className="block size-full"
-      />
+      <canvas ref={canvasRef} role="img" aria-label={t("game")} className="block size-full" />
       <p className="absolute top-4 right-5 text-title-lg tabular-nums sm:top-5 sm:right-6">
         <span ref={points}>0</span> / {GOAL}
       </p>
@@ -173,19 +170,17 @@ export function PageRun() {
       >
         {view.state === "ready" && (
           <>
-            <p className="text-title-lg">Help it run home</p>
-            <p className="mt-1">Tap, space or ↑ to jump. Twice to go higher.</p>
+            <p className="text-title-lg">{t("readyTitle")}</p>
+            <p className="mt-1">{t("readyText")}</p>
           </>
         )}
         {view.state === "running" && view.home && (
-          <p className="enter text-title-lg">Page 404 is home. How far can it go?</p>
+          <p className="enter text-title-lg">{t("arrived")}</p>
         )}
         {view.state === "over" && (
           <div className="enter">
-            <p className="text-title-lg">
-              {view.home ? `It got home, and on to ${view.score}` : `Crumpled at ${view.score}`}
-            </p>
-            <p className="mt-1">Your best is {view.best}</p>
+            <p className="text-title-lg">{t(view.home ? "won" : "lost", { score: view.score })}</p>
+            <p className="mt-1">{t("best", { score: view.best })}</p>
           </div>
         )}
       </div>
@@ -195,7 +190,7 @@ export function PageRun() {
           className="absolute top-[56%] left-1/2 -translate-x-1/2 -translate-y-1/2 sm:top-1/2"
           onClick={() => begin.current()}
         >
-          {view.state === "ready" ? "Play" : "Run again"}
+          {t(view.state === "ready" ? "play" : "again")}
         </Button>
       )}
     </div>

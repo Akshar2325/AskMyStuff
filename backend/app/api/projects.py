@@ -20,7 +20,7 @@ class ProjectName(BaseModel):
     def clean(self) -> str:
         name = " ".join(self.name.split())
         if not name:
-            raise AppError(422, "empty", "Give the project a name.")
+            raise AppError(422, "empty_project_name", "Give the project a name.")
         return name
 
 
@@ -48,7 +48,10 @@ async def create_project(body: ProjectName, current: CurrentUser, db: Db) -> dic
     )
     if count >= MAX_PROJECTS:
         raise AppError(
-            409, "too_many_projects", f"You can keep {MAX_PROJECTS} projects. Delete one first."
+            409,
+            "too_many_projects",
+            f"You can keep {MAX_PROJECTS} projects. Delete one first.",
+            values={"limit": MAX_PROJECTS},
         )
     project = Project(workspace_id=current.workspace_id, name=body.clean())
     db.add(project)

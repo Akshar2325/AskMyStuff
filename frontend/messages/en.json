@@ -1,0 +1,1268 @@
+{
+  "common": {
+    "add": "Add",
+    "atLeast": "At least {count, number} characters",
+    "backupCode": "Backup code",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "loading": "Loading",
+    "menu": "Menu",
+    "notifications": "Notifications",
+    "openMenu": "Open menu",
+    "rename": "Rename",
+    "save": "Save",
+    "serverDown": "The server isn’t answering",
+    "showPassword": "Show what I type",
+    "sixDigits": "6-digit code",
+    "tryAgain": "Try again",
+    "usePasskey": "Use a passkey"
+  },
+  "language": {
+    "title": "Language",
+    "change": "Change language"
+  },
+  "theme": {
+    "title": "Theme",
+    "useDark": "Use dark theme",
+    "useLight": "Use light theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Match my device"
+  },
+  "crash": {
+    "title": "This page got crumpled",
+    "text": "Your files and chats are safe. Loading the page again usually fixes it.",
+    "action": "Load it again"
+  },
+  "meta": {
+    "site": {
+      "title": "AskMyStuff: ask your files, get the line that proves it",
+      "description": "Upload PDFs, Word files and notes, then ask questions. Every answer comes only from your files and links to the exact passage."
+    },
+    "privacy": {
+      "title": "Privacy",
+      "description": "What AskMyStuff stores, what is sent to an AI provider, who can see your files and how to delete them."
+    },
+    "terms": {
+      "title": "Terms",
+      "description": "Plain rules for using AskMyStuff: your files, answers and fair use."
+    },
+    "signIn": {
+      "title": "Sign in",
+      "description": "Sign in to AskMyStuff to ask questions about your own files."
+    },
+    "signUp": {
+      "title": "Create an account",
+      "description": "Create an AskMyStuff account, add a file and ask your first question."
+    },
+    "verifyEmail": "Verify your email",
+    "twoStep": "Confirm it’s you",
+    "notMe": "This wasn’t me",
+    "forgotPassword": "Reset your password",
+    "resetPassword": "Choose a new password",
+    "onboarding": "Get started",
+    "app": "Your files",
+    "notFound": "Page not found",
+    "shortcuts": {
+      "newChat": "New chat",
+      "files": "Files"
+    },
+    "facts": {
+      "requires": "Requires JavaScript",
+      "howTo": "How to ask questions about your files",
+      "onlyFiles": "Answers only from uploaded files",
+      "exactPassage": "Links every claim to the exact passage",
+      "saysNo": "Says so when the files do not cover a question",
+      "formats": "Reads PDF, DOCX, TXT and MD files",
+      "projects": "Projects that keep the files of one topic apart",
+      "sharing": "Shares a chat by link, read-only and with its sources, until you turn the link off",
+      "export": "Saves all your data as one ZIP file"
+    }
+  },
+  "markdown": {
+    "webPage": "Web page: {address}",
+    "how": "How it works",
+    "inside": "What’s inside",
+    "questions": "Questions",
+    "start": "Start",
+    "createAccount": "Create an account",
+    "signIn": "Sign in",
+    "madeBy": "Made by {maker}.",
+    "about": "AskMyStuff is a web app. It does not search the web, and it tells the user when their files do not cover a question. It reads PDF, DOCX, TXT and MD files up to 10 MB and 200 pages. Using it needs an account, and everything under {address} is private to that account. It was made by {maker}.",
+    "pages": "Pages",
+    "home": "Home",
+    "homeAbout": "what it does, how it works and common questions",
+    "privacy": "Privacy",
+    "privacyAbout": "what is stored, what goes to an AI provider and how to delete it",
+    "terms": "Terms",
+    "termsAbout": "rules for using the app",
+    "optional": "Optional",
+    "allPages": "All pages in one file"
+  },
+  "offline": {
+    "pageTitle": "No connection",
+    "title": "You’re offline",
+    "text": "Your files are safe on the server. This page wakes up by itself when the connection is back.",
+    "action": "Try again"
+  },
+  "header": {
+    "label": "Main",
+    "how": "How it works",
+    "inside": "What’s inside",
+    "questions": "Questions",
+    "signIn": "Sign in",
+    "createAccount": "Create account"
+  },
+  "footer": {
+    "label": "Footer",
+    "madeBy": "Made with <heart></heart> by <maker></maker>",
+    "love": "love",
+    "portfolio": "Portfolio",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "explore": "Explore",
+    "how": "How it works",
+    "inside": "What’s inside",
+    "questions": "Questions",
+    "yourFiles": "Your files",
+    "createAccount": "Create account",
+    "signIn": "Sign in",
+    "finePrint": "Fine print",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "install": {
+    "action": "Install app",
+    "title": "Install AskMyStuff",
+    "text": "It opens in its own window, like any other app. There is no app store and no download.",
+    "iphone": {
+      "where": "iPhone or iPad",
+      "how": "In Safari, tap Share, then “Add to Home Screen”."
+    },
+    "android": {
+      "where": "Android",
+      "how": "In Chrome, open the menu, then “Install app” or “Add to Home screen”."
+    },
+    "computer": {
+      "where": "Computer",
+      "how": "In Chrome or Edge, use the install icon in the address bar."
+    },
+    "mac": {
+      "where": "Mac with Safari",
+      "how": "Open the File menu, then “Add to Dock”."
+    }
+  },
+  "landing": {
+    "title": "Ask your files. Get the line that proves it.",
+    "text": "Upload PDFs, Word files and notes, then ask in plain words. AskMyStuff answers only from what you uploaded and takes you to the exact sentence.",
+    "upload": "Upload your first file",
+    "seeHow": "See how it works",
+    "ask": {
+      "title": "Ask, and it opens at the right page",
+      "try": "Try a question",
+      "source": "{file}, {place}",
+      "page": "Page {page, number} of {total, number}",
+      "previous": "Previous page",
+      "next": "Next page"
+    },
+    "steps": {
+      "title": "From a file you never finished to a straight answer",
+      "add": {
+        "title": "Add a file",
+        "text": "Drop in a PDF, Word file, text file or Markdown note. You can add more at any time, even in the middle of a chat."
+      },
+      "split": {
+        "title": "It becomes passages",
+        "text": "The file is split at its own headings. Each passage remembers its page and section, and long files get an outline that can be read chapter by chapter."
+      },
+      "find": {
+        "title": "A question finds its passage",
+        "text": "Search looks for matching words and matching meaning at the same time. The answer is written from the passages it finds, and each claim links back to one."
+      }
+    },
+    "refusal": {
+      "title": "When the answer isn’t there, it says so",
+      "text": "Most chatbots fill a gap with a guess. AskMyStuff has nothing to guess from: if no passage in your files supports an answer, you get a plain no.",
+      "question": "Is there a parking space with the flat?",
+      "answer": "I couldn’t find this in your files.",
+      "detail": "The rental agreement covers rent, the deposit, pets, repairs and guests, but it never mentions parking."
+    },
+    "activity": {
+      "title": "Every step it takes is on screen",
+      "text": "Open any answer to see which files it checked, what it searched for, which pages it read and how long each step took.",
+      "time": "{ms, number} ms",
+      "files": {
+        "label": "Checked your files",
+        "result": "3 files"
+      },
+      "outline": {
+        "label": "Read the outline",
+        "result": "12 top-level sections"
+      },
+      "search": {
+        "label": "Searched for “late payment fee”",
+        "result": "8 passages in 2 files"
+      },
+      "pages": {
+        "label": "Read pages 14 to 16",
+        "result": "5 passages"
+      }
+    },
+    "projects": {
+      "title": "Projects keep topics apart",
+      "text": "Put the files of one topic in a project. Chats in a project answer from its files and no others.",
+      "open": "Open a project",
+      "question": "When is it due?",
+      "flat": {
+        "name": "Flat move",
+        "line": "The rent is due on the first day of each month.",
+        "source": "rental-agreement.pdf, page 1"
+      },
+      "biology": {
+        "name": "Biology 201",
+        "line": "Lab reports are due by Friday at 5 pm.",
+        "source": "biology-lecture-notes.docx"
+      }
+    },
+    "memory": {
+      "title": "It remembers how you like answers, not what to say",
+      "text": "Preferences carry over to every chat. They change the tone and the format. Facts still come from your files.",
+      "label": "Memory",
+      "preference": "Prefers short answers",
+      "short": "24 hours of written notice.",
+      "long": "The landlord must give at least 24 hours of written notice before entering the flat, except in an emergency such as fire or flooding."
+    },
+    "readers": {
+      "title": "For the documents you have to get right",
+      "leases": {
+        "who": "Leases, policies and contracts",
+        "question": "How much can the rent go up?",
+        "line": "by no more than 4 percent, with sixty days of written notice",
+        "source": "rental-agreement.pdf, page 1"
+      },
+      "notes": {
+        "who": "Lecture notes and papers",
+        "question": "What is the final electron acceptor?",
+        "line": "Oxygen is the final electron acceptor and combines with protons to form water.",
+        "source": "biology-lecture-notes.docx, The electron transport chain"
+      },
+      "manuals": {
+        "who": "Manuals and technical docs",
+        "question": "How long does an old key keep working?",
+        "line": "After a rotation the old key keeps working for 72 hours",
+        "source": "fernhill-api-handbook.md, Authentication"
+      }
+    }
+  },
+  "closing": {
+    "title": "Bring the document you’ve been putting off",
+    "text": "No file at hand? Start with one of the samples."
+  },
+  "questions": {
+    "title": "Questions people ask before uploading",
+    "what": {
+      "question": "What is AskMyStuff?",
+      "answer": "A chatbot that answers questions only from the files you upload. Each claim in an answer links to the sentence it came from, highlighted on its page."
+    },
+    "files": {
+      "question": "Which files can I upload?",
+      "answer": "PDF, DOCX, TXT, MD and public web pages. A file can be up to 10 MB and 200 pages, and you can keep 20 files at a time. Scanned PDFs work when the server has a Gemini API key."
+    },
+    "topics": {
+      "question": "Can I keep topics apart?",
+      "answer": "Yes. Make a project and put files in it. Chats in that project use only its files. Chats outside a project can use all of them."
+    },
+    "wrong": {
+      "question": "Can it still be wrong?",
+      "answer": "Yes. It can misread a passage or miss one. That is why each claim links to its source: open the citation and you see the sentence highlighted on the real page of your PDF. If an answer sums up a passage in other words, the whole passage is marked instead."
+    },
+    "who": {
+      "question": "Who can see my files?",
+      "answer": "Only your account can open them. If you share a chat by link, people with the link see the lines it quotes, not the file. To write an answer, the relevant passages go to the AI provider. On Google’s free Gemini tier, that content can be used to improve Google’s products, so keep private or client documents out of it."
+    },
+    "deleting": {
+      "question": "What happens when I delete a file?",
+      "answer": "The file, its passages, its search index and its outline are removed. Lines that an answer quotes from it stay in that chat, and in a copy you shared, until you delete the chat. Deleting your account removes everything, including chats and memory."
+    },
+    "sharing": {
+      "question": "Can I show a chat to someone else?",
+      "answer": "Yes. “Share” above a chat makes a link to a read-only copy with its sources. People see your questions, the answers, the names of the files and the quoted lines, but never your name or the files themselves. You can turn the link off at any time."
+    },
+    "export": {
+      "question": "Can I take my data with me?",
+      "answer": "Yes. One button in Settings saves everything as a ZIP file: your files as you uploaded them, your chats with their sources, and all of it again as data for other programs."
+    },
+    "web": {
+      "question": "Does it search the web?",
+      "answer": "No. It answers from your uploaded files and nothing else."
+    },
+    "app": {
+      "question": "Is there an app for my phone or computer?",
+      "answer": "Yes. The website installs as an app on phones, tablets and computers, straight from the browser. Use the “Install app” button on the site."
+    }
+  },
+  "privacy": {
+    "title": "What happens to your files",
+    "intro": "The short version: your files are used to answer your questions, and an AI provider sees the parts it needs.",
+    "stored": {
+      "title": "What is stored",
+      "account": "Your name, your email and a scrambled form of your password. If you sign in with Google, your Google account number instead of a password. The files you upload, the passages made from them, your chats, and anything saved to memory.",
+      "twoStep": "If you turn on two-step login: the public half of each passkey, the key of your authenticator app in encrypted form, and your backup codes in scrambled form. Your fingerprint and your face never leave your device.",
+      "browser": "One cookie keeps you signed in, and another remembers your language. Your light or dark theme is remembered in your browser. There is no advertising and no tracking."
+    },
+    "leaves": {
+      "title": "What leaves the server",
+      "provider": "To answer a question, the question and the passages it needs go to an AI provider: Google Gemini, or Groq when Gemini is unavailable. When a file is indexed, its text goes to Gemini too.",
+      "freeTier": "On Gemini’s free tier, Google can use that content to improve its products, and people at Google may read it. Do not upload private, confidential or client documents while the app runs on the free tier.",
+      "microphone": "If you use the microphone button, your browser turns the speech into text. Chrome and some others send the sound to their maker for that. It never reaches this server.",
+      "offline": "When no AI key is set up, the app runs in offline mode and none of your files or questions leave the server.",
+      "mail": "Your email address goes to a mail service when we write to you: to verify it, to reset your password, or to tell you about a change to your account."
+    },
+    "who": {
+      "title": "Who can see it",
+      "others": "Other users cannot see your files, chats or memory. The one exception is a chat that you share by link yourself. Whoever runs this server can reach its database and storage.",
+      "ratings": "When you rate an answer, the owner of this site sees the rating and your comment, without your name, your question, the answer or your files."
+    },
+    "sharing": {
+      "title": "Chats you share by link",
+      "copy": "“Share” above a chat makes a copy of it that everyone with the link can read, without an account. The copy has the title, your questions, the answers and, for each source, the name of the file, the page, the section and the quoted sentences. It does not have your name, your email, the file itself, the rest of the passage or anything you write later.",
+      "link": "The link cannot be guessed, and search engines are told not to list the page. But whoever has the link can pass it on.",
+      "off": "You can turn a link off above the chat or in Settings, and the page is gone at once. Deleting the chat, its project or your account does the same. What someone has already saved or copied cannot be taken back."
+    },
+    "memory": {
+      "title": "Memory",
+      "text": "The app can remember lasting preferences, such as wanting short answers. You can read, edit, delete or turn off memory at any time. Passwords, keys and card numbers are never saved to it."
+    },
+    "deleting": {
+      "title": "Deleting",
+      "file": "Deleting a file removes the file, its passages, its index and its outline. Quotes in old chats, and in copies you shared, stay until you delete the chat.",
+      "account": "Deleting your account in Settings removes everything at once. It cannot be undone."
+    },
+    "export": {
+      "title": "Taking your data with you",
+      "text": "“Download my data” in Settings saves everything stored about you as one ZIP file: your files as you uploaded them, your chats, your shared links, your projects, what is in memory and how much you used. Your password and the search index are not in it."
+    }
+  },
+  "terms": {
+    "title": "Terms of use",
+    "intro": "Plain rules for using a small project.",
+    "what": {
+      "title": "What this is",
+      "text": "AskMyStuff is a personal, non-commercial project. It is offered as it is, without a promise that it will always be available."
+    },
+    "files": {
+      "title": "Your files",
+      "text": "Your files stay yours. Upload only files you are allowed to use, and nothing illegal or harmful. Share a chat by link only if you may show others the lines it quotes."
+    },
+    "answers": {
+      "title": "Answers",
+      "text": "Answers can be wrong or incomplete. Open the citation and read the passage before you rely on an answer, above all for legal, medical or financial decisions."
+    },
+    "fair": {
+      "title": "Fair use",
+      "text": "The app runs on free services with shared limits, so each account has a daily limit. Do not try to get around it or to reach other people’s data."
+    }
+  },
+  "paper": {
+    "faceDown": "Face down while you type your password",
+    "deposit": {
+      "question": "When do I get my deposit back?",
+      "answer": "Within 21 days of the end of the tenancy, with a written list of any deductions.",
+      "place": "page 1, Deposit",
+      "title": "Rental agreement",
+      "before1": "The rent is 1,450 per month, due on the first day of each month by bank transfer.",
+      "before2": "A payment that arrives more than five days late carries a late fee of 35.",
+      "heading": "4. Deposit",
+      "lead": "The deposit is held in a separate protected account.",
+      "line": "The landlord must return the deposit within 21 days of the end of the tenancy,",
+      "rest": "with a written list of any deductions.",
+      "after1": "The landlord may keep part of the deposit only for unpaid rent, damage beyond normal wear, or cleaning needed to return the flat to its original condition.",
+      "after2": "The rent includes water and building maintenance. The tenant pays for electricity, gas and internet."
+    },
+    "glycolysis": {
+      "question": "Where does glycolysis happen?",
+      "answer": "In the cytoplasm. It does not need oxygen.",
+      "place": "glycolysis",
+      "title": "Biology 201 lecture notes",
+      "before1": "Cell respiration is the process that releases energy from glucose and stores it in ATP.",
+      "before2": "It happens in every living cell, all the time.",
+      "heading": "Glycolysis",
+      "line": "Glycolysis takes place in the cytoplasm and does not need oxygen.",
+      "rest": "One molecule of glucose is split into two molecules of pyruvate.",
+      "after1": "The net gain from glycolysis is two ATP and two NADH for each glucose molecule. Four ATP are made, but two are spent in the first steps.",
+      "after2": "Pyruvate moves into the mitochondrial matrix, where it loses a carbon as carbon dioxide."
+    },
+    "webhooks": {
+      "question": "What happens when a webhook fails?",
+      "answer": "Fernhill tries again up to 8 times over 24 hours.",
+      "place": "webhooks",
+      "title": "Fernhill API handbook",
+      "before1": "Errors use standard HTTP status codes. Status 409 means that the booking overlaps with another booking.",
+      "before2": "Every error response has a request ID. Include it when you contact support.",
+      "heading": "Webhooks",
+      "lead": "Your endpoint must answer with status 200 within 10 seconds.",
+      "line": "If it does not, Fernhill tries again up to 8 times over 24 hours,",
+      "rest": "with longer waits each time.",
+      "after1": "Each webhook is signed with HMAC-SHA256 in the signature header.",
+      "after2": "Each version is supported for 18 months after the next version is released."
+    },
+    "pets": {
+      "question": "Can I keep a dog?",
+      "answer": "Yes, one small dog, with written permission and a pet deposit of 300.",
+      "place": "page 2, Pets",
+      "title": "House rules",
+      "before1": "The rent includes water and building maintenance.",
+      "before2": "The tenant must keep the heating at 12 degrees or higher from November to March.",
+      "heading": "6. Pets",
+      "line": "The tenant may keep one cat or one small dog with written permission.",
+      "rest": "A pet deposit of 300 applies.",
+      "after1": "Reptiles and birds are not allowed in the building.",
+      "after2": "The tenant must report any leak, electrical fault or broken lock within 24 hours of noticing it."
+    },
+    "rubisco": {
+      "question": "What does rubisco do?",
+      "answer": "It is the enzyme that fixes carbon dioxide in the Calvin cycle.",
+      "place": "photosynthesis",
+      "title": "Photosynthesis",
+      "before1": "Photosynthesis takes place in chloroplasts.",
+      "before2": "Chlorophyll absorbs red and blue light most strongly and reflects green light.",
+      "heading": "The Calvin cycle",
+      "line": "Rubisco is the enzyme that fixes carbon dioxide in the Calvin cycle.",
+      "rest": "It is slow, and it sometimes binds oxygen instead, which wastes energy.",
+      "after1": "The light-dependent reactions happen in the thylakoid membranes, and the Calvin cycle happens in the stroma.",
+      "after2": "Lab reports are due by Friday at 5 pm."
+    }
+  },
+  "notFound": {
+    "title": "Page 404 ran away",
+    "text": "Nothing lives at this address. It may be mistyped, or the page was deleted.",
+    "home": "Go to the start page",
+    "game": "A game: a sheet of paper runs across a desk and jumps over pencils, erasers and books.",
+    "readyTitle": "Help it run home",
+    "readyText": "Tap, space or ↑ to jump. Twice to go higher.",
+    "arrived": "Page 404 is home. How far can it go?",
+    "won": "It got home, and on to {score, number}",
+    "lost": "Crumpled at {score, number}",
+    "best": "Your best is {score, number}",
+    "play": "Play",
+    "again": "Run again"
+  },
+  "auth": {
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "backToSignIn": "Back to sign in",
+    "signIn": {
+      "title": "Welcome back",
+      "intro": "Your files and chats are where you left them.",
+      "action": "Sign in",
+      "forgot": "Forgot it?",
+      "footer": "New here? <link>Create an account</link>"
+    },
+    "signUp": {
+      "title": "Create your account",
+      "intro": "Then add a file and ask it something. It takes about a minute.",
+      "action": "Create account",
+      "footer": "Already have an account? <signin>Sign in</signin>. Read what happens to your files in the <privacy>privacy notice</privacy>."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "intro": "Enter your email and we’ll send a link to choose a new one.",
+      "action": "Send reset link",
+      "sentTitle": "Check your email",
+      "sentText": "If {email} has an account, a link to choose a new password is on its way. It works for one hour."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "titleFirst": "Choose a password",
+      "intro": "You’ll be signed out on every device.",
+      "introNew": "Your backup code worked. In case something was lost or stolen, choose a new password. Every other device will be signed out.",
+      "introNewSignIn": "That was one of your backup codes. Choose a new password, then sign in with it. Every device will be signed out.",
+      "introFirst": "Your backup code worked. Until now you signed in with Google only. With a password you have a second way in. Every other device will be signed out.",
+      "introFirstSignIn": "That was one of your backup codes. Until now you signed in with Google only. Choose a password, then sign in with it.",
+      "introNotMe": "Everyone is signed out, and sign-in methods added since then are gone. Now choose a password that nobody else knows, then sign in with it.",
+      "olderChanges": "{count, plural, one {There was # other change in the days before. If that was not you either, press the button in that email too.} other {There were # other changes in the days before. If one of them was not you either, press the button in that email too.}}",
+      "label": "New password",
+      "action": "Save password",
+      "actionSignIn": "Save and sign in",
+      "saved": "Password saved. Sign in with the new one.",
+      "savedSignedIn": "Password saved",
+      "brokenTitle": "This link is incomplete",
+      "brokenText": "Open the link from your email again, or <link>ask for a new one</link>. If you used a backup code, sign in again."
+    },
+    "google": {
+      "action": "Continue with Google",
+      "or": "or use your email",
+      "failed": "Google sign-in did not finish. Try again, or use your email and password."
+    }
+  },
+  "verify": {
+    "title": "Check your email",
+    "intro": "We sent a 6-digit code to {email}. It works for 15 minutes.",
+    "introExpired": "The code we sent to {email} does not work anymore. Send a new one to go on.",
+    "introNotSent": "No code went to {email} this time, because too many were sent there in the last hour. The button below shows when you can send one.",
+    "introNoCode": "No code went to {email} yet. Send one with the button below.",
+    "label": "Your code",
+    "action": "Verify my email",
+    "wrongAddress": "Wrong address? <change>Change it</change>",
+    "notYou": "Not you? <leave>Sign out</leave>",
+    "spam": "Nothing there? Look in the spam folder too.",
+    "resend": "Send a new code",
+    "resendIn": "Send a new code in {seconds, number} s",
+    "resendInMinutes": "{minutes, plural, one {Send a new code in # minute} other {Send a new code in # minutes}}",
+    "resent": "A new code is on its way. Older ones stopped working.",
+    "change": {
+      "title": "Change your email",
+      "intro": "We’ll send a new code to the address you enter here.",
+      "action": "Send the code",
+      "back": "Back to the code"
+    },
+    "link": {
+      "title": "Verify your email"
+    },
+    "elsewhere": {
+      "title": "Type the code instead",
+      "text": "The button in the email only works in the browser where you signed up. Go back there and type the code from the email. If you did not sign up, close this page and nothing happens."
+    },
+    "dead": {
+      "title": "This link does not work anymore",
+      "text": "It works once, for 15 minutes, only in the newest email and only for the account that asked for it. If your email is verified already, there is nothing left to do.",
+      "useCode": "Use a code instead",
+      "open": "Open AskMyStuff",
+      "signIn": "Sign in"
+    }
+  },
+  "twoStep": {
+    "again": "Start again",
+    "proceed": "Continue",
+    "passkey": {
+      "title": "Confirm it’s you",
+      "intro": "Use your fingerprint, your face or your screen lock. A phone nearby or a security key works too.",
+      "instead": "Use a passkey instead"
+    },
+    "app": {
+      "title": "Enter your code",
+      "intro": "Open your authenticator app and type the six digits it shows for AskMyStuff.",
+      "instead": "Use a code from your app instead"
+    },
+    "backup": {
+      "title": "Use a backup code",
+      "intro": "It works once. You’ll choose a new password next, in case someone else has what you lost.",
+      "instead": "Use a backup code"
+    }
+  },
+  "notMe": {
+    "title": "Wasn’t this you?",
+    "text": "Press the button if you did not make the change in the email. Everyone is signed out, passkeys and authenticator apps added since then are removed, and all backup codes stop working. Then you choose a new password.",
+    "action": "This wasn’t me",
+    "itWasMe": "It was you? Then there is nothing to do. <link>Open AskMyStuff</link>",
+    "dead": {
+      "title": "This link does not work anymore",
+      "text": "It works once, for 3 days. If something still looks wrong, choose a new password, then look at Security in Settings.",
+      "action": "Choose a new password"
+    }
+  },
+  "sharedChat": {
+    "previewTitle": "Shared chat",
+    "previewText": "A copy of a chat, shared by someone using AskMyStuff. Each answer shows the line it comes from.",
+    "by": "A copy shared by someone using AskMyStuff",
+    "weak": "This answer rests on one passage that matches only loosely.",
+    "noLine": "The answer sums up a passage of this file, so there is no single line to show.",
+    "ownTitle": "Ask your own files",
+    "ownText": "Add a PDF or a note, ask in plain words, and see the sentence each answer comes from.",
+    "seeHow": "See how it works",
+    "note": "Answers can be wrong. The numbers show the lines they rest on. The files themselves are not shared, and neither is anything written after this copy was made.",
+    "busy": {
+      "title": "Too many visits at once",
+      "text": "Wait a minute, then open the chat again."
+    },
+    "waking": {
+      "title": "The server is waking up",
+      "text": "It sleeps when nobody is here. The chat opens by itself in up to a minute."
+    },
+    "broken": {
+      "title": "This chat did not open",
+      "text": "Something went wrong on our side. Try again in a few minutes."
+    },
+    "off": {
+      "title": "There is no shared chat here",
+      "text": "Its owner turned the link off, or the address is not complete. Ask the person who sent it to you for a new one.",
+      "action": "What is AskMyStuff?"
+    }
+  },
+  "onboarding": {
+    "skip": "Skip",
+    "title": "Three things to know first",
+    "onlyFiles": {
+      "title": "Answers come only from your files",
+      "text": "If they don’t cover something, you’ll be told so instead of getting a guess."
+    },
+    "source": {
+      "title": "Every claim has a source",
+      "text": "Select a yellow number to see the exact sentence, highlighted in its page."
+    },
+    "where": {
+      "title": "Know where your text goes",
+      "offline": "This server has no AI key, so nothing leaves it. Answers are quoted straight from your files.",
+      "gemini": "Passages are sent to Google Gemini. On its free tier Google can use them to improve its products, so don’t upload private or client documents."
+    },
+    "next": "Add your first file",
+    "addTitle": "Add your first file",
+    "addText": "You can add more at any time.",
+    "start": "Start asking",
+    "preparing": "Preparing your file"
+  },
+  "shell": {
+    "skip": "Skip to content",
+    "openSidebar": "Open sidebar",
+    "closeSidebar": "Close sidebar",
+    "withKeys": "{label} ({keys})",
+    "resize": "Resize sidebar",
+    "label": "App",
+    "newChat": "New chat",
+    "files": "Files",
+    "memory": "Memory",
+    "projects": "Projects",
+    "recentChats": "Recent chats",
+    "noProjects": "Keep files and chats of one topic together",
+    "chatsIn": "Chats in {project}",
+    "pinned": "Pinned",
+    "shared": "Shared by link",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "week": "Last 7 days",
+    "older": "Older",
+    "options": "Options for {name}",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "export": "Export as Markdown",
+    "deleteChat": "Delete chat",
+    "chatDeleted": "Chat deleted",
+    "renameChat": "Rename chat",
+    "chatExample": "Questions about the flat",
+    "account": "Account of {name}",
+    "settings": "Settings",
+    "feedback": "Feedback",
+    "signOut": "Sign out",
+    "search": {
+      "title": "Search chats",
+      "label": "Words to find",
+      "placeholder": "A title, a question or a word from an answer",
+      "recent": "Recent",
+      "searching": "Searching",
+      "none": "No chat has these words",
+      "found": "{count, plural, one {# chat} other {# chats}}"
+    }
+  },
+  "chat": {
+    "newTitle": "What do you want to find?",
+    "emptyTitle": "Add a file to ask about",
+    "emptyText": "Answers come only from your files, so there is nothing to ask yet.",
+    "goneTitle": "This chat isn’t here",
+    "goneText": "It may have been deleted.",
+    "startNew": "Start a new chat",
+    "notReady": "Your files aren’t ready yet. See how they’re doing in <link>Files</link>.",
+    "drop": "Drop to add to this chat",
+    "project": "Project",
+    "export": "Export",
+    "print": "Save as PDF or print",
+    "markdown": "Markdown file",
+    "reading": "Reading your files",
+    "askNext": "Ask next",
+    "box": {
+      "label": "Your question",
+      "placeholder": "Ask about your files",
+      "addHere": "Add files to this chat",
+      "add": "Add files",
+      "hide": "Hide {name}",
+      "searchIn": "Search in",
+      "allFiles": "All files",
+      "allInProject": "All files in this project",
+      "someFiles": "{count, plural, one {# file} other {# files}}",
+      "send": "Send question",
+      "stop": "Stop",
+      "offline": "Offline mode: answers are sentences quoted from your files",
+      "check": "Answers can be wrong. Open a source to check",
+      "used": "{used, number} of {limit, number} questions used today"
+    },
+    "voice": {
+      "start": "Use the microphone",
+      "stop": "Stop the microphone",
+      "blocked": "Allow the microphone for this site in your browser, then try again.",
+      "failed": "Your browser could not listen. Try again."
+    },
+    "compare": {
+      "title": "Compare two files",
+      "text": "You get what each file says, side by side, with sources from both.",
+      "first": "First file",
+      "second": "Second file",
+      "topic": "Topic",
+      "topicExample": "Notice periods",
+      "topicHint": "Leave it empty to compare the main points",
+      "same": "Pick two different files.",
+      "action": "Compare",
+      "question": "Compare {first} and {second}",
+      "questionOn": "Compare {first} and {second} on {topic}"
+    },
+    "answer": {
+      "copy": "Copy answer",
+      "copied": "Copied",
+      "again": "Answer again",
+      "good": "Good answer",
+      "bad": "Bad answer",
+      "why": "What was wrong?",
+      "whyHint": "The owner of this site reads this, without your question or your files.",
+      "send": "Send",
+      "noThanks": "No thanks",
+      "thanks": "Thank you"
+    },
+    "source": {
+      "title": "Source",
+      "list": "Sources",
+      "number": "Source {number, number}",
+      "open": "Source {number, number}: {file}, {place}",
+      "page": "Page {page, number}",
+      "pages": "Pages {from, number} to {to, number}",
+      "pageAndSection": "{page}, {section}",
+      "passage": "Passage",
+      "close": "Close source",
+      "gone": "This passage is gone. The file was deleted or processed again since this answer.",
+      "whole": "The answer sums up this passage, so the whole passage is marked.",
+      "position": "Source {number, number} of {total, number}",
+      "previous": "Previous source",
+      "next": "Next source"
+    },
+    "suggest": {
+      "summary": "Summarize {name}",
+      "deposit": "How many days does the landlord have to return the deposit?",
+      "dog": "Can I keep a dog in the flat?",
+      "glycolysis": "Where does glycolysis take place?",
+      "atp": "What is the net ATP gain from glycolysis?",
+      "limit": "How many requests per minute does the API allow?",
+      "webhooks": "How are webhooks signed?"
+    },
+    "weak": "Based on one passage that matches only loosely. <open>Open it to check</open>"
+  },
+  "pdf": {
+    "view": "How to show the source",
+    "page": "Page",
+    "text": "Text",
+    "showText": "Show the text",
+    "position": "Page {page, number} of {total, number}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit width",
+    "region": "Page {page, number} of {name}",
+    "marked": "Marked on page {page, number}: <mark></mark>",
+    "back": "Back to the marked page {page, number}",
+    "also": "Also marked on page {page, number}",
+    "loading": "Getting the page",
+    "loaded": "Loaded",
+    "basedOn": "The answer was based on this line:",
+    "deleted": "This file was deleted, so its page cannot be shown.",
+    "fileNotDrawn": "This PDF could not be drawn here. The text view shows what was read from it.",
+    "pageNotDrawn": "This page could not be drawn. The text view shows what was read from it.",
+    "noExactLine": "The exact line could not be placed on this page, so the whole passage is marked.",
+    "scan": "This page is a scan, so the line cannot be marked on it.",
+    "processedAgain": "The file was processed again since this answer, so nothing is marked.",
+    "noLine": "The line could not be found on this page."
+  },
+  "share": {
+    "action": "Share",
+    "title": "Share this chat",
+    "text": "Everyone with the link can read a copy of this chat as it is now, without an account.",
+    "visible": "They see the title, your questions and the answers. They also see the names of these files and the lines quoted from them:",
+    "visibleNoFiles": "They see the title, your questions and the answers. No file is quoted in it.",
+    "hidden": "Your name, your email, the files themselves and everything you write later stay private. You can turn the link off at any time.",
+    "create": "Create link",
+    "on": "Everyone with this link can read the copy you made on {date}.",
+    "label": "Link to the shared chat",
+    "outdated": "This chat has changed since then. The link still shows the older copy until you update it.",
+    "current": "What you write from now on is not in it, until you update the link here.",
+    "update": "Update link",
+    "updated": "The link shows the chat as it is now",
+    "turnOff": "Turn off link",
+    "isOff": "The link is off",
+    "send": "Send",
+    "open": "Open",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "linkCopied": "Link copied",
+    "copyFailed": "Your browser did not allow copying. Open the link and copy its address.",
+    "list": {
+      "empty": "No link is on. “Share” above a chat makes one.",
+      "copyOf": "Copy of {date}",
+      "open": "Open {title}",
+      "turnOff": "Turn off",
+      "turnOffThis": "Turn off the link to {title}",
+      "turnOffAll": "Turn all off",
+      "allTitle": "Turn off all links?",
+      "allText": "Nobody can open these pages any more. Your chats stay as they are.",
+      "allOff": "All links are off"
+    }
+  },
+  "steps": {
+    "count": "{count, plural, one {# step} other {# steps}}",
+    "ms": "{value, number} ms",
+    "seconds": "{value, number, ::.0} s",
+    "list": {
+      "running": "Checking your files",
+      "done": "Checked your files"
+    },
+    "search": {
+      "running": "Searching",
+      "done": "Searched",
+      "runningFor": "Searching for “{query}”",
+      "doneFor": "Searched for “{query}”"
+    },
+    "outline": {
+      "running": "Reading the outline",
+      "done": "Read the outline"
+    },
+    "read": {
+      "running": "Reading pages",
+      "done": "Read pages",
+      "runningPage": "Reading page {page, number}",
+      "donePage": "Read page {page, number}",
+      "runningPages": "Reading pages {start, number} to {end, number}",
+      "donePages": "Read pages {start, number} to {end, number}"
+    },
+    "compare": {
+      "running": "Comparing",
+      "done": "Compared",
+      "runningOn": "Comparing “{topic}”",
+      "doneOn": "Compared “{topic}”"
+    },
+    "summary": {
+      "running": "Picking key passages",
+      "done": "Picked key passages"
+    },
+    "remember": {
+      "running": "Saving to memory",
+      "done": "Saved to memory"
+    },
+    "forget": {
+      "running": "Removing from memory",
+      "done": "Removed from memory"
+    }
+  },
+  "files": {
+    "title": "Files",
+    "intro": "{count, number} of {limit, number} files. Answers come from these and nothing else.",
+    "introUnknown": "Answers come from these files and nothing else.",
+    "introEmpty": "Answers come from the files you add here and nothing else.",
+    "choose": "Choose files",
+    "drop": "Drop files here, or choose them",
+    "dropNow": "Drop to upload",
+    "limits": "PDF, DOCX, TXT or MD, up to 10 MB and 200 pages each",
+    "webPage": "Add a web page",
+    "webAddress": "Address of the page",
+    "webAdded": "Page added",
+    "status": {
+      "uploading": "Uploading",
+      "uploaded": "Waiting",
+      "parsing": "Reading",
+      "indexing": "Indexing",
+      "ready": "Ready",
+      "failed": "Failed"
+    },
+    "samples": {
+      "title": "No file at hand? Add a sample.",
+      "lease": "A two-page flat lease",
+      "notes": "Notes on cell respiration",
+      "handbook": "Developer docs for an API"
+    },
+    "pageCount": "{count, plural, one {# page} other {# pages}}",
+    "details": "{pages}, {size}",
+    "bytes": "{value, number} B",
+    "kilobytes": "{value, number} KB",
+    "megabytes": "{value, number, ::.0} MB",
+    "options": "Options for {name}",
+    "ask": "Ask about this file",
+    "again": "Process again",
+    "move": "Move to project",
+    "moveTitle": "Move file",
+    "moveText": "Chats in a project only use the files of that project.",
+    "noProject": "No project",
+    "hereNow": "It is here now",
+    "moved": "File moved",
+    "name": "Name",
+    "renameTitle": "Rename file",
+    "renamed": "File renamed",
+    "deleteTitle": "Delete this file?",
+    "deleteText": "{name}, its passages and its index will be removed. Answers can no longer use it.",
+    "deleteQuoted": "{count, plural, one {# shared link quotes this file. It keeps showing those lines until you turn it off in Settings.} other {# shared links quote this file. They keep showing those lines until you turn them off in Settings.}}",
+    "deleteAction": "Delete file",
+    "deleted": "File deleted",
+    "open": "Open the original",
+    "openAt": "Open the original at page {page, number}",
+    "download": "Download the original",
+    "goneTitle": "This file isn’t here",
+    "goneText": "It may have been deleted.",
+    "all": "See all files",
+    "size": "Size",
+    "pages": "Pages",
+    "passages": "Passages",
+    "added": "Added",
+    "summary": "Summary",
+    "outline": "Outline",
+    "noOutline": "This file has no headings, so there is no outline.",
+    "page": "Page {page, number}"
+  },
+  "projects": {
+    "new": "New project",
+    "newText": "A folder with its own files. Its chats answer from those files and no others.",
+    "create": "Create project",
+    "name": "Name",
+    "example": "Flat move",
+    "goneTitle": "This project isn’t here",
+    "goneText": "It may have been deleted.",
+    "intro": "Chats here answer only from the files of this project.",
+    "introEmpty": "Add files first. Chats in this project will answer from them and nothing else.",
+    "files": "Files",
+    "moveHere": "Move a file here",
+    "moveHereText": "A file is in one project at a time, so it leaves the project it is in now.",
+    "noProject": "No project",
+    "move": "Move",
+    "moveFile": "Move {name}",
+    "movedHere": "File moved here",
+    "options": "Project options",
+    "renameTitle": "Rename project",
+    "renamed": "Project renamed",
+    "deleteTitle": "Delete this project?",
+    "deleteText": "Its chats will be deleted. Its files stay in Files, without a project.",
+    "deleteAction": "Delete project",
+    "deleted": "Project deleted"
+  },
+  "memory": {
+    "title": "Memory",
+    "intro": "Preferences that carry over to every chat. They shape how answers are written, never what the facts are.",
+    "use": "Use memory in chats",
+    "on": "New preferences you mention are saved here",
+    "off": "Nothing is saved or used while this is off",
+    "label": "Something to remember",
+    "example": "I prefer short answers",
+    "empty": "Nothing saved yet. Add something above, or say “remember that…” in a chat.",
+    "edit": "Edit memory",
+    "editThis": "Edit: {text}",
+    "deleteThis": "Delete: {text}",
+    "deleteAll": "Delete all",
+    "deleteAllTitle": "Delete everything in memory?",
+    "deleteAllText": "All saved preferences will be removed. Your files and chats stay.",
+    "cleared": "Memory cleared"
+  },
+  "settings": {
+    "title": "Settings",
+    "profile": {
+      "title": "Profile",
+      "text": "Signed in as {email}",
+      "name": "Name",
+      "saved": "Name saved"
+    },
+    "signOut": "Sign out",
+    "security": {
+      "title": "Security",
+      "text": "Two-step login keeps others out, even with your password"
+    },
+    "usage": {
+      "title": "Usage",
+      "text": "What is left before you reach a limit",
+      "questions": "Questions today",
+      "tokens": "AI tokens today",
+      "files": "Files",
+      "value": "{used, number} of {limit, number}",
+      "resets": "Questions and tokens start again at {time}, your time."
+    },
+    "language": {
+      "title": "Language",
+      "text": "The language of this website. Answers follow the language of your question."
+    },
+    "theme": {
+      "title": "Theme",
+      "text": "Kept in this browser"
+    },
+    "speaking": {
+      "title": "Speaking",
+      "text": "The language of the microphone button. Answers follow the language of your question.",
+      "label": "Language you speak",
+      "same": "Same as this website"
+    },
+    "app": {
+      "title": "App",
+      "text": "Open AskMyStuff from your home screen or dock"
+    },
+    "ai": {
+      "title": "AI provider",
+      "text": "Where your questions and passages are sent",
+      "offline": "Offline mode. No API key is set, so nothing leaves this server and answers are sentences quoted from your files. Add <code>GEMINI_API_KEY</code> to the <code>.env</code> file and restart the API to get written answers. Then use “Process again” on your files.",
+      "gemini": "Google Gemini. On its free tier, Google can use what you send to improve its products, so keep private and client documents out. <link>Read the privacy notice</link>"
+    },
+    "shares": {
+      "title": "Shared links",
+      "text": "Copies of chats that everyone with the link can read"
+    },
+    "data": {
+      "title": "Your data",
+      "text": "Take everything with you in one file"
+    },
+    "delete": {
+      "title": "Delete account",
+      "text": "This cannot be undone",
+      "open": "Delete my account",
+      "confirm": "Delete your account?",
+      "confirmText": "Your files, chats and memory will be removed for good.",
+      "password": "Your password",
+      "action": "Delete account"
+    }
+  },
+  "security": {
+    "on": "Two-step login is on. Signing in also takes something only you have.",
+    "offPassword": "Two-step login is off. Your password is all it takes to sign in.",
+    "offGoogle": "Two-step login is off. Your Google account is all it takes to sign in.",
+    "lost": "Did you lose a device? Remove it from this list, so nobody can sign in with it.",
+    "remove": "Remove",
+    "last": "It is your only method, so two-step login turns off and your backup codes stop working.",
+    "passkeys": {
+      "title": "Passkeys",
+      "text": "Sign in with your fingerprint, your face or your screen lock. No code to type.",
+      "add": "Add a passkey",
+      "addAnother": "Add another",
+      "unsupported": "This browser can’t make passkeys. Try another browser or your phone.",
+      "list": "Your passkeys",
+      "used": "Added {added}. Last used {used}.",
+      "unused": "Added {added}. Not used yet.",
+      "options": "Options for {name}",
+      "renameTitle": "Rename passkey",
+      "example": "Work laptop",
+      "removeTitle": "Remove {name}?",
+      "removeText": "It can no longer sign you in. Your device may still offer it until you delete it there too.",
+      "added": "Passkey added",
+      "renamed": "Passkey renamed",
+      "removed": "Passkey removed"
+    },
+    "app": {
+      "title": "Authenticator app",
+      "text": "Type a six-digit code from Google Authenticator or another app.",
+      "textOn": "Added {date}. It shows a new code every 30 seconds.",
+      "setUp": "Set up",
+      "broken": "This server can no longer check codes from your app. Remove the app here, then set it up again.",
+      "options": "Options for the authenticator app",
+      "move": "Move to another phone",
+      "removeTitle": "Remove the authenticator app?",
+      "removeText": "Its codes can no longer sign you in. Delete AskMyStuff in the app too.",
+      "added": "Authenticator app added",
+      "removed": "Authenticator app removed"
+    },
+    "codes": {
+      "title": "Backup codes",
+      "text": "{count, number} of {total, number} left. One of them lets you in if you lose your device.",
+      "few": "You’re running out. Make new codes now, or losing your device can lock you out.",
+      "open": "New codes",
+      "newTitle": "Make new backup codes?",
+      "newText": "The codes you saved before stop working.",
+      "newAction": "Make new codes"
+    },
+    "off": {
+      "open": "Turn off two-step login",
+      "title": "Turn off two-step login?",
+      "text": "Your passkeys, your authenticator app and your backup codes are removed. After that, one step is enough to sign in.",
+      "action": "Turn off",
+      "done": "Two-step login is off"
+    },
+    "setup": {
+      "title": "Set up an authenticator app",
+      "text": "Use Google Authenticator, Microsoft Authenticator, 1Password or any app that shows six-digit codes.",
+      "scan": "1. Scan this with the app",
+      "qr": "QR code for your authenticator app",
+      "openHere": "Open in an app on this phone",
+      "noScan": "Can’t scan it? Type this key into the app:",
+      "copy": "Copy key",
+      "copied": "Copied",
+      "type": "2. Type the code it shows",
+      "action": "Turn on"
+    },
+    "save": {
+      "titleOn": "Two-step login is on. Save your backup codes",
+      "titleNew": "Save your new backup codes",
+      "list": "Backup codes",
+      "text": "If you lose your device, one of these lets you in and you choose a new password. Each code works once. You can’t see them again after this.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Your browser did not allow copying. Download or print the codes instead.",
+      "download": "Download",
+      "print": "Print",
+      "confirm": "I have saved them somewhere safe, not only on this device",
+      "done": "Done",
+      "sheetTitle": "AskMyStuff backup codes for {email}",
+      "sheetMade": "Made on {date}. Each code works once.",
+      "sheetHow": "On the sign-in page, type one of these instead of your password or your second step."
+    },
+    "verifyFirst": {
+      "title": "Verify your email first",
+      "text": "With two-step login, your email is the way back if something goes wrong. We’ll send a 6-digit code to {email} to make sure that it is yours.",
+      "sending": "Sending the code"
+    },
+    "prove": {
+      "title": "Confirm it’s you",
+      "text": "You signed in a while ago. Security settings only change for someone who can show it is still you.",
+      "code": "Code from your app",
+      "password": "Your password",
+      "action": "Confirm",
+      "useCode": "Use a code from your app instead",
+      "usePassword": "Use your password instead",
+      "googleTitle": "Sign in with Google again",
+      "googleText": "You signed in a while ago. Security settings only change right after signing in. You’ll come back to this page.",
+      "google": "Continue with Google"
+    }
+  },
+  "export": {
+    "files": "Your files, exactly as you uploaded them, in folders for your projects",
+    "chats": "Your chats as text you can read, with their sources",
+    "data": "Everything as data for other programs: chats, summaries, memory and usage",
+    "action": "Download my data",
+    "preparing": "Preparing your download",
+    "small": "One ZIP file, less than 1 MB",
+    "size": "One ZIP file, about {size}",
+    "progress": "Download of your data",
+    "soFar": "{size} so far.",
+    "ofAbout": "{size} of about {total}.",
+    "keepOpen": "You can go on using the app, but keep this tab open.",
+    "saved": "Your data is saved in your downloads"
+  },
+  "feedback": {
+    "title": "Feedback",
+    "intro": "How people rate the answers. Their questions, answers and files are private, so they are not shown here.",
+    "goneTitle": "This page isn’t here",
+    "goneText": "It may have been moved.",
+    "empty": "Nobody has rated an answer yet.",
+    "byModel": "By model",
+    "unfinished": "Unfinished answers",
+    "score": "{share, number, percent} good of {count, number}, {time} on average",
+    "newest": "Newest ratings",
+    "good": "Good answer",
+    "bad": "Bad answer",
+    "noComment": "No comment",
+    "sources": "{count, plural, one {# source} other {# sources}}",
+    "steps": "{count, plural, one {# step} other {# steps}}"
+  },
+  "errors": {
+    "unavailable": "Can't reach the server. Check that the API is running, then try again.",
+    "unauthorized": "Sign in to continue.",
+    "bad_origin": "This request came from an unknown site.",
+    "invalid_request": "{field, select, email {This email address does not look right. Check it for typos.} password {Use a password with 8 to 200 characters.} name {Enter a name with 1 to 80 characters.} other {Something in this form is not right. Check it, then try again.}}",
+    "not_found": "{what, select, file {This file was not found.} project {This project was not found.} chat {This chat was not found.} memory {This memory was not found.} passage {This passage was not found.} passkey {This passkey was not found.} message {This message was not found.} other {This page was not found.}}",
+    "rate_limited": "{unit, select, minutes {{amount, plural, one {Too many requests. Try again in # minute.} other {Too many requests. Try again in # minutes.}}} other {{amount, plural, one {Too many requests. Try again in # second.} other {Too many requests. Try again in # seconds.}}}}",
+    "email_taken": "An account with this email already exists. Sign in instead.",
+    "bad_credentials": "That email and password do not match.",
+    "wrong_password": "That password is not right.",
+    "bad_link": "{kind, select, verify {This link does not work anymore.} other {This reset link has expired. Ask for a new one.}}",
+    "verify_email": "Verify your email to continue.",
+    "already_verified": "Your email is already verified.",
+    "wrong_code": "That code is not right. Check the newest email.",
+    "code_expired": "{reason, select, tries {Too many wrong codes. Send a new one.} other {This code has expired. Send a new one.}}",
+    "email_on_its_way": "{seconds, plural, one {An email is on its way. You can send another one in # second.} other {An email is on its way. You can send another one in # seconds.}}",
+    "sign_in_again": "{reason, select, tries {Too many wrong codes. Sign in again.} other {This sign-in took too long. Sign in again.}}",
+    "bad_code": "{kind, select, backup {That backup code is not right.} setup {That code is not right. Check that your phone shows the right time.} other {That code is not right. Codes change every 30 seconds, and each one works once.}}",
+    "last_backup_code": "This is your last backup code, so keep it. Reset your password by email, then sign in and use this code as the second step.",
+    "notice_over": "This link does not work anymore. It works once, for 3 days.",
+    "wrong_codes_today": "Too many wrong codes today. Use a passkey or a backup code, or try tomorrow.",
+    "bad_passkey": "{kind, select, new {The passkey could not be saved. Try again.} other {That passkey did not work. Try again, or sign in another way.}}",
+    "passkey_not_used": "No passkey was used. Try again when you’re ready.",
+    "passkey_exists": "This device already has a passkey for your account.",
+    "passkey_no_place": "This device can’t keep passkeys. Set up a screen lock first, or use your phone.",
+    "passkey_address": "Passkeys don’t work at this address.",
+    "passkey_failed": "The passkey didn’t work. Try again, or use another way."
+  },
+  "appErrors": {
+    "proof_needed": "Confirm that it is you first.",
+    "bad_proof": "{kind, select, password {That password is not right.} passkey {That passkey did not work. Try again, or sign in another way.} other {That code is not right. Codes change every 30 seconds, and each one works once.}}",
+    "verify_first": "Verify your email first.",
+    "email_not_sent": "The email could not be sent. Try again later.",
+    "nothing_changed": "Nothing was changed.",
+    "setup_expired": "This took too long. Close this window and try again.",
+    "too_many_passkeys": "Remove a passkey you no longer use first.",
+    "known_passkey": "This passkey is already in use.",
+    "two_step_off": "Turn on two-step login first.",
+    "export_running": "Your data is already being downloaded. Wait until that is done.",
+    "export_busy": "Many people are downloading their data. Try again in a few minutes.",
+    "cut_off": "The download was cut off. Check your connection, then retry.",
+    "connection_broke": "The connection broke while the file was loading.",
+    "share_too_early": "Wait until the answer is finished, then share it.",
+    "nothing_to_share": "This chat has no finished answer to share yet.",
+    "daily_limit": "You have used today's free questions. They reset at midnight UTC.",
+    "empty_chat_name": "Give the chat a name.",
+    "empty_file_name": "Give the file a name.",
+    "empty_memory": "Write something to remember.",
+    "empty_project_name": "Give the project a name.",
+    "empty_question": "Type a question first.",
+    "too_many_projects": "You can keep {limit, number} projects. Delete one first.",
+    "too_many_files": "You can keep {limit, number} files. Delete one first.",
+    "bad_type": "Only PDF, DOCX, TXT and MD files work.",
+    "bad_content": "The content of this file is not a valid {type}.",
+    "too_large": "This file is over the {limit, number} MB limit.",
+    "too_large_unpacked": "This file is too large once unpacked.",
+    "empty_file": "This file is empty.",
+    "already_uploaded": "This file has already been uploaded.",
+    "no_content": "The file content has not arrived yet.",
+    "duplicate": "You already have this file, saved as {name}.",
+    "busy": "This file is already being processed.",
+    "not_ready": "{name} is not ready yet.",
+    "no_pages": "{name} has no text on those pages.",
+    "out_of_scope": "This file is not part of this chat.",
+    "scope_gone": "The files you selected are gone. Pick others.",
+    "chat_running": "Wait for this chat's current answer or stop it first.",
+    "nothing_to_redo": "There is no question to answer again.",
+    "memory_full": "Memory is full. Delete something first.",
+    "memory_off": "Memory is turned off. You can turn it on in Memory.",
+    "sensitive": "Passwords, keys, card numbers and ID numbers are never saved.",
+    "web_not_address": "This is not a web address.",
+    "web_no_scheme": "Use an address that starts with https:// or http://.",
+    "web_not_public": "Only public web pages can be added.",
+    "web_no_site": "There is no website at this address. Check it for typos.",
+    "web_no_answer": "This website did not answer. Try again later.",
+    "web_moves": "This address keeps sending visitors somewhere else.",
+    "web_sign_in": "This page does not let visitors in without signing in.",
+    "web_status": "The website answered with error {status}.",
+    "web_too_large": "This page is over the size limit for a file.",
+    "web_type": "Only web pages, PDF, TXT and MD files can be added from an address.",
+    "web_no_text": "This page has almost no text to read. Save it as a PDF in your browser and upload it."
+  },
+  "saved": {
+    "notFound": "I couldn't find this in your files.",
+    "offTopic": "I can only help with what is in your files. Ask me something about them.",
+    "noFilesInProject": "This project has no files yet.",
+    "noFiles": "You have not uploaded any files yet.",
+    "stillProcessing": "Your files are still being processed.",
+    "tookTooLong": "This answer took too long. Try again.",
+    "wentWrong": "Something went wrong while writing this answer.",
+    "wentWrongRetry": "Something went wrong while writing this answer. Try again.",
+    "quotaUsed": "The free AI quota is used up for now. Wait a minute and try again.",
+    "keyRejected": "The AI provider rejected the API key. Check GEMINI_API_KEY in your .env file.",
+    "providerSilent": "The AI provider is not responding. Try again in a minute.",
+    "stopped": "This answer was stopped before it began.",
+    "cameBackEmpty": "This answer came back empty. Try again.",
+    "fileTookTooLong": "This file took too long to read. Try a smaller one.",
+    "fileNoText": "There is no text in this file.",
+    "fileFailed": "This file could not be processed after 3 tries. Retry, or upload it again.",
+    "pdfLocked": "This PDF is password protected. Remove the password and upload it again.",
+    "pdfDamaged": "This PDF is damaged and cannot be opened.",
+    "pdfTooLong": "This PDF has {pages, number} pages. The limit is {limit, number}.",
+    "pdfScanned": "This PDF is made of scanned images. Reading scans needs a Gemini API key.",
+    "wordDamaged": "This Word file is damaged and cannot be opened.",
+    "pagesSkipped": "{count, plural, one {# page with no text was skipped.} other {# pages with no text were skipped.}}",
+    "scansUnread": "{count, plural, one {# scanned page could not be read.} other {# scanned pages could not be read.}}",
+    "stepFiles": "{count, plural, one {# file} other {# files}}",
+    "stepSections": "{count, plural, one {# top-level section} other {# top-level sections}}",
+    "stepPassages": "{count, plural, one {# passage} other {# passages}}",
+    "stepKeyPassages": "{count, plural, one {# key passage} other {# key passages}}",
+    "stepNoPassages": "No passages",
+    "stepPassagesIn": "{passages, plural, one {# passage} other {# passages}} in {files, plural, one {# file} other {# files}}",
+    "stepPassagesInBoth": "{count, plural, one {# passage} other {# passages}} in {first} and {second}",
+    "stepLimit": "Tool limit reached",
+    "stepTimedOut": "Timed out",
+    "stepFailed": "Failed"
+  }
+}

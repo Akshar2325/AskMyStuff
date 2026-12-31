@@ -56,6 +56,8 @@ export function setTheme(choice: ThemeChoice, from?: Element) {
 
 function subscribe(notify: () => void) {
   const media = systemTheme();
+  // A page that React draws by itself, such as a shared chat that is off, never ran the head script.
+  if (!document.documentElement.dataset.theme) apply();
   media.addEventListener("change", apply);
   window.addEventListener("storage", apply); // changed in another tab
   window.addEventListener("themechange", notify);
