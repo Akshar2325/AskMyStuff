@@ -34,6 +34,7 @@ from app.db.models import (
     AuthenticatorApp,
     Document,
     Feedback,
+    Figure,
     MadeFile,
     Memory,
     Message,
@@ -48,7 +49,6 @@ from app.db.models import (
     User,
 )
 from app.db.session import SessionLocal
-from app.domains import pictures
 from app.ingestion.parse import MD, TXT
 from app.memory.notes import changes_of
 
@@ -75,9 +75,10 @@ files/      Your files, exactly as you uploaded them. The files of a project are
 chats/      Your chats, with their sources, as text you can read. They are Markdown files, and every
             text editor opens them.
 look/       The logo and the preview picture of your shared chats, if you added them.
-data.json   Everything again, for programs: your account, projects, files and their summaries, chats
-            with sources, ratings, shared links and the text of files made in them, your own
-            domain, what is remembered about you, and how much you used each day.
+data.json   Everything again, for programs: your account, projects, files with their summaries and
+            what was seen in their pictures, chats with sources, ratings, shared links and the text
+            of files made in them, your own domain, what is remembered about you, and how much you
+            used each day.
 
 What is not in here: your password, because only a scrambled form of it is stored. And the search
 index, which is made from your files and is of no use without the app.
@@ -102,6 +103,7 @@ class _Contents:
     two_step: dict
     own_domain: dict | None
     look: ShareLook | None
+    pictures: dict[uuid.UUID, list[dict]]  # the words about them. They lie in the files themselves.
     made_at: dt.datetime = field(default_factory=lambda: dt.datetime.now(dt.UTC))
 
 
@@ -145,6 +147,7 @@ async def export_account(current: CurrentUser, db: Db) -> StreamingResponse:
         two_step=await _two_step(db, user_id),
         own_domain=await _own_domain(db, user_id),
         look=await db.get(ShareLook, user_id),
+        pictures=await _pictures(db, workspace_id),
         usage=[{"date": u.date, "questions": u.requests, "tokens": u.tokens} for u in usage],
         thread_ids=list(
             await db.scalars(
@@ -236,7 +239,8 @@ async def _write(contents: _Contents) -> AsyncIterator[bytes]:
             async for part in archive.add(path, _cut(data), document.created_at, squeeze=text):
                 yield part
         data = None  # or it would still be in memory while the next one is loaded
-        files.append(_file_out(document, path))
+        pictures = contents.pictures.get(document.id, [])
+        files.append(_file_out(document, path) | {"pictures": pictures})
 
     for kind, ending in pictures.ENDING.items() if contents.look else ():
         token = getattr(contents.look, kind)
@@ -291,6 +295,20 @@ async def _own_domain(db: Db, user_id: uuid.UUID) -> dict | None:
         "created_at": domain.created_at,
         "short_names": [{"name": name, "chat_id": chat} for name, chat in names],
     }
+
+
+async def _pictures(db: Db, workspace_id: uuid.UUID) -> dict[uuid.UUID, list[dict]]:
+    found: dict[uuid.UUID, list[dict]] = {}
+    rows = await db.execute(
+        select(Figure.document_id, Figure.page, Figure.caption, Figure.description)
+        .join(Document, Document.id == Figure.document_id)
+        .where(Document.workspace_id == workspace_id)
+        .order_by(Figure.document_id, Figure.seq)
+    )
+    for document_id, page, caption, description in rows:
+        about = {"page": page, "caption": caption, "description": description or None}
+        found.setdefault(document_id, []).append(about)
+    return found
 
 
 async def _load(key: str) -> bytes | None:

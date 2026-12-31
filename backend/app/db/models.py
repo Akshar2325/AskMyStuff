@@ -195,7 +195,8 @@ class Document(Base):
     sha256: Mapped[str | None]
     storage_path: Mapped[str]
     pages: Mapped[int | None]
-    # False for DOCX, TXT and MD: their "pages" are internal parts, never shown as page numbers.
+    # False for DOCX, TXT, MD and tables: their "pages" are internal parts or rows, never shown as
+    # page numbers.
     paged: Mapped[bool] = mapped_column(server_default="true", default=True)
     status: Mapped[str] = mapped_column(server_default="uploaded", default="uploaded")
     error: Mapped[str | None]
@@ -228,6 +229,41 @@ class Chunk(Base):
     )
     embedding: Mapped[list[float]] = mapped_column(HALFVEC(EMBED_DIM))
     embed_model: Mapped[str]
+    # Set when this is about a picture: its id, size and caption, as `figure_out` makes them.
+    figure: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+
+
+class TablePart(Base):
+    """Some rows of a spreadsheet as they were read, for totals over all of them."""
+
+    __tablename__ = "table_parts"
+    id: Mapped[uuid.UUID] = _pk()
+    document_id: Mapped[uuid.UUID] = _fk("documents.id")
+    seq: Mapped[int]
+    sheet: Mapped[str]  # empty for CSV
+    header: Mapped[list | None] = mapped_column(JSONB(none_as_null=True))  # null above the header
+    first_row: Mapped[int]
+    last_row: Mapped[int]
+    rows: Mapped[list] = mapped_column(JSONB)  # [number, [cell, ...]]. See ingestion/tables.py
+
+
+class Figure(Base):
+    """A picture or a diagram inside a file, or an uploaded photo."""
+
+    __tablename__ = "figures"
+    id: Mapped[uuid.UUID] = _pk()
+    document_id: Mapped[uuid.UUID] = _fk("documents.id")
+    seq: Mapped[int]
+    page: Mapped[int | None]
+    caption: Mapped[str | None]
+    around: Mapped[str] = mapped_column(server_default="", default="")  # words near it
+    # What an AI sees in it. Null until it was asked, and empty when there is nothing to say.
+    description: Mapped[str | None]
+    width: Mapped[int | None]
+    height: Mapped[int | None]
+    size: Mapped[int] = mapped_column(server_default="0", default=0)
+    storage_path: Mapped[str | None]  # null for a diagram that is text
+    mermaid: Mapped[str | None]
 
 
 class DocTree(Base):
@@ -240,6 +276,7 @@ class Job(Base):
     __tablename__ = "jobs"
     id: Mapped[uuid.UUID] = _pk()
     document_id: Mapped[uuid.UUID] = _fk("documents.id")
+    # "ingest" reads a file, "figures" takes out its pictures, "describe" asks an AI about them.
     type: Mapped[str] = mapped_column(server_default="ingest", default="ingest")
     status: Mapped[str] = mapped_column(server_default="queued", default="queued", index=True)
     attempts: Mapped[int] = mapped_column(server_default="0", default=0)

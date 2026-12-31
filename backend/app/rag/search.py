@@ -16,6 +16,8 @@ log = logging.getLogger("askmystuff")
 CANDIDATES = 20
 KEEP = 8
 RRF_K = 60
+# Begins the part of a passage that says what a picture shows, after the words that are in the file.
+SHOWS = "What the picture shows: "
 
 
 @dataclass
@@ -28,6 +30,16 @@ class Passage:
     page_end: int
     section: str | None
     content: str
+    # Set for a passage about a picture. The website shows it with the answer.
+    figure: dict | None = None
+    # Set by an exact calculation: the rows it used, or none if there are too many to list. Its
+    # result stands in no line of the file, so nothing else can prove it.
+    proof: list[str] | None = None
+
+    @property
+    def quotable(self) -> str:
+        """What stands in the file. An AI wrote the description of a picture."""
+        return self.content.split(SHOWS)[0].strip() if self.figure else self.content
 
 
 def fuse(rankings: Sequence[Sequence[uuid.UUID]], keep: int = KEEP) -> list[uuid.UUID]:
@@ -57,6 +69,7 @@ def to_passage(chunk: Chunk, document: Document) -> Passage:
         page_end=chunk.page_end,
         section=chunk.section,
         content=chunk.content,
+        figure=chunk.figure,
     )
 
 

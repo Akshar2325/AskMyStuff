@@ -78,7 +78,10 @@ def check_citations(
         passage = sources[source_id]
         entry = cited.setdefault(source_id, _describe(source_id, len(cited) + 1, passage))
         claims.setdefault(source_id, []).append(claim)
-        quote = best_quote(passage.content, claim)
+        if passage.proof is not None:
+            entry["quotes"] = passage.proof
+            return
+        quote = best_quote(passage.quotable, claim)
         if quote and quote not in entry["quotes"]:
             entry["quotes"].append(quote)
 
@@ -96,7 +99,9 @@ def check_citations(
     if len(cited) == 1 and not text.startswith(REFUSAL):
         [(source_id, only)] = cited.items()
         there = "\n".join([_all_words(sources[source_id]), *worked_out])
-        only["weak"] = matches_loosely(claims[source_id], there)
+        only["weak"] = sources[source_id].proof is None and matches_loosely(
+            claims[source_id], there
+        )
     return checked + text[position:], list(cited.values())
 
 
@@ -163,4 +168,4 @@ def _describe(source_id: str, number: int, passage: Passage) -> dict:
         "section": passage.section,
         "quotes": [],
         "weak": False,
-    }
+    } | ({"figure": passage.figure} if passage.figure else {})

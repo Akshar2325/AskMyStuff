@@ -72,6 +72,16 @@ COMPARE = re.compile(r"^\s*(?:please\s+)?compare\b", re.I)
 TOPIC = re.compile(r"\bon\s+(.+?)[?.]?\s*$", re.I | re.S)
 OUTLINE = re.compile(r"\b(outline|table of contents|sections|chapters)\b", re.I)
 PAGE = re.compile(r"\bpages?\s+(\d+)(?:\s*(?:-|to|and)\s*(\d+))?", re.I)
+CALCULATE = {
+    "average": re.compile(r"\b(average|mean)\b", re.I),
+    "max": re.compile(r"\b(highest|largest|biggest|most expensive|maximum|latest)\b", re.I),
+    "min": re.compile(r"\b(lowest|smallest|cheapest|minimum|earliest)\b", re.I),
+    "count": re.compile(r"\bhow many (rows|entries|lines)\b", re.I),
+    "sum": re.compile(r"\b(total|sum|add up|altogether)\b", re.I),
+}
+# "total rent per building where status is paid"
+GROUP = re.compile(r"\b(?:per|by|for each)\s+(.+?)(?=\s+where\b|[?.]?\s*$)", re.I)
+WHERE = re.compile(r"\bwhere\s+(?:the\s+)?(.+?)\s+is\s+(.+?)[?.]?\s*$", re.I)
 FOLLOW_UP = re.compile(r"^\s*(and|what about|how about|why|also)\b", re.I)
 
 
@@ -157,7 +167,7 @@ def decide(questions: list[str], results: list[ToolReturnPart], instructions: st
     if MAKE.match(question):
         return OFF_TOPIC
     if LIST_FILES.search(question) or any(
-        p.search(question) for p in (SUMMARIZE, OUTLINE, PAGE, COMPARE)
+        p.search(question) for p in (SUMMARIZE, OUTLINE, PAGE, COMPARE, *CALCULATE.values())
     ):
         return Call("list_documents", {})
     return Call("search_documents", {"query": _search_query(questions)})
@@ -205,6 +215,11 @@ def _after_tool(
             return "\n".join(["This is what I remember:\n", *lines]) if lines else NOTHING_YET
         case "forget_memory":
             return "Done. I have forgotten that."
+        case "list_documents" if not LIST_FILES.search(question) and _operation(question):
+            step = _table_step(question, data["documents"])
+            return step or Call("search_documents", {"query": _search_query(questions)})
+        case "calculate_table":
+            return _say_results(data)
         case "list_documents":
             return _pick_document_step(question, data["documents"])
         case "get_outline":
@@ -267,6 +282,57 @@ def _add_up(results: list[ToolReturnPart]) -> str:
     result, passages = results[-1].content["result"], results[-2].content["passages"]
     used = [p["id"] for p in passages if AMOUNT.search(p["text"])]
     return f"Together that is {result}. [{', '.join(used)}]"
+
+
+def _operation(question: str) -> str | None:
+    if any(p.search(question) for p in (SUMMARIZE, OUTLINE, PAGE, COMPARE)):
+        return None
+    return next((name for name, words in CALCULATE.items() if words.search(question)), None)
+
+
+def _table_step(question: str, documents: list[dict]) -> Call | None:
+    """The sheet and the column that the question names, or None if no table has them."""
+
+    def best(names: list[str], text: str) -> str | None:
+        wanted = set(terms(text))
+        name = max(names, key=lambda n: len(wanted & set(terms(n))), default=None)
+        return name if name and wanted & set(terms(name)) else None
+
+    where, group = WHERE.search(question), GROUP.search(question)
+    asked = WHERE.sub("", GROUP.sub("", question))
+    for document in documents:
+        for sheet in document.get("sheets", []) if document["status"] == "ready" else []:
+            if not (column := best(sheet["columns"], asked)):
+                continue
+            args = {
+                "document_id": document["id"],
+                "sheet": sheet["sheet"],
+                "column": column,
+                "operation": _operation(question),
+            }
+            if group and (name := best(sheet["columns"], group[1])):
+                args["group_by"] = name
+            if where and (name := best(sheet["columns"], where[1])):
+                args |= {"where_column": name, "where_value": where[2].strip("\"' ")}
+            return Call("calculate_table", args)
+    return None
+
+
+def _say_results(data: dict) -> str:
+    marks = f" [{', '.join(p['id'] for p in data['passages'])}]" if data["passages"] else ""
+    if not data["results"]:
+        return REFUSAL
+    what = {"sum": "total", "min": "lowest", "max": "highest"}.get(
+        data["operation"], data["operation"]
+    )
+    rows = f"{data['rows_used']} row{'s' * (data['rows_used'] != 1)}"
+    if len(data["results"]) == 1 and "group" not in data["results"][0]:
+        text = f"The {what} of {data['column']} is {data['results'][0]['result']}, from {rows}."
+        text += marks
+    else:
+        lines = [f"- {r.get('group') or data['column']}: {r['result']}" for r in data["results"]]
+        text = f"The {what} of {data['column']}, from {rows}:{marks}\n\n" + "\n".join(lines)
+    return "\n\n".join([text, *data["notes"]])
 
 
 def _pick_document_step(question: str, documents: list[dict]) -> Call | str:
