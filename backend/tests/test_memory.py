@@ -500,3 +500,15 @@ async def test_memory_is_for_one_account_even_in_the_deps(client):
     assert [deps.add_memory(line) for line in (first, second, first)] == ["M1", "M2", "M1"]
     del deps.memories["M1"]
     assert deps.add_memory(service.Line(uuid.uuid4(), "work", "c", True, user.created_at)) == "M3"
+
+
+async def test_changing_the_last_question_takes_its_note_back(client):
+    await client.upload_sample("rental-agreement.pdf")
+    question, changed = "How much is the late fee?", "Can I keep a dog in the flat?"
+    answer = await client.ask(question)
+    assert await changes(client, answer)
+    assert "late fee" in " ".join(await lines(client))
+    edited = await client.ask(changed, answer.thread_id, trigger="edit-message", before=question)
+    assert await changes(client, edited)
+    after = " ".join(await lines(client))
+    assert "late fee" not in after and "dog" in after
