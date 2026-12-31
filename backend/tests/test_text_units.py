@@ -10,6 +10,7 @@ import pytest
 from fpdf import FPDF
 
 from app.agent.grounding import check_citations, is_ungrounded, strip_markers
+from app.core import ratelimit
 from app.ingestion.chunk import TARGET_TOKENS, make_chunks, make_tree
 from app.ingestion.parse import DOCX, MD, PDF, Block, UnreadableFile, parse, sniff_mime
 from app.rag.search import Passage, fuse
@@ -254,3 +255,19 @@ def test_hindi_and_gujarati_words_and_sentences_are_kept_whole():
     text = "किराया हर महीने की पहली तारीख को देना है। देर होने पर 35 रुपये लगते हैं।"
     assert len(sentences(text)) == 2
     assert best_quote(text, "देर होने पर कितने रुपये?").startswith("देर होने पर 35")
+
+
+def test_limits_forget_who_came_long_ago(monkeypatch):
+    now = 1_000_000.0
+    monkeypatch.setattr(ratelimit.time, "monotonic", lambda: now)
+    monkeypatch.setattr(ratelimit, "MANY_KEYS", 3)
+    ratelimit.reset()
+    for visitor in ("a", "b", "c"):
+        ratelimit.check_rate(visitor, 1)
+    now += ratelimit.LONGEST - 1
+    ratelimit.check_rate("d", 1)
+    assert set(ratelimit._hits) == {"a", "b", "c", "d"}  # an hourly limit may still need them
+    now += 2
+    ratelimit.check_rate("e", 1)
+    assert set(ratelimit._hits) == {"d", "e"}
+    ratelimit.reset()
