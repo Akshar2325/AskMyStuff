@@ -225,8 +225,11 @@ export function Chat({ thread }: { thread: Thread }) {
   const title = threads?.find((item) => item.id === thread.id)?.title ?? thread.title;
 
   return (
-    <div className="relative flex h-full overflow-hidden print:block print:overflow-visible print:h-auto print:[print-color-adjust:exact]">
-      <div {...getRootProps()} className="relative flex min-w-0 flex-1 flex-col">
+    <div className="group/row relative flex h-full overflow-hidden print:block print:overflow-visible print:h-auto print:[print-color-adjust:exact]">
+      <div
+        {...getRootProps()}
+        className="relative flex min-w-0 flex-1 flex-col group-has-data-full/row:invisible"
+      >
         {isDragActive && (
           <div className="absolute inset-3 z-20 grid place-items-center rounded-lg border border-ink bg-yellow text-title-lg text-on-yellow">
             {t("drop")}
@@ -235,7 +238,11 @@ export function Chat({ thread }: { thread: Thread }) {
         <ChatBar thread={thread} title={title} empty={messages.length === 0}>
           <ShareChat threadId={thread.id} messages={messages} busy={busy} />
         </ChatBar>
-        <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto print:overflow-visible">
+        {/* Room for the scrollbar on both sides keeps the answers in line with the question box. */}
+        <div
+          ref={scroller}
+          className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges] print:overflow-visible"
+        >
           <div className="mx-auto grid max-w-3xl grid-cols-1 gap-10 px-5 py-10 sm:px-8" role="log">
             <h1 className="sr-only print:not-sr-only print:text-title-lg">{title}</h1>
             {messages.map((message, index) => (

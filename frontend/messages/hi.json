@@ -793,6 +793,8 @@
       "all": "सभी {count, number} सोर्स दिखाएं",
       "allTitle": "सभी सोर्स",
       "resize": "सोर्स की चौड़ाई बदलें",
+      "larger": "सोर्स को बड़ा करें",
+      "smaller": "चैट फिर से दिखाएं",
       "number": "सोर्स {number, number}",
       "open": "सोर्स {number, number}: {file}, {place}",
       "page": "पेज {page, number}",

@@ -16,6 +16,13 @@ describe("linkCitations", () => {
       "Yes[1](#cite-S1)[2](#cite-S2)",
     );
   });
+  it("reads the ids next to a word, and never shows the marker", () => {
+    expect(linkCitations("A guide [S1, summary].", [cite("S1", 1)])).toBe("A guide[1](#cite-S1).");
+    // An answer from before the API knew this has no sources.
+    expect(linkCitations("A guide [S2, S3, summary].", [])).toBe("A guide.");
+    expect(linkCitations("Sizes [S, M, L].", [])).toBe("Sizes [S, M, L].");
+    expect(linkCitations("A guide [S1, summ", null)).toBe("A guide");
+  });
   it("numbers in order and hides a half-typed marker while streaming", () => {
     expect(linkCitations("One [S7] two [S", null)).toBe("One[1](#cite-S7) two");
   });

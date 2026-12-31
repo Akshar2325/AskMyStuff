@@ -793,6 +793,8 @@
       "all": "Alle {count, number} Quellen anzeigen",
       "allTitle": "Alle Quellen",
       "resize": "Breite der Quelle ändern",
+      "larger": "Quelle vergrößern",
+      "smaller": "Chat wieder anzeigen",
       "number": "Quelle {number, number}",
       "open": "Quelle {number, number}: {file}, {place}",
       "page": "Seite {page, number}",

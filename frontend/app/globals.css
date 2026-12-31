@@ -4,6 +4,11 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @layer base {
+  /* Thin and without a track, so that it does not look like a wall between two columns. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-border-strong) 50%, transparent) transparent;
+  }
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 80px;
@@ -181,7 +186,7 @@
 
 /* The source beside the chat. A paper plane brings it and takes it back (lib/paper-plane.ts). */
 @utility panel-in {
-  animation: panel-in 380ms var(--ease-out) both;
+  animation: panel-in 380ms var(--ease-out) backwards;
 }
 @keyframes panel-in {
   from {

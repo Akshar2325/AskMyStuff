@@ -23,6 +23,7 @@ What people see after signing in. How each part works inside is described in
 - In a long chat, a line shows which older messages the AI only knows as a summary.
 - Drag the left edge of the source to make it wider or narrower, or use the arrow keys on it. The width stays in
   this browser, and the chat always keeps its room.
+- The two buttons at the top of the source make it as large as the chat and close it.
 - A paper plane flies from the number to the source, and back when you close it. Not for people who ask for less
   motion.
 - Under an answer stand the first three sources. "Show all" opens a box with all of them, by file. On paper and in
