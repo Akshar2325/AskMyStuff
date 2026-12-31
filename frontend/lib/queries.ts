@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  keepPreviousData,
   useMutation,
   useMutationState,
   useQuery,
@@ -14,6 +15,7 @@ import { rememberName } from "./known-name";
 import type {
   Account,
   FileDetail,
+  FoundChat,
   Memory,
   Passage,
   Project,
@@ -66,6 +68,16 @@ export const useFile = (id: string) =>
 
 export const useThreads = () =>
   useQuery({ queryKey: keys.threads, queryFn: () => api<ThreadSummary[]>("/threads") });
+
+/** Under "threads", so a renamed or deleted chat is right here too. */
+export const useFoundChats = (words: string) =>
+  useQuery({
+    queryKey: [...keys.threads, "search", words],
+    queryFn: ({ signal }) =>
+      api<FoundChat[]>(`/threads/search?q=${encodeURIComponent(words)}`, { signal }),
+    enabled: words !== "",
+    placeholderData: keepPreviousData,
+  });
 
 export const useThread = (id: string) =>
   useQuery({

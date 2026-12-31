@@ -51,6 +51,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/api/documents.py` | Upload in three steps, list, rename, move, delete, retry, one passage |
 | `app/api/projects.py` | Projects, `own_project` |
 | `app/api/threads.py` | Chats, `own_thread`, `own_document_ids`, `chat_scope` |
+| `app/api/chat_export.py` | A chat as Markdown with footnotes |
 | `app/api/chat.py` | One chat turn: limits, history, streaming, saving, follow-up work |
 | `app/api/memories.py` | Memory and answer ratings |
 | `app/agent/agent.py` | The agent: RULES and tools. `_run` adds the cache, call limit, timeout and trace |

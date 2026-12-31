@@ -7,6 +7,10 @@ An answer keeps running when you refresh, navigate away, or close the tab. Reope
 the answer in progress or the saved result. Use Stop to interrupt it explicitly.
 An answer that failed stays in the chat with the reason and a "Try again" button.
 
+**Finding and keeping chats:** search looks in titles, questions and answers. A chat can be renamed,
+pinned to the top, and exported as Markdown with its sources as footnotes, or as a PDF through the
+browser's print window.
+
 **How an answer is made**
 
 1. The question goes to an agent with a few tools: list files, search, read an outline, read pages,

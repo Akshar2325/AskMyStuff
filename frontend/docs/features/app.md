@@ -19,6 +19,9 @@ What people see after signing in. How each part works inside is described in
 - Each yellow number opens the source next to the chat, with its sentence highlighted.
 - The steps above an answer show what was searched and read, and how long it took.
 - An answer can be stopped, copied, asked again and rated.
+- Search all chats with Ctrl+K (⌘K on a Mac) or "Search chats" in the sidebar.
+- Rename, pin, export or delete a chat with the dots next to its name.
+- "Export" above a chat saves it as Markdown, or as a PDF through the print window, always in light.
 
 ## Projects
 

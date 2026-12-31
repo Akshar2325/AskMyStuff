@@ -3,15 +3,16 @@
 import { useChat } from "@ai-sdk/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { DefaultChatTransport } from "ai";
-import { Folder } from "lucide-react";
+import { Download, Folder, Printer, Share } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { api, ApiError, errorFrom } from "@/lib/api";
 import { answerOf, takeFirstQuestion, textOf } from "@/lib/chat";
-import { keys, useProjects, useUpload } from "@/lib/queries";
+import { keys, useProjects, useThreads, useUpload } from "@/lib/queries";
 import type { ChatMessage, Citation, Thread } from "@/lib/types";
 import { Composer } from "./composer";
 import { AssistantMessage, Failed, Reading, UserMessage } from "./message";
@@ -194,19 +195,22 @@ export function Chat({ thread }: { thread: Thread }) {
 
   const scroller = useStickToBottom(messages);
   const last = messages.at(-1);
+  // The list knows a title that was changed after this chat was opened.
+  const { data: threads } = useThreads();
+  const title = threads?.find((item) => item.id === thread.id)?.title ?? thread.title;
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full print:block print:h-auto print:[print-color-adjust:exact]">
       <div {...getRootProps()} className="relative flex min-w-0 flex-1 flex-col">
         {isDragActive && (
           <div className="absolute inset-3 z-20 grid place-items-center rounded-lg border border-ink bg-yellow text-title-lg text-on-yellow">
             Drop to add to this chat
           </div>
         )}
-        {thread.project_id && <ProjectBar id={thread.project_id} title={thread.title} />}
-        <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
+        <ChatBar thread={thread} title={title} empty={messages.length === 0} />
+        <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto print:overflow-visible">
           <div className="mx-auto grid max-w-3xl grid-cols-1 gap-10 px-5 py-10 sm:px-8" role="log">
-            <h1 className="sr-only">{thread.title}</h1>
+            <h1 className="sr-only print:not-sr-only print:text-title-lg">{title}</h1>
             {messages.map((message) =>
               message.role === "user" ? (
                 <UserMessage key={message.id} message={message} />
@@ -232,7 +236,7 @@ export function Chat({ thread }: { thread: Thread }) {
             )}
           </div>
         </div>
-        <div className="mx-auto w-full max-w-3xl px-3 pb-3 sm:px-8">
+        <div className="mx-auto w-full max-w-3xl px-3 pb-3 sm:px-8 print:hidden">
           <Composer
             text={text}
             onText={setText}
@@ -258,25 +262,63 @@ export function Chat({ thread }: { thread: Thread }) {
   );
 }
 
-/** Says which project the chat belongs to, because it can only use the files of that project. */
-function ProjectBar({ id, title }: { id: string; title: string }) {
+/** The title, the project the chat belongs to, and ways to take the chat along. */
+function ChatBar({ thread, title, empty }: { thread: Thread; title: string; empty: boolean }) {
   const { data: projects } = useProjects();
-  const project = projects?.find((item) => item.id === id);
+  const project = projects?.find((item) => item.id === thread.project_id);
   return (
-    <div className="flex h-12 shrink-0 items-center gap-2 border-b border-hairline px-5 text-sm sm:px-8">
-      <Folder className="size-4 shrink-0 text-quiet" strokeWidth={1.5} aria-hidden />
-      <Link
-        href={`/app/projects/${id}`}
-        className="shrink-0 font-medium text-ink underline-offset-4 hover:underline"
-      >
-        {project?.name ?? "Project"}
-      </Link>
-      <span className="text-quiet" aria-hidden>
-        /
-      </span>
-      <span className="truncate text-quiet">{title}</span>
+    <div className="flex h-12 shrink-0 items-center gap-2 border-b border-hairline pr-2 pl-5 text-sm sm:pl-8 print:hidden">
+      {thread.project_id && (
+        <>
+          <Folder className="size-4 shrink-0 text-quiet" strokeWidth={1.5} aria-hidden />
+          <Link
+            href={`/app/projects/${thread.project_id}`}
+            className="max-w-[40%] truncate font-medium text-ink underline-offset-4 hover:underline"
+          >
+            {project?.name ?? "Project"}
+          </Link>
+          <span className="text-quiet" aria-hidden>
+            /
+          </span>
+        </>
+      )}
+      <span className="min-w-0 flex-1 truncate text-quiet">{title}</span>
+      {!empty && (
+        <Menu>
+          <MenuTrigger asChild>
+            <Button variant="ghost" size="sm">
+              <Share strokeWidth={1.5} />
+              Export
+            </Button>
+          </MenuTrigger>
+          <MenuContent align="end">
+            {/* Printing waits until the menu is gone, or it would be on the paper. */}
+            <MenuItem onSelect={() => setTimeout(() => printLight(title), 200)}>
+              <Printer strokeWidth={1.5} />
+              Save as PDF or print
+            </MenuItem>
+            <MenuItem asChild>
+              <a href={`/api/v1/threads/${thread.id}/export`} download>
+                <Download strokeWidth={1.5} />
+                Markdown file
+              </a>
+            </MenuItem>
+          </MenuContent>
+        </Menu>
+      )}
     </div>
   );
+}
+
+/** Paper is white, so print in the light theme. The browser names the PDF after the page title. */
+function printLight(title: string) {
+  const root = document.documentElement;
+  const before = { theme: root.dataset.theme, title: document.title };
+  root.dataset.theme = "light";
+  document.title = title;
+  window.print();
+  root.dataset.theme = before.theme;
+  document.title = before.title;
 }
 
 /** Follow the answer as it grows, unless the reader has scrolled up. */

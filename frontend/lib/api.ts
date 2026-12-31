@@ -26,7 +26,8 @@ async function send(url: string, init: RequestInit): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(url, init);
-  } catch {
+  } catch (error) {
+    if (init.signal?.aborted) throw error;
     throw new ApiError(0, "unavailable", OFFLINE);
   }
   if (!response.ok) throw errorFrom(response.status, await response.text());
@@ -35,10 +36,11 @@ async function send(url: string, init: RequestInit): Promise<Response> {
 
 export async function api<T = void>(
   path: string,
-  { method = "GET", body }: { method?: string; body?: unknown } = {},
+  { method = "GET", body, signal }: { method?: string; body?: unknown; signal?: AbortSignal } = {},
 ): Promise<T> {
   const response = await send(`/api/v1${path}`, {
     method,
+    signal,
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
