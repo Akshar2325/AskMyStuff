@@ -16,6 +16,7 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import text
 
+from app.api import chat
 from app.core import ratelimit
 from app.core.config import BACKEND_DIR, get_settings
 from app.db.session import engine
@@ -38,6 +39,7 @@ async def clean(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "storage_dir", tmp_path)
     monkeypatch.setattr(settings, "gemini_api_key", "")
     ratelimit.reset()
+    await chat.background_done()  # work left from the last test would still read these tables
     async with engine.begin() as db:
         await db.execute(text("TRUNCATE users CASCADE"))
     yield
