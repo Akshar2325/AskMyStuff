@@ -1,4 +1,4 @@
-"""Measure which line of a passage is marked for a claim, on claims as an AI would write them.
+"""Measure the marked line and the label for a weak source, on claims as an AI would write them.
 
 Run: uv run python -m evals.claims
 claims.json was used to choose the limits in app/rag/text.py. claims_heldout.json was not. Many
@@ -12,7 +12,7 @@ from pathlib import Path
 
 from app.ingestion.chunk import make_chunks
 from app.ingestion.parse import EXTENSIONS, parse
-from app.rag.text import best_quote
+from app.rag.text import best_quote, matches_loosely
 
 HERE = Path(__file__).parent
 FILES = ("claims.json", "claims_heldout.json")
@@ -29,6 +29,7 @@ def load(name: str) -> Iterator[tuple[dict, str]]:
     """Each claim with the passage it cites.
 
     "line" is a part of the sentence that proves it, or null when no sentence does by its words.
+    "weak" says if the reader should be warned, or null when either is fine.
     """
     for item in json.loads((HERE / name).read_text()):
         yield item, item.get("text") or _sections(item["file"])[item["section"]]
@@ -47,8 +48,23 @@ def lines(name: str) -> tuple[int, int, list[str]]:
     return right, wanted, wrong
 
 
+def weak(name: str) -> tuple[int, int, list[str]]:
+    """Weak claims that are found, all weak claims, and good claims that are called weak."""
+    found, wanted, false_alarms = 0, 0, []
+    for item, passage in load(name):
+        called = matches_loosely([item["claim"]], passage)
+        wanted += item["weak"] is True
+        found += called and item["weak"] is True
+        if called and item["weak"] is False:
+            false_alarms.append(item["claim"])
+    return found, wanted, false_alarms
+
+
 if __name__ == "__main__":
     for file in FILES:
         right, wanted, wrong = lines(file)
         print(f"{file:20} right lines {right}/{wanted}, wrong lines {len(wrong)}")
         print("".join(f"  WRONG {line}\n" for line in wrong), end="")
+        found, wanted, false_alarms = weak(file)
+        print(f"{'':20} weak found  {found}/{wanted}, false alarms {len(false_alarms)}")
+        print("".join(f"  FALSE {claim}\n" for claim in false_alarms), end="")

@@ -3,6 +3,7 @@
 import math
 import re
 import unicodedata
+from collections import Counter
 
 STOPWORDS = frozenset(
     """
@@ -15,22 +16,38 @@ STOPWORDS = frozenset(
     when where which while who whom whose why will with would you your""".split()  # noqa: SIM905
 )
 
-# The same for other languages. Only the check of a quote uses these: search and the vectors that
+# The same for other languages. Only the checks of a source use these: search and the vectors that
 # are already stored were made without them.
-_GLUE = frozenset(
-    """
-    है हैं था थे थी हो होता होती होते होना हुआ हुई हुए गया गई गए जा जाता जाती जाते जाना सकता सकती सकते
-    करना करने करता करती करते कर किया की का के को में से पर और या तथा भी ही तो तक ने कि जो यह वह ये वे इस
-    उस इसे उसे इसके उसके एक कोई कुछ लिए साथ बाद पहले द्वारा नहीं न अगर यदि आप आपको अपने अपनी अपना हम मैं
-    दी दिया देना रहा रही रहे वाला वाले वाली
-    છે છો હતું હતો હતી હતા હોય થાય થયા થયું જાય શકાય શકે શકો કરવું કરવા કરે કર્યું ને ના ની નું નો માં થી
-    પર અને અથવા કે જો તો પણ જ આ તે એ જે એક કોઈ માટે સાથે પછી પહેલાં દ્વારા નથી નહીં તમે તમારે તમારી તમારું
-    હું અમે de la el los las un una unos unas y o en es son del al se que por con para su sus lo no
-    como más si le les des du et est sont dans pour sur au aux ce cette qui ne pas par il elle avec
-    ou une der die das den dem des ein eine und oder ist sind im auf aus bei mit nach von vor zu
-    zum zur für nicht sich wird werden auch het een van te dat niet voor met zijn wordt ook aan om
-    bij er da do dos das em nos os ao uma com di gli che non per nel della dei si sono""".split()  # noqa: SIM905
-)
+_GLUE_OF = {
+    "Hindi": """
+    है हैं था थे थी हो होता होती होते होना हुआ हुई हुए गया गई गए जा जाता जाती जाते जाना सकता
+    सकती सकते करना करने करता करती करते कर किया की का के को में से पर और या तथा भी ही तो तक
+    ने कि जो यह वह ये वे इस उस इसे उसे इसके उसके एक कोई कुछ लिए साथ बाद पहले द्वारा नहीं न
+    अगर यदि आप आपको अपने अपनी अपना हम मैं दी दिया देना रहा रही रहे वाला वाले वाली""",
+    "Gujarati": """
+    છે છો હતું હતો હતી હતા હોય થાય થયા થયું જાય શકાય શકે શકો કરવું કરવા કરે કર્યું ને ના ની
+    નું નો માં થી પર અને અથવા કે જો તો પણ જ આ તે એ જે એક કોઈ માટે સાથે પછી પહેલાં દ્વારા નથી
+    નહીં તમે તમારે તમારી તમારું હું અમે""",
+    "Spanish": """
+    de la el los las un una unos unas y o en es son del al se que por con para su sus lo no
+    como más si ha está este esta""",
+    "French": """
+    le la les de des du un une et ou est sont dans en pour sur au aux ce cette qui que ne
+    pas par il elle avec se son sa ses a""",
+    "German": """
+    der die das den dem des ein eine einen einem einer und oder ist sind im in am an auf aus
+    bei mit nach von vor zu zum zur für nicht es sich wird werden auch""",
+    "Dutch": """
+    de het een en of van in is zijn op te dat die niet voor met door naar wordt worden ook
+    aan om bij er als dan uw je""",
+    "Portuguese": """
+    de o a os as um uma e ou em é são do da dos das no na nos nas ao se que por com para seu
+    sua não como mais""",
+    "Italian": """
+    il lo la i gli le un una e o di del della dei delle in è sono al alla da dal si che per
+    con non nel nella su come più""",
+}
+_GLUE = frozenset(word for words in _GLUE_OF.values() for word in words.split())
 
 # Hindi and Gujarati write vowels as signs on a letter, which \w leaves out.
 _INDIC = "\u0900-\u0963\u0966-\u097f\u0a80-\u0aff"
@@ -87,6 +104,8 @@ _NUMBER = re.compile(
     r"|\d+(?:[.,]\d{1,2}(?![\d.,]*\d))?"
     r"|\d+)"
 )
+_GROUPED = re.compile(r"(?<=\d) (?=\d{3}(?!\d))")  # the space in "1 450"
+_AFTERNOON = re.compile(r"\b(\d{1,2})(?:[:.]\d{2})?\s*p\.?m\b", re.I)
 _SPELLED_OUT = """
     two three four five six seven eight nine ten eleven twelve
     twenty thirty forty fifty sixty seventy eighty ninety"""
@@ -101,6 +120,8 @@ SMALL_NUMBER = 12
 # counts than a word. Chosen with evals/claims.json.
 MIN_SUPPORT = 0.3
 NUMBER_WEIGHT = 2.0
+# With less than this share of a claim's words, a passage matches only loosely. The same file.
+MIN_SHARED = 0.1
 
 
 def numbers(text: str) -> set[str]:
@@ -125,8 +146,11 @@ def _one_spelling(number: str) -> str:
 
 
 def numbers_of_file(text: str) -> set[str]:
-    """Every number a file could mean: also the 35 of "Rs35" and the 10 of "ten percent"."""
-    return _find_numbers(text) | {_NUMBER_WORDS[w] for w in words(text) if w in _NUMBER_WORDS}
+    """Every number a file could mean: also the 35 of "Rs35", the 10 of "ten percent" and the 17 of
+    "5 pm"."""
+    spelled_out = {_NUMBER_WORDS[word] for word in words(text) if word in _NUMBER_WORDS}
+    afternoon = {str(int(hour) + 12) for hour in _AFTERNOON.findall(text)}
+    return _find_numbers(text) | spelled_out | afternoon
 
 
 def is_small(number: str) -> bool:
@@ -177,6 +201,54 @@ def best_quote(passage: str, claim: str) -> str:
     # A number that is there twice needs a word to say which of the two lines is meant.
     enough = wanted & have[best][0] and support(best) >= MIN_SUPPORT
     return options[best] if alone or enough else ""
+
+
+def _script(text: str) -> str | None:
+    names = Counter(unicodedata.name(c, "?").split()[0] for c in text if c.isalpha())
+    return names.most_common(1)[0][0] if names else None
+
+
+def _languages(text: str) -> set[str]:
+    """The languages whose small words a text has most of. Empty when it has none that we know."""
+    said = words(text)
+    counts = {
+        name: sum(word in small for word in said)
+        for name, small in {"English": STOPWORDS, **_GLUE_OF}.items()
+    }
+    most = max(counts.values())
+    return {name for name, count in counts.items() if count == most > 0}
+
+
+def _same_language(one: str, other: str) -> bool:
+    """False when in doubt, because then a comparison of the words would say nothing."""
+    script = _script(one)
+    if script != _script(other):
+        return False
+    return script != "LATIN" or bool(_languages(one) & _languages(other))
+
+
+def matches_loosely(claims: list[str], passage: str) -> bool:
+    """True when claims have hardly any support in the passage that they cite.
+
+    That is a number the passage does not have, or words of which it has almost none. Words only
+    count when both are in the same language, and when no sentence supports a claim.
+    """
+    figures = set().union(*(numbers(_GROUPED.sub("", claim)) for claim in claims))
+    known = figures & (numbers_of_file(passage) | numbers_of_file(_GROUPED.sub("", passage)))
+    if any(not is_small(f) for f in figures - known):
+        return True
+    text = " ".join(claims)
+    said = content_words(text)
+    if len(said) < 3 or not _same_language(text, passage):
+        return False
+    if any(best_quote(passage, claim) for claim in claims):
+        return False
+    have = content_words(passage)
+    # PDF readers put spaces into Hindi and Gujarati words, and German joins words. A short word is
+    # inside of others by chance.
+    letters = re.sub(r"\s+", "", passage.lower())
+    found = sum(word in have or (len(word) > 3 and word in letters) for word in said)
+    return (found + len(known)) / (len(said) + len(figures)) < MIN_SHARED
 
 
 def token_estimate(text: str) -> int:

@@ -28,8 +28,10 @@ What the browser does before and after: [website flows](../../../frontend/docs/a
    Nothing here waits for long: a model that is silent for 30 seconds is swapped for the next one, and
    a question's vector gets one try of 8 seconds. Without a vector, search uses words only.
 5. `_Turn.save` runs `check_citations`: unknown ids are removed, and each real one gets the sentence that
-   supports it, or no quote if none does by its words. Read saved citations through `saved_citations`. An answer with code, or over 600 characters, without one real source becomes the refusal
-   (`is_ungrounded`). The checked text goes out as the `data-answer` part and replaces the streamed text.
+   supports it, or no quote if none does by its words. The only passage of an answer also gets `weak` if it
+   hardly matches. Read saved citations through `saved_citations`. An answer with code, or over 600
+   characters, without one real source becomes the refusal (`is_ungrounded`). The checked text goes out as
+   the `data-answer` part and replaces the streamed text.
 6. `_Turn.follow_up` runs after the reply: save memories, write a title, update the rolling summary.
    It may fail without the user noticing.
 

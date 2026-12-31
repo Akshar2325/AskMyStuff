@@ -5,6 +5,9 @@ import re
 from app.agent.grounding import MARKER, saved_citations
 from app.db.models import Message, Thread
 
+# For the only source of an answer if it hardly matches it. Older answers do not say.
+WEAK = "This answer is based on one passage that matches only loosely. Check it in the file."
+
 
 def _place(citation: dict) -> str:
     start, end = citation["page_start"], citation["page_end"]
@@ -27,6 +30,8 @@ def _answer(message: Message, turn: int) -> str:
 
     lines = [MARKER.sub(note, text)] if text else []
     lines += [f"*{reason}*" for reason in failed]
+    if any(c.get("weak") for c in citations):
+        lines.append(f"*{WEAK}*")
     for citation in citations:
         quotes = " … ".join(" ".join(q.split()) for q in citation["quotes"])
         lines.append(

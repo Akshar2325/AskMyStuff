@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible, signUp } from "./helpers";
 
-type Cited = { quotes: string[]; page_end: number };
+type Cited = { quotes: string[]; weak: boolean };
 
 /** Opens the source of a question about the lease. The answer is the real one unless `change` is
  *  given, because offline mode always answers with a line of the file. */
@@ -157,4 +157,19 @@ test("a scan, a broken file and a deleted file are explained", async ({ page }) 
   await expect(panel.getByText("This file was deleted, so its page cannot be")).toBeVisible();
   await expect(panel.locator("mark")).toContainText("within 21 days");
   await expect(panel.getByRole("link", { name: /Open the original/ })).toHaveCount(0);
+});
+
+test("an answer that rests on one weak source asks to be checked", async ({ page }) => {
+  const { panel } = await openSource(page, deposit, (citation) => (citation.weak = true));
+  const answer = page.getByRole("article");
+  await expect(answer).toContainText("Based on one passage that matches only loosely.");
+  await expectAccessible(page);
+  await answer.getByRole("button", { name: "Open it to check" }).click();
+  await expect(panel.getByRole("region", { name: "Page 1 of lease.pdf" })).toBeVisible();
+});
+
+test("an answer with a good source has no label", async ({ page }) => {
+  await openSource(page, deposit);
+  await expect(page.getByRole("article")).toContainText("21 days");
+  await expect(page.getByText("matches only loosely")).toHaveCount(0);
 });

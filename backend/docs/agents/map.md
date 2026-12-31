@@ -22,6 +22,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 |---|---|
 | Why did it cite, or refuse? | `app/agent/grounding.py`, `app/agent/agent.py` (RULES) |
 | Why is this line marked, or none? | `best_quote` in `app/rag/text.py` |
+| Why is this source called weak? | `matches_loosely` in `app/rag/text.py` |
 | Why did search return this? | `app/rag/search.py` |
 | Why is the offline answer odd? | `app/agent/offline.py` |
 | Why did a file fail? | `app/ingestion/worker.py`, `app/ingestion/parse.py` |
@@ -65,13 +66,13 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/rag/search.py` | `hybrid_search`: vectors and full text, merged by rank |
 | `app/rag/summary.py` | File summaries |
 | `app/rag/follow_ups.py` | Questions to ask next, from the sections of the cited files |
-| `app/rag/text.py` | Words, sentences, numbers, and `best_quote`: the line that proves a claim, or none |
+| `app/rag/text.py` | Words, sentences, numbers, `best_quote`: the line that proves a claim, or none, and `matches_loosely`: is a source weak |
 | `app/ingestion/parse.py` | File bytes to blocks with page and heading level |
 | `app/ingestion/web.py` | Fetches a public web page safely and turns it into Markdown |
 | `app/ingestion/chunk.py` | Blocks to passages, and the outline |
 | `app/ingestion/worker.py` | The job queue in Postgres: parse, embed, save |
 | `app/memory/service.py` | Save, find and extract memories. Refuses secrets |
-| `evals/` | Sample files, questions and `run.py`, which scores answers. `claims.py` scores the marked lines |
+| `evals/` | Sample files, questions and `run.py`, which scores answers. `claims.py` scores the marked lines and the label for a weak source |
 | `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in |
 
 ## Tables
@@ -128,7 +129,7 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message"}}`.
 | `test_production.py` | Google sign-in and Supabase Storage against fakes, hosted settings |
 | `test_models_and_offline.py` | Model choice, fallback, offline answers |
 | `test_text_units.py` | Parsing, chunking, quotes, citations |
-| `test_quotes.py` | Which line proves a claim, in several languages, and when none does |
+| `test_quotes.py` | Which line proves a claim, in several languages, when none does, and when a source is weak |
 
 `conftest.py` gives a signed-in `client` and `make_client` with helpers: `upload`, `upload_sample`,
 `thread`, `ask`. Tests use the database `askmystuff_test` and empty it. Never point them at another.

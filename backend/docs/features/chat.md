@@ -45,9 +45,29 @@ the website marks the whole passage in a paler way and says so. The rules, in `b
 - "1,450", "1450.00" and "१४५०" are the same number, and "ten percent" has a 10.
 
 The limits were chosen with `evals/claims.json` and then checked with `evals/claims_heldout.json`: no wrong
-line in 82 claims, and the right one for 50 of the 54 that have one. The other four mark the whole passage.
+line in 98 claims, and the right one for 55 of the 62 that have one. The other seven mark the whole passage.
 Answers saved before this rule are checked when they are read: a quote that shares nothing with its claim is
 left out.
+
+**When an answer rests on one weak source.** Under such an answer stands "Based on one passage that matches
+only loosely. Open it to check." The API decides it by rules when it saves the answer (`matches_loosely` in
+`app/rag/text.py`), without asking an AI. It only looks at answers that cite exactly one passage, and calls
+that passage weak in two cases:
+
+- A claim has a number above 12 that is not in the passage at all, such as a wrong amount, or a sum that the
+  AI worked out. Smaller numbers are skipped, because files spell them out and answers count things.
+- The passage has less than a tenth of the words and numbers of the claims, and no sentence supports one.
+  This is only looked at when both are in the same language. An answer in Hindi from an English file is never
+  weak because its words differ, and neither is a text in a language the API does not know.
+
+How the tenth was chosen: in `evals/claims.json` no good paraphrase had less, and all but one of the claims that
+have nothing to do with their passage had no word at all. The first try called one good claim of `evals/claims_heldout.json` weak
+("12 °C or warmer"), because it left out the number they share. Numbers have counted since. Of 16 claims written
+after that, none was called weak wrongly. In all 98 claims it finds 19 of the 22 weak ones and raises no false
+alarm. It misses a claim that shares a word by chance, and it may flag a paraphrase without one shared word.
+
+There is no label for a good source, because the app never says that an answer is certain. Refusals, greetings,
+lists of files and older answers have no label either. The Markdown export says it too.
 
 **It is not a general assistant.** Asked to make something new, like code or a poem, it says that it only
 helps with your files, without searching. A question is always searched first, whatever its subject,
