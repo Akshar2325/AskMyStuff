@@ -215,3 +215,31 @@ test("deleting a file says when a shared link still quotes it", async ({ page })
   await page.goto(url);
   await expect(page.getByRole("article")).toContainText("rental-agreement.pdf");
 });
+
+test("a shared answer with many sources is short, and opens without scripts", async ({
+  page,
+  browser,
+}) => {
+  await askFirst(page);
+  await ask(page, "Summarize rental-agreement.pdf", 2);
+  const { url } = await shareLink(page);
+  const reader = await visitor(browser, { javaScriptEnabled: false });
+  await reader.goto(url);
+  const answer = reader.getByRole("article").last();
+  const sources = answer.getByRole("list", { name: "Sources" }).getByRole("button");
+  const all = answer.getByText(/^Show all \d+ sources$/);
+  await expect(sources).toHaveCount(3);
+  const total = Number((await all.innerText()).match(/\d+/)![0]);
+  expect(total).toBeGreaterThan(4);
+  // A number in the text opens its card, also when its source is not in the short list.
+  await answer
+    .getByRole("button", { name: `Source ${total}:` })
+    .first()
+    .click();
+  await expect(reader.getByRole("dialog", { name: `Source ${total}` })).toBeVisible();
+  await reader.keyboard.press("Escape");
+  if (process.env.SHOT) await reader.screenshot({ path: `${process.env.SHOT}/panel-shared.png` });
+  await all.click();
+  await expect(sources).toHaveCount(total);
+  await expect(all).toBeHidden();
+});

@@ -790,6 +790,9 @@
     "source": {
       "title": "સ્રોત",
       "list": "સ્રોત",
+      "all": "બધા {count, number} સ્રોત બતાવો",
+      "allTitle": "બધા સ્રોત",
+      "resize": "સ્રોતની પહોળાઈ બદલો",
       "number": "સ્રોત {number, number}",
       "open": "સ્રોત {number, number}: {file}, {place}",
       "page": "પેજ {page, number}",

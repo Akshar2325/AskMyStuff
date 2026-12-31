@@ -4,15 +4,17 @@ import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { Tabs } from "radix-ui";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Resizer, usePanelWidth } from "@/components/ui/resizer";
 import { Link } from "@/i18n/navigation";
 import { citationPlace } from "@/lib/citations";
 import { originalFile } from "@/lib/files";
 import { useOriginal, usePassage } from "@/lib/queries";
 import type { Citation } from "@/lib/types";
 import { useMedia } from "@/lib/use-media";
+import { cn } from "@/lib/utils";
 import { PassageText } from "./passage-text";
 
 /** Only here, so that no other page carries the PDF reader. */
@@ -22,30 +24,74 @@ export type OpenPassage = { citations: Citation[]; index: number };
 
 type Props = {
   open: OpenPassage;
+  /** It slides away and then calls onClosed. */
+  closing: boolean;
   onMove: (index: number) => void;
   onClose: () => void;
+  onClosed: () => void;
 };
+
+/** In rem. The chat beside it always keeps CHAT, whatever is stored for a larger screen. */
+const [MIN, MAX, CHAT] = [22, 64, 26];
+const PANEL = "source-panel";
+export const sourcePanel = () => document.getElementById(PANEL);
+
+/** What it was before someone chose a width. */
+const standard = () => Math.min(40, Math.max(26, (window.innerWidth * 0.4) / 16));
 
 /** The cited passage in its file: a side panel on wide screens, a drawer on small ones. */
 export function PassagePanel(props: Props) {
   const t = useTranslations("chat.source");
   const wide = useMedia("(min-width: 1100px)");
-  if (wide) {
-    return (
-      <aside
-        aria-label={t("title")}
-        className="w-[clamp(420px,40vw,640px)] shrink-0 animate-[panel-in_220ms_var(--ease-out)] border-l border-hairline"
-      >
-        <Content {...props} />
-      </aside>
-    );
-  }
+  const { closing, onClosed } = props;
+  useEffect(() => {
+    if (!closing) return;
+    // Not the end of the animation, which people who want less motion do not get.
+    const timer = setTimeout(onClosed, 240);
+    return () => clearTimeout(timer);
+  }, [closing, onClosed]);
+  if (wide) return <Side {...props} />;
   return (
     <Dialog open onOpenChange={(isOpen) => !isOpen && props.onClose()}>
-      <DialogContent title={t("title")} side="right" className="w-full max-w-[560px]">
+      <DialogContent
+        id={PANEL}
+        title={t("title")}
+        side="right"
+        className={cn("w-full max-w-[560px]", closing ? "panel-out" : "panel-in")}
+      >
         <Content {...props} />
       </DialogContent>
     </Dialog>
+  );
+}
+
+function Side(props: Props) {
+  const t = useTranslations("chat.source");
+  const [width, setWidth] = usePanelWidth("askmystuff.sourceWidth", standard(), MIN, MAX);
+  return (
+    <aside
+      id={PANEL}
+      aria-label={t("title")}
+      style={{ width: `min(${width}rem, 100% - ${CHAT}rem)`, minWidth: `${MIN}rem` }}
+      className={cn(
+        "shrink-0 border-l border-hairline print:hidden",
+        // Out of the row at once, so that the chat takes the room while it slides away.
+        props.closing ? "panel-out absolute inset-y-0 right-0 z-10" : "panel-in relative",
+      )}
+    >
+      <Resizer
+        label={t("resize")}
+        panel={PANEL}
+        side="left"
+        width={width}
+        min={MIN}
+        max={MAX}
+        spare={CHAT}
+        onWidth={setWidth}
+        className="after:absolute after:top-1/2 after:left-0.5 after:h-10 after:w-1 after:-translate-y-1/2 after:rounded-full after:bg-border-strong"
+      />
+      <Content {...props} />
+    </aside>
   );
 }
 

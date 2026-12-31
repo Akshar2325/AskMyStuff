@@ -21,7 +21,7 @@ export function WeakSource({ citations, onOpen }: { citations: Citation[]; onOpe
           open: (text) => (
             <button
               type="button"
-              onClick={() => onOpen(citations, weak.id)}
+              onClick={(event) => onOpen(citations, weak.id, event.currentTarget)}
               className="font-medium text-ink underline underline-offset-4 print:hidden"
             >
               {text}
