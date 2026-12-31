@@ -86,3 +86,33 @@ test("the sidebar closes and opens with a key or a button", async ({ page }) => 
   await page.keyboard.press("Control+b");
   await expect(menu).toHaveCount(0);
 });
+
+test("an answer that was stopped says so after a reload, and can be asked again", async ({
+  page,
+}) => {
+  await signUp(page);
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.waitForURL("**/app");
+  const thread = await (
+    await page.request.post("/api/v1/threads", { data: { title: "Stopped" } })
+  ).json();
+  const failed = {
+    type: "data-failed",
+    data: { message: "This answer took too long. Try again." },
+  };
+  await page.route(`**/api/v1/threads/${thread.id}`, (route) =>
+    route.fulfill({
+      json: {
+        ...thread,
+        messages: [
+          { id: "1", role: "user", parts: [{ type: "text", text: "Hello" }] },
+          { id: "2", role: "assistant", parts: [failed] },
+        ],
+      },
+    }),
+  );
+  await page.goto(`/app/chat/${thread.id}`);
+  await expect(page.getByRole("alert").getByText("This answer took too long.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(1);
+  await expectAccessible(page);
+});

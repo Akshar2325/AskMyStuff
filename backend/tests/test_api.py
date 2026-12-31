@@ -1,6 +1,7 @@
 """Accounts, files, chat, memory and limits, through the real API and a real database."""
 
 import asyncio
+import datetime as dt
 import uuid
 from io import BytesIO
 from unittest.mock import MagicMock, call
@@ -178,6 +179,19 @@ async def test_uploads_at_the_same_time_cannot_pass_the_file_limit(client, monke
         )
     )
     assert sorted(r.status_code for r in made) == [201] * 3 + [409] * 5
+
+
+async def test_abandoned_uploads_make_room_again(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "max_files", 1)
+    body = {"name": "a.txt", "size": 5}
+    assert (await client.post("/documents/upload-url", json=body)).status_code == 201
+    assert (await client.post("/documents/upload-url", json=body)).status_code == 409
+    async with SessionLocal() as db:
+        old = dt.datetime.now(dt.UTC) - dt.timedelta(hours=2)
+        await db.execute(update(Document).values(created_at=old))
+        await db.commit()
+    assert (await client.post("/documents/upload-url", json=body)).status_code == 201
+    assert (await client.upload("b.txt", b"Hello")).status_code == 409
 
 
 async def test_a_file_name_cannot_choose_its_folder(client):
@@ -381,6 +395,11 @@ async def test_a_model_failure_is_explained_and_can_be_retried(client, monkeypat
     monkeypatch.setattr(chat, "chat_model", lambda: FunctionModel(stream_function=broken))
     answer = await client.ask("Anything?")
     assert "quota" in answer.errors[0] and "provider detail" not in answer.errors[0]
+    # It is still there after a reload, with the reason.
+    saved = (await client.get(f"/threads/{answer.thread_id}")).json()["messages"]
+    assert [m["role"] for m in saved] == ["user", "assistant"]
+    failed = [p["data"]["message"] for p in saved[1]["parts"] if p["type"] == "data-failed"]
+    assert failed == answer.errors
     monkeypatch.undo()
     body = {"thread_id": answer.thread_id, "trigger": "regenerate-message"}
     assert "data-answer" in (await client.post("/chat", json=body)).text
@@ -480,6 +499,27 @@ async def test_a_summary_that_failed_is_not_kept(client, monkeypatch):
         assert await summary.get_summary(db, document) != "A lease for a flat."
         assert await summary.get_summary(db, document) == "A lease for a flat."
         assert document.summary == "A lease for a flat."
+
+
+async def test_a_chat_stopped_before_the_first_word_says_so(client, monkeypatch):
+    started = asyncio.Event()
+
+    async def slow(messages, info):
+        started.set()
+        await asyncio.sleep(60)
+        yield "never"
+
+    monkeypatch.setattr(chat, "chat_model", lambda: FunctionModel(stream_function=slow))
+    thread_id = await client.thread()
+    async with asyncio.timeout(10):
+        asking = asyncio.create_task(
+            client.post("/chat", json={"thread_id": thread_id, "text": "Hello"})
+        )
+        await started.wait()
+        await client.post(f"/chat/{thread_id}/stop")
+        await asking
+    saved = (await client.get(f"/threads/{thread_id}")).json()["messages"]
+    assert "stopped" in saved[1]["parts"][0]["data"]["message"]
 
 
 # --- memory ---

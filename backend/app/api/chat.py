@@ -253,6 +253,7 @@ class _Turn:
         self.text = ""
         self.started = time.perf_counter()
         self.saved = False
+        self.failure: str | None = None  # why there is no full answer, in words for the user
         self.task: asyncio.Task | None = None
         self.chunks: list[BaseChunk] = []
         self.changed = asyncio.Event()
@@ -311,18 +312,29 @@ class _Turn:
                         self.text += "\n\n"
                     elif isinstance(chunk, TextDeltaChunk):
                         self.text += chunk.delta
+                    elif isinstance(chunk, ErrorChunk):
+                        self.failure = chunk.error_text
                     self.publish(chunk)
         except TimeoutError:
-            self.publish(ErrorChunk(error_text="This answer took too long. Try again."))
+            self.fail("This answer took too long. Try again.")
         except Exception:
             log.exception("chat generation failed")
-            self.publish(ErrorChunk(error_text="Something went wrong while writing this answer."))
+            self.fail("Something went wrong while writing this answer.")
+        except asyncio.CancelledError:
+            if not self.text:
+                self.failure = "This answer was stopped before it began."
+            raise
         finally:
-            if not self.saved and self.text:
+            # Saved even without a word, so the question does not stand there unanswered later.
+            if not self.saved:
                 try:
                     await self.save(model=None, tokens_in=None, tokens_out=None)
                 except Exception:
                     log.exception("could not save partial answer")
+
+    def fail(self, reason: str) -> None:
+        self.failure = reason
+        self.publish(ErrorChunk(error_text=reason))
 
     async def complete(self, result: AgentRunResult) -> AsyncIterator[BaseChunk]:
         usage = result.usage
@@ -340,6 +352,10 @@ class _Turn:
         if is_ungrounded(text, citations, {run.name for run in self.deps.runs}):
             event("ungrounded answer replaced", model=model)
             text = REFUSAL
+        failure = self.failure or (None if text else "This answer came back empty. Try again.")
+        ending = [{"type": "text", "text": text}] if text else []
+        if failure:
+            ending.append({"type": "data-failed", "data": {"message": failure}})
         steps = [
             {
                 "type": f"tool-{run.name}",
@@ -368,7 +384,7 @@ class _Turn:
             thread_id=self.thread_id,
             seq=self.seq,
             role="assistant",
-            parts=[*steps, *details, {"type": "text", "text": text}],
+            parts=[*steps, *details, *ending],
             citations=citations,
             model=model,
             tokens_in=tokens_in,

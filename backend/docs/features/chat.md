@@ -5,6 +5,7 @@ and rate an answer. Each yellow number opens the source with the sentence highli
 
 An answer keeps running when you refresh, navigate away, or close the tab. Reopen the chat to see
 the answer in progress or the saved result. Use Stop to interrupt it explicitly.
+An answer that failed stays in the chat with the reason and a "Try again" button.
 
 **How an answer is made**
 
