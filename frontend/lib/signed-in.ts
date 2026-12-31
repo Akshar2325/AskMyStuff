@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { rememberName } from "./known-name";
 import { keys } from "./queries";
 import type { SignInAnswer } from "./types";

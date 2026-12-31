@@ -1,5 +1,7 @@
 "use client";
 
+// The address as the browser shows it, with its language, because it is compared with one.
+// eslint-disable-next-line no-restricted-imports
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
