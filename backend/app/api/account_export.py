@@ -50,6 +50,7 @@ from app.db.models import (
     User,
 )
 from app.db.session import SessionLocal
+from app.domains import pictures
 from app.ingestion.parse import CSV, HTML, MD, TSV, TXT
 from app.memory.notes import changes_of
 
@@ -242,8 +243,8 @@ async def _write(contents: _Contents) -> AsyncIterator[bytes]:
             async for part in archive.add(path, _cut(data), document.created_at, squeeze=text):
                 yield part
         data = None  # or it would still be in memory while the next one is loaded
-        pictures = contents.pictures.get(document.id, [])
-        files.append(_file_out(document, path) | {"pictures": pictures})
+        about = contents.pictures.get(document.id, [])
+        files.append(_file_out(document, path) | {"pictures": about})
 
     for kind, ending in pictures.ENDING.items() if contents.look else ():
         token = getattr(contents.look, kind)

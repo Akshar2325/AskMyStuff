@@ -9,10 +9,12 @@ import datetime as dt
 
 from pydantic_ai import RunContext, ToolReturn
 from pydantic_ai.messages import ModelRequest, UserPromptPart
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.agent import _count, _run, agent
 from app.agent.deps import ChatDeps
 from app.core.errors import AppError, not_found
+from app.db.models import Thread
 from app.db.session import SessionLocal
 from app.memory import service as memory
 
@@ -85,9 +87,17 @@ def _changed(deps: ChatDeps, changes: list[dict]) -> None:
         del deps.cache[key]
 
 
+async def _lock_chat(db: AsyncSession, deps: ChatDeps) -> None:
+    """The chat before the person, as everywhere, or this and deleting the account could each wait
+    for the other."""
+    if deps.thread_id:
+        await db.get(Thread, deps.thread_id, with_for_update={"read": True, "key_share": True})
+
+
 async def _write(deps: ChatDeps, text: str, kind: str, line: memory.Line | None = None) -> str:
     draft = await memory.prepare(deps.embedder, text, kind)
     async with SessionLocal() as db:
+        await _lock_chat(db, deps)
         row, changes = await memory.write(
             db,
             deps.user_id,
@@ -188,6 +198,7 @@ async def forget_memory(ctx: RunContext[ChatDeps], memory_id: str) -> ToolReturn
                 409, "memory_after_file", "Nothing in memory is deleted after a file was opened."
             )
         async with SessionLocal() as db:
+            await _lock_chat(db, deps)
             await memory.lock(db, deps.user_id)
             row = await memory.own(db, deps.user_id, line.id)
             change = memory.change("removed", row, None, row.content)

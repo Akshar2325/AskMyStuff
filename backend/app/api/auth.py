@@ -30,6 +30,7 @@ from app.db.models import (
     McpCode,
     McpConnection,
     PasswordReset,
+    Thread,
     User,
     Workspace,
 )
@@ -316,6 +317,10 @@ async def delete_account(
     if has_password and not verify_password(body.password, current.user.password_hash):
         raise AppError(403, "wrong_password", "That password is not right.")
     await _delete_files(db, current)
+    # The chats first, in the order in which a note after an answer locks them: chat, then person.
+    # The other way round, each could wait for the other.
+    own = select(Thread.id).where(Thread.workspace_id == current.workspace_id)
+    await db.execute(own.order_by(Thread.id).with_for_update())
     await db.delete(current.user)  # everything else goes with it
     await db.commit()
     own_domains.wake()  # a domain of this account has to be taken off Vercel too

@@ -939,7 +939,8 @@
     },
     "made": {
       "list": "Files made for you",
-      "download": "Download {name}"
+      "download": "Download {name}",
+      "gone": "No longer kept. Ask for it again."
     },
     "suggest": {
       "summary": "Summarize {name}",
@@ -1806,6 +1807,7 @@
     "bad_calculation": "These numbers could not be confirmed.",
     "bad_diagram": "This diagram could not be drawn.",
     "bad_made_file": "This file could not be made.",
+    "server_busy": "The server is busy. Try again in a moment.",
     "memory_full": "Memory is full. Delete something first.",
     "memory_off": "Memory is turned off. You can turn it on in Memory.",
     "not_your_words": "Only what you wrote yourself can be saved to memory.",

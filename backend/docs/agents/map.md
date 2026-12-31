@@ -113,6 +113,8 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/ingestion/web.py` | Fetches a public web page safely and turns it into Markdown |
 | `app/ingestion/chunk.py` | Blocks to passages, and the outline |
 | `app/ingestion/worker.py` | The job queue in Postgres: parse, embed, save |
+| `app/core/heavy.py` | One piece of heavy work at a time, because of the 512 MB: reading files, photos, PDFs |
+| `app/agent/settle.py` | The last check of every answer, in the chat and over MCP |
 | `app/making/` | Files and diagrams the AI makes: `tree.py` reads Markdown, `template.typ` and `office.py` write files, `diagrams.py` checks Mermaid, `service.py` puts it together, `store.py` keeps it |
 | `app/memory/service.py` | Every line goes in through `prepare` (refuses secrets) and `write` (limits, near-duplicates). `relevant` picks those for a prompt |
 | `app/memory/notes.py` | The note after an answer, the list of changes in a message, undo, and `take_back` before an answer is replaced |

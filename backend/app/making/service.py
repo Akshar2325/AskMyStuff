@@ -7,7 +7,6 @@ storage. The text has to cite passages of this turn, like an answer does.
 import io
 import json
 import re
-import threading
 import zipfile
 from pathlib import Path
 from typing import Literal
@@ -36,8 +35,6 @@ MIME = {
     "zip": "application/zip",
 }
 _TEMPLATE = Path(__file__).with_name("template.typ")
-# One at a time: a long PDF takes memory, and the server has little.
-_press = threading.Lock()
 
 
 class NewFile(BaseModel):
@@ -154,11 +151,10 @@ def _file(entry: dict) -> bytes:
         lines += [f"{words[0]}:", *(f"[{s['number']}] {s['place']}" for s in entry["sources"])]
         return ("\n".join(lines) + "\n").encode()
     blocks = _pictures(blocks)
-    with _press:
-        if kind == "pdf":
-            return _pdf(entry, blocks, words)
-        drawn = {id(b): _png(b["svg"]) for b in _all(blocks) if b["kind"] == "picture"}
-        return office.to_docx(entry, blocks, drawn, words)
+    if kind == "pdf":
+        return _pdf(entry, blocks, words)
+    drawn = {id(b): _png(b["svg"]) for b in _all(blocks) if b["kind"] == "picture"}
+    return office.to_docx(entry, blocks, drawn, words)
 
 
 def _markdown(entry: dict, words: tuple) -> str:

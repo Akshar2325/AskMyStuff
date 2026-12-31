@@ -939,7 +939,8 @@
     },
     "made": {
       "list": "为您生成的文件",
-      "download": "下载 {name}"
+      "download": "下载 {name}",
+      "gone": "已不再保留。请重新索取。"
     },
     "suggest": {
       "summary": "请总结 {name}",
@@ -1806,6 +1807,7 @@
     "bad_calculation": "无法确认这些数字。",
     "bad_diagram": "无法绘制此图表。",
     "bad_made_file": "无法生成此文件。",
+    "server_busy": "服务器繁忙。请稍后再试。",
     "memory_full": "记忆已满。请先删除一些内容。",
     "memory_off": "记忆已关闭。您可以在“记忆”中将其开启。",
     "not_your_words": "只有您自己写过的内容才能保存到记忆。",

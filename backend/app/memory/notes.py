@@ -26,7 +26,7 @@ from app.core.logging import event
 from app.db.models import Memory, Message, Project, Thread, Workspace
 from app.db.session import SessionLocal
 from app.memory import service
-from app.rag.embed import Embedder
+from app.rag.embed import Embedder, LocalEmbedder
 
 log = logging.getLogger("askmystuff")
 
@@ -332,7 +332,8 @@ async def _put_back(db: AsyncSession, user_id: uuid.UUID, message: Message, chan
 
 
 async def take_back(db: AsyncSession, message: Message) -> None:
-    """Before an answer is replaced: what it added goes too, or notes would pile up.
+    """Before an answer is replaced: what it added goes too, or notes would pile up, and what it
+    changed says again what it said before.
 
     Lines that it removed stay away, and lines that the person has edited since stay as they are.
     """
@@ -344,12 +345,17 @@ async def take_back(db: AsyncSession, message: Message) -> None:
         .scalar_subquery()
     )
     for change in changes_of(message):
+        same = (
+            Memory.id == uuid.UUID(change["id"]),
+            Memory.user_id == owner,
+            Memory.content == change["text"],
+            Memory.by_ai.is_(True),
+        )
         if change["action"] == "added":
-            await db.execute(
-                delete(Memory).where(
-                    Memory.id == uuid.UUID(change["id"]),
-                    Memory.user_id == owner,
-                    Memory.content == change["text"],
-                    Memory.by_ai.is_(True),
-                )
-            )
+            await db.execute(delete(Memory).where(*same))
+        elif change["action"] == "changed":
+            # Its vector is made here and not by an AI, because a chat is locked meanwhile.
+            local, before = LocalEmbedder(), change["old_text"]
+            vector = await local.embed_query(before)
+            back = {"content": before, "embedding": vector, "embed_model": local.model}
+            await db.execute(update(Memory).where(*same).values(**back))

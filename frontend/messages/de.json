@@ -939,7 +939,8 @@
     },
     "made": {
       "list": "Für Sie erstellte Dateien",
-      "download": "{name} herunterladen"
+      "download": "{name} herunterladen",
+      "gone": "Wird nicht mehr aufbewahrt. Fragen Sie noch einmal danach."
     },
     "suggest": {
       "summary": "Fasse {name} zusammen",
@@ -1806,6 +1807,7 @@
     "bad_calculation": "Diese Zahlen konnten nicht bestätigt werden.",
     "bad_diagram": "Dieses Diagramm konnte nicht gezeichnet werden.",
     "bad_made_file": "Diese Datei konnte nicht erstellt werden.",
+    "server_busy": "Der Server ist ausgelastet. Versuchen Sie es gleich noch einmal.",
     "memory_full": "Das Gedächtnis ist voll. Löschen Sie zuerst etwas.",
     "memory_off": "Das Gedächtnis ist ausgeschaltet. Sie können es unter „Gedächtnis“ einschalten.",
     "not_your_words": "Im Gedächtnis kann nur gespeichert werden, was Sie selbst geschrieben haben.",

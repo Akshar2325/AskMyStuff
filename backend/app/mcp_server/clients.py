@@ -20,8 +20,9 @@ from app.db.models import McpClient, McpConnection
 from app.ingestion.web import fetch_json
 
 NAME_LENGTH = 60
-MAX_REDIRECTS = 20
-UNUSED = dt.timedelta(days=1)
+MAX_REDIRECTS = 5
+MAX_REDIRECT = 500  # characters
+UNUSED = dt.timedelta(hours=2)  # someone may have to sign up first
 FORGOTTEN = dt.timedelta(days=90)
 CACHE_SECONDS = 600
 MAX_CACHED = 200
@@ -124,7 +125,7 @@ async def _from_document(client_id: str) -> Client:
     # An app without a secret is all we offer. Some say so next to another way that they prefer.
     methods = {about.get("token_endpoint_auth_method", "none")}
     methods |= set(_texts(about.get("token_endpoint_auth_methods_supported")))
-    uris = [u for u in _texts(about.get("redirect_uris")) if may_return_to(u)][:MAX_REDIRECTS]
+    uris = [u for u in _texts(about.get("redirect_uris")) if may_return_to(u)][:20]
     if about.get("client_id") != client_id or not uris or "none" not in methods:
         raise unknown_app()
     host = urlsplit(client_id).hostname
@@ -145,7 +146,8 @@ def _texts(value: object) -> list[str]:
 async def register(db: AsyncSession, name: object, redirect_uris: object) -> McpClient | None:
     """None if there is no address that we may send people to. Unfit ones are left out, and the app
     sees which are left."""
-    uris = [uri for uri in _texts(redirect_uris) if may_return_to(uri)][:MAX_REDIRECTS]
+    uris = [u for u in _texts(redirect_uris) if len(u) <= MAX_REDIRECT and may_return_to(u)]
+    uris = uris[:MAX_REDIRECTS]
     if not uris:
         return None
     await forget_unused(db)

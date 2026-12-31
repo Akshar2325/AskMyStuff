@@ -7,6 +7,7 @@ import pytest
 from sqlalchemy import func, select, update
 
 from app.api import deps
+from app.api import mcp_auth as auth_api
 from app.core.config import get_settings
 from app.db.models import McpClient, McpCode, McpConnection, McpToken, User
 from app.db.session import SessionLocal
@@ -450,7 +451,8 @@ async def test_apps_that_nobody_uses_are_forgotten(client):
 
 
 async def test_registering_has_a_limit():
-    statuses = [(await App().register()).status_code for _ in range(21)]
+    allowed = auth_api.REGISTRATIONS_PER_MINUTE
+    statuses = [(await App().register()).status_code for _ in range(allowed + 1)]
     assert statuses[-1] == 429 and set(statuses[:-1]) == {201}
 
 

@@ -1,6 +1,5 @@
 """Downloading a file that the AI made in a chat."""
 
-import asyncio
 import uuid
 from urllib.parse import quote
 
@@ -8,6 +7,7 @@ from fastapi import APIRouter, Response
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, Db
+from app.core import heavy
 from app.core.errors import not_found
 from app.core.ratelimit import check_rate
 from app.db.models import MadeFile, Thread
@@ -33,7 +33,7 @@ async def get_made_file(
     check_rate(f"made-file:{current.user.id}", DOWNLOADS_PER_MINUTE)
     name, entries = file.name, file.entries
     await db.close()  # no connection waits while the file is made
-    data = await asyncio.to_thread(service.render, name, entries)
+    data = await heavy.alone_soon(service.render, name, entries)
     ending = name.rsplit(".", 1)[-1]
     place = "inline" if view and ending == "pdf" else "attachment"
     return Response(

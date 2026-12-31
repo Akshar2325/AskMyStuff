@@ -14,10 +14,10 @@ from fastapi import APIRouter, Query, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from app.api.deps import CurrentUser, Db, limit_visitor
+from app.api.deps import CurrentUser, Db, client_ip, limit_visitor
 from app.core.config import get_settings
 from app.core.errors import AppError
-from app.core.ratelimit import check_rate
+from app.core.ratelimit import check_rate, check_rates
 from app.mcp_server import clients, connections
 from app.mcp_server.connections import FILES, SCOPES, OAuthError, server_url
 
@@ -25,7 +25,9 @@ router = APIRouter(prefix="/connect", tags=["mcp"])
 metadata = APIRouter(tags=["mcp"], include_in_schema=False)
 
 MAX_FORM = 20_000  # bytes
-REGISTRATIONS_PER_MINUTE = 20
+MAX_REGISTRATION = 8_000
+REGISTRATIONS_PER_MINUTE = 5
+REGISTRATIONS_FROM_ONE = 100  # an hour from one address. Apps on the web share theirs
 REGISTRATIONS_PER_HOUR = 1000  # of everyone together
 TOKENS_PER_MINUTE = 120  # an app on the web asks for all its users from one address
 LOOKS_PER_MINUTE = 30
@@ -126,9 +128,18 @@ async def register(request: Request, db: Db) -> Response:
     """RFC 7591, for apps that have no document about themselves yet."""
     try:
         limit_visitor(request, "mcp-register", REGISTRATIONS_PER_MINUTE)
-        check_rate("mcp-register", REGISTRATIONS_PER_HOUR, seconds=3600)
+        # The address that Cloudflare saw cannot be invented, so nobody uses up the limit for all.
+        seen = request.headers.get("cf-connecting-ip") or client_ip(request)
+        limits = [
+            (f"mcp-register-hour:{seen}", REGISTRATIONS_FROM_ONE),
+            ("mcp-register", REGISTRATIONS_PER_HOUR),
+        ]
+        check_rates(limits, seconds=3600)
+        body = await _body(request)
+        if len(body) > MAX_REGISTRATION:
+            raise OAuthError("invalid_client_metadata", "This description is too long.", 413)
         try:
-            wanted = json.loads(await _body(request))
+            wanted = json.loads(body)
         except (ValueError, RecursionError):
             wanted = None
         if not isinstance(wanted, dict):

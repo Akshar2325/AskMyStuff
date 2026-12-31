@@ -1,4 +1,3 @@
-import asyncio
 import datetime as dt
 import hashlib
 import uuid
@@ -14,6 +13,7 @@ from app import storage
 from app.api.deps import CurrentUser, Db
 from app.api.file_parts import figures_of, rows_of
 from app.api.projects import own_project
+from app.core import heavy
 from app.core.config import get_settings
 from app.core.errors import AppError, not_found
 from app.core.ratelimit import check_rate
@@ -259,8 +259,7 @@ SHOWN = {
 }
 # A web page is downloaded under a type that no browser would ever run here.
 DOWNLOADED = {HTML: "application/octet-stream"}
-# Drawing a photo takes a lot of memory for a moment.
-_one_photo = asyncio.Semaphore(1)
+PHOTO_SIDE = 2400  # pixels. Enough for every screen, and drawing a larger one takes much memory
 
 
 @router.get("/{document_id}/file")
@@ -276,11 +275,10 @@ async def get_file(document_id: uuid.UUID, current: CurrentUser, db: Db) -> Resp
         raise not_found("File") from None
     name = document.name
     if document.mime in PHOTOS:
-        async with _one_photo:
-            try:
-                data = (await asyncio.to_thread(clean, data, 4000)).data
-            except UnreadableFile as exc:
-                raise AppError(415, "photo_damaged", str(exc)) from None
+        try:
+            data = (await heavy.alone_soon(clean, data, PHOTO_SIDE)).data
+        except UnreadableFile as exc:
+            raise AppError(415, "photo_damaged", str(exc)) from None
         name = PurePath(name).stem + ".webp"
     place = "inline" if document.mime in SHOWN else "attachment"
     return Response(

@@ -29,6 +29,7 @@ from app.domains.names import clean_domain
 # How long a domain may take up a place without working.
 SET_UP = dt.timedelta(days=7)
 BROKEN = dt.timedelta(days=30)
+UNPROVEN = dt.timedelta(hours=1)  # after this, someone else may try with the same name
 # How often the loop looks again. The settings page asks more often while it is open.
 UNFINISHED = dt.timedelta(minutes=10)
 FINISHED = dt.timedelta(hours=3)
@@ -65,10 +66,13 @@ async def connect(user_id: uuid.UUID, typed: str) -> OwnDomain:
                 raise AppError(409, "one_domain", "Remove your current domain first.")
             known = await db.scalar(select(OwnDomain).where(OwnDomain.name == name))
             count = await db.scalar(select(func.count()).select_from(OwnDomain))
-        if known and known.user_id:
+        # Someone who never got it to work does not keep the name from whoever can.
+        unproven = known and not known.worked_at and known.created_at < _now() - UNPROVEN
+        if known and known.user_id and not unproven:
             raise AppError(409, "domain_taken", "Another account has connected this domain.")
         try:
-            if known:  # left over from before
+            if known:  # left over from before, or never proven
+                await _take_from(known)
                 await _let_go(known)
             elif count >= get_settings().max_own_domains:
                 event("no place for another domain", limit=count)
@@ -122,6 +126,17 @@ def kept_until(domain: OwnDomain) -> dt.datetime | None:
     return None if domain.worked_at else domain.created_at + SET_UP
 
 
+def _now() -> dt.datetime:
+    return dt.datetime.now(dt.UTC)
+
+
+async def _take_from(domain: OwnDomain) -> None:
+    async with SessionLocal() as db:
+        await db.execute(delete(ShareName).where(ShareName.domain_id == domain.id))
+        await db.execute(update(OwnDomain).where(OwnDomain.id == domain.id).values(user_id=None))
+        await db.commit()
+
+
 async def _let_go(domain: OwnDomain) -> None:
     await vercel.remove(domain.name)
     async with SessionLocal() as db:
@@ -154,7 +169,11 @@ async def check(domain: OwnDomain) -> OwnDomain:
 async def _look_at(domain: OwnDomain) -> tuple[str, list[dict], str | None]:
     name, proof = domain.name, domain.proof
     # Someone may have removed it in the dashboard of Vercel.
-    attached = await vercel.get(name) or await vercel.add(name)
+    # Under the same lock as removing it, or a check could put it back a moment later.
+    async with _changing:
+        if not await _is_connected(domain):
+            raise vercel.VercelRefused
+        attached = await vercel.get(name) or await vercel.add(name)
     if not attached.verified and await vercel.verify(name):
         attached = vercel.Attached(attached.apex, True, [])
     if proof and await has_txt(f"_askmystuff.{name}", proof):
@@ -171,6 +190,12 @@ async def _look_at(domain: OwnDomain) -> tuple[str, list[dict], str | None]:
             # One visit that fails says little about a domain that worked until now.
             status = "working" if domain.status == "working" else "securing"
     return status, _records(name, attached, dns, proof), proof
+
+
+async def _is_connected(domain: OwnDomain) -> bool:
+    async with SessionLocal() as db:
+        owner = select(OwnDomain.user_id).where(OwnDomain.id == domain.id)
+        return await db.scalar(owner) is not None
 
 
 def _records(

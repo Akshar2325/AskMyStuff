@@ -87,7 +87,8 @@ def test_limits_and_names():
 async def test_an_answer_adds_up_and_shows_its_numbers(client):
     await client.upload("bills.txt", BILLS.encode())
     answer = await client.ask("How much are the invoices in total?")
-    assert answer.tools == ["search_documents", "calculate"]
+    # The list comes first, because a sum could also be about a whole table.
+    assert answer.tools == ["list_documents", "search_documents", "calculate"]
     assert "3550.74" in answer.text
     # The total stands in no passage. That is no reason to call the source weak.
     assert answer.citations and not answer.citations[0]["weak"]

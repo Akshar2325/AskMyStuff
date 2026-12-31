@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.deps import ChatDeps
+from app.core import heavy
 from app.core.errors import AppError
 from app.db.models import Chunk, DocTree, Document, TablePart
 from app.rag.search import Passage, passages_query, to_passage
@@ -90,7 +91,7 @@ async def work_out(
             )
             for number, cells in some
         ]
-        answer = await asyncio.to_thread(calculate, rows, at, operation, condition, group)
+        answer = await heavy.alone(calculate, rows, at, operation, condition, group)
     passages = await _passages(db, deps.workspace_id, document, title, rows, answer)
     complete = not (document.error or "").startswith("Only the first")
     result = _tell(answer, header[at], operation, complete) | {
