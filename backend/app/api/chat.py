@@ -60,8 +60,10 @@ _active_turns: dict[uuid.UUID, "_Turn"] = {}
 
 class ChatRequest(BaseModel):
     thread_id: uuid.UUID
-    trigger: Literal["submit-message", "regenerate-message"] = "submit-message"
+    trigger: Literal["submit-message", "regenerate-message", "edit-message"] = "submit-message"
     text: str = Field(default="", max_length=4000)
+    # For an edit: the question as the user saw it, so that no newer one is replaced by mistake.
+    before: str | None = Field(default=None, max_length=4000)
     document_ids: list[uuid.UUID] = []
     model: str | None = Field(default=None, max_length=100)  # one of chat_models() in the account
     length: Literal["short", "normal", "detailed"] = "normal"
@@ -134,11 +136,14 @@ async def _count_usage(db: AsyncSession, user_id: uuid.UUID, requests: int, toke
 
 
 async def _question(db: AsyncSession, thread: Thread, body: ChatRequest) -> Message:
-    """Store the new question, or for a regenerate drop the last answer and reuse its question."""
+    """Store the new question. To answer again, drop the last answer and keep its question, in new
+    words after an edit."""
     last = await db.scalar(
         select(Message).where(Message.thread_id == thread.id).order_by(Message.seq.desc()).limit(1)
     )
-    if body.trigger == "regenerate-message":
+    if body.trigger != "regenerate-message" and not body.text.strip():
+        raise AppError(422, "empty_question", "Type a question first.")
+    if body.trigger != "submit-message":
         if last and last.role == "assistant":
             await db.delete(last)
             await db.flush()
@@ -150,9 +155,12 @@ async def _question(db: AsyncSession, thread: Thread, body: ChatRequest) -> Mess
             )
         if not last or last.role != "user":
             raise AppError(409, "nothing_to_redo", "There is no question to answer again.")
+        if body.trigger == "edit-message":
+            if body.before is not None and body.before != message_text(last):
+                message = "This chat has changed since you opened it. Load the page again."
+                raise AppError(409, "question_changed", message)
+            last.parts = [{"type": "text", "text": body.text.strip()}]
         return last
-    if not body.text.strip():
-        raise AppError(422, "empty_question", "Type a question first.")
     question = Message(
         thread_id=thread.id,
         seq=(last.seq + 1) if last else 1,

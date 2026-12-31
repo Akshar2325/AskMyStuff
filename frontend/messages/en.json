@@ -770,6 +770,12 @@
         "text": "Every point, with conditions and numbers"
       }
     },
+    "edit": {
+      "action": "Edit question",
+      "label": "Change your question",
+      "hint": "The answer below will be replaced",
+      "send": "Ask again"
+    },
     "voice": {
       "start": "Use the microphone",
       "stop": "Stop the microphone",
@@ -1306,6 +1312,7 @@
     "scope_gone": "The files you selected are gone. Pick others.",
     "chat_running": "Wait for this chat's current answer or stop it first.",
     "nothing_to_redo": "There is no question to answer again.",
+    "question_changed": "This chat has changed since you opened it. Load the page again.",
     "memory_full": "Memory is full. Delete something first.",
     "memory_off": "Memory is turned off. You can turn it on in Memory.",
     "sensitive": "Passwords, keys, card numbers and ID numbers are never saved.",

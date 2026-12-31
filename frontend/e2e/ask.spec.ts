@@ -35,3 +35,70 @@ test("someone chooses how long the answers are", async ({ page }) => {
   expect(send!.x + send!.width).toBeLessThan(375);
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/length-phone.png` });
 });
+
+test("the last question can be changed, and its answer is replaced", async ({ page }) => {
+  await start(page);
+  const box = page.getByRole("textbox", { name: "Your question", exact: true });
+  const again = page.getByRole("button", { name: "Answer again" });
+  await box.fill("How much is the late fee?");
+  await box.press("Enter");
+  await expect(again).toBeVisible();
+  await box.fill("Can I keep a dog?");
+  await box.press("Enter");
+  const answers = page.getByRole("article");
+  await expect(answers).toHaveCount(2);
+  await expect(again).toBeVisible();
+
+  // Only the last question has the button. Escape leaves everything as it was.
+  const edit = page.getByRole("button", { name: "Edit question" });
+  await expect(edit).toHaveCount(1);
+  if (process.env.SHOT) {
+    await page.locator(".sent").last().hover();
+    await page.screenshot({ path: `${process.env.SHOT}/edit-hover.png` });
+  }
+  await edit.click();
+  const question = page.getByLabel("Change your question");
+  await expect(question).toHaveValue("Can I keep a dog?");
+  await expect(question).toBeFocused();
+  await expectAccessible(page);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/edit-open.png` });
+  await question.press("Escape");
+  await expect(edit).toBeFocused();
+
+  // A refused change puts the old answer back and keeps the new words.
+  await page.route("**/api/v1/chat", (route) =>
+    route.fulfill({
+      status: 429,
+      json: { error: { code: "rate_limited", message: "Slow down." } },
+    }),
+  );
+  await edit.click();
+  await question.fill("How many days does the landlord have to return the deposit?");
+  await question.press("Enter");
+  await expect(page.getByText("Slow down.")).toBeVisible();
+  await expect(question).toHaveValue("How many days does the landlord have to return the deposit?");
+  await expect(answers).toHaveCount(2);
+  await expect(box).toHaveValue("");
+  await page.unroute("**/api/v1/chat");
+
+  const asked = page.waitForRequest((request) => request.url().endsWith("/api/v1/chat"));
+  await page.getByRole("button", { name: "Ask again" }).click();
+  expect((await asked).postDataJSON()).toMatchObject({
+    trigger: "edit-message",
+    text: "How many days does the landlord have to return the deposit?",
+    before: "Can I keep a dog?",
+  });
+  await expect(answers.last()).toContainText("21 days");
+  await expect(answers).toHaveCount(2);
+  await expect(page.locator(".sent")).toHaveText([
+    "How much is the late fee?",
+    "How many days does the landlord have to return the deposit?",
+  ]);
+  await page.reload();
+  await expect(answers.last()).toContainText("21 days");
+  await expect(page.getByText("Can I keep a dog?")).toHaveCount(0);
+
+  await page.setViewportSize({ width: 375, height: 740 });
+  await edit.click();
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/edit-phone.png` });
+});

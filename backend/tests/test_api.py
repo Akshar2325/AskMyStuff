@@ -319,6 +319,37 @@ async def test_regenerate_replaces_the_answer(client):
     assert (await client.post("/chat", json=empty)).status_code == 409
 
 
+async def test_the_last_question_can_be_changed_and_is_answered_again(client, make_client):
+    await client.upload_sample("rental-agreement.pdf")
+    first = "How much is the late fee?"
+    thread = (await client.ask(first)).thread_id
+    await client.ask("Can I keep a dog?", thread)
+
+    def edit(**body):
+        return {"thread_id": thread, "trigger": "edit-message", **body}
+
+    changed = "How many days does the landlord have to return the deposit?"
+    # Another tab may have asked something since. Then the wrong question would be replaced.
+    late = await client.post("/chat", json=edit(text=changed, before=first))
+    assert late.status_code == 409 and late.json()["error"]["code"] == "question_changed"
+    empty = await client.post("/chat", json=edit(text="  "))
+    assert empty.status_code == 422
+    stranger = await make_client()
+    assert (await stranger.post("/chat", json=edit(text=changed))).status_code == 404
+
+    answer = await client.ask(changed, thread, trigger="edit-message", before="Can I keep a dog?")
+    assert "21 days" in answer.text and answer.citations
+    messages = (await client.get(f"/threads/{thread}")).json()["messages"]
+    assert [m["role"] for m in messages] == ["user", "assistant"] * 2
+    assert [m["parts"][0]["text"] for m in messages[::2]] == [first, changed]
+
+
+async def test_nothing_can_be_changed_in_an_empty_chat(client):
+    body = {"thread_id": await client.thread(), "trigger": "edit-message", "text": "Hello"}
+    response = await client.post("/chat", json=body)
+    assert response.status_code == 409
+
+
 async def test_a_model_that_invents_citations_and_loops_is_contained(client, monkeypatch):
     """A badly behaved model: it calls a tool forever, then cites something it never saw."""
     calls = 0

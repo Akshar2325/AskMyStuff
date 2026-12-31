@@ -770,6 +770,12 @@
         "text": "Elk punt, met voorwaarden en getallen"
       }
     },
+    "edit": {
+      "action": "Vraag bewerken",
+      "label": "Pas uw vraag aan",
+      "hint": "Het antwoord hieronder wordt vervangen",
+      "send": "Opnieuw vragen"
+    },
     "voice": {
       "start": "Microfoon gebruiken",
       "stop": "Microfoon uitzetten",
@@ -1306,6 +1312,7 @@
     "scope_gone": "De bestanden die u hebt gekozen, zijn er niet meer. Kies andere.",
     "chat_running": "Wacht op het huidige antwoord in deze chat of stop het eerst.",
     "nothing_to_redo": "Er is geen vraag om opnieuw te beantwoorden.",
+    "question_changed": "Deze chat is veranderd sinds u hem opende. Laad de pagina opnieuw.",
     "memory_full": "Het geheugen is vol. Verwijder eerst iets.",
     "memory_off": "Het geheugen staat uit. U kunt het aanzetten bij “Geheugen”.",
     "sensitive": "Wachtwoorden, sleutels, kaartnummers en identiteitsnummers worden nooit opgeslagen.",
