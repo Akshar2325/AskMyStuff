@@ -1,26 +1,27 @@
 /* These pages send no referrer, and a browser then hides where a request comes from. The API refuses
    such requests, so going from here into the app has to load a new page: the links here are <a>, never <Link>. */
 import { CircleDashed } from "lucide-react";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { AnswerText, CHIP, QUESTION } from "@/components/answer-text";
 import { LanguageMenu } from "@/components/language-switcher";
 import { Mark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { pathIn } from "@/i18n/languages";
 import { answerText } from "@/lib/api-text";
 import { citationPlace } from "@/lib/citations";
 import { NAME } from "@/lib/content";
 import type { SharedChat, SharedMessage, SharedSource } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+// Its links are <a> and not <Link>: a page under /share sends no referrer, and the app would keep that.
+/* eslint-disable @next/next/no-html-link-for-pages */
+
 /** The frame of everything under /share. Drawn on the server, and readable without scripts. */
 export function SharedPage({ children }: { children: React.ReactNode }) {
-  const home = pathIn(useLocale(), "/");
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-5 sm:px-8">
       <header className="flex h-16 shrink-0 items-center justify-between print:hidden">
-        <a href={home} className="inline-flex items-center gap-2 text-base font-medium text-ink">
+        <a href="/" className="inline-flex items-center gap-2 text-base font-medium text-ink">
           <Mark />
           {NAME}
         </a>
@@ -66,7 +67,6 @@ export function SharedNotice({
 export function SharedConversation({ chat }: { chat: SharedChat }) {
   const t = useTranslations("sharedChat");
   const format = useFormatter();
-  const home = pathIn(useLocale(), "/");
   return (
     <>
       <main className="pt-10 sm:pt-14">
@@ -93,7 +93,7 @@ export function SharedConversation({ chat }: { chat: SharedChat }) {
             <p className="mt-1 text-sm leading-relaxed">{t("ownText")}</p>
           </div>
           <Button asChild variant="secondary">
-            <a href={home}>{t("seeHow")}</a>
+            <a href="/">{t("seeHow")}</a>
           </Button>
         </div>
         <p className="mt-8 text-sm leading-relaxed text-quiet print:mt-0">{t("note")}</p>

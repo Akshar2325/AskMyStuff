@@ -5,36 +5,22 @@ import { useLocale, useTranslations } from "next-intl";
 import { DropdownMenu } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuTrigger } from "@/components/ui/menu";
-import { type Language, LANGUAGE_CODES, LANGUAGES, pathIn } from "@/i18n/languages";
-import { usePathname } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
+import { type Language, LANGUAGE_CODES, LANGUAGES } from "@/i18n/languages";
+import { LANGUAGE_COOKIE } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
-const { name: COOKIE, maxAge } = routing.localeCookie as { name: string; maxAge: number };
-
-/**
- * A normal link to this page in another language, so it also works without JavaScript and in a new
- * tab. The whole page is loaded again: its fonts, its words and the installed app all change.
- */
-function useLanguageLink() {
-  const path = usePathname();
-  return (language: Language) => ({
-    href: pathIn(language, path),
-    lang: LANGUAGES[language].tag,
-    hrefLang: language,
-    onClick: (event: React.MouseEvent<HTMLAnchorElement>) => {
-      // Without this, the address without a language would lead back to the old one.
-      document.cookie = `${COOKIE}=${language}; path=/; max-age=${maxAge}; samesite=lax`;
-      event.currentTarget.href = pathIn(language, path) + location.search + location.hash;
-    },
-  });
+/** Loads the page again at the same address, because its fonts and words and the installed app all
+ *  change with the language. */
+function choose(language: Language) {
+  const { name, maxAge } = LANGUAGE_COOKIE;
+  document.cookie = `${name}=${language}; path=/; max-age=${maxAge}; samesite=lax`;
+  location.reload();
 }
 
 /** For headers. Where there is little room, only the globe is shown. */
 export function LanguageMenu({ crowded }: { crowded?: boolean }) {
   const t = useTranslations("language");
   const current = useLocale();
-  const link = useLanguageLink();
   return (
     // Not modal: the page behind stays usable, like with a normal list of links.
     <Menu modal={false}>
@@ -54,15 +40,14 @@ export function LanguageMenu({ crowded }: { crowded?: boolean }) {
             <DropdownMenu.RadioItem
               key={language}
               value={language}
-              asChild
+              lang={LANGUAGES[language].tag}
+              onSelect={() => choose(language)}
               className="flex h-9 cursor-pointer items-center justify-between gap-6 rounded-sm px-2.5 text-sm text-ink outline-none data-highlighted:bg-ink/5"
             >
-              <a {...link(language)}>
-                {LANGUAGES[language].name}
-                <DropdownMenu.ItemIndicator>
-                  <Check className="size-4" strokeWidth={1.5} aria-hidden />
-                </DropdownMenu.ItemIndicator>
-              </a>
+              {LANGUAGES[language].name}
+              <DropdownMenu.ItemIndicator>
+                <Check className="size-4" strokeWidth={1.5} aria-hidden />
+              </DropdownMenu.ItemIndicator>
             </DropdownMenu.RadioItem>
           ))}
         </DropdownMenu.RadioGroup>
@@ -81,18 +66,19 @@ export function LanguageList({
 }) {
   const t = useTranslations("language");
   const current = useLocale();
-  const link = useLanguageLink();
   return (
     <ul aria-label={t("title")} className={cn("flex flex-wrap", className)}>
       {LANGUAGE_CODES.map((language) => (
         <li key={language}>
-          <a
-            {...link(language)}
+          <button
+            type="button"
+            lang={LANGUAGES[language].tag}
             aria-current={language === current ? "true" : undefined}
+            onClick={() => choose(language)}
             className={linkClassName}
           >
             {LANGUAGES[language].name}
-          </a>
+          </button>
         </li>
       ))}
     </ul>

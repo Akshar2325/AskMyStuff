@@ -126,7 +126,6 @@ async def test_google_comes_back_to_our_own_pages_only(browser, google_keys, fak
     fake_web(google_says())
     for asked, given in {
         "/app/settings#security": "/app/settings#security",
-        "/hi/app/files": "/app/files",
         "/hi//evil.example": "/app",
         "//evil.example": "/app",
         "/app@evil.example": "/app",

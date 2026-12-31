@@ -1,12 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import {
-  DEFAULT_LANGUAGE,
-  type Language,
-  LANGUAGE_CODES,
-  LANGUAGES,
-  pathIn,
-} from "@/i18n/languages";
+import { fileIn, type Language, LANGUAGES } from "@/i18n/languages";
 import type { AllWords } from "@/i18n/messages";
 import { MAKER, NAME, questions, SITE_URL, steps } from "./content";
 import { BAR } from "./theme-script";
@@ -21,7 +15,7 @@ export async function siteMetadata(): Promise<Metadata> {
     creator: MAKER.name,
     title: { default: t("title"), template: `%s | ${NAME}` },
     description: t("description"),
-    manifest: pathIn(language, "/manifest.webmanifest"),
+    manifest: fileIn(language, "/manifest.webmanifest"),
     appleWebApp: { capable: true, title: NAME, statusBarStyle: "default" },
     formatDetection: { telephone: false },
   };
@@ -34,12 +28,6 @@ export const siteViewport: Viewport = {
   ],
 };
 
-/** The same page in every language, for search engines. "x-default" is for everyone else. */
-export const inEveryLanguage = (path: string): Record<string, string> => ({
-  ...Object.fromEntries(LANGUAGE_CODES.map((language) => [language, pathIn(language, path)])),
-  "x-default": pathIn(DEFAULT_LANGUAGE, path),
-});
-
 /** Metadata for a page that search engines and AI agents should find. The words are in "meta". */
 export async function publicPage(
   path: string,
@@ -49,25 +37,20 @@ export async function publicPage(
   const [language, t] = [await getLocale(), await getTranslations()];
   const [title, description] = [t(`meta.${name}.title`), t(`meta.${name}.description`)];
   const home = path === "/";
-  const address = pathIn(language, path);
   return {
     title: home ? { absolute: title } : title,
     description,
     alternates: {
-      canonical: address,
-      languages: inEveryLanguage(path),
+      canonical: path,
       ...(markdown && {
-        types: { "text/markdown": pathIn(language, home ? "/index.md" : `${path}.md`) },
+        types: { "text/markdown": fileIn(language, home ? "/index.md" : `${path}.md`) },
       }),
     },
     openGraph: {
       type: "website",
       siteName: NAME,
       locale: LANGUAGES[language].region,
-      alternateLocale: LANGUAGE_CODES.filter((code) => code !== language).map(
-        (code) => LANGUAGES[code].region,
-      ),
-      url: address,
+      url: path,
       title: home ? NAME : `${title} | ${NAME}`,
       description,
       // A page with its own openGraph does not inherit the image file in app/.
@@ -88,7 +71,7 @@ export async function hiddenPage(
 
 /** schema.org facts about the site. It lists only what the page itself says. */
 export function structuredData(t: AllWords, language: Language) {
-  const home = SITE_URL + pathIn(language, "/");
+  const home = `${SITE_URL}/`;
   const site = { url: home, name: NAME, description: t("meta.site.description") };
   const maker = { "@id": `${SITE_URL}/#maker` };
   const inLanguage = LANGUAGES[language].tag;

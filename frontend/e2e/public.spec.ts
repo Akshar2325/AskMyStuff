@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { LANGUAGE_CODES } from "../i18n/languages";
 import { expectAccessible } from "./helpers";
 
 for (const colorScheme of ["light", "dark"] as const) {
@@ -282,7 +281,7 @@ test("search engines find what they need", async ({ page, request }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Sitemap:");
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap.match(/<loc>/g)).toHaveLength(5 * LANGUAGE_CODES.length);
+  expect(sitemap.match(/<loc>/g)).toHaveLength(5);
   await page.goto("/forgot-password");
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
 });
@@ -325,8 +324,11 @@ test("the site can be installed and explains itself offline", async ({
   await context.setOffline(true);
   await page.goto("/privacy");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/offline|connection/i);
-  await page.goto("/ja/privacy");
+  const { hostname } = new URL(page.url());
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "ja", domain: hostname, path: "/" }]);
+  await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+  await context.clearCookies({ name: "NEXT_LOCALE" });
   await page.goto("/privacy");
   // It comes back by itself.
   await context.setOffline(false);

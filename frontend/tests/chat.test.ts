@@ -80,16 +80,14 @@ it("explains why a file is refused", () => {
 
 it("only follows sign-in redirects inside the app", () => {
   expect(safeNext("/app/chat/1")).toBe("/app/chat/1");
-  // The router adds the language, so it is taken off here.
-  expect(safeNext("/hi/app/files?x=1")).toBe("/app/files?x=1");
+  expect(safeNext("/app/files?x=1")).toBe("/app/files?x=1");
   for (const bad of [
     null,
     "//evil.com",
     "https://evil.com",
     "/application",
     "/app\\evil",
-    "/hi/privacy",
-    "/hi//evil.com",
+    "/privacy",
   ]) {
     expect(safeNext(bad)).toBe("/app");
   }
