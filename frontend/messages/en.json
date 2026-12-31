@@ -755,6 +755,21 @@
       "check": "Answers can be wrong. Open a source to check",
       "used": "{used, number} of {limit, number} questions used today"
     },
+    "length": {
+      "label": "Answer length",
+      "short": {
+        "name": "Short",
+        "text": "Only the point, in a few sentences"
+      },
+      "normal": {
+        "name": "Normal",
+        "text": "As long as the question needs"
+      },
+      "detailed": {
+        "name": "Detailed",
+        "text": "Every point, with conditions and numbers"
+      }
+    },
     "voice": {
       "start": "Use the microphone",
       "stop": "Stop the microphone",

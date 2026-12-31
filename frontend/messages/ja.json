@@ -755,6 +755,21 @@
       "check": "回答は間違っていることがあります。出典を開いて確認してください",
       "used": "今日の質問：{limit, number}件中{used, number}件を使用"
     },
+    "length": {
+      "label": "回答の長さ",
+      "short": {
+        "name": "短め",
+        "text": "要点だけを数文で"
+      },
+      "normal": {
+        "name": "標準",
+        "text": "質問に必要な長さ"
+      },
+      "detailed": {
+        "name": "詳しく",
+        "text": "条件や数字も含めてすべての点"
+      }
+    },
     "voice": {
       "start": "マイクを使用",
       "stop": "マイクを停止",

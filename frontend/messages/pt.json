@@ -755,6 +755,21 @@
       "check": "As respostas podem estar erradas. Abra uma fonte para conferir",
       "used": "{used, number} de {limit, number} perguntas usadas hoje"
     },
+    "length": {
+      "label": "Tamanho da resposta",
+      "short": {
+        "name": "Curta",
+        "text": "Só o essencial, em poucas frases"
+      },
+      "normal": {
+        "name": "Normal",
+        "text": "Tão longa quanto a pergunta pede"
+      },
+      "detailed": {
+        "name": "Detalhada",
+        "text": "Todos os pontos, com condições e números"
+      }
+    },
     "voice": {
       "start": "Usar o microfone",
       "stop": "Parar o microfone",

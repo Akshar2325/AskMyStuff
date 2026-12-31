@@ -755,6 +755,21 @@
       "check": "Las respuestas pueden ser erróneas. Abra una fuente para comprobarlas",
       "used": "{used, number} de {limit, number} preguntas usadas hoy"
     },
+    "length": {
+      "label": "Longitud de la respuesta",
+      "short": {
+        "name": "Corta",
+        "text": "Solo lo esencial, en pocas frases"
+      },
+      "normal": {
+        "name": "Normal",
+        "text": "Tan larga como pida la pregunta"
+      },
+      "detailed": {
+        "name": "Detallada",
+        "text": "Todos los puntos, con condiciones y cifras"
+      }
+    },
     "voice": {
       "start": "Usar el micrófono",
       "stop": "Detener el micrófono",

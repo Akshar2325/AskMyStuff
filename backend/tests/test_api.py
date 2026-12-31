@@ -250,6 +250,21 @@ async def test_no_files_and_unfinished_files_are_explained(client):
     assert "still being processed" in (await client.ask("What is the rent?")).text
 
 
+async def test_the_answer_is_as_long_as_the_user_chose(client):
+    await client.upload_sample("rental-agreement.pdf")
+    question = "What does the agreement say about the deposit?"
+    length = {
+        each: len((await client.ask(question, length=each)).text)
+        for each in ("short", "normal", "detailed")
+    }
+    assert length["short"] < length["normal"] < length["detailed"]
+
+    refused = await client.post(
+        "/chat", json={"thread_id": await client.thread(), "text": "Hi", "length": "endless"}
+    )
+    assert refused.status_code == 422
+
+
 async def test_scope_limits_the_search(client):
     await client.upload_sample(LEASE)
     handbook = await client.upload_sample("fernhill-api-handbook.md")

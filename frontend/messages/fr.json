@@ -755,6 +755,21 @@
       "check": "Les réponses peuvent être fausses. Ouvrez une source pour vérifier",
       "used": "Questions du jour : {used, number} sur {limit, number}"
     },
+    "length": {
+      "label": "Longueur de la réponse",
+      "short": {
+        "name": "Courte",
+        "text": "L’essentiel, en quelques phrases"
+      },
+      "normal": {
+        "name": "Normale",
+        "text": "Aussi longue que la question le demande"
+      },
+      "detailed": {
+        "name": "Détaillée",
+        "text": "Chaque point, avec conditions et chiffres"
+      }
+    },
     "voice": {
       "start": "Utiliser le micro",
       "stop": "Arrêter le micro",

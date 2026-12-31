@@ -46,6 +46,7 @@ LIST_FILES = re.compile(
     re.I,
 )
 SUMMARIZE = re.compile(r"\b(summar(y|i[sz]e)|overview|tl;?dr)\b", re.I)
+LENGTH = re.compile(r"^Answer length: (short|detailed)\b", re.M)
 COMPARE = re.compile(r"^\s*(?:please\s+)?compare\b", re.I)
 # "Compare a.pdf and b.pdf on the deposit": the topic comes after "on".
 TOPIC = re.compile(r"\bon\s+(.+?)[?.]?\s*$", re.I | re.S)
@@ -101,7 +102,8 @@ def decide(questions: list[str], results: list[ToolReturnPart], instructions: st
     question = questions[-1]
     memories = re.findall(r"^- \[(M\d+)\] (.+)$", instructions, re.M)
     if results:
-        return _after_tool(question, results, memories, questions)
+        length = LENGTH.search(instructions)
+        return _after_tool(question, results, memories, questions, length[1] if length else "")
     if match := REMEMBER.match(question):
         return Call("save_memory", {"text": match[1].strip()})
     if match := FORGET.match(question):
@@ -134,7 +136,11 @@ def _search_query(questions: list[str]) -> str:
 
 
 def _after_tool(
-    question: str, results: list[ToolReturnPart], memories: list, questions: list[str]
+    question: str,
+    results: list[ToolReturnPart],
+    memories: list,
+    questions: list[str],
+    length: str,
 ) -> Call | str:
     last = results[-1]
     data = last.content if isinstance(last.content, dict) else {}
@@ -153,7 +159,7 @@ def _after_tool(
             return _quote_both(data["files"])
         case "summarize_document" | "read_pages":
             return _quote_leads(data)
-    reply = compose_answer(_search_query(questions), data.get("passages", []), memories)
+    reply = compose_answer(_search_query(questions), data.get("passages", []), memories, length)
     if reply:
         return reply
     return f"{REFUSAL} {data['note']}" if data.get("note") else REFUSAL
@@ -236,7 +242,9 @@ def _quote_leads(data: dict) -> str:
     return "\n".join(lines) or REFUSAL
 
 
-def compose_answer(question: str, passages: list[dict], memories: list = ()) -> str | None:
+def compose_answer(
+    question: str, passages: list[dict], memories: list = (), length: str = ""
+) -> str | None:
     """The best matching sentences with their citations, or None when the match is weak."""
     wanted = set(terms(question))
     if not wanted:
@@ -278,8 +286,9 @@ def compose_answer(question: str, passages: list[dict], memories: list = ()) -> 
     if best < MIN_COVERAGE:
         return None
     style = " ".join(text.lower() for _, text in memories)
-    limit = 1 if re.search(r"\b(short|brief|concise)\b", style) else 3
-    picked = [o for score, o in scored if score >= best * 0.8][:limit]
+    short = length == "short" or (not length and re.search(r"\b(short|brief|concise)\b", style))
+    limit, close = (1, 0.8) if short else (8, 0.5) if length == "detailed" else (3, 0.8)
+    picked = [o for score, o in scored if score >= best * close][:limit]
     picked.sort(key=lambda o: (o[0], o[1]))
     lines = [f"{sentence} [{source_id}]" for _, _, source_id, sentence, *_ in picked]
     if re.search(r"\bbullet", style) or len({o[2] for o in picked}) > 1:

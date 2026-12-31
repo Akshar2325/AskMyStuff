@@ -17,6 +17,8 @@ What people see after signing in. How each part works inside is described in
 ## Chat
 
 - The files button in the question box limits a chat to some files.
+- The button with lines in the question box makes the next answers short, normal or detailed. The choice stays in
+  this browser.
 - With two AI models on the server, the question box has a menu to choose one. It counts from the next question on
   and stays chosen in this browser. Under each answer stands the model that wrote it.
 - When the AI is too busy, three small pages in a queue and a sentence say that it takes longer.

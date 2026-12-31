@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Link } from "@/i18n/navigation";
 import { api, ApiError, errorFrom } from "@/lib/api";
+import { useAnswerLength } from "@/lib/answer-length";
 import { useErrorText } from "@/lib/api-text";
 import { useChatModel } from "@/lib/chat-model";
 import { answerOf, RECENT_MESSAGES, takeFirstQuestion, textOf } from "@/lib/chat";
@@ -40,6 +41,7 @@ export function Chat({ thread }: { thread: Thread }) {
   const client = useQueryClient();
   const upload = useUpload(thread.project_id);
   const { model } = useChatModel();
+  const { length } = useAnswerLength();
   const [text, setText] = useState("");
   const [scope, setScope] = useState(thread.document_ids);
   const [added, setAdded] = useState<string[]>([]);
@@ -102,9 +104,9 @@ export function Chat({ thread }: { thread: Thread }) {
       setStored(false);
       setText("");
       setAdded([]);
-      sendMessage({ text: question }, { body: { document_ids: scope, model } });
+      sendMessage({ text: question }, { body: { document_ids: scope, model, length } });
     },
-    [clearError, model, scope, sendMessage],
+    [clearError, length, model, scope, sendMessage],
   );
 
   // The project or home page hands off a new chat's first question. Wait until React's
@@ -113,10 +115,13 @@ export function Chat({ thread }: { thread: Thread }) {
     const timer = setTimeout(() => {
       const question = takeFirstQuestion(thread.id);
       if (question)
-        sendMessage({ text: question }, { body: { document_ids: thread.document_ids, model } });
+        sendMessage(
+          { text: question },
+          { body: { document_ids: thread.document_ids, model, length } },
+        );
     });
     return () => clearTimeout(timer);
-  }, [model, sendMessage, thread.id, thread.document_ids]);
+  }, [length, model, sendMessage, thread.id, thread.document_ids]);
 
   // The server keeps writing when someone leaves or the connection drops. Follow that answer
   // again from its start, then show what was saved.
@@ -214,8 +219,8 @@ export function Chat({ thread }: { thread: Thread }) {
     clearError();
     setStored(true);
     setOpen(null);
-    regenerate({ body: { document_ids: scope, model } });
-  }, [clearError, model, regenerate, scope]);
+    regenerate({ body: { document_ids: scope, model, length } });
+  }, [clearError, length, model, regenerate, scope]);
 
   const scroller = useStickToBottom(messages);
   const last = messages.at(-1);
