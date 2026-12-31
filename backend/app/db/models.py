@@ -276,6 +276,18 @@ class Message(Base):
     created_at: Mapped[dt.datetime] = _now()
 
 
+class MadeFile(Base):
+    """A file the AI made in a chat, or several as one ZIP. Only its text is kept: app/making/."""
+
+    __tablename__ = "made_files"
+    id: Mapped[uuid.UUID] = _pk()
+    thread_id: Mapped[uuid.UUID] = _fk("threads.id")
+    name: Mapped[str]
+    entries: Mapped[list] = mapped_column(JSONB)
+    size: Mapped[int]
+    created_at: Mapped[dt.datetime] = _now()
+
+
 class ToolCall(Base):
     __tablename__ = "tool_calls"
     id: Mapped[uuid.UUID] = _pk()

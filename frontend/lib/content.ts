@@ -47,6 +47,7 @@ export const questions = (t: AllWords) =>
       "sharing",
       "ownDomain",
       "export",
+      "make",
       "web",
       "app",
     ] as const

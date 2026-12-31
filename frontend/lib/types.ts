@@ -82,6 +82,7 @@ export type AnswerData = {
   model: string | null;
   latencyMs: number | null;
   rating: Rating;
+  files: MadeFile[];
 };
 
 export type ToolData = {
@@ -102,6 +103,7 @@ export type ChatMessage = UIMessage<
     failed: FailedData;
     waiting: object;
     "follow-ups": string[];
+    file: MadeFile;
   }
 >;
 
@@ -253,3 +255,5 @@ export type OwnDomainSettings = {
   domain: OwnDomain | null;
   look: ShareLook;
 };
+/** A file the AI made in a chat. `contains` has the names of the files in a ZIP. */
+export type MadeFile = { id: string; name: string; size: number; contains: string[] };

@@ -368,6 +368,10 @@
       "question": "可以带走我的数据吗？",
       "answer": "可以。在“设置”中只需点击一个按钮，就能把所有内容保存为一个 ZIP 文件：您上传的原始文件、您的对话及其来源，以及可供其他程序使用的同一份数据。"
     },
+    "make": {
+      "question": "它能做计算、画图表和生成文件吗？",
+      "answer": "可以，依据是您文件里的内容。它会精确地把数字相加，并显示每个数字的出处。它能画出流程或结构的图表。它还能生成 PDF、Word、Markdown、文本、CSV 或 Excel 文件，或包含多个文件的 ZIP，来源列在最后。"
+    },
     "web": {
       "question": "它会搜索网络吗？",
       "answer": "不会。它只根据您上传的文件回答，不使用其他任何内容。"
@@ -900,6 +904,10 @@
       "all": "显示全部 {count, number} 个数字",
       "question": "来自您的问题"
     },
+    "made": {
+      "list": "为您生成的文件",
+      "download": "下载 {name}"
+    },
     "suggest": {
       "summary": "请总结 {name}",
       "deposit": "房东必须在多少天内退还押金？",
@@ -910,6 +918,15 @@
       "webhooks": "Webhook 是如何签名的？"
     },
     "weak": "这个回答只依据一个段落，而且匹配度不高。<open>打开核对</open>"
+  },
+  "diagram": {
+    "label": "图表",
+    "drawing": "正在绘制图表",
+    "failed": "无法绘制此图表。以下是它的代码。",
+    "copy": "复制 Mermaid 代码",
+    "copied": "已复制",
+    "download": "下载为图片",
+    "enlarge": "放大查看"
   },
   "pdf": {
     "view": "来源的显示方式",
@@ -1087,6 +1104,14 @@
     "calculate": {
       "running": "正在计算",
       "done": "已计算"
+    },
+    "draw": {
+      "running": "正在绘制图表",
+      "done": "已绘制图表"
+    },
+    "make": {
+      "running": "正在生成文件",
+      "done": "已生成文件"
     },
     "remember": {
       "running": "正在保存到记忆",
@@ -1470,6 +1495,8 @@
     "nothing_to_redo": "没有可以重新回答的问题。",
     "question_changed": "您打开后，这个聊天已有变化。请重新加载页面。",
     "bad_calculation": "无法确认这些数字。",
+    "bad_diagram": "无法绘制此图表。",
+    "bad_made_file": "无法生成此文件。",
     "memory_full": "记忆已满。请先删除一些内容。",
     "memory_off": "记忆已关闭。您可以在“记忆”中将其开启。",
     "sensitive": "密码、密钥、卡号和证件号码绝不会被保存。",

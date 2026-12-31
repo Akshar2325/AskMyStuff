@@ -34,6 +34,7 @@ from app.db.models import (
     AuthenticatorApp,
     Document,
     Feedback,
+    MadeFile,
     Memory,
     Message,
     OwnDomain,
@@ -74,8 +75,8 @@ chats/      Your chats, with their sources, as text you can read. They are Markd
             text editor opens them.
 look/       The logo and the preview picture of your shared chats, if you added them.
 data.json   Everything again, for programs: your account, projects, files and their summaries, chats
-            with sources, ratings and shared links, your own domain, what is remembered about you,
-            and how much you used each day.
+            with sources, ratings, shared links and the text of files made in them, your own
+            domain, what is remembered about you, and how much you used each day.
 
 What is not in here: your password, because only a scrambled form of it is stored. And the search
 index, which is made from your files and is of no use without the app.
@@ -235,7 +236,7 @@ async def _write(contents: _Contents) -> AsyncIterator[bytes]:
                 yield part
 
     chats: dict[uuid.UUID, str] = {}
-    async for thread, rows, _ in _chats(contents.thread_ids):
+    async for thread, rows, *_ in _chats(contents.thread_ids):
         project = folders.get(thread.project_id)
         folder = f"{project[1]}/" if project else "chats/"
         chats[thread.id] = names.unique(folder, thread.title, ".md")
@@ -294,7 +295,9 @@ async def _load(key: str) -> bytes | None:
 
 async def _chats(
     ids: list[uuid.UUID],
-) -> AsyncIterator[tuple[Thread, list[tuple[Message, Feedback | None]], Share | None]]:
+) -> AsyncIterator[
+    tuple[Thread, list[tuple[Message, Feedback | None]], Share | None, list[MadeFile]]
+]:
     """A few at a time, and never with an open connection while the browser is slow."""
     for start in range(0, len(ids), CHATS_PER_QUERY):
         some = ids[start : start + CHATS_PER_QUERY]
@@ -304,6 +307,10 @@ async def _chats(
                 s.thread_id: s
                 for s in await db.scalars(select(Share).where(Share.thread_id.in_(some)))
             }
+            made: dict[uuid.UUID, list[MadeFile]] = {i: [] for i in some}
+            files = select(MadeFile).where(MadeFile.thread_id.in_(some))
+            for file in await db.scalars(files.order_by(MadeFile.created_at)):
+                made[file.thread_id].append(file)
             messages: dict[uuid.UUID, list] = {i: [] for i in some}
             rows = await db.execute(
                 select(Message, Feedback)
@@ -315,7 +322,7 @@ async def _chats(
                 messages[message.thread_id].append((message, feedback))
         for i in some:
             if i in threads:  # it may have been deleted meanwhile
-                yield threads[i], messages[i], shares.get(i)
+                yield threads[i], messages[i], shares.get(i), made[i]
 
 
 # --- data.json
@@ -354,8 +361,8 @@ async def _json(
     }
     yield _dump(head, indent=2).removesuffix("\n}").encode()
     before = ',\n  "chats": [\n'
-    async for thread, rows, share in _chats(list(paths)):
-        chat = _chat_out(thread, paths[thread.id], rows, share)
+    async for thread, rows, share, made in _chats(list(paths)):
+        chat = _chat_out(thread, paths[thread.id], rows, share, made)
         yield (before + _dump(chat)).encode()
         before = ",\n"
     yield b"\n  ]\n}\n" if paths else b',\n  "chats": []\n}\n'
@@ -378,7 +385,11 @@ def _file_out(document: Document, path: str | None) -> dict:
 
 
 def _chat_out(
-    thread: Thread, path: str, rows: list[tuple[Message, Feedback | None]], share: Share | None
+    thread: Thread,
+    path: str,
+    rows: list[tuple[Message, Feedback | None]],
+    share: Share | None,
+    made: list[MadeFile],
 ) -> dict:
     return {
         "id": thread.id,
@@ -390,6 +401,14 @@ def _chat_out(
         "summary": thread.summary,
         "updated_at": thread.updated_at,
         "messages": [_message_out(message, feedback) for message, feedback in rows],
+        "made_files": [
+            {
+                "name": file.name,
+                "created_at": file.created_at,
+                "files": [{k: e[k] for k in ("name", "content", "sources")} for e in file.entries],
+            }
+            for file in made
+        ],
         "shared_link": share
         and {
             "url": share_url(share),

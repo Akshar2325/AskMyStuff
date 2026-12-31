@@ -12,6 +12,7 @@ from app.api import (
     chat,
     documents,
     google,
+    made_files,
     memories,
     own_domain,
     projects,
@@ -82,6 +83,7 @@ for module in (
     shares,
     own_domain,
     chat,
+    made_files,
     memories,
     usage,
 ):

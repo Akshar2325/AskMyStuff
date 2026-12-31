@@ -368,6 +368,10 @@
       "question": "Kann ich meine Daten mitnehmen?",
       "answer": "Ja. Eine Schaltfläche in den Einstellungen speichert alles als ZIP-Datei: Ihre Dateien, wie Sie sie hochgeladen haben, Ihre Chats mit ihren Quellen und das Ganze noch einmal als Daten für andere Programme."
     },
+    "make": {
+      "question": "Kann es rechnen, Diagramme zeichnen und Dateien erstellen?",
+      "answer": "Ja, aus dem, was in Ihren Dateien steht. Es rechnet Zahlen genau zusammen und zeigt, wo jede steht. Es zeichnet Diagramme eines Ablaufs oder eines Aufbaus. Und es erstellt eine PDF-, Word-, Markdown-, Text-, CSV- oder Excel-Datei oder ein ZIP mit mehreren, mit den Quellen am Ende."
+    },
     "web": {
       "question": "Durchsucht AskMyStuff das Internet?",
       "answer": "Nein. Es antwortet aus Ihren hochgeladenen Dateien und aus nichts anderem."
@@ -900,6 +904,10 @@
       "all": "Alle {count, number} Zahlen zeigen",
       "question": "Aus Ihrer Frage"
     },
+    "made": {
+      "list": "Für Sie erstellte Dateien",
+      "download": "{name} herunterladen"
+    },
     "suggest": {
       "summary": "Fasse {name} zusammen",
       "deposit": "Wie viele Tage hat der Vermieter Zeit, die Kaution zurückzuzahlen?",
@@ -910,6 +918,15 @@
       "webhooks": "Wie werden Webhooks signiert?"
     },
     "weak": "Stützt sich auf eine einzige Textstelle, die nur ungefähr passt. <open>Öffnen und prüfen</open>"
+  },
+  "diagram": {
+    "label": "Diagramm",
+    "drawing": "Das Diagramm wird gezeichnet",
+    "failed": "Dieses Diagramm lässt sich nicht zeichnen. Hier ist sein Code.",
+    "copy": "Mermaid-Code kopieren",
+    "copied": "Kopiert",
+    "download": "Als Bild herunterladen",
+    "enlarge": "Größer anzeigen"
   },
   "pdf": {
     "view": "Ansicht der Quelle",
@@ -1087,6 +1104,14 @@
     "calculate": {
       "running": "Wird berechnet",
       "done": "Berechnet"
+    },
+    "draw": {
+      "running": "Zeichnet ein Diagramm",
+      "done": "Diagramm gezeichnet"
+    },
+    "make": {
+      "running": "Erstellt eine Datei",
+      "done": "Datei erstellt"
     },
     "remember": {
       "running": "Speichert im Gedächtnis",
@@ -1470,6 +1495,8 @@
     "nothing_to_redo": "Es gibt keine Frage, die neu beantwortet werden könnte.",
     "question_changed": "Dieser Chat hat sich geändert, seit Sie ihn geöffnet haben. Laden Sie die Seite neu.",
     "bad_calculation": "Diese Zahlen konnten nicht bestätigt werden.",
+    "bad_diagram": "Dieses Diagramm konnte nicht gezeichnet werden.",
+    "bad_made_file": "Diese Datei konnte nicht erstellt werden.",
     "memory_full": "Das Gedächtnis ist voll. Löschen Sie zuerst etwas.",
     "memory_off": "Das Gedächtnis ist ausgeschaltet. Sie können es unter „Gedächtnis“ einschalten.",
     "sensitive": "Passwörter, Schlüssel, Kartennummern und Ausweisnummern werden nie gespeichert.",

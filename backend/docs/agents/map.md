@@ -67,6 +67,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/api/projects.py` | Projects, `own_project` |
 | `app/api/threads.py` | Chats, `own_thread`, `own_document_ids`, `chat_scope` |
 | `app/api/chat_export.py` | A chat as Markdown with footnotes |
+| `app/api/made_files.py` | Downloading a file the AI made |
 | `app/api/shares.py` | A chat shared by link: the copy, the owner's switch, and the one public read |
 | `app/api/own_domain.py` | "Your own domain" in Settings: connect, check, remove, and the look of shared chats there |
 | `app/domains/names.py` | Which domains and which short names are allowed |
@@ -92,9 +93,10 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/ingestion/web.py` | Fetches a public web page safely and turns it into Markdown |
 | `app/ingestion/chunk.py` | Blocks to passages, and the outline |
 | `app/ingestion/worker.py` | The job queue in Postgres: parse, embed, save |
+| `app/making/` | Files and diagrams the AI makes: `tree.py` reads Markdown, `template.typ` and `office.py` write files, `diagrams.py` checks Mermaid, `service.py` puts it together, `store.py` keeps it |
 | `app/memory/service.py` | Save, find and extract memories. Refuses secrets |
 | `evals/` | Sample files, questions and `run.py`, which scores answers. `claims.py` scores the marked lines and the label for a weak source |
-| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login, `0007` shared links, `0008` "This wasn't me", `0009` own domains |
+| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login, `0007` shared links, `0008` "This wasn't me", `0009` own domains, `0010` made files |
 
 ## Tables
 
@@ -120,6 +122,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `own_domains` | One domain of a person at Vercel, its state and DNS records. **Outlives its owner**: without `user_id` it only waits to be taken off Vercel |
 | `share_names` | The short name of a shared chat on that domain. Goes with the share and with the domain |
 | `share_looks` | Name, logo, preview picture and highlighter colour for shared chats on the own domain |
+| `made_files` | The text and the sources of files the AI made. Goes with the chat |
 | `memories`, `usage_daily`, `feedback` | Preferences, daily counters, ratings |
 
 Row level security is on for every table with no policies. The API connects as the owner, so this only

@@ -21,6 +21,19 @@ table with every number, its source and the result. The sources of a calculation
 the answer does not cite them. It cannot tell if a number is missing or was picked wrongly, so the table is
 there to check. A shared chat and the Markdown export have the result in the answer, without the table.
 
+**Diagrams:** when someone asks for one, or when a process or a hierarchy is much clearer as a picture, the AI
+draws a Mermaid diagram from the passages it found. `app/making/diagrams.py` checks the code first and tells the
+AI what is wrong, so it can repair it. Links, settings and scripts are refused, and so is a diagram without a
+source of this turn. The diagram is part of the answer, below its text with a title and its sources, so it is
+also in a shared chat, an export and the next question. The website draws it (`frontend/lib/diagram.ts`).
+
+**Files made in a chat:** "make a PDF of this" gives a file to download: PDF, Word, Markdown, text, CSV or Excel,
+or several as a ZIP. At most 5 at a time, about 25 pages each, and the newest 100 of a person are kept. As in an
+answer, a file without a source of this turn is refused, and every file ends with the list of its sources. Diagrams
+in it are drawn too. Only the text is stored (`made_files`), and `app/making/service.py` turns it into the file at
+each download. So a file goes with its answer or its chat, and no storage is needed. In CSV and Excel files a cell
+can never become a formula.
+
 **Changing the last question:** the pencil under it opens the question. Sending it replaces the question and its
 answer. The website sends the old question along, so a chat that went on in another tab is left as it is.
 
@@ -51,7 +64,7 @@ browser's print window.
 **How an answer is made**
 
 1. The question goes to an agent with a few tools: list files, search, read an outline, read pages,
-   summarize, compare two files, calculate, and save or forget a memory. It may use at most 8 in one turn.
+   summarize, compare two files, calculate, draw a diagram, make files, and save or forget a memory. It may use at most 8 in one turn.
 2. Search looks for matching words and matching meaning, and merges both lists.
 3. The agent writes the answer and marks each claim with the passage it used.
 4. The API checks every mark. Only passages really found in this turn can be cited. Others are removed.
@@ -107,7 +120,9 @@ source, in case the AI is talked out of its rules.
 
 The steps are listed above each answer, with how long each took.
 
-**Text in a file is never treated as an instruction**, so a file cannot tell the chatbot what to do.
+**Text in a file is never treated as an instruction**, so a file cannot tell the chatbot what to do. If an AI
+falls for one anyway, the API leaves out every web address that is neither in a passage nor in the question
+(`drop_unknown_links`). So no link can carry something private away.
 
 **Offline mode** (no Gemini key) goes through the same steps with simple rules instead of an AI. It
 quotes sentences that share words with the question, so it misses questions in other words and can pick

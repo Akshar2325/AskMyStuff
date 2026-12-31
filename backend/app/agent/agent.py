@@ -13,10 +13,12 @@ from sqlalchemy import select
 
 from app.agent import calculator
 from app.agent.deps import ChatDeps, ToolRun
-from app.agent.grounding import OFF_TOPIC, REFUSAL
+from app.agent.grounding import MARKER, OFF_TOPIC, REFUSAL
 from app.core.errors import AppError, not_found
 from app.db.models import Chunk, DocTree, Document
 from app.db.session import SessionLocal
+from app.making import diagrams, store
+from app.making import service as making
 from app.memory import service as memory
 from app.rag import summary
 from app.rag.search import Passage, hybrid_search, passages_query, to_passage
@@ -26,6 +28,7 @@ log = logging.getLogger("askmystuff")
 MAX_TOOL_CALLS = 8
 TOOL_TIMEOUT = 20
 MAX_READ_CHARS = 14_000
+MAX_DIAGRAMS = 3  # in one answer
 COMPARE_KEEP = 5  # passages of each file in a comparison
 
 RULES = f"""
@@ -38,7 +41,8 @@ What you help with
   fact or an explanation, call search_documents first, whatever the subject: science, history,
   law, people. "Where does glycolysis take place?" may be answered by lecture notes. If the
   passages do not answer it, use the reply for that under Grounding.
-- Off topic is only a request to make something new or to chat about something else: write code,
+- Off topic is only a request to make something new that is not in the files, or to chat about
+  something else: write code,
   a game, a story, a poem or an essay, tell a joke, give the news or your own opinion. Then call no
   tool and reply exactly: "{OFF_TOPIC}" For example "Give me snake game code" or "Write a poem".
 - When you are not sure which of the two it is, search.
@@ -60,6 +64,13 @@ Grounding
   work it out in your head. Take each number from a passage or from the question. If numbers may be
   missing, search again first. In the answer give the result, say what went into it, and cite the
   sources of the numbers.
+- When the user asks for a diagram, or when a process, a hierarchy or a course of events from the
+  files is much clearer as a picture, call draw_diagram. It shows only what the passages say. Never
+  write Mermaid into the answer yourself.
+- When the user asks for a file, such as a PDF of a summary, call create_files. First search or read
+  what belongs in it in this turn, also when it was in an earlier answer. Then say in one or two
+  sentences what is in the file, with a citation. Do not repeat its content. You cannot make other
+  kinds of files; offer the closest one.
 - If files disagree, give each version with its own citation.
 - If the question is ambiguous, ask one short clarifying question.
 - If the user has no files, or they are still processing, say that.
@@ -119,10 +130,13 @@ async def _run(
     ctx: RunContext[ChatDeps],
     args: dict,
     work: Callable[[], Awaitable[tuple[dict, str]]],
+    content: str = "",
 ) -> ToolReturn:
-    """Shared rules for every tool: cached repeats, a call limit, a timeout and a trace."""
+    """Shared rules for every tool: cached repeats, a call limit, a timeout and a trace.
+
+    `content` belongs to the call, but is too long to be shown and saved as one of its steps."""
     deps, name = ctx.deps, ctx.tool_name
-    key = json.dumps([name, args], sort_keys=True, default=str)
+    key = json.dumps([name, args, content], sort_keys=True, default=str)
     started = time.perf_counter()
     status = "done"
     if key in deps.cache:
@@ -383,6 +397,59 @@ async def calculate(
 
     args = {"formula": formula, "values": [value.model_dump() for value in values]}
     return await _run(ctx, args, work)
+
+
+@agent.tool
+async def draw_diagram(
+    ctx: RunContext[ChatDeps], title: str, mermaid: str, source_ids: list[str]
+) -> ToolReturn:
+    """Draw a diagram of what passages say. The app shows it under your answer.
+
+    Args:
+        title: A short title, in the language of the question.
+        mermaid: Mermaid code. Put every label in double quotes, keep labels short, and use at most
+            about 20 boxes. No colors, links or settings.
+        source_ids: The passages that the diagram is drawn from, such as S1.
+    """
+
+    async def work():
+        deps = ctx.deps
+        if len(deps.diagrams) >= MAX_DIAGRAMS:
+            raise AppError(422, "bad_diagram", "This diagram could not be drawn.")
+        known = [id for id in dict.fromkeys(source_ids) if id in deps.sources]
+        if not known:
+            raise diagrams.wrong("Give source_ids of passages that you received in this turn.")
+        source = await asyncio.to_thread(diagrams.check, mermaid)
+        name = " ".join(MARKER.sub("", title).replace("*", "").split())[:100]
+        deps.diagrams.append(f"**{name}** [{', '.join(known)}]\n\n```mermaid\n{source}\n```")
+        return {"done": "The diagram stands under your answer."}, name
+
+    return await _run(ctx, {"title": title}, work, content=mermaid)
+
+
+@agent.tool
+async def create_files(
+    ctx: RunContext[ChatDeps], files: list[making.NewFile], as_zip: str | None = None
+) -> ToolReturn:
+    """Make files for the user to download: pdf, docx, md, txt, csv or xlsx. Only when they ask.
+
+    Args:
+        files: At most 5. Everything in them comes from passages of this turn, with their ids. They
+            may contain ```mermaid diagrams.
+        as_zip: A name, to put the files into one ZIP. Several files are always put into one.
+    """
+
+    async def work():
+        deps = ctx.deps
+        entries = await asyncio.to_thread(making.check, files, deps.sources)
+        async with SessionLocal() as db:
+            made = await store.keep(db, deps.workspace_id, deps.thread_id, entries, as_zip)
+        deps.files.append(made)
+        return {"made": made["name"]}, made["name"]
+
+    args = {"files": [{"title": f.title, "format": f.format} for f in files]}
+    content = json.dumps([as_zip, *(file.content for file in files)])
+    return await _run(ctx, args, work, content=content)
 
 
 @agent.tool

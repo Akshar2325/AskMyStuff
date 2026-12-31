@@ -11,6 +11,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       of={[
         "appErrors",
         "chat",
+        "diagram",
         "errors",
         "export",
         "feedback",
