@@ -23,6 +23,9 @@ pnpm build && pnpm start             # in one terminal
 pnpm test:e2e                        # in another
 ```
 
+`pnpm dev` and `pnpm build` first copy the worker and fonts of pdf.js into `public/pdfjs/`, which git ignores.
+Do not call `next build` directly, or sources cannot show PDF pages.
+
 `pnpm format` fixes the formatting. `.github/workflows/ci.yml` runs all of this on every push to `main`
 and every pull request.
 

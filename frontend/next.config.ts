@@ -60,6 +60,11 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Vary", value: "Accept" }],
       },
       {
+        // The version is in the path. scripts/pdf-assets.mjs puts these files there.
+        source: "/pdfjs/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
         source: "/sw.js",
         headers: [{ key: "Cache-Control", value: "no-cache" }],
       },

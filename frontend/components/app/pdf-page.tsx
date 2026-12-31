@@ -1,0 +1,473 @@
+"use client";
+
+import { ChevronLeft, ChevronRight, Minus, MoveHorizontal, Plus } from "lucide-react";
+import type { PDFDocumentProxy } from "pdfjs-dist";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Tip } from "@/components/ui/misc";
+import { drawPage, isDark, measureIn, openPdf, readPage } from "@/lib/pdf";
+import {
+  findEvidence,
+  marksOn,
+  pagesOf,
+  readLetters,
+  type Found,
+  type Letters,
+  type Mark,
+  type PageText,
+} from "@/lib/pdf-marks";
+import { usePassage, type useOriginal } from "@/lib/queries";
+import type { Citation, Passage } from "@/lib/types";
+import { useMedia } from "@/lib/use-media";
+import { cn } from "@/lib/utils";
+
+/** How wide a page is drawn, compared to the panel. */
+const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
+
+/** The real page of a PDF with the cited line marked. */
+export default function PdfPage({
+  citation,
+  file,
+  share,
+  onShowText,
+}: {
+  citation: Citation;
+  file: ReturnType<typeof useOriginal>;
+  /** How much of the file has arrived, from 0 to 1, or null if that is unknown. */
+  share: number | null;
+  onShowText: () => void;
+}) {
+  const passage = usePassage(citation.document_id, citation.chunk_id);
+  const { pdf, broken } = usePdf(file.data);
+
+  if (file.error?.status === 404) {
+    return (
+      <Problem
+        text="This file was deleted, so its page cannot be shown."
+        quotes={citation.quotes}
+      />
+    );
+  }
+  if (file.error) {
+    return (
+      <Problem text={file.error.message}>
+        <Button size="sm" onClick={() => file.refetch()}>
+          Try again
+        </Button>
+      </Problem>
+    );
+  }
+  if (broken) {
+    return (
+      <Problem text="This PDF could not be drawn here. The text view shows what was read from it.">
+        <Button size="sm" onClick={onShowText}>
+          Show the text
+        </Button>
+      </Problem>
+    );
+  }
+  if (!pdf || passage.isPending) return <Loading share={file.isPending ? share : null} />;
+  return (
+    <Pages
+      key={citation.chunk_id}
+      pdf={pdf}
+      citation={citation}
+      passage={passage.data ?? null}
+      onShowText={onShowText}
+    />
+  );
+}
+
+function usePdf(bytes: Uint8Array | undefined) {
+  const [state, setState] = useState<{ pdf?: PDFDocumentProxy; broken?: boolean }>({});
+  useEffect(() => {
+    if (!bytes) return;
+    let live = true;
+    const opening = openPdf(bytes);
+    opening
+      .then((task) => task.promise)
+      .then((pdf) => live && setState({ pdf }))
+      .catch(() => live && setState({ broken: true }));
+    return () => {
+      live = false;
+      opening.then((task) => task.destroy()).catch(() => {});
+    };
+  }, [bytes]);
+  return state;
+}
+
+type Evidence = Found & { letters: Letters; texts: PageText[]; pages: number[] };
+
+/** Looks for the line on the pages that the passage is on. Null while it looks. */
+function useEvidence(pdf: PDFDocumentProxy, citation: Citation, passage: Passage | null) {
+  const [evidence, setEvidence] = useState<Evidence | null>(null);
+  useEffect(() => {
+    let live = true;
+    const texts: PageText[] = [];
+    const look = async () => {
+      const last = Math.min(citation.page_end ?? citation.page_start!, pdf.numPages);
+      for (let page = citation.page_start!; page <= last; page++)
+        texts.push(await readPage(pdf, page));
+    };
+    look()
+      .catch(() => {}) // a page without readable text can still be drawn
+      .then(() => {
+        if (!live) return;
+        const letters = readLetters(texts);
+        const found = findEvidence(letters, citation.quotes, passage?.content ?? null);
+        setEvidence({ ...found, letters, texts, pages: pagesOf(letters, texts, found.spans) });
+      });
+    return () => {
+      live = false;
+    };
+  }, [pdf, citation, passage]);
+  return evidence;
+}
+
+function Pages({
+  pdf,
+  citation,
+  passage,
+  onShowText,
+}: {
+  pdf: PDFDocumentProxy;
+  citation: Citation;
+  passage: Passage | null;
+  onShowText: () => void;
+}) {
+  const evidence = useEvidence(pdf, citation, passage);
+  const [turned, setTurned] = useState<number | null>(null);
+  const small = useMedia("(max-width: 480px)");
+  const [chosen, setZoom] = useState<number | null>(null);
+  const [failed, setFailed] = useState<number | null>(null);
+  if (!evidence) return <Loading share={null} />;
+
+  const page = turned ?? evidence.pages[0] ?? Math.min(citation.page_start!, pdf.numPages);
+  const zoom = chosen ?? (small ? closeUp(evidence) : 1);
+  const elsewhere = evidence.pages.find((other) => other !== page);
+  const step = ZOOMS.indexOf(zoom);
+  return (
+    <>
+      <div className="absolute top-0 right-3 flex h-12 items-center" role="group" aria-label="Page">
+        <Control label="Previous page" disabled={page <= 1} onClick={() => setTurned(page - 1)}>
+          <ChevronLeft strokeWidth={1.5} />
+        </Control>
+        <span aria-live="polite" className="min-w-12 text-center text-sm text-quiet tabular-nums">
+          <span className="sr-only">Page </span>
+          {page}
+          <span aria-hidden> / </span>
+          <span className="sr-only"> of </span>
+          {pdf.numPages}
+        </span>
+        <Control
+          label="Next page"
+          disabled={page >= pdf.numPages}
+          onClick={() => setTurned(page + 1)}
+        >
+          <ChevronRight strokeWidth={1.5} />
+        </Control>
+        <span aria-hidden className="mx-1.5 h-5 w-px bg-hairline" />
+        <Control label="Zoom out" disabled={step === 0} onClick={() => setZoom(ZOOMS[step - 1])}>
+          <Minus strokeWidth={1.5} />
+        </Control>
+        <Control
+          label="Zoom in"
+          disabled={step === ZOOMS.length - 1}
+          onClick={() => setZoom(ZOOMS[step + 1])}
+        >
+          <Plus strokeWidth={1.5} />
+        </Control>
+        <Control label="Fit width" disabled={zoom === 1} onClick={() => setZoom(1)}>
+          <MoveHorizontal strokeWidth={1.5} />
+        </Control>
+      </div>
+      <Note
+        evidence={evidence}
+        quoted={citation.quotes.length > 0}
+        page={page}
+        gone={!passage}
+        onShowText={onShowText}
+        elsewhere={elsewhere}
+        onTurn={setTurned}
+      />
+      {failed === page ? (
+        <Problem text="This page could not be drawn. The text view shows what was read from it.">
+          <Button size="sm" onClick={onShowText}>
+            Show the text
+          </Button>
+        </Problem>
+      ) : (
+        <Sheet
+          pdf={pdf}
+          page={page}
+          zoom={zoom}
+          evidence={evidence}
+          name={citation.document_name}
+          marked={evidence.kind === "line" ? citation.quotes.join(" ") : passage?.content}
+          onFail={() => setFailed(page)}
+        />
+      )}
+    </>
+  );
+}
+
+/** A whole page is hard to read on a phone. This leaves out its margins, but none of the marked text. */
+function closeUp({ texts, letters, ...found }: Evidence): number {
+  const index = texts.findIndex(({ page }) => page === found.pages[0]);
+  if (index < 0) return 1;
+  const marks = marksOn(texts[index], index, letters, found);
+  const left = Math.min(...marks.map((mark) => mark.left));
+  const right = Math.max(...marks.map((mark) => mark.left + mark.width));
+  return ZOOMS.findLast((zoom) => zoom <= 1.5 && (right - left) * zoom <= 100) ?? 1;
+}
+
+/** Says what is marked if it is not simply the line, and why nothing is. */
+function Note({
+  evidence: { kind, texts, pages },
+  quoted,
+  page,
+  gone,
+  elsewhere,
+  onShowText,
+  onTurn,
+}: {
+  evidence: Evidence;
+  quoted: boolean;
+  page: number;
+  gone: boolean;
+  elsewhere: number | undefined;
+  onShowText: () => void;
+  onTurn: (page: number) => void;
+}) {
+  const scanned = texts.some(({ runs }) => !runs.some(({ str }) => str.trim()));
+  let text: string | null = null;
+  if (kind === "passage")
+    text = quoted
+      ? "The exact line could not be placed on this page, so the whole passage is marked."
+      : "The answer sums up this passage, so the whole passage is marked.";
+  if (kind === "none") {
+    if (scanned) text = "This page is a scan, so the line cannot be marked on it.";
+    else if (gone) text = "The file was processed again since this answer, so nothing is marked.";
+    else text = "The line could not be found on this page.";
+  }
+  const away = !pages.includes(page) && pages.length > 0;
+  if (!text && elsewhere === undefined) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-hairline px-6 py-2.5 text-sm">
+      {text && (
+        <p role="status" className="min-w-48 flex-1 text-body">
+          {text}
+        </p>
+      )}
+      {kind === "none" && !gone && (
+        <button type="button" onClick={onShowText} className={link}>
+          Show the text
+        </button>
+      )}
+      {elsewhere !== undefined && (
+        <button type="button" onClick={() => onTurn(elsewhere)} className={link}>
+          {away ? `Back to the marked page ${elsewhere}` : `Also marked on page ${elsewhere}`}
+        </button>
+      )}
+    </div>
+  );
+}
+const link = "font-medium text-ink underline underline-offset-4";
+
+type Picture = { page: number; ratio: number; marks: Mark[]; dark: boolean };
+
+/** One page, drawn as wide as the panel times the zoom. */
+function Sheet({
+  pdf,
+  page,
+  zoom,
+  evidence,
+  name,
+  marked,
+  onFail,
+}: {
+  pdf: PDFDocumentProxy;
+  page: number;
+  zoom: number;
+  evidence: Evidence;
+  name: string;
+  /** The marked words, for people who cannot see the picture. */
+  marked: string | undefined;
+  onFail: () => void;
+}) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const first = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState(0);
+  const [picture, setPicture] = useState<Picture | null>(null);
+  const width = room * zoom;
+
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setRoom(Math.floor(entry.contentRect.width)));
+    observer.observe(scroller.current!);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!width) return;
+    let live = true;
+    const drawing = drawPage(pdf, page, width);
+    drawing.picture
+      .then((drawn) => {
+        if (!live || !drawn) return;
+        const target = canvas.current!;
+        target.width = drawn.canvas.width;
+        target.height = drawn.canvas.height;
+        target.getContext("2d")!.drawImage(drawn.canvas, 0, 0);
+        const { sheet } = drawn;
+        const index = evidence.texts.findIndex((text) => text.page === page);
+        const text = evidence.texts[index];
+        const marks = text
+          ? marksOn(text, index, evidence.letters, evidence, measureIn(text.styles))
+          : [];
+        const dark = marks.length > 0 && isDark(target, marks[0]);
+        setPicture({ page, ratio: sheet.width / sheet.height, marks, dark });
+      })
+      .catch(() => live && onFail());
+    return () => {
+      live = false;
+      drawing.cancel();
+    };
+    // `onFail` only sets state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pdf, page, width, evidence]);
+
+  // Bring the line into view when its page appears, but leave the reader alone after a zoom.
+  const shown = picture?.page;
+  useEffect(() => {
+    if (first.current) first.current.scrollIntoView({ block: "center", inline: "center" });
+    else scroller.current!.scrollTo(0, 0);
+  }, [shown]);
+
+  // Zoom in on what is in the middle.
+  const before = useRef(zoom);
+  useLayoutEffect(() => {
+    const area = scroller.current!;
+    const by = zoom / before.current;
+    before.current = zoom;
+    if (by === 1) return;
+    const middle = { x: area.clientWidth / 2, y: area.clientHeight / 2 };
+    area.scrollTo({
+      left: (area.scrollLeft + middle.x) * by - middle.x,
+      top: (area.scrollTop + middle.y) * by - middle.y,
+      behavior: "instant",
+    });
+  }, [zoom]);
+
+  const { kind } = evidence;
+  return (
+    <div
+      ref={scroller}
+      tabIndex={0}
+      role="region"
+      aria-label={`Page ${page} of ${name}`}
+      aria-busy={shown !== page}
+      className="min-h-0 flex-1 overflow-auto bg-surface-strong/50 p-3 [scrollbar-gutter:stable_both-edges]"
+    >
+      {picture !== null && picture.marks.length > 0 && (
+        <p className="sr-only">
+          Marked on page {picture.page}: <mark>{marked}</mark>
+        </p>
+      )}
+      <div
+        data-theme="light"
+        // With reduced motion every change of size is a very short transition, and then the new width
+        // would not be there yet when the zoom above scrolls.
+        className="relative isolate mx-auto bg-white shadow-md transition-none"
+        style={{ width: width || "100%", aspectRatio: picture?.ratio ?? 1 / Math.SQRT2 }}
+      >
+        <canvas ref={canvas} aria-hidden className="block size-full" />
+        {picture?.marks.map(({ left, top, width, height, angle }, index) => (
+          <div
+            key={`${picture.page}-${index}`}
+            ref={index === 0 ? first : undefined}
+            aria-hidden
+            data-mark={kind}
+            className={cn(
+              "absolute origin-top-left",
+              picture.dark ? "opacity-45" : "mix-blend-multiply",
+            )}
+            style={{
+              left: `${left}%`,
+              top: `${top}%`,
+              width: `${width}%`,
+              height: `${height}%`,
+              rotate: `${angle}deg`,
+            }}
+          >
+            {kind === "line" ? (
+              <span
+                className="page-line highlight-draw absolute -inset-x-0.5 -inset-y-[18%]"
+                style={{ "--draw-delay": `${150 + index * 180}ms` } as React.CSSProperties}
+              />
+            ) : (
+              <span className="page-passage enter absolute -inset-x-2 -inset-y-1" />
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Control({ label, ...props }: { label: string } & React.ComponentProps<typeof Button>) {
+  return (
+    <Tip label={label}>
+      <Button variant="ghost" size="icon" className="size-8" aria-label={label} {...props} />
+    </Tip>
+  );
+}
+
+function Loading({ share }: { share: number | null }) {
+  return (
+    <div className="grid min-h-0 flex-1 content-start justify-items-center gap-5 overflow-hidden bg-surface-strong/50 p-4">
+      <div
+        data-theme="light"
+        className="grid aspect-[1/1.414] w-full content-center justify-items-center gap-3 bg-white shadow-md"
+      >
+        <p role="status" className="text-sm text-quiet">
+          Getting the page
+        </p>
+        {share !== null && (
+          <progress
+            aria-label="Loaded"
+            value={share}
+            className="h-1 w-40 appearance-none overflow-hidden rounded-full bg-hairline [&::-moz-progress-bar]:bg-ink [&::-webkit-progress-bar]:bg-hairline [&::-webkit-progress-value]:bg-ink"
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Problem({
+  text,
+  quotes = [],
+  children,
+}: {
+  text: string;
+  quotes?: string[];
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto px-6 py-8">
+      <p role="alert" className="text-base text-ink">
+        {text}
+      </p>
+      {quotes.length > 0 && (
+        <>
+          <p className="mt-6 text-sm text-quiet">The answer was based on this line:</p>
+          <blockquote className="mt-2 font-file text-[17px] leading-[1.65] text-ink">
+            <mark className="highlight">{quotes.join(" ")}</mark>
+          </blockquote>
+        </>
+      )}
+      {children && <div className="mt-5">{children}</div>}
+    </div>
+  );
+}

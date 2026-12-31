@@ -9,7 +9,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { addWebPage, api, ApiError, uploadFile, type Upload } from "./api";
+import { addWebPage, api, ApiError, downloadFile, uploadFile, type Upload } from "./api";
 import { rejectReason } from "./files";
 import { rememberName } from "./known-name";
 import type {
@@ -187,4 +187,16 @@ export const useUploading = (projectId?: string | null) =>
       predicate: ({ state }) => !projectId || (state.variables as Upload).projectId === projectId,
     },
     select: (mutation) => (mutation.state.variables as Upload).file.name,
+  });
+
+/** The bytes of a file, kept for a moment so that the next source in it opens at once. Null for a
+ *  file that is not needed. */
+export const useOriginal = (id: string | null, onProgress: (share: number | null) => void) =>
+  useQuery<Uint8Array, ApiError>({
+    queryKey: ["original", id],
+    queryFn: ({ signal }) => downloadFile(id!, onProgress, signal),
+    enabled: id !== null,
+    staleTime: Infinity,
+    gcTime: 60_000,
+    retry: false,
   });
