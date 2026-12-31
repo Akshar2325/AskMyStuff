@@ -793,6 +793,8 @@
       "all": "Alle {count, number} bronnen tonen",
       "allTitle": "Alle bronnen",
       "resize": "Breedte van de bron aanpassen",
+      "larger": "Bron vergroten",
+      "smaller": "Chat weer tonen",
       "number": "Bron {number, number}",
       "open": "Bron {number, number}: {file}, {place}",
       "page": "Pagina {page, number}",

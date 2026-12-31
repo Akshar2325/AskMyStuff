@@ -244,6 +244,19 @@ test("the panel is made wider and narrower, and the chat keeps its room", async 
   const chosen = await width();
   expect(chosen).toBeCloseTo(640, -1);
 
+  // Large, it takes the place of the chat, and gives it back as it was.
+  const large = panel.locator("[data-full]");
+  await panel.getByRole("button", { name: "Make the source larger" }).click();
+  const room = (await page.getByRole("main").boundingBox())!.width;
+  expect((await large.boundingBox())!.width).toBeCloseTo(room, 0);
+  await expect(page.getByLabel("Your question")).toBeHidden();
+  await expect(edge).toHaveCount(0);
+  await expectAccessible(page);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/clean-large.png` });
+  await panel.getByRole("button", { name: "Show the chat again" }).click();
+  await expect(page.getByLabel("Your question")).toBeVisible();
+  await expect.poll(width).toBeCloseTo(chosen, 0);
+
   // Kept for the next source, also after a reload. In a smaller window the chat still has its room.
   await page.reload();
   await open();

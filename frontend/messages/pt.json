@@ -793,6 +793,8 @@
       "all": "Ver todas as {count, number} fontes",
       "allTitle": "Todas as fontes",
       "resize": "Redimensionar a fonte",
+      "larger": "Ampliar a fonte",
+      "smaller": "Mostrar a conversa de novo",
       "number": "Fonte {number, number}",
       "open": "Fonte {number, number}: {file}, {place}",
       "page": "Página {page, number}",

@@ -13,7 +13,9 @@ OFF_TOPIC = "I can only help with what is in your files. Ask me something about 
 MAX_UNCITED = 600
 # These tools return names and headings, which have no passage to cite.
 UNCITED_TOOLS = {"list_documents", "get_outline"}
-MARKER = re.compile(r"[ \t]?\[(S\d+(?:\s*[,;]\s*S\d+)*)\]")
+# Models sometimes put a word next to the ids, as in "[S1, summary]". Only the ids count.
+_WORD = r"[^\[\],;\n]{1,24}"
+MARKER = re.compile(rf"[ \t]?\[((?:{_WORD}[,;]\s*)*S\d+(?:\s*[,;]{_WORD})*)\](?!\()")
 
 
 def strip_markers(text: str) -> str:
@@ -45,7 +47,7 @@ def check_citations(text: str, sources: dict[str, Passage]) -> tuple[str, list[d
     checked, position = "", 0
     for match, claim in _claims(text):
         kept = []
-        for source_id in re.findall(r"S\d+", match[1]):
+        for source_id in re.findall(r"\bS\d+\b", match[1]):
             passage = sources.get(source_id)
             if passage is None:
                 continue
@@ -70,7 +72,7 @@ def saved_citations(text: str, citations: list[dict]) -> list[dict]:
     """
     claimed: dict[str, set[str]] = {}
     for match, claim in _claims(text):
-        for source_id in re.findall(r"S\d+", match[1]):
+        for source_id in re.findall(r"\bS\d+\b", match[1]):
             claimed.setdefault(source_id, set()).update(content_words(claim) | numbers(claim))
 
     def fits(citation: dict, quote: str) -> bool:
