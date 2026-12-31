@@ -1,7 +1,7 @@
 """Check every citation against what was really retrieved in this turn."""
 
 import re
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 
 from app.rag.numbers import numbers, numbers_of_file
 from app.rag.search import Passage
@@ -34,34 +34,48 @@ def _claims(text: str) -> Iterator[tuple[re.Match[str], str]]:
         yield match, claim
 
 
-def check_citations(text: str, sources: dict[str, Passage]) -> tuple[str, list[dict]]:
+def check_citations(
+    text: str,
+    sources: dict[str, Passage],
+    used: Iterable[tuple[str, str]] = (),
+    worked_out: Iterable[str] = (),
+) -> tuple[str, list[dict]]:
     """Drop citations that were not retrieved, and describe the ones that were.
 
     A citation without quotes stands for its whole passage: the answer sums it up in other words or
     in another language, and no single sentence can be shown as the proof.
     "weak" is only true for the one passage of an answer that has no other, if it hardly has the
     words or numbers of that answer.
+    `used` are sources of a calculation, with what it took from them. They are listed as well.
+    `worked_out` are its results, which stand in no passage.
     """
     cited: dict[str, dict] = {}
     claims: dict[str, list[str]] = {}
     checked, position = "", 0
+
+    def cite(source_id: str, claim: str) -> None:
+        passage = sources[source_id]
+        entry = cited.setdefault(source_id, _describe(source_id, len(cited) + 1, passage))
+        claims.setdefault(source_id, []).append(claim)
+        quote = best_quote(passage.content, claim)
+        if quote and quote not in entry["quotes"]:
+            entry["quotes"].append(quote)
+
     for match, claim in _claims(text):
         kept = []
         for source_id in re.findall(r"\bS\d+\b", match[1]):
-            passage = sources.get(source_id)
-            if passage is None:
-                continue
-            kept.append(source_id)
-            entry = cited.setdefault(source_id, _describe(source_id, len(cited) + 1, passage))
-            claims.setdefault(source_id, []).append(claim)
-            quote = best_quote(passage.content, claim)
-            if quote and quote not in entry["quotes"]:
-                entry["quotes"].append(quote)
+            if source_id in sources:
+                kept.append(source_id)
+                cite(source_id, claim)
         checked += text[position : match.start()] + (f" [{', '.join(kept)}]" if kept else "")
         position = match.end()
+    for source_id, claim in used:
+        cite(source_id, claim)
+        cited[source_id]["calculated"] = True
     if len(cited) == 1 and not text.startswith(REFUSAL):
         [(source_id, only)] = cited.items()
-        only["weak"] = matches_loosely(claims[source_id], _all_words(sources[source_id]))
+        there = "\n".join([_all_words(sources[source_id]), *worked_out])
+        only["weak"] = matches_loosely(claims[source_id], there)
     return checked + text[position:], list(cited.values())
 
 
@@ -79,7 +93,11 @@ def saved_citations(text: str, citations: list[dict]) -> list[dict]:
         said = content_words(quote) | numbers_of_file(quote)
         return bool(said & claimed.get(citation["id"], set()))
 
-    return [c | {"quotes": [q for q in c["quotes"] if fits(c, q)]} for c in citations]
+    # The lines of a calculation need not share a word with the answer, which has only the result.
+    return [
+        c if c.get("calculated") else c | {"quotes": [q for q in c["quotes"] if fits(c, q)]}
+        for c in citations
+    ]
 
 
 def is_ungrounded(text: str, citations: list[dict], tools: set[str]) -> bool:

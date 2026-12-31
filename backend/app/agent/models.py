@@ -18,6 +18,7 @@ from pydantic_ai.models.fallback import FallbackModel
 from pydantic_ai.models.google import GoogleModel
 from pydantic_ai.models.groq import GroqModel
 from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.profiles import InlineDefsJsonSchemaTransformer, ModelProfile
 from pydantic_ai.providers.google import GoogleProvider
 from pydantic_ai.providers.groq import GroqProvider
 from pydantic_ai.providers.openai import OpenAIProvider
@@ -144,6 +145,8 @@ def chat_model(wanted: str | None = None, waiting: Callable[[], None] = lambda: 
             provider=OpenAIProvider(base_url=MEGASEEK_URL, api_key=settings.megaseek_api_key),
             # For each silence. The library's own limit would count the time in the queue too.
             settings=ModelSettings(timeout=SILENCE_DEEPSEEK, max_retries=0),
+            # Not every service that speaks this protocol follows a "$ref" in the input of a tool.
+            profile=ModelProfile(json_schema_transformer=InlineDefsJsonSchemaTransformer),
         )
         deepseek.waiting = waiting
         return FallbackModel(*[deepseek] * TRIES, *gemini, fallback_on=deepseek.try_again)

@@ -357,7 +357,7 @@ async def test_a_model_that_invents_citations_and_loops_is_contained(client, mon
     async def rogue(messages, info):
         nonlocal calls
         calls += 1
-        if calls <= 8:
+        if calls <= 10:
             yield {
                 0: DeltaToolCall(
                     "search_documents", f'{{"query": "try {calls}"}}', tool_call_id=f"c{calls}"
@@ -373,7 +373,7 @@ async def test_a_model_that_invents_citations_and_loops_is_contained(client, mon
     saved = (await client.get(f"/threads/{answer.thread_id}")).json()["messages"][1]["parts"]
     assert "[S77]" not in next(p["text"] for p in saved if p["type"] == "text")
     limited = [p for p in saved if p["type"] == "data-tool" and p["data"]["status"] == "failed"]
-    assert len(limited) == 2  # calls 7 and 8
+    assert len(limited) == 2  # calls 9 and 10
 
 
 @pytest.mark.parametrize("made_up", ["```python\nimport pygame\n```", "General knowledge. " * 40])

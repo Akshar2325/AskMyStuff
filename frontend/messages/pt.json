@@ -829,6 +829,17 @@
       "previous": "Fonte anterior",
       "next": "Próxima fonte"
     },
+    "calculation": {
+      "title": "Cálculo",
+      "sum": "Total",
+      "average": "Média",
+      "min": "Menor",
+      "max": "Maior",
+      "count": "Quantidade de valores",
+      "result": "Resultado",
+      "all": "Mostrar todos os {count, number} números",
+      "question": "Da sua pergunta"
+    },
     "suggest": {
       "summary": "Resuma {name}",
       "deposit": "Quantos dias o locador tem para devolver a caução?",
@@ -935,6 +946,10 @@
     "summary": {
       "running": "Escolhendo os trechos principais",
       "done": "Trechos principais escolhidos"
+    },
+    "calculate": {
+      "running": "Calculando",
+      "done": "Calculado"
     },
     "remember": {
       "running": "Salvando na memória",
@@ -1313,6 +1328,7 @@
     "chat_running": "Espere a resposta atual desta conversa ou pare-a primeiro.",
     "nothing_to_redo": "Não há pergunta para responder de novo.",
     "question_changed": "Este chat mudou desde que você o abriu. Carregue a página de novo.",
+    "bad_calculation": "Não foi possível confirmar estes números.",
     "memory_full": "A memória está cheia. Primeiro exclua algo.",
     "memory_off": "A memória está desativada. Você pode ativá-la em Memória.",
     "sensitive": "Senhas, chaves, números de cartão e números de documentos nunca são salvos.",

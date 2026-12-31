@@ -21,6 +21,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | Question | File |
 |---|---|
 | Why did it cite, or refuse? | `app/agent/grounding.py`, `app/agent/agent.py` (RULES) |
+| Why was a sum refused? | `app/agent/calculator.py` |
 | Why is this line marked, or none? | `best_quote` in `app/rag/text.py` |
 | Why is this source called weak? | `matches_loosely` in `app/rag/text.py` |
 | Why did search return this? | `app/rag/search.py` |

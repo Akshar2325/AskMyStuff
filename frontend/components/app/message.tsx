@@ -15,6 +15,7 @@ import { citationPlace, plainText } from "@/lib/citations";
 import { useAction, useFollowUps } from "@/lib/queries";
 import type { AnswerData, ChatMessage, Citation, Rating } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Calculations } from "./calculation";
 import { Sources } from "./sources";
 import { ToolActivity } from "./tool-activity";
 import { WeakSource } from "./weak-source";
@@ -130,6 +131,11 @@ export const AssistantMessage = memo(function AssistantMessage({
         live && !waiting && <Reading />
       )}
       {waiting && <Waiting />}
+      <Calculations
+        steps={toolSteps(message)}
+        citations={answer?.citations ?? []}
+        onOpen={onOpen}
+      />
       {answer && answer.citations.length > 0 && (
         <Sources citations={answer.citations} openChunk={openChunk} onOpen={onOpen} />
       )}

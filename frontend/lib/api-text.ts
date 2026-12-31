@@ -68,6 +68,7 @@ export const SAVED: [text: string | RegExp, key: Key, ...values: string[]][] = [
   [/^(.+) is not ready yet\.$/, "appErrors.not_ready", "name"],
   [/^(.+) has no text on those pages\.$/, "appErrors.no_pages", "name"],
   ["This file is not part of this chat.", "appErrors.out_of_scope"],
+  ["These numbers could not be confirmed.", "appErrors.bad_calculation"],
   ["Memory is turned off. You can turn it on in Memory.", "appErrors.memory_off"],
 ];
 

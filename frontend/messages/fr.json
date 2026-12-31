@@ -829,6 +829,17 @@
       "previous": "Source précédente",
       "next": "Source suivante"
     },
+    "calculation": {
+      "title": "Calcul",
+      "sum": "Total",
+      "average": "Moyenne",
+      "min": "Plus petit",
+      "max": "Plus grand",
+      "count": "Nombre de valeurs",
+      "result": "Résultat",
+      "all": "Afficher les {count, number} nombres",
+      "question": "De votre question"
+    },
     "suggest": {
       "summary": "Résume {name}",
       "deposit": "Combien de jours le bailleur a-t-il pour rendre le dépôt de garantie ?",
@@ -935,6 +946,10 @@
     "summary": {
       "running": "Choix des passages clés",
       "done": "Passages clés choisis"
+    },
+    "calculate": {
+      "running": "Calcul en cours",
+      "done": "Calculé"
     },
     "remember": {
       "running": "Enregistrement en mémoire",
@@ -1313,6 +1328,7 @@
     "chat_running": "Attendez la réponse en cours de cette discussion, ou arrêtez-la d’abord.",
     "nothing_to_redo": "Il n’y a pas de question à laquelle répondre à nouveau.",
     "question_changed": "Ce chat a changé depuis que vous l’avez ouvert. Rechargez la page.",
+    "bad_calculation": "Ces nombres n’ont pas pu être confirmés.",
     "memory_full": "La mémoire est pleine. Supprimez d’abord quelque chose.",
     "memory_off": "La mémoire est désactivée. Vous pouvez l’activer dans Mémoire.",
     "sensitive": "Les mots de passe, les clés, les numéros de carte et les numéros de pièce d’identité ne sont jamais enregistrés.",
