@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { DownloadData } from "@/components/app/download-data";
 import { SecuritySettings } from "@/components/app/security";
 import { SharedLinks } from "@/components/app/shared-links";
@@ -10,10 +10,13 @@ import { useSignOut } from "@/components/app/sidebar";
 import { UsageBars } from "@/components/app/usage";
 import { textLink } from "@/components/auth-form";
 import { InstallButton } from "@/components/install-button";
+import { LanguageList } from "@/components/language-switcher";
 import { ThemePicker } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Field, PasswordField } from "@/components/ui/field";
+import { pathIn } from "@/i18n/languages";
+import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { rememberName } from "@/lib/known-name";
 import { keys, useAccount, useAction } from "@/lib/queries";
@@ -21,6 +24,9 @@ import { readVoice, saveVoice, VOICES } from "@/lib/voice";
 import type { Account } from "@/lib/types";
 
 export default function SettingsPage() {
+  const t = useTranslations("settings");
+  const common = useTranslations("common");
+  const language = useLocale();
   const { data: account } = useAccount();
   const client = useQueryClient();
   const signOut = useSignOut();
@@ -29,21 +35,20 @@ export default function SettingsPage() {
       const updated = await api<Account>("/account", { method: "PATCH", body: { name } });
       client.setQueryData(keys.account, updated);
     },
-    { done: "Name saved" },
+    { done: t("profile.saved") },
   );
   const remove = useAction(async (password: string) => {
     await api("/account", { method: "DELETE", body: { password } });
     client.clear();
     rememberName(null);
     // A full page load, so nothing of this account stays in memory.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/");
+    window.location.assign(pathIn(language, "/"));
   });
   if (!account) return null;
 
   return (
-    <Page title="Settings">
-      <Section title="Profile" text={`Signed in as ${account.email}`}>
+    <Page title={t("title")}>
+      <Section title={t("profile.title")} text={t("profile.text", { email: account.email })}>
         <form
           className="flex items-end gap-2"
           onSubmit={(event) => {
@@ -52,41 +57,52 @@ export default function SettingsPage() {
           }}
         >
           <div className="flex-1">
-            <Field label="Name" name="name" defaultValue={account.name} maxLength={80} required />
+            <Field
+              label={t("profile.name")}
+              name="name"
+              defaultValue={account.name}
+              maxLength={80}
+              required
+            />
           </div>
           <Button type="submit" className="h-11" disabled={save.isPending}>
-            Save
+            {common("save")}
           </Button>
         </form>
         <Button variant="secondary" className="mt-6" onClick={signOut}>
-          Sign out
+          {t("signOut")}
         </Button>
       </Section>
 
       <div id="security">
-        <Section title="Security" text="Two-step login keeps others out, even with your password">
+        <Section title={t("security.title")} text={t("security.text")}>
           <SecuritySettings account={account} />
         </Section>
       </div>
 
-      <Section title="Usage" text="What is left before you reach a limit">
+      <Section title={t("usage.title")} text={t("usage.text")}>
         <UsageBars />
       </Section>
 
-      <Section title="Theme" text="Kept in this browser">
+      <Section title={t("language.title")} text={t("language.text")}>
+        <LanguageList
+          className="gap-2"
+          linkClassName="flex h-10 items-center rounded-[8px] border border-hairline px-4 text-sm font-medium text-ink transition-colors duration-150 not-aria-[current]:hover:border-border-strong aria-[current]:border-ink aria-[current]:bg-ink/5"
+        />
+      </Section>
+
+      <Section title={t("theme.title")} text={t("theme.text")}>
         <ThemePicker />
       </Section>
 
-      <Section
-        title="Speaking"
-        text="The language of the microphone button. Answers follow the language of your question."
-      >
+      <Section title={t("speaking.title")} text={t("speaking.text")}>
         <select
-          aria-label="Language you speak"
+          aria-label={t("speaking.label")}
           defaultValue={readVoice()}
           onChange={(event) => saveVoice(event.target.value)}
           className="h-11 w-full max-w-xs rounded-sm border border-hairline bg-canvas px-3 text-base text-ink hover:border-border-strong sm:text-sm"
         >
+          <option value="">{t("speaking.same")}</option>
           {VOICES.map(({ value, label }) => (
             <option key={value} value={value}>
               {label}
@@ -95,47 +111,40 @@ export default function SettingsPage() {
         </select>
       </Section>
 
-      <Section title="App" text="Open AskMyStuff from your home screen or dock">
+      <Section title={t("app.title")} text={t("app.text")}>
         <InstallButton variant="secondary" />
       </Section>
 
-      <Section title="AI provider" text="Where your questions and passages are sent">
-        {account.ai_mode === "offline" ? (
-          <p className="leading-relaxed">
-            Offline mode. No API key is set, so nothing leaves this server and answers are sentences
-            quoted from your files. Add <code>GEMINI_API_KEY</code> to the <code>.env</code> file
-            and restart the API to get written answers. Then use “Process again” on your files.
-          </p>
-        ) : (
-          <p className="leading-relaxed">
-            Google Gemini. On its free tier, Google can use what you send to improve its products,
-            so keep private and client documents out.{" "}
-            <Link href="/privacy" className={textLink}>
-              Read the privacy notice
-            </Link>
-          </p>
-        )}
+      <Section title={t("ai.title")} text={t("ai.text")}>
+        <p className="leading-relaxed">
+          {account.ai_mode === "offline"
+            ? t.rich("ai.offline", { code: (text) => <code>{text}</code> })
+            : t.rich("ai.gemini", {
+                link: (text) => (
+                  <Link href="/privacy" className={textLink}>
+                    {text}
+                  </Link>
+                ),
+              })}
+        </p>
       </Section>
 
-      <Section title="Shared links" text="Copies of chats that everyone with the link can read">
+      <Section title={t("shares.title")} text={t("shares.text")}>
         <SharedLinks />
       </Section>
 
-      <Section title="Your data" text="Take everything with you in one file">
+      <Section title={t("data.title")} text={t("data.text")}>
         <DownloadData />
       </Section>
 
-      <Section title="Delete account" text="This cannot be undone">
+      <Section title={t("delete.title")} text={t("delete.text")}>
         <Dialog>
           <DialogTrigger asChild>
             <Button variant="secondary" className="text-danger">
-              Delete my account
+              {t("delete.open")}
             </Button>
           </DialogTrigger>
-          <DialogContent
-            title="Delete your account?"
-            description="Your files, chats and memory will be removed for good."
-          >
+          <DialogContent title={t("delete.confirm")} description={t("delete.confirmText")}>
             <form
               className="mt-6 grid gap-6"
               onSubmit={(event) => {
@@ -145,7 +154,7 @@ export default function SettingsPage() {
             >
               {account.has_password && (
                 <PasswordField
-                  label="Your password"
+                  label={t("delete.password")}
                   name="password"
                   autoComplete="current-password"
                   required
@@ -153,10 +162,10 @@ export default function SettingsPage() {
               )}
               <div className="flex justify-end gap-2">
                 <DialogClose asChild>
-                  <Button variant="secondary">Cancel</Button>
+                  <Button variant="secondary">{common("cancel")}</Button>
                 </DialogClose>
                 <Button type="submit" variant="danger" disabled={remove.isPending}>
-                  Delete account
+                  {t("delete.action")}
                 </Button>
               </div>
             </form>

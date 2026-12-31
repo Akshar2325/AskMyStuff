@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { textLink } from "@/components/auth-form";
+import { Link, useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { holdFirstQuestion } from "@/lib/chat";
 import { suggestions } from "@/lib/files";
@@ -23,6 +23,8 @@ export function StartChat({
   file: string | null;
   projectId?: string | null;
 }) {
+  const t = useTranslations("chat");
+  const suggest = useTranslations("chat.suggest");
   const router = useRouter();
   const [text, setText] = useState("");
   const [scope, setScope] = useState<string[]>(file ? [file] : []);
@@ -67,7 +69,10 @@ export function StartChat({
       )}
       {ready.length > 0 ? (
         <ul className="stagger mt-8 border-t border-hairline">
-          {suggestions(ready.map((item) => item.name)).map((question) => (
+          {suggestions(
+            suggest,
+            ready.map((item) => item.name),
+          ).map((question) => (
             <li key={question} className="border-b border-hairline">
               <button
                 type="button"
@@ -83,11 +88,13 @@ export function StartChat({
       ) : (
         files.length > 0 && (
           <p className="mt-8 text-center">
-            Your files aren’t ready yet. See how they’re doing in{" "}
-            <Link href="/app/files" className={textLink}>
-              Files
-            </Link>
-            .
+            {t.rich("notReady", {
+              link: (text) => (
+                <Link href="/app/files" className={textLink}>
+                  {text}
+                </Link>
+              ),
+            })}
           </p>
         )
       )}

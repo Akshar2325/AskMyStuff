@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Pencil, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Page } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,8 @@ import type { Account, Memory } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export default function MemoryPage() {
+  const t = useTranslations("memory");
+  const common = useTranslations("common");
   const { data: account } = useAccount();
   const { data: memories } = useMemories();
   const client = useQueryClient();
@@ -30,25 +33,18 @@ export default function MemoryPage() {
   );
   const clear = useAction(() => api("/memories", { method: "DELETE" }), {
     refresh,
-    done: "Memory cleared",
+    done: t("cleared"),
   });
   const on = account?.memory_enabled ?? true;
 
   return (
-    <Page
-      title="Memory"
-      intro="Preferences that carry over to every chat. They shape how answers are written, never what the facts are."
-    >
+    <Page title={t("title")} intro={t("intro")}>
       <div className="flex items-center justify-between gap-4 rounded-lg bg-surface-soft p-5">
         <div>
           <p id="memory-label" className="font-medium text-ink">
-            Use memory in chats
+            {t("use")}
           </p>
-          <p className="mt-1 text-sm">
-            {on
-              ? "New preferences you mention are saved here"
-              : "Nothing is saved or used while this is off"}
-          </p>
+          <p className="mt-1 text-sm">{t(on ? "on" : "off")}</p>
         </div>
         <Switch
           checked={on}
@@ -68,22 +64,18 @@ export default function MemoryPage() {
       >
         <Input
           name="content"
-          aria-label="Something to remember"
-          placeholder="I prefer short answers"
+          aria-label={t("label")}
+          placeholder={t("example")}
           maxLength={300}
           required
         />
         <Button type="submit" className="h-11" disabled={add.isPending}>
-          Add
+          {common("add")}
         </Button>
       </form>
 
       {!memories && <Skeleton className="mt-6 h-14" />}
-      {memories?.length === 0 && (
-        <p className="mt-6">
-          Nothing saved yet. Add something above, or say “remember that…” in a chat.
-        </p>
-      )}
+      {memories?.length === 0 && <p className="mt-6">{t("empty")}</p>}
       {memories && memories.length > 0 && (
         <>
           <ul
@@ -97,13 +89,13 @@ export default function MemoryPage() {
             ))}
           </ul>
           <Confirm
-            title="Delete everything in memory?"
-            description="All saved preferences will be removed. Your files and chats stay."
-            action="Delete all"
+            title={t("deleteAllTitle")}
+            description={t("deleteAllText")}
+            action={t("deleteAll")}
             onConfirm={() => clear.mutate()}
           >
             <Button variant="ghost" className="mt-4 text-danger hover:text-danger">
-              Delete all
+              {t("deleteAll")}
             </Button>
           </Confirm>
         </>
@@ -113,6 +105,8 @@ export default function MemoryPage() {
 }
 
 function MemoryRow({ memory }: { memory: Memory }) {
+  const t = useTranslations("memory");
+  const common = useTranslations("common");
   const [editing, setEditing] = useState(false);
   const path = `/memories/${memory.id}`;
   const refresh = [keys.memories];
@@ -136,17 +130,17 @@ function MemoryRow({ memory }: { memory: Memory }) {
         >
           <Input
             name="content"
-            aria-label="Edit memory"
+            aria-label={t("edit")}
             defaultValue={memory.content}
             maxLength={300}
             required
             autoFocus
           />
           <Button type="submit" className="h-11">
-            Save
+            {common("save")}
           </Button>
           <Button variant="ghost" className="h-11" onClick={() => setEditing(false)}>
-            Cancel
+            {common("cancel")}
           </Button>
         </form>
       </li>
@@ -159,7 +153,7 @@ function MemoryRow({ memory }: { memory: Memory }) {
         variant="ghost"
         size="icon"
         onClick={() => setEditing(true)}
-        aria-label={`Edit: ${memory.content}`}
+        aria-label={t("editThis", { text: memory.content })}
       >
         <Pencil strokeWidth={1.5} />
       </Button>
@@ -167,7 +161,7 @@ function MemoryRow({ memory }: { memory: Memory }) {
         variant="ghost"
         size="icon"
         onClick={() => remove.mutate()}
-        aria-label={`Delete: ${memory.content}`}
+        aria-label={t("deleteThis", { text: memory.content })}
       >
         <Trash2 strokeWidth={1.5} />
       </Button>

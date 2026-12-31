@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Fingerprint, LifeBuoy, MoreHorizontal, Pencil, Smartphone, Trash2 } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -10,6 +11,7 @@ import { Confirm, Dialog, DialogClose, DialogContent } from "@/components/ui/dia
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Skeleton } from "@/components/ui/misc";
 import { api } from "@/lib/api";
+import { useErrorText } from "@/lib/api-text";
 import { createPasskey, passkeyName, usePasskeySupport } from "@/lib/passkeys";
 import { keys, useAction, useSecurity } from "@/lib/queries";
 import type { Account, Passkey, Security } from "@/lib/types";
@@ -20,11 +22,17 @@ import { ProveIt, useProof } from "./prove-it";
 
 /** Close enough to none to say so. */
 const FEW_CODES = 3;
+/** How many the API makes at once. */
+const ALL_CODES = 10;
 
 const refresh = [keys.security];
-const day = (date: string) => new Date(date).toLocaleDateString(undefined, { dateStyle: "medium" });
+function useDay() {
+  const format = useFormatter();
+  return (date: string) => format.dateTime(new Date(date), { dateStyle: "medium" });
+}
 
 export function SecuritySettings({ account }: { account: Account }) {
+  const errorText = useErrorText();
   const { data: security, error } = useSecurity();
   const loaded = security !== undefined;
   // The section grows once it is loaded, so the browser's own jump to #security comes too early.
@@ -34,11 +42,13 @@ export function SecuritySettings({ account }: { account: Account }) {
   }, [loaded]);
 
   if (security) return <Methods account={account} security={security} />;
-  if (error) return <p role="alert">{error.message}</p>;
+  if (error) return <p role="alert">{errorText(error)}</p>;
   return <Skeleton className="h-64" />;
 }
 
 function Methods({ account, security }: { account: Account; security: Security }) {
+  const t = useTranslations("security");
+  const day = useDay();
   const lost = useSearchParams().get("lost") === "device";
   const supported = usePasskeySupport();
   const client = useQueryClient();
@@ -52,7 +62,7 @@ function Methods({ account, security }: { account: Account; security: Security }
   );
   const removeApp = useAction(() => guard(() => api("/security/app", { method: "DELETE" })), {
     refresh,
-    done: "Authenticator app removed",
+    done: t("app.removed"),
   });
   const addPasskey = useAction(
     async () => {
@@ -67,11 +77,11 @@ function Methods({ account, security }: { account: Account; security: Security }
       });
       show(backup_codes);
     },
-    { refresh, done: "Passkey added" },
+    { refresh, done: t("passkeys.added") },
   );
   const removePasskey = useAction(
     (id: string) => guard(() => api(`/security/passkeys/${id}`, { method: "DELETE" })),
-    { refresh, done: "Passkey removed" },
+    { refresh, done: t("passkeys.removed") },
   );
   const newCodes = useAction(
     async () => {
@@ -84,7 +94,7 @@ function Methods({ account, security }: { account: Account; security: Security }
   );
   const turnOff = useAction(() => guard(() => api("/security/two-step", { method: "DELETE" })), {
     refresh,
-    done: "Two-step login is off",
+    done: t("off.done"),
   });
 
   const { on, app, passkeys, backup_codes_left: left } = security;
@@ -93,23 +103,19 @@ function Methods({ account, security }: { account: Account; security: Security }
   return (
     <>
       <p className="leading-relaxed">
-        {on
-          ? "Two-step login is on. Signing in also takes something only you have."
-          : account.has_password
-            ? "Two-step login is off. Your password is all it takes to sign in."
-            : "Two-step login is off. Your Google account is all it takes to sign in."}
+        {t(on ? "on" : account.has_password ? "offPassword" : "offGoogle")}
       </p>
       {lost && on && (
         <p role="status" className="enter mt-4 rounded-md bg-cream px-4 py-3 text-sm text-ink">
-          Did you lose a device? Remove it from this list, so nobody can sign in with it.
+          {t("lost")}
         </p>
       )}
 
       <ul className="mt-5 divide-y divide-hairline rounded-md border border-hairline">
         <Method
           icon={Fingerprint}
-          title="Passkeys"
-          text="Sign in with your fingerprint, your face or your screen lock. No code to type."
+          title={t("passkeys.title")}
+          text={t("passkeys.text")}
           action={
             supported && (
               <Button
@@ -118,18 +124,14 @@ function Methods({ account, security }: { account: Account; security: Security }
                 disabled={addPasskey.isPending}
                 onClick={() => addPasskey.mutate()}
               >
-                {passkeys.length > 0 ? "Add another" : "Add a passkey"}
+                {t(passkeys.length > 0 ? "passkeys.addAnother" : "passkeys.add")}
               </Button>
             )
           }
         >
-          {!supported && (
-            <p className="mt-2 text-sm">
-              This browser can’t make passkeys. Try another browser or your phone.
-            </p>
-          )}
+          {!supported && <p className="mt-2 text-sm">{t("passkeys.unsupported")}</p>}
           {passkeys.length > 0 && (
-            <ul aria-label="Your passkeys" className="mt-3 border-t border-hairline">
+            <ul aria-label={t("passkeys.list")} className="mt-3 border-t border-hairline">
               {passkeys.map((passkey) => (
                 <PasskeyRow
                   key={passkey.id}
@@ -145,12 +147,8 @@ function Methods({ account, security }: { account: Account; security: Security }
         {(security.app_offered || app) && (
           <Method
             icon={Smartphone}
-            title="Authenticator app"
-            text={
-              app
-                ? `Added ${day(app.created_at)}. It shows a new code every 30 seconds.`
-                : "Type a six-digit code from Google Authenticator or another app."
-            }
+            title={t("app.title")}
+            text={app ? t("app.textOn", { date: day(app.created_at) }) : t("app.text")}
             action={
               app ? (
                 <AppMenu
@@ -165,16 +163,13 @@ function Methods({ account, security }: { account: Account; security: Security }
                   disabled={startApp.isPending}
                   onClick={() => startApp.mutate()}
                 >
-                  Set up
+                  {t("app.setUp")}
                 </Button>
               )
             }
           >
             {app && !app.works && (
-              <p className="mt-2 text-sm font-medium text-danger">
-                This server can no longer check codes from your app. Remove the app here, then set
-                it up again.
-              </p>
+              <p className="mt-2 text-sm font-medium text-danger">{t("app.broken")}</p>
             )}
           </Method>
         )}
@@ -182,25 +177,23 @@ function Methods({ account, security }: { account: Account; security: Security }
         {on && (
           <Method
             icon={LifeBuoy}
-            title="Backup codes"
-            text={`${left} of 10 left. One of them lets you in if you lose your device.`}
+            title={t("codes.title")}
+            text={t("codes.text", { count: left, total: ALL_CODES })}
             action={
               <Confirm
-                title="Make new backup codes?"
-                description="The codes you saved before stop working."
-                action="Make new codes"
+                title={t("codes.newTitle")}
+                description={t("codes.newText")}
+                action={t("codes.newAction")}
                 onConfirm={() => newCodes.mutate()}
               >
                 <Button variant="secondary" size="sm" disabled={newCodes.isPending}>
-                  New codes
+                  {t("codes.open")}
                 </Button>
               </Confirm>
             }
           >
             {left <= FEW_CODES && (
-              <p className="mt-2 text-sm font-medium text-danger">
-                You’re running out. Make new codes now, or losing your device can lock you out.
-              </p>
+              <p className="mt-2 text-sm font-medium text-danger">{t("codes.few")}</p>
             )}
           </Method>
         )}
@@ -208,9 +201,9 @@ function Methods({ account, security }: { account: Account; security: Security }
 
       {on && (
         <Confirm
-          title="Turn off two-step login?"
-          description="Your passkeys, your authenticator app and your backup codes are removed. After that, one step is enough to sign in."
-          action="Turn off"
+          title={t("off.title")}
+          description={t("off.text")}
+          action={t("off.action")}
           onConfirm={() => turnOff.mutate()}
         >
           <Button
@@ -218,7 +211,7 @@ function Methods({ account, security }: { account: Account; security: Security }
             className="mt-3 -ml-4 text-danger hover:text-danger"
             disabled={turnOff.isPending}
           >
-            Turn off two-step login
+            {t("off.open")}
           </Button>
         </Confirm>
       )}
@@ -230,7 +223,7 @@ function Methods({ account, security }: { account: Account; security: Security }
           onDone={(fresh) => {
             setSetup(null);
             show(fresh);
-            toast.success("Authenticator app added");
+            toast.success(t("app.added"));
             void client.invalidateQueries({ queryKey: keys.security });
           }}
         />
@@ -271,9 +264,6 @@ function Method({
   );
 }
 
-const LAST =
-  "It is your only method, so two-step login turns off and your backup codes stop working.";
-
 function PasskeyRow({
   passkey,
   last,
@@ -283,10 +273,13 @@ function PasskeyRow({
   last: boolean;
   onRemove: () => void;
 }) {
+  const t = useTranslations("security");
+  const common = useTranslations("common");
+  const day = useDay();
   const [dialog, setDialog] = useState<"rename" | "remove" | null>(null);
   const rename = useAction(
     (name: string) => api(`/security/passkeys/${passkey.id}`, { method: "PATCH", body: { name } }),
-    { refresh, done: "Passkey renamed" },
+    { refresh, done: t("passkeys.renamed") },
   );
   return (
     <li className="flex items-center gap-2 border-b border-hairline py-2 last:border-0 last:pb-0">
@@ -294,34 +287,41 @@ function PasskeyRow({
         <p className="truncate text-sm font-medium text-ink">{passkey.name}</p>
         <p className="text-sm text-quiet">
           {passkey.last_used_at
-            ? `Added ${day(passkey.created_at)}. Last used ${day(passkey.last_used_at)}.`
-            : `Added ${day(passkey.created_at)}. Not used yet.`}
+            ? t("passkeys.used", {
+                added: day(passkey.created_at),
+                used: day(passkey.last_used_at),
+              })
+            : t("passkeys.unused", { added: day(passkey.created_at) })}
         </p>
       </div>
       <Menu>
         <MenuTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label={`Options for ${passkey.name}`}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("passkeys.options", { name: passkey.name })}
+          >
             <MoreHorizontal />
           </Button>
         </MenuTrigger>
         <MenuContent align="end">
           <MenuItem onSelect={() => setDialog("rename")}>
             <Pencil strokeWidth={1.5} />
-            Rename
+            {common("rename")}
           </MenuItem>
           <MenuItem danger onSelect={() => setDialog("remove")}>
             <Trash2 strokeWidth={1.5} />
-            Remove
+            {t("remove")}
           </MenuItem>
         </MenuContent>
       </Menu>
       <Dialog open={dialog !== null} onOpenChange={() => setDialog(null)}>
         {dialog === "rename" ? (
-          <DialogContent title="Rename passkey">
+          <DialogContent title={t("passkeys.renameTitle")}>
             <NameForm
               name={passkey.name}
-              action="Save"
-              placeholder="Work laptop"
+              action={common("save")}
+              placeholder={t("passkeys.example")}
               onSubmit={(name) => {
                 rename.mutate(name);
                 setDialog(null);
@@ -330,8 +330,8 @@ function PasskeyRow({
           </DialogContent>
         ) : (
           <Removal
-            title={`Remove ${passkey.name}?`}
-            text="It can no longer sign you in. Your device may still offer it until you delete it there too."
+            title={t("passkeys.removeTitle", { name: passkey.name })}
+            text={t("passkeys.removeText")}
             last={last}
             onRemove={onRemove}
           />
@@ -351,12 +351,13 @@ function AppMenu({
   onReplace?: () => void;
   onRemove: () => void;
 }) {
+  const t = useTranslations("security");
   const [removing, setRemoving] = useState(false);
   return (
     <>
       <Menu>
         <MenuTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="Options for the authenticator app">
+          <Button variant="ghost" size="icon" aria-label={t("app.options")}>
             <MoreHorizontal />
           </Button>
         </MenuTrigger>
@@ -364,19 +365,19 @@ function AppMenu({
           {onReplace && (
             <MenuItem onSelect={onReplace}>
               <Smartphone strokeWidth={1.5} />
-              Move to another phone
+              {t("app.move")}
             </MenuItem>
           )}
           <MenuItem danger onSelect={() => setRemoving(true)}>
             <Trash2 strokeWidth={1.5} />
-            Remove
+            {t("remove")}
           </MenuItem>
         </MenuContent>
       </Menu>
       <Dialog open={removing} onOpenChange={setRemoving}>
         <Removal
-          title="Remove the authenticator app?"
-          text="Its codes can no longer sign you in. Delete AskMyStuff in the app too."
+          title={t("app.removeTitle")}
+          text={t("app.removeText")}
           last={last}
           onRemove={onRemove}
         />
@@ -396,16 +397,18 @@ function Removal({
   last: boolean;
   onRemove: () => void;
 }) {
+  const t = useTranslations("security");
+  const common = useTranslations("common");
   return (
     <DialogContent title={title} description={text}>
-      {last && <p className="mt-3 text-sm leading-relaxed font-medium text-ink">{LAST}</p>}
+      {last && <p className="mt-3 text-sm leading-relaxed font-medium text-ink">{t("last")}</p>}
       <div className="mt-6 flex justify-end gap-2">
         <DialogClose asChild>
-          <Button variant="secondary">Cancel</Button>
+          <Button variant="secondary">{common("cancel")}</Button>
         </DialogClose>
         <DialogClose asChild>
           <Button variant="danger" onClick={onRemove}>
-            Remove
+            {t("remove")}
           </Button>
         </DialogClose>
       </div>

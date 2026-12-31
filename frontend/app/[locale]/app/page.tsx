@@ -1,12 +1,16 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { StartChat } from "@/components/app/start-chat";
 import { SampleFiles, UploadZone } from "@/components/app/uploads";
 import { Skeleton } from "@/components/ui/misc";
+import { useErrorText } from "@/lib/api-text";
 import { useFiles } from "@/lib/queries";
 
 export default function NewChatPage() {
+  const t = useTranslations("chat");
+  const errorText = useErrorText();
   const file = useSearchParams().get("file");
   const { data: files, error } = useFiles();
 
@@ -15,16 +19,14 @@ export default function NewChatPage() {
       <div className="mx-auto flex min-h-full max-w-3xl flex-col justify-center px-5 py-10 sm:px-8">
         {error && (
           <p role="alert" className="text-danger">
-            {error.message}
+            {errorText(error)}
           </p>
         )}
         {!files && !error && <Skeleton className="h-40" />}
         {files?.length === 0 && (
           <>
-            <h1 className="text-display-md">Add a file to ask about</h1>
-            <p className="mt-2 mb-8 leading-relaxed">
-              Answers come only from your files, so there is nothing to ask yet.
-            </p>
+            <h1 className="text-display-md">{t("emptyTitle")}</h1>
+            <p className="mt-2 mb-8 leading-relaxed">{t("emptyText")}</p>
             <UploadZone />
             <div className="mt-8">
               <SampleFiles />
@@ -33,7 +35,7 @@ export default function NewChatPage() {
         )}
         {files && files.length > 0 && (
           <>
-            <h1 className="mb-6 text-display-md">What do you want to find?</h1>
+            <h1 className="mb-6 text-display-md">{t("newTitle")}</h1>
             <StartChat key={file} files={files} file={file} />
           </>
         )}

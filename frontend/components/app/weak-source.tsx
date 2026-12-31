@@ -1,10 +1,12 @@
 import { CircleDashed } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { Citation } from "@/lib/types";
 import type { OpenCitation } from "./message";
 
 /** Asks the reader to check an answer that rests on one passage which hardly matches it. There is no
  *  opposite of this: the app never says that an answer is certain. */
 export function WeakSource({ citations, onOpen }: { citations: Citation[]; onOpen: OpenCitation }) {
+  const t = useTranslations("chat");
   const weak = citations.find((citation) => citation.weak);
   if (!weak) return null;
   return (
@@ -15,14 +17,17 @@ export function WeakSource({ citations, onOpen }: { citations: Citation[]; onOpe
         aria-hidden
       />
       <span>
-        Based on one passage that matches only loosely.{" "}
-        <button
-          type="button"
-          onClick={() => onOpen(citations, weak.id)}
-          className="font-medium text-ink underline underline-offset-4 print:hidden"
-        >
-          Open it to check
-        </button>
+        {t.rich("weak", {
+          open: (text) => (
+            <button
+              type="button"
+              onClick={() => onOpen(citations, weak.id)}
+              className="font-medium text-ink underline underline-offset-4 print:hidden"
+            >
+              {text}
+            </button>
+          ),
+        })}
       </span>
     </p>
   );

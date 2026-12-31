@@ -2,6 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { Check, Copy } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useRef, useState } from "react";
 import { encode } from "uqr";
 import { FormError, textLink } from "@/components/auth-form";
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { CodeField } from "@/components/ui/code-field";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { api } from "@/lib/api";
+import { useErrorText } from "@/lib/api-text";
 
 export type AppSetup = { secret: string; link: string; setup: string };
 
@@ -23,6 +25,9 @@ export function AuthenticatorSetup({
   onDone: (backupCodes: string[] | null) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations("security.setup");
+  const common = useTranslations("common");
+  const errorText = useErrorText();
   const field = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
   const { mutate, isPending, error } = useMutation({
@@ -39,21 +44,21 @@ export function AuthenticatorSetup({
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent
-        title="Set up an authenticator app"
-        description="Use Google Authenticator, Microsoft Authenticator, 1Password or any app that shows six-digit codes."
+        title={t("title")}
+        description={t("text")}
         className="top-[max(16px,8vh)] max-h-[88vh]"
       >
         <ol className="mt-6 grid gap-6">
           <li>
-            <h3 className="font-medium text-ink">1. Scan this with the app</h3>
+            <h3 className="font-medium text-ink">{t("scan")}</h3>
             <div className="mt-3 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
               <QrCode text={app.link} />
               <div className="grid w-full min-w-0 gap-2 text-sm">
                 {/* On a phone there is no second screen to scan from. */}
                 <a href={app.link} className={`hidden pointer-coarse:inline ${textLink}`}>
-                  Open in an app on this phone
+                  {t("openHere")}
                 </a>
-                <p>Can’t scan it? Type this key into the app:</p>
+                <p>{t("noScan")}</p>
                 <p className="font-medium tracking-wide break-words text-ink tabular-nums">
                   {groups}
                 </p>
@@ -72,13 +77,13 @@ export function AuthenticatorSetup({
                   ) : (
                     <Copy strokeWidth={1.5} />
                   )}
-                  {copied ? "Copied" : "Copy key"}
+                  {t(copied ? "copied" : "copy")}
                 </Button>
               </div>
             </div>
           </li>
           <li>
-            <h3 className="font-medium text-ink">2. Type the code it shows</h3>
+            <h3 className="font-medium text-ink">{t("type")}</h3>
             <form
               className="mt-3 grid gap-5"
               onSubmit={(event) => {
@@ -87,13 +92,13 @@ export function AuthenticatorSetup({
               }}
             >
               <CodeField ref={field} />
-              {error && <FormError key={error.message}>{error.message}</FormError>}
+              {error && <FormError key={error.message}>{errorText(error)}</FormError>}
               <div className="flex justify-end gap-2">
                 <DialogClose asChild>
-                  <Button variant="secondary">Cancel</Button>
+                  <Button variant="secondary">{common("cancel")}</Button>
                 </DialogClose>
                 <Button type="submit" disabled={isPending}>
-                  Turn on
+                  {t("action")}
                 </Button>
               </div>
             </form>
@@ -106,6 +111,7 @@ export function AuthenticatorSetup({
 
 /** Drawn here in the browser. The key in it is never sent to a service that makes images. */
 function QrCode({ text }: { text: string }) {
+  const t = useTranslations("security.setup");
   const { size, path } = useMemo(() => {
     const { size, data } = encode(text, { ecc: "M", border: 2 });
     const path = data
@@ -119,7 +125,7 @@ function QrCode({ text }: { text: string }) {
       viewBox={`0 0 ${size} ${size}`}
       shapeRendering="crispEdges"
       role="img"
-      aria-label="QR code for your authenticator app"
+      aria-label={t("qr")}
       className="size-44 shrink-0 rounded-sm border border-hairline bg-paper text-ink"
     >
       <path d={path} fill="currentColor" />

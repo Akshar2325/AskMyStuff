@@ -1,12 +1,13 @@
 "use client";
 
 import { Menu as MenuIcon, PanelLeft } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Tip } from "@/components/ui/misc";
+import { useRouter } from "@/i18n/navigation";
 import type { Account } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Gate } from "./gate";
@@ -45,6 +46,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
 }
 
 function Frame({ account, children }: { account: Account; children: React.ReactNode }) {
+  const t = useTranslations("shell");
+  const common = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [width, setWidth] = useState(readSidebarWidth);
   const [closed, setClosed] = useState(readSidebarClosed);
@@ -95,7 +98,7 @@ function Frame({ account, children }: { account: Account; children: React.ReactN
   }, [account.onboarded, router]);
   if (!account.onboarded) return null;
 
-  const toggleLabel = closed ? "Open sidebar" : "Close sidebar";
+  const toggleLabel = t(closed ? "openSidebar" : "closeSidebar");
   const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+";
 
   return (
@@ -104,14 +107,17 @@ function Frame({ account, children }: { account: Account; children: React.ReactN
         href="#main"
         className="sr-only z-50 rounded-sm bg-ink px-3 py-2 text-canvas focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
-        Skip to content
+        {t("skip")}
       </a>
       <aside
         id="app-sidebar"
         className="relative hidden shrink-0 border-r border-hairline bg-surface-soft md:block print:hidden"
         style={{ width: closed ? "3.75rem" : `${width}rem` }}
       >
-        <Tip label={`${toggleLabel} (${modifier}B)`} side={closed ? "right" : undefined}>
+        <Tip
+          label={t("withKeys", { label: toggleLabel, keys: `${modifier}B` })}
+          side={closed ? "right" : undefined}
+        >
           <Button
             variant="ghost"
             size="icon"
@@ -132,7 +138,7 @@ function Frame({ account, children }: { account: Account; children: React.ReactN
             <div
               role="separator"
               tabIndex={0}
-              aria-label="Resize sidebar"
+              aria-label={t("resize")}
               aria-controls="app-sidebar"
               aria-orientation="vertical"
               aria-valuemin={MIN_WIDTH}
@@ -166,11 +172,11 @@ function Frame({ account, children }: { account: Account; children: React.ReactN
         <header className="flex h-14 shrink-0 items-center gap-2 border-b border-hairline px-3 md:hidden print:hidden">
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Open menu">
+              <Button variant="ghost" size="icon" aria-label={common("openMenu")}>
                 <MenuIcon className="!size-5" />
               </Button>
             </DialogTrigger>
-            <DialogContent title="Menu" side="left">
+            <DialogContent title={common("menu")} side="left">
               <Sidebar account={account} onSearch={search} onNavigate={() => setOpen(false)} />
             </DialogContent>
           </Dialog>

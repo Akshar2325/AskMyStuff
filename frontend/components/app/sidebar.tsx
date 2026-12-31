@@ -20,9 +20,9 @@ import {
   SquarePen,
   ThumbsUp,
   Trash2,
+  type LucideIcon,
 } from "lucide-react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Logo, Mark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -30,8 +30,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Skeleton, Tip } from "@/components/ui/misc";
+import { pathIn } from "@/i18n/languages";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { groupByDay } from "@/lib/chat";
+import { NAME } from "@/lib/content";
 import { rememberName } from "@/lib/known-name";
 import { keys, useAction, useProjects, useShares, useThreads } from "@/lib/queries";
 import type { Account, ThreadSummary } from "@/lib/types";
@@ -39,9 +42,9 @@ import { cn } from "@/lib/utils";
 import { NameForm, NewProject } from "./project-dialogs";
 
 const NAV = [
-  { href: "/app/files", label: "Files", icon: Files },
-  { href: "/app/memory", label: "Memory", icon: Brain },
-];
+  { href: "/app/files", label: "files", icon: Files },
+  { href: "/app/memory", label: "memory", icon: Brain },
+] as const;
 
 const row =
   "flex h-9 items-center gap-2.5 rounded-sm px-2.5 text-sm text-ink transition-colors duration-150 hover:bg-ink/5";
@@ -58,6 +61,7 @@ export function Sidebar({
   shortcut?: string;
   onNavigate?: () => void;
 }) {
+  const t = useTranslations("shell");
   const path = usePathname();
   return (
     <div className="flex h-full flex-col bg-surface-soft">
@@ -66,14 +70,14 @@ export function Sidebar({
         <Logo href="/app" className="text-base" />
         <ThemeToggle />
       </div>
-      <nav aria-label="App" className="grid gap-0.5 px-3" onClick={onNavigate}>
+      <nav aria-label={t("label")} className="grid gap-0.5 px-3" onClick={onNavigate}>
         <Link href="/app" className={cn(row, "mb-2 border border-hairline bg-canvas font-medium")}>
           <SquarePen className="size-4" strokeWidth={1.5} aria-hidden />
-          New chat
+          {t("newChat")}
         </Link>
         <button type="button" onClick={onSearch} className={row}>
           <Search className="size-4 text-quiet" strokeWidth={1.5} aria-hidden />
-          Search chats
+          {t("search.title")}
           {shortcut && (
             <kbd aria-hidden className="ml-auto font-sans text-xs text-quiet">
               {shortcut}
@@ -88,7 +92,7 @@ export function Sidebar({
             className={cn(row, "aria-[current]:bg-ink/8 aria-[current]:font-medium")}
           >
             <Icon className="size-4 text-quiet" strokeWidth={1.5} aria-hidden />
-            {label}
+            {t(label)}
           </Link>
         ))}
       </nav>
@@ -105,42 +109,48 @@ const RECENT = 10;
 
 /** What stays of the sidebar when it is closed. The button that opens it is under the logo. */
 export function Rail({ account, onSearch }: { account: Account; onSearch: () => void }) {
+  const t = useTranslations("shell");
   const path = usePathname();
   const { data: projects = [] } = useProjects();
   const { data: threads = [] } = useThreads();
   return (
     <div className="flex h-full flex-col items-center">
-      <Tip label="AskMyStuff" side="right">
+      <Tip label={NAME} side="right">
         <Link
           href="/app"
-          aria-label="AskMyStuff"
+          aria-label={NAME}
           className="grid h-16 w-9 shrink-0 place-items-center text-ink"
         >
           <Mark />
         </Link>
       </Tip>
-      <nav aria-label="App" className="mt-11 grid gap-1">
+      <nav aria-label={t("label")} className="mt-11 grid gap-1">
         <RailLink
           href="/app"
-          label="New chat"
+          label={t("newChat")}
           icon={SquarePen}
           className="border border-hairline"
         />
-        <Tip label="Search chats" side="right">
-          <Button variant="ghost" size="icon" aria-label="Search chats" onClick={onSearch}>
+        <Tip label={t("search.title")} side="right">
+          <Button variant="ghost" size="icon" aria-label={t("search.title")} onClick={onSearch}>
             <Search strokeWidth={1.5} aria-hidden />
           </Button>
         </Tip>
         {NAV.map((item) => (
-          <RailLink key={item.href} {...item} current={path.startsWith(item.href)} />
+          <RailLink
+            key={item.href}
+            {...item}
+            label={t(item.label)}
+            current={path.startsWith(item.href)}
+          />
         ))}
         <RailMenu
-          label="Projects"
+          label={t("projects")}
           icon={Folder}
           items={projects.map(({ id, name }) => ({ href: `/app/projects/${id}`, label: name }))}
         />
         <RailMenu
-          label="Recent chats"
+          label={t("recentChats")}
           icon={MessageCircle}
           items={threads
             .slice(0, RECENT)
@@ -161,7 +171,13 @@ function RailLink({
   icon: Icon,
   current,
   className,
-}: (typeof NAV)[number] & { current?: boolean; className?: string }) {
+}: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  current?: boolean;
+  className?: string;
+}) {
   return (
     <Tip label={label} side="right">
       <Button
@@ -184,7 +200,7 @@ function RailMenu({
   items,
 }: {
   label: string;
-  icon: typeof Folder;
+  icon: LucideIcon;
   items: { href: string; label: string }[];
 }) {
   const router = useRouter();
@@ -210,21 +226,23 @@ function RailMenu({
 }
 
 function ProjectList({ path, onNavigate }: { path: string; onNavigate?: () => void }) {
+  const t = useTranslations("shell");
+  const newProject = useTranslations("projects");
   const { data: projects } = useProjects();
   const { data: threads } = useThreads();
   const byProject = Map.groupBy(threads ?? [], (thread) => thread.project_id);
   return (
     <section>
       <div className="flex items-center justify-between pl-2.5">
-        <h2 className="text-xs font-medium text-quiet">Projects</h2>
+        <h2 className="text-xs font-medium text-quiet">{t("projects")}</h2>
         <NewProject onCreated={onNavigate}>
-          <Button variant="ghost" size="icon" className="size-7" aria-label="New project">
+          <Button variant="ghost" size="icon" className="size-7" aria-label={newProject("new")}>
             <Plus strokeWidth={1.5} />
           </Button>
         </NewProject>
       </div>
       {projects?.length === 0 && (
-        <p className="px-2.5 pt-1 text-sm text-quiet">Keep files and chats of one topic together</p>
+        <p className="px-2.5 pt-1 text-sm text-quiet">{t("noProjects")}</p>
       )}
       <ul className="stagger mt-1 grid grid-cols-1 gap-0.5">
         {projects?.map((project) => {
@@ -242,13 +260,13 @@ function ProjectList({ path, onNavigate }: { path: string; onNavigate?: () => vo
               >
                 <Folder className="size-4 shrink-0 text-quiet" strokeWidth={1.5} aria-hidden />
                 <span className="min-w-0 flex-1 truncate">{project.name}</span>
-                <span className="text-xs text-quiet tabular-nums" title="Files">
+                <span className="text-xs text-quiet tabular-nums" title={t("files")}>
                   {project.files}
                 </span>
               </Link>
               {chats.length > 0 && (
                 <ul
-                  aria-label={`Chats in ${project.name}`}
+                  aria-label={t("chatsIn", { project: project.name })}
                   className="mt-0.5 mb-1 ml-6 grid grid-cols-1 gap-0.5"
                 >
                   {chats.map((thread) => (
@@ -270,11 +288,12 @@ function ProjectList({ path, onNavigate }: { path: string; onNavigate?: () => vo
 }
 
 function ThreadList({ path, onNavigate }: { path: string; onNavigate?: () => void }) {
+  const t = useTranslations("shell");
   const { data } = useThreads();
   const threads = data?.filter((thread) => !thread.project_id);
   const pinned = threads?.filter((thread) => thread.pinned) ?? [];
   const groups = [
-    ...(pinned.length ? [{ label: "Pinned", items: pinned }] : []),
+    ...(pinned.length ? [{ label: "pinned" as const, items: pinned }] : []),
     ...groupByDay(threads?.filter((thread) => !thread.pinned) ?? []),
   ];
   return (
@@ -287,7 +306,7 @@ function ThreadList({ path, onNavigate }: { path: string; onNavigate?: () => voi
       )}
       {groups.map((group) => (
         <section key={group.label} className="pt-4">
-          <h2 className="px-2.5 pb-1.5 text-xs font-medium text-quiet">{group.label}</h2>
+          <h2 className="px-2.5 pb-1.5 text-xs font-medium text-quiet">{t(group.label)}</h2>
           <ul className="stagger grid grid-cols-1 gap-0.5">
             {group.items.map((thread) => (
               <ThreadRow
@@ -313,10 +332,12 @@ function ThreadRow({
   active: boolean;
   onNavigate?: () => void;
 }) {
+  const t = useTranslations("shell");
+  const common = useTranslations("common");
   const router = useRouter();
   const remove = useAction(() => api(`/threads/${thread.id}`, { method: "DELETE" }), {
     refresh: [keys.threads, keys.projects],
-    done: "Chat deleted",
+    done: t("chatDeleted"),
   });
   const change = useAction(
     (body: { title?: string; pinned?: boolean }) =>
@@ -337,10 +358,14 @@ function ThreadRow({
           {thread.title}
         </span>
         {thread.pinned && (
-          <Pin className="size-3 shrink-0 fill-current text-quiet" role="img" aria-label="Pinned" />
+          <Pin
+            className="size-3 shrink-0 fill-current text-quiet"
+            role="img"
+            aria-label={t("pinned")}
+          />
         )}
         {shared && (
-          <Link2 className="size-3 shrink-0 text-quiet" role="img" aria-label="Shared by link" />
+          <Link2 className="size-3 shrink-0 text-quiet" role="img" aria-label={t("shared")} />
         )}
       </Link>
       <Menu>
@@ -348,7 +373,7 @@ function ThreadRow({
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`Options for ${thread.title}`}
+            aria-label={t("options", { name: thread.title })}
             className="absolute top-1 right-1 size-7 focus-visible:opacity-100 data-[state=open]:opacity-100 md:opacity-0 md:group-hover:opacity-100"
           >
             <MoreHorizontal />
@@ -357,16 +382,16 @@ function ThreadRow({
         <MenuContent align="end">
           <MenuItem onSelect={() => setRenaming(true)}>
             <Pencil strokeWidth={1.5} />
-            Rename
+            {common("rename")}
           </MenuItem>
           <MenuItem onSelect={() => change.mutate({ pinned: !thread.pinned })}>
             {thread.pinned ? <PinOff strokeWidth={1.5} /> : <Pin strokeWidth={1.5} />}
-            {thread.pinned ? "Unpin" : "Pin"}
+            {t(thread.pinned ? "unpin" : "pin")}
           </MenuItem>
           <MenuItem asChild>
             <a href={`/api/v1/threads/${thread.id}/export`} download>
               <Download strokeWidth={1.5} />
-              Export as Markdown
+              {t("export")}
             </a>
           </MenuItem>
           <MenuItem
@@ -378,16 +403,16 @@ function ThreadRow({
             }}
           >
             <Trash2 strokeWidth={1.5} />
-            Delete chat
+            {t("deleteChat")}
           </MenuItem>
         </MenuContent>
       </Menu>
       <Dialog open={renaming} onOpenChange={setRenaming}>
-        <DialogContent title="Rename chat">
+        <DialogContent title={t("renameChat")}>
           <NameForm
             name={thread.title}
-            placeholder="Questions about the flat"
-            action="Rename"
+            placeholder={t("chatExample")}
+            action={common("rename")}
             onSubmit={(title) => {
               setRenaming(false);
               change.mutate({ title });
@@ -400,6 +425,7 @@ function ThreadRow({
 }
 
 function AccountMenu({ account, small }: { account: Account; small?: boolean }) {
+  const t = useTranslations("shell");
   const router = useRouter();
   const signOut = useSignOut();
   return (
@@ -408,7 +434,7 @@ function AccountMenu({ account, small }: { account: Account; small?: boolean }) 
         <MenuTrigger asChild>
           <button
             type="button"
-            aria-label={small ? `Account of ${account.name}` : undefined}
+            aria-label={small ? t("account", { name: account.name }) : undefined}
             className={cn(
               "flex items-center gap-2.5 rounded-sm text-left transition-colors hover:bg-ink/5",
               small ? "p-0.5" : "w-full p-2",
@@ -433,17 +459,17 @@ function AccountMenu({ account, small }: { account: Account; small?: boolean }) 
         <MenuContent align="start" side="top" className="w-58">
           <MenuItem onSelect={() => router.push("/app/settings")}>
             <Settings strokeWidth={1.5} />
-            Settings
+            {t("settings")}
           </MenuItem>
           {account.is_admin && (
             <MenuItem onSelect={() => router.push("/app/feedback")}>
               <ThumbsUp strokeWidth={1.5} />
-              Feedback
+              {t("feedback")}
             </MenuItem>
           )}
           <MenuItem onSelect={signOut}>
             <LogOut strokeWidth={1.5} />
-            Sign out
+            {t("signOut")}
           </MenuItem>
         </MenuContent>
       </Menu>
@@ -453,13 +479,13 @@ function AccountMenu({ account, small }: { account: Account; small?: boolean }) 
 
 export function useSignOut() {
   const client = useQueryClient();
+  const language = useLocale();
   const { mutate } = useAction(async () => {
     await api("/auth/sign-out", { method: "POST" });
     // A full page load, so nothing of this account stays in memory.
     client.clear();
     rememberName(null);
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/");
+    window.location.assign(pathIn(language, "/"));
   });
   return () => mutate();
 }

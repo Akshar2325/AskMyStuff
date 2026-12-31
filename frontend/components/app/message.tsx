@@ -1,12 +1,14 @@
 "use client";
 
 import { Check, Copy, RefreshCw, ThumbsDown, ThumbsUp } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { memo, useState } from "react";
 import { AnswerText, CHIP, QUESTION } from "@/components/answer-text";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Tip } from "@/components/ui/misc";
 import { api } from "@/lib/api";
+import { answerText, isStartOfFixedReply, savedText } from "@/lib/api-text";
 import { answerOf, textOf, toolSteps } from "@/lib/chat";
 import { citationPlace, plainText } from "@/lib/citations";
 import { useAction, useFollowUps } from "@/lib/queries";
@@ -19,6 +21,7 @@ export type OpenCitation = (citations: Citation[], id: string) => void;
 
 /** Shown until the first word arrives: the highlighter goes over a page, line by line. */
 export function Reading() {
+  const t = useTranslations("chat");
   return (
     <p role="status" className="enter flex items-center gap-3 text-quiet">
       <svg viewBox="0 0 20 24" className="h-7 w-6 text-ink" aria-hidden>
@@ -40,7 +43,7 @@ export function Reading() {
           </g>
         ))}
       </svg>
-      Reading your files
+      {t("reading")}
     </p>
   );
 }
@@ -65,7 +68,9 @@ export const AssistantMessage = memo(function AssistantMessage({
   onRegenerate?: () => void;
 }) {
   const answer = answerOf(message);
-  const text = textOf(message);
+  const words = useTranslations();
+  const written = answerText(words, textOf(message));
+  const text = live && isStartOfFixedReply(written) ? "" : written;
   const citations = answer?.citations ?? (live ? null : []);
   const failed = message.parts.find((part) => part.type === "data-failed")?.data;
 
@@ -87,7 +92,7 @@ export const AssistantMessage = memo(function AssistantMessage({
         <Sources citations={answer.citations} openChunk={openChunk} onOpen={onOpen} />
       )}
       {answer && <WeakSource citations={answer.citations} onOpen={onOpen} />}
-      {failed && !live && <Failed text={failed.message} onRetry={onRegenerate} />}
+      {failed && !live && <Failed text={savedText(words, failed.message)} onRetry={onRegenerate} />}
       {!live && text && <Actions answer={answer} text={text} onRegenerate={onRegenerate} />}
     </article>
   );
@@ -103,10 +108,11 @@ export function FollowUps({
   messageId: string;
   onAsk: (question: string) => void;
 }) {
+  const t = useTranslations("chat");
   const { data: questions } = useFollowUps(threadId, messageId);
   if (!questions?.length) return null;
   return (
-    <section aria-label="Ask next" className="enter print:hidden">
+    <section aria-label={t("askNext")} className="enter print:hidden">
       <ul className="border-t border-hairline">
         {questions.map((question) => (
           <li key={question} className="border-b border-hairline">
@@ -125,12 +131,13 @@ export function FollowUps({
 }
 
 export function Failed({ text, onRetry }: { text: string; onRetry?: () => void }) {
+  const t = useTranslations("common");
   return (
     <div role="alert" className="my-3 flex items-center gap-4 rounded-md bg-cream p-4 text-ink">
       <p className="flex-1">{text}</p>
       {onRetry && (
         <Button variant="secondary" size="sm" onClick={onRetry}>
-          Try again
+          {t("tryAgain")}
         </Button>
       )}
     </div>
@@ -150,6 +157,7 @@ function Answer({
   openChunk: string | null;
   onOpen: OpenCitation;
 }) {
+  const t = useTranslations("chat.source");
   return (
     <AnswerText text={text} live={live} citations={citations}>
       {(id, children) => {
@@ -161,8 +169,12 @@ function Answer({
             onClick={() => citation && onOpen(citations!, id)}
             aria-label={
               citation
-                ? `Source ${citation.number}: ${citation.document_name}, ${citationPlace(citation)}`
-                : `Source ${children}`
+                ? t("open", {
+                    number: citation.number,
+                    file: citation.document_name,
+                    place: citationPlace(t, citation),
+                  })
+                : t("number", { number: Number(children) })
             }
             className={cn(
               CHIP,
@@ -189,8 +201,9 @@ function Sources({
   openChunk: string | null;
   onOpen: OpenCitation;
 }) {
+  const t = useTranslations("chat.source");
   return (
-    <ul className="stagger mt-4 grid gap-1" aria-label="Sources">
+    <ul className="stagger mt-4 grid gap-1" aria-label={t("list")}>
       {citations.map((citation) => (
         <li key={citation.id}>
           <button
@@ -204,7 +217,7 @@ function Sources({
             <span className="text-quiet tabular-nums">{citation.number}</span>
             <span className="min-w-0">
               <span className="font-medium break-words text-ink">{citation.document_name}</span>{" "}
-              <span className="text-quiet">{citationPlace(citation)}</span>
+              <span className="text-quiet">{citationPlace(t, citation)}</span>
             </span>
           </button>
         </li>
@@ -222,6 +235,7 @@ function Actions({
   text: string;
   onRegenerate?: () => void;
 }) {
+  const t = useTranslations("chat.answer");
   const [copied, setCopied] = useState(false);
   const [rating, setRating] = useState<Rating>(answer?.rating ?? null);
   const [explaining, setExplaining] = useState(false);
@@ -231,7 +245,7 @@ function Actions({
       body: { message_id: answer!.messageId, rating: next, note },
     });
   const rate = useAction((next: Rating) => send(next));
-  const explain = useAction((note: string) => send("down", note), { done: "Thank you" });
+  const explain = useAction((note: string) => send("down", note), { done: t("thanks") });
   const choose = (value: "up" | "down") => {
     const next = rating === value ? null : value;
     setRating(next);
@@ -242,12 +256,12 @@ function Actions({
   return (
     <>
       <div className="enter mt-3 -ml-2 flex gap-0.5 print:hidden">
-        <Tip label={copied ? "Copied" : "Copy answer"}>
+        <Tip label={t(copied ? "copied" : "copy")}>
           <Button
             variant="ghost"
             size="icon"
             className={small}
-            aria-label="Copy answer"
+            aria-label={t("copy")}
             onClick={async () => {
               await navigator.clipboard.writeText(plainText(text));
               setCopied(true);
@@ -262,12 +276,12 @@ function Actions({
           </Button>
         </Tip>
         {onRegenerate && (
-          <Tip label="Answer again">
+          <Tip label={t("again")}>
             <Button
               variant="ghost"
               size="icon"
               className={small}
-              aria-label="Answer again"
+              aria-label={t("again")}
               onClick={onRegenerate}
             >
               <RefreshCw
@@ -279,24 +293,24 @@ function Actions({
         )}
         {answer && (
           <>
-            <Tip label="Good answer">
+            <Tip label={t("good")}>
               <Button
                 variant="ghost"
                 size="icon"
                 className={cn(small, "aria-pressed:bg-mint aria-pressed:text-ink")}
-                aria-label="Good answer"
+                aria-label={t("good")}
                 aria-pressed={rating === "up"}
                 onClick={() => choose("up")}
               >
                 <ThumbsUp className={rating === "up" ? "pop" : ""} strokeWidth={1.5} />
               </Button>
             </Tip>
-            <Tip label="Bad answer">
+            <Tip label={t("bad")}>
               <Button
                 variant="ghost"
                 size="icon"
                 className={cn(small, "aria-pressed:bg-peach aria-pressed:text-ink")}
-                aria-label="Bad answer"
+                aria-label={t("bad")}
                 aria-pressed={rating === "down"}
                 onClick={() => choose("down")}
               >
@@ -316,19 +330,13 @@ function Actions({
             if (note) explain.mutate(note);
           }}
         >
-          <Field
-            label="What was wrong?"
-            name="note"
-            hint="The owner of this site reads this, without your question or your files."
-            maxLength={1000}
-            autoFocus
-          />
+          <Field label={t("why")} name="note" hint={t("whyHint")} maxLength={1000} autoFocus />
           <div className="mt-3 flex gap-2">
             <Button type="submit" size="sm">
-              Send
+              {t("send")}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setExplaining(false)}>
-              No thanks
+              {t("noThanks")}
             </Button>
           </div>
         </form>

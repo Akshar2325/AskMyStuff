@@ -1,22 +1,24 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { Chat } from "@/components/app/chat";
 import { Page } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/misc";
+import { Link } from "@/i18n/navigation";
 import { useThread } from "@/lib/queries";
 
 export default function ChatPage() {
+  const t = useTranslations("chat");
   const { id } = useParams<{ id: string }>();
   const { data: thread, error } = useThread(id);
 
   if (error) {
     return (
-      <Page title="This chat isn’t here" intro="It may have been deleted.">
+      <Page title={t("goneTitle")} intro={t("goneText")}>
         <Button asChild>
-          <Link href="/app">Start a new chat</Link>
+          <Link href="/app">{t("startNew")}</Link>
         </Button>
       </Page>
     );

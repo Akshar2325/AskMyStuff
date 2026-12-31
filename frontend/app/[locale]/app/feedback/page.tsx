@@ -1,6 +1,7 @@
 "use client";
 
 import { ThumbsDown, ThumbsUp } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { Page } from "@/components/app/shell";
 import { Skeleton } from "@/components/ui/misc";
 import { duration } from "@/lib/chat";
@@ -9,35 +10,36 @@ import { cn } from "@/lib/utils";
 
 /** For the owner of the site, listed in ADMIN_EMAILS. The API answers everyone else with a 404. */
 export default function FeedbackPage() {
+  const t = useTranslations("feedback");
+  const steps = useTranslations("steps");
+  const format = useFormatter();
   const { data, error } = useFeedback();
   if (error)
     return (
-      <Page title="This page isn’t here" intro="It may have been moved.">
+      <Page title={t("goneTitle")} intro={t("goneText")}>
         {null}
       </Page>
     );
   return (
-    <Page
-      title="Feedback"
-      intro="How people rate the answers. Their questions, answers and files are private, so they are not shown here."
-    >
+    <Page title={t("title")} intro={t("intro")}>
       {!data && <Skeleton className="h-40" />}
-      {data && data.ratings.length === 0 && <p>Nobody has rated an answer yet.</p>}
+      {data && data.ratings.length === 0 && <p>{t("empty")}</p>}
       {data && data.ratings.length > 0 && (
         <>
-          <h2 className="text-title-sm">By model</h2>
+          <h2 className="text-title-sm">{t("byModel")}</h2>
           <ul className="mt-4 grid gap-5">
             {data.models.map((row) => {
               const all = row.up + row.down;
               return (
                 <li key={row.model ?? "none"}>
                   <p className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
-                    <span className="font-medium text-ink">
-                      {row.model ?? "Unfinished answers"}
-                    </span>
+                    <span className="font-medium text-ink">{row.model ?? t("unfinished")}</span>
                     <span className="tabular-nums">
-                      {Math.round((row.up / all) * 100)}% good of {all}, {duration(row.latency_ms)}{" "}
-                      on average
+                      {t("score", {
+                        share: row.up / all,
+                        count: all,
+                        time: duration(steps, row.latency_ms),
+                      })}
                     </span>
                   </p>
                   <div aria-hidden className="mt-2 h-2 overflow-hidden rounded-full bg-peach">
@@ -50,7 +52,7 @@ export default function FeedbackPage() {
               );
             })}
           </ul>
-          <h2 className="mt-12 text-title-sm">Newest ratings</h2>
+          <h2 className="mt-12 text-title-sm">{t("newest")}</h2>
           <ul className="mt-4 divide-y divide-hairline border-y border-hairline">
             {data.ratings.map((row, index) => {
               const good = row.rating === "up";
@@ -67,26 +69,27 @@ export default function FeedbackPage() {
                       className="size-4"
                       strokeWidth={1.5}
                       role="img"
-                      aria-label={good ? "Good answer" : "Bad answer"}
+                      aria-label={t(good ? "good" : "bad")}
                     />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className={cn("break-words", row.note ? "text-ink" : "text-quiet")}>
-                      {row.note ?? "No comment"}
+                      {row.note ?? t("noComment")}
                     </p>
                     <p className="mt-1 text-sm text-quiet">
-                      {[
-                        new Date(row.created_at).toLocaleString(undefined, {
-                          dateStyle: "medium",
-                          timeStyle: "short",
-                        }),
-                        row.model,
-                        `${row.sources} ${row.sources === 1 ? "source" : "sources"}`,
-                        `${row.steps} ${row.steps === 1 ? "step" : "steps"}`,
-                        row.latency_ms !== null && duration(row.latency_ms),
-                      ]
-                        .filter(Boolean)
-                        .join(", ")}
+                      {format.list(
+                        [
+                          format.dateTime(new Date(row.created_at), {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          }),
+                          row.model,
+                          t("sources", { count: row.sources }),
+                          t("steps", { count: row.steps }),
+                          row.latency_ms !== null && duration(steps, row.latency_ms),
+                        ].filter((fact) => typeof fact === "string"),
+                        { type: "unit" },
+                      )}
                     </p>
                   </div>
                 </li>

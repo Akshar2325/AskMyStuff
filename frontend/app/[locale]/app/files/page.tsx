@@ -1,12 +1,16 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { FileList } from "@/components/app/file-list";
 import { Page } from "@/components/app/shell";
 import { SampleFiles, UploadZone } from "@/components/app/uploads";
 import { Skeleton } from "@/components/ui/misc";
+import { useErrorText } from "@/lib/api-text";
 import { useFiles, useUploading, useUsage } from "@/lib/queries";
 
 export default function FilesPage() {
+  const t = useTranslations("files");
+  const errorText = useErrorText();
   const { data: files, error } = useFiles();
   const uploading = useUploading();
   const { data: usage } = useUsage();
@@ -14,17 +18,19 @@ export default function FilesPage() {
 
   return (
     <Page
-      title="Files"
+      title={t("title")}
       intro={
-        files?.length
-          ? `${files.length} of ${usage?.files.limit ?? "…"} files. Answers come from these and nothing else.`
-          : "Answers come from the files you add here and nothing else."
+        !files?.length
+          ? t("introEmpty")
+          : usage
+            ? t("intro", { count: files.length, limit: usage.files.limit })
+            : t("introUnknown")
       }
     >
       <UploadZone compact={!empty} />
       {error && (
         <p role="alert" className="mt-8 text-danger">
-          {error.message}
+          {errorText(error)}
         </p>
       )}
       {!files && !error && (

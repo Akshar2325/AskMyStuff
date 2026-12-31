@@ -1,14 +1,17 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Gate } from "@/components/app/gate";
 import { SampleFiles, StatusBadge, UploadZone } from "@/components/app/uploads";
+import { LanguageMenu } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api";
+import { savedText } from "@/lib/api-text";
 import { keys, useAction, useFiles, useUploading } from "@/lib/queries";
 import type { Account } from "@/lib/types";
 
@@ -17,6 +20,7 @@ export default function OnboardingPage() {
 }
 
 function Onboarding({ account }: { account: Account }) {
+  const t = useTranslations("onboarding");
   const [step, setStep] = useState<"rules" | "upload">("rules");
   const router = useRouter();
   const client = useQueryClient();
@@ -31,9 +35,10 @@ function Onboarding({ account }: { account: Account }) {
       <div className="flex items-center justify-between">
         <Logo />
         <div className="flex items-center gap-1">
+          <LanguageMenu crowded />
           <ThemeToggle />
           <Button variant="ghost" onClick={() => finish.mutate()} disabled={finish.isPending}>
-            Skip
+            {t("skip")}
           </Button>
         </div>
       </div>
@@ -49,26 +54,15 @@ function Onboarding({ account }: { account: Account }) {
 }
 
 function Rules({ account, onNext }: { account: Account; onNext: () => void }) {
+  const t = useTranslations("onboarding");
   const rules = [
-    {
-      title: "Answers come only from your files",
-      text: "If they don’t cover something, you’ll be told so instead of getting a guess.",
-    },
-    {
-      title: "Every claim has a source",
-      text: "Select a yellow number to see the exact sentence, highlighted in its page.",
-    },
-    {
-      title: "Know where your text goes",
-      text:
-        account.ai_mode === "offline"
-          ? "This server has no AI key, so nothing leaves it. Answers are quoted straight from your files."
-          : "Passages are sent to Google Gemini. On its free tier Google can use them to improve its products, so don’t upload private or client documents.",
-    },
+    { title: t("onlyFiles.title"), text: t("onlyFiles.text") },
+    { title: t("source.title"), text: t("source.text") },
+    { title: t("where.title"), text: t(`where.${account.ai_mode}`) },
   ];
   return (
     <>
-      <h1 className="text-display-xl">Three things to know first</h1>
+      <h1 className="text-display-xl">{t("title")}</h1>
       <ul className="mt-10 border-t border-hairline">
         {rules.map((rule) => (
           <li
@@ -81,21 +75,23 @@ function Rules({ account, onNext }: { account: Account; onNext: () => void }) {
         ))}
       </ul>
       <Button size="lg" className="mt-10 self-start" onClick={onNext}>
-        Add your first file
+        {t("next")}
       </Button>
     </>
   );
 }
 
 function FirstFile({ onDone, busy }: { onDone: () => void; busy: boolean }) {
+  const t = useTranslations("onboarding");
+  const words = useTranslations();
   const { data: files = [] } = useFiles();
   const uploading = useUploading();
   const ready = files.some((file) => file.status === "ready");
   const started = files.length > 0 || uploading.length > 0;
   return (
     <>
-      <h1 className="text-display-xl">Add your first file</h1>
-      <p className="mt-4 mb-8 text-lg">You can add more at any time.</p>
+      <h1 className="text-display-xl">{t("addTitle")}</h1>
+      <p className="mt-4 mb-8 text-lg">{t("addText")}</p>
       <UploadZone compact={started} />
       {started && (
         <ul className="mt-6 divide-y divide-hairline border-y border-hairline">
@@ -109,7 +105,9 @@ function FirstFile({ onDone, busy }: { onDone: () => void; busy: boolean }) {
             <li key={file.id} className="flex items-center justify-between gap-4 py-4">
               <span className="min-w-0">
                 <span className="block truncate text-ink">{file.name}</span>
-                {file.error && <span className="block text-sm text-danger">{file.error}</span>}
+                {file.error && (
+                  <span className="block text-sm text-danger">{savedText(words, file.error)}</span>
+                )}
               </span>
               <StatusBadge status={file.status} />
             </li>
@@ -121,7 +119,7 @@ function FirstFile({ onDone, busy }: { onDone: () => void; busy: boolean }) {
       </div>
       {started && (
         <Button size="lg" className="mt-10 self-start" disabled={!ready || busy} onClick={onDone}>
-          {ready ? "Start asking" : "Preparing your file"}
+          {t(ready ? "start" : "preparing")}
         </Button>
       )}
     </>

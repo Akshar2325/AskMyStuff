@@ -1,8 +1,8 @@
 "use client";
 
 import { FolderInput, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
-import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useParams, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { FileList } from "@/components/app/file-list";
 import { NameForm } from "@/components/app/project-dialogs";
@@ -13,11 +13,16 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Skeleton } from "@/components/ui/misc";
+import { Link, useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api";
+import { useErrorText } from "@/lib/api-text";
 import { keys, useAction, useFiles, useProjects, useUploading } from "@/lib/queries";
 import type { Project, StoredFile } from "@/lib/types";
 
 export default function ProjectPage() {
+  const t = useTranslations("projects");
+  const chat = useTranslations("chat");
+  const errorText = useErrorText();
   const { id } = useParams<{ id: string }>();
   const file = useSearchParams().get("file");
   const { data: projects, error } = useProjects();
@@ -27,9 +32,9 @@ export default function ProjectPage() {
 
   if (error || (projects && !project)) {
     return (
-      <Page title="This project isn’t here" intro={error?.message ?? "It may have been deleted."}>
+      <Page title={t("goneTitle")} intro={error ? errorText(error) : t("goneText")}>
         <Button asChild>
-          <Link href="/app">Start a new chat</Link>
+          <Link href="/app">{chat("startNew")}</Link>
         </Button>
       </Page>
     );
@@ -50,17 +55,13 @@ export default function ProjectPage() {
   return (
     <Page
       title={project.name}
-      intro={
-        empty
-          ? "Add files first. Chats in this project will answer from them and nothing else."
-          : "Chats here answer only from the files of this project."
-      }
+      intro={t(empty ? "introEmpty" : "intro")}
       action={<ProjectMenu project={project} />}
     >
       {!empty && <StartChat key={`${id}-${file}`} files={files} file={file} projectId={id} />}
       <section className={empty ? "" : "mt-12"}>
         <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="text-title-sm">Files</h2>
+          <h2 className="text-title-sm">{t("files")}</h2>
           {others.length > 0 && <AddExisting projectId={id} files={others} />}
         </div>
         <UploadZone projectId={id} compact={!empty} />
@@ -71,23 +72,21 @@ export default function ProjectPage() {
 }
 
 function AddExisting({ projectId, files }: { projectId: string; files: StoredFile[] }) {
+  const t = useTranslations("projects");
   const { data: projects } = useProjects();
   const move = useAction(
     (id: string) => api(`/documents/${id}`, { method: "PATCH", body: { project_id: projectId } }),
-    { refresh: [keys.files, keys.projects], done: "File moved here" },
+    { refresh: [keys.files, keys.projects], done: t("movedHere") },
   );
   return (
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="secondary">
           <FolderInput strokeWidth={1.5} />
-          Move a file here
+          {t("moveHere")}
         </Button>
       </DialogTrigger>
-      <DialogContent
-        title="Move a file here"
-        description="A file is in one project at a time, so it leaves the project it is in now."
-      >
+      <DialogContent title={t("moveHere")} description={t("moveHereText")}>
         <ul className="mt-4 divide-y divide-hairline border-y border-hairline">
           {files.map((file) => (
             <li key={file.id} className="flex items-center gap-3 py-2">
@@ -95,17 +94,17 @@ function AddExisting({ projectId, files }: { projectId: string; files: StoredFil
                 <span className="block truncate text-ink">{file.name}</span>
                 <span className="block text-sm text-quiet">
                   {projects?.find((project) => project.id === file.project_id)?.name ??
-                    "No project"}
+                    t("noProject")}
                 </span>
               </span>
               <Button
                 variant="secondary"
                 size="sm"
                 disabled={move.isPending}
-                aria-label={`Move ${file.name}`}
+                aria-label={t("moveFile", { name: file.name })}
                 onClick={() => move.mutate(file.id)}
               >
-                Move
+                {t("move")}
               </Button>
             </li>
           ))}
@@ -116,45 +115,47 @@ function AddExisting({ projectId, files }: { projectId: string; files: StoredFil
 }
 
 function ProjectMenu({ project }: { project: Project }) {
+  const t = useTranslations("projects");
+  const common = useTranslations("common");
   const router = useRouter();
   const [dialog, setDialog] = useState<"rename" | "delete" | null>(null);
   const path = `/projects/${project.id}`;
   const rename = useAction((name: string) => api(path, { method: "PATCH", body: { name } }), {
     refresh: [keys.projects],
-    done: "Project renamed",
+    done: t("renamed"),
   });
   const remove = useAction(
     async () => {
       await api(path, { method: "DELETE" });
       router.push("/app");
     },
-    { refresh: [keys.projects, keys.files, keys.threads], done: "Project deleted" },
+    { refresh: [keys.projects, keys.files, keys.threads], done: t("deleted") },
   );
   return (
     <>
       <Menu>
         <MenuTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="Project options">
+          <Button variant="ghost" size="icon" aria-label={t("options")}>
             <MoreHorizontal />
           </Button>
         </MenuTrigger>
         <MenuContent align="end">
           <MenuItem onSelect={() => setDialog("rename")}>
             <Pencil strokeWidth={1.5} />
-            Rename
+            {common("rename")}
           </MenuItem>
           <MenuItem danger onSelect={() => setDialog("delete")}>
             <Trash2 strokeWidth={1.5} />
-            Delete
+            {common("delete")}
           </MenuItem>
         </MenuContent>
       </Menu>
       <Dialog open={dialog !== null} onOpenChange={() => setDialog(null)}>
         {dialog === "rename" ? (
-          <DialogContent title="Rename project">
+          <DialogContent title={t("renameTitle")}>
             <NameForm
               name={project.name}
-              action="Rename"
+              action={common("rename")}
               onSubmit={(name) => {
                 setDialog(null);
                 rename.mutate(name);
@@ -162,13 +163,10 @@ function ProjectMenu({ project }: { project: Project }) {
             />
           </DialogContent>
         ) : (
-          <DialogContent
-            title="Delete this project?"
-            description="Its chats will be deleted. Its files stay in Files, without a project."
-          >
+          <DialogContent title={t("deleteTitle")} description={t("deleteText")}>
             <div className="mt-6 flex justify-end gap-2">
               <DialogClose asChild>
-                <Button variant="secondary">Cancel</Button>
+                <Button variant="secondary">{common("cancel")}</Button>
               </DialogClose>
               <Button
                 variant="danger"
@@ -177,7 +175,7 @@ function ProjectMenu({ project }: { project: Project }) {
                   remove.mutate();
                 }}
               >
-                Delete project
+                {t("deleteAction")}
               </Button>
             </div>
           </DialogContent>
