@@ -36,14 +36,18 @@ from app.db.models import (
     Feedback,
     Memory,
     Message,
+    OwnDomain,
     Passkey,
     Project,
     Share,
+    ShareLook,
+    ShareName,
     Thread,
     UsageDaily,
     User,
 )
 from app.db.session import SessionLocal
+from app.domains import pictures
 from app.ingestion.parse import MD, TXT
 
 router = APIRouter(tags=["account"])
@@ -68,9 +72,10 @@ files/      Your files, exactly as you uploaded them. The files of a project are
             its name.
 chats/      Your chats, with their sources, as text you can read. They are Markdown files, and every
             text editor opens them.
+look/       The logo and the preview picture of your shared chats, if you added them.
 data.json   Everything again, for programs: your account, projects, files and their summaries, chats
-            with sources, ratings and shared links, what is remembered about you, and how much you
-            used each day.
+            with sources, ratings and shared links, your own domain, what is remembered about you,
+            and how much you used each day.
 
 What is not in here: your password, because only a scrambled form of it is stored. And the search
 index, which is made from your files and is of no use without the app.
@@ -93,6 +98,8 @@ class _Contents:
     usage: list[dict]
     thread_ids: list[uuid.UUID]
     two_step: dict
+    own_domain: dict | None
+    look: ShareLook | None
     made_at: dt.datetime = field(default_factory=lambda: dt.datetime.now(dt.UTC))
 
 
@@ -126,6 +133,8 @@ async def export_account(current: CurrentUser, db: Db) -> StreamingResponse:
         ),
         memories=[{"content": text, "updated_at": at} for text, at in memories],
         two_step=await _two_step(db, user_id),
+        own_domain=await _own_domain(db, user_id),
+        look=await db.get(ShareLook, user_id),
         usage=[{"date": u.date, "questions": u.requests, "tokens": u.tokens} for u in usage],
         thread_ids=list(
             await db.scalars(
@@ -219,6 +228,12 @@ async def _write(contents: _Contents) -> AsyncIterator[bytes]:
         data = None  # or it would still be in memory while the next one is loaded
         files.append(_file_out(document, path))
 
+    for kind, ending in pictures.ENDING.items() if contents.look else ():
+        token = getattr(contents.look, kind)
+        if token and (data := await _load(pictures.key(token, kind))):
+            async for part in archive.add(f"look/{kind}.{ending}", _cut(data), now, squeeze=False):
+                yield part
+
     chats: dict[uuid.UUID, str] = {}
     async for thread, rows, _ in _chats(contents.thread_ids):
         project = folders.get(thread.project_id)
@@ -250,6 +265,21 @@ async def _two_step(db: Db, user_id: uuid.UUID) -> dict:
             {"name": name, "created_at": made, "last_used_at": used}
             for name, made, used in passkeys
         ],
+    }
+
+
+async def _own_domain(db: Db, user_id: uuid.UUID) -> dict | None:
+    domain = await db.scalar(select(OwnDomain).where(OwnDomain.user_id == user_id))
+    if not domain:
+        return None
+    names = await db.execute(
+        select(ShareName.name, ShareName.thread_id).where(ShareName.domain_id == domain.id)
+    )
+    return {
+        "name": domain.name,
+        "status": domain.status,
+        "created_at": domain.created_at,
+        "short_names": [{"name": name, "chat_id": chat} for name, chat in names],
     }
 
 
@@ -318,6 +348,9 @@ async def _json(
         "files": files,
         "memories": contents.memories,
         "usage": contents.usage,
+        "own_domain": contents.own_domain,
+        "look_of_shared_chats": contents.look
+        and {"name": contents.look.name, "accent": contents.look.accent},
     }
     yield _dump(head, indent=2).removesuffix("\n}").encode()
     before = ',\n  "chats": [\n'

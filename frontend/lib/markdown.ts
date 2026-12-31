@@ -5,6 +5,7 @@ import {
   features,
   MAKER,
   NAME,
+  ownDomainGuide,
   privacy,
   questions,
   SITE_URL,
@@ -49,11 +50,16 @@ export function homeMarkdown(t: AllWords) {
 const article = (t: AllWords, { title, intro, sections }: Article, address: string) =>
   page(t, title, address, [
     intro,
-    ...sections.map((section) => `## ${section.title}\n\n${section.text.join("\n\n")}`),
+    ...sections.map(({ title, text, steps = [] }) =>
+      [`## ${title}`, ...text, steps.map((step, index) => `${index + 1}. ${step}`).join("\n")]
+        .filter(Boolean)
+        .join("\n\n"),
+    ),
   ]);
 
 export const privacyMarkdown = (t: AllWords) => article(t, privacy(t), "/privacy");
 export const termsMarkdown = (t: AllWords) => article(t, terms(t), "/terms");
+export const ownDomainMarkdown = (t: AllWords) => article(t, ownDomainGuide(t), "/docs/own-domain");
 
 export function tourMarkdown(t: AllWords) {
   const { shots, phones, logos } = pictures(t);
@@ -68,7 +74,7 @@ export function tourMarkdown(t: AllWords) {
 }
 
 export const everythingMarkdown = (t: AllWords) =>
-  [homeMarkdown, tourMarkdown, privacyMarkdown, termsMarkdown]
+  [homeMarkdown, tourMarkdown, ownDomainMarkdown, privacyMarkdown, termsMarkdown]
     .map((write) => write(t))
     .join("\n---\n\n");
 
@@ -85,6 +91,7 @@ ${t("markdown.about", { address: `${SITE_URL}/app`, maker: MADE_BY })}
 
 - [${t("markdown.home")}](${link("/index.md")}): ${t("markdown.homeAbout")}
 - [${t("markdown.tour")}](${link("/tour.md")}): ${t("markdown.tourAbout")}
+- [${t("markdown.ownDomain")}](${link("/docs/own-domain.md")}): ${t("markdown.ownDomainAbout")}
 - [${t("markdown.privacy")}](${link("/privacy.md")}): ${t("markdown.privacyAbout")}
 - [${t("markdown.terms")}](${link("/terms.md")}): ${t("markdown.termsAbout")}
 

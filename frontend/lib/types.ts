@@ -187,6 +187,8 @@ export type Share = {
   created_at: string;
   /** When the copy behind the link was made. */
   updated_at: string;
+  /** The same chat on the owner's domain, while that works. */
+  own: { host: string; url: string; name: string | null } | null;
 };
 
 /** Outdated when the chat has changed since the copy was made. */
@@ -197,7 +199,13 @@ export type SharedMessage =
   { role: "user"; text: string } | { role: "assistant"; text: string; sources: SharedSource[] };
 
 /** What everyone with the link gets. */
-export type SharedChat = { title: string; shared_at: string; messages: SharedMessage[] };
+export type SharedChat = {
+  title: string;
+  shared_at: string;
+  messages: SharedMessage[];
+  /** Only on the domain of its owner. */
+  look?: ShareLook;
+};
 
 /** Whoever may choose a new password without the old one, after a backup code or "This wasn't me". */
 export type NewPasswordCheck = {
@@ -205,4 +213,43 @@ export type NewPasswordCheck = {
   signs_in: boolean;
   /** Changes from before the one that was taken back, whose emails still have a working button. */
   older_changes: number;
+};
+
+export const ACCENTS = ["yellow", "mint", "peach", "blue"] as const;
+export type Accent = (typeof ACCENTS)[number];
+
+/** How shared chats look on the domain of their owner. The pictures are paths on this website. */
+export type ShareLook = {
+  name: string | null;
+  /** The colour of the highlighter. */
+  accent: Accent;
+  logo: string | null;
+  preview: string | null;
+};
+export type LookPicture = "logo" | "preview";
+
+export type DnsRecord = {
+  type: "A" | "CNAME" | "TXT";
+  /** Only the part before the domain, or "@" for the domain itself. */
+  host: string;
+  name: string;
+  value: string;
+  found: boolean;
+};
+
+export type OwnDomain = {
+  name: string;
+  /** "securing": DNS is right, and the certificate is being made. "broken": it worked before. */
+  status: "waiting" | "securing" | "working" | "broken";
+  records: DnsRecord[];
+  checked_at: string;
+  /** When it is taken off by itself, if it does not start to work. */
+  kept_until: string | null;
+};
+
+export type OwnDomainSettings = {
+  /** False when this server cannot connect domains. */
+  offered: boolean;
+  domain: OwnDomain | null;
+  look: ShareLook;
 };

@@ -10,6 +10,7 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | Path                                                                               | File                                                               |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `/`, `/tour`, `/privacy`, `/terms`                                                 | `(site)/`                                                          |
+| `/docs/own-domain`, also as `/docs/own-domain.md`                                  | `(site)/docs/own-domain/`, `docs/own-domain.md/route.ts`           |
 | `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`                      | `(auth)/`                                                          |
 | `/verify-email`                                                                    | `(auth)/verify-email/page.tsx`                                     |
 | `/not-me`, from an email about a change                                            | `(auth)/not-me/page.tsx`                                           |
@@ -37,6 +38,8 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | `download-data.tsx`                                | "Your data" in Settings: saves everything as a ZIP and shows how far it is           |
 | `search-chats.tsx`                                 | The search window for chats                                                          |
 | `share-chat.tsx`, `shared-links.tsx`               | "Share" above a chat, and all links that are on in Settings                          |
+| `share-address.tsx`                                | In that window: which of two addresses to copy, and the short name                   |
+| `own-domain.tsx`, `domain-look.tsx`                | "Your own domain" in Settings: state and DNS records, and the look with its preview  |
 | `start-chat.tsx`                                   | The question box that opens a new chat, on `/app` and on a project                   |
 | `calculation.tsx`, `lib/calculation.ts`            | The table with the numbers of a sum                                                  |
 | `edit-question.tsx`                                | The last question, and the box to change it                                          |
@@ -93,6 +96,8 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | `components/verify-email.tsx`, `code-input.tsx`                                            | Entering the code from the email, the page behind its button, and the six boxes          |
 | `components/answer-text.tsx`                                                               | An answer as safe Markdown, for the app and for shared chats                             |
 | `components/shared-page.tsx`, `lib/shared-chat.ts`                                         | The page of a shared chat, drawn on the server, and how it is loaded                     |
+| `components/shown-name.tsx`                                                                | Name and logo at the top of a shared chat on its owner's domain                          |
+| `lib/hosts.ts`                                                                             | Is this address the website, or a domain someone connected? For all that need to know    |
 | `components/theme-toggle.tsx`, `install-button.tsx`, `service-worker.tsx`, `providers.tsx` | Theme, install, offline page, query client                                               |
 | `components/page-progress.tsx`, `instrumentation-client.ts`                                | The bar at the top while a page loads, and the event that starts it                      |
 | `components/passkey-sign-in.tsx`, `lib/passkeys.ts`                                        | "Use a passkey", passkeys in the email field, and errors of the browser in plain words   |
@@ -134,6 +139,9 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 - Only the address in `WEB_URL` may change data, so tests must use port 3000.
 - `/share/…` sends no referrer. A browser that goes on from there without a page load says `Origin: null`,
   and the API refuses to change anything. So links on that page are `<a>`, not `<Link>`.
+- Any address that is not in `lib/hosts.ts` is someone's own domain and shows shared chats only. `proxy.ts` closes
+  the pages there, the rules with `closed` in `next.config.ts` close `/api` and files. A new file that a shared
+  chat needs must be added to `OPEN`, and it must not be under `/api`.
 - With `notFound()` the server sends an empty page and React draws `not-found.tsx`. A link that is off
   therefore needs scripts to say so, except in the title. A shared chat itself does not. For an address that fits no route,
   Next.js uses `app/global-not-found.tsx` instead, which is a full page.
@@ -149,4 +157,5 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 and deleted files), `chat.spec.ts` (a cut connection, closing the sidebar),
 `two-step.spec.ts` (passkeys with Chrome's test device, app codes, backup codes),
 `export.spec.ts` (downloading all data), `share.spec.ts` (sharing a chat, the page for strangers),
-`languages.spec.ts` (choosing a language, one address for all, signing in, a shared chat in Hindi).
+`own-domain.spec.ts` (what another domain shows, connecting one with a stand-in for the API),
+`languages.spec.ts` (choosing a language, one address for all, signing in, a shared chat in Hindi). `tests/own-domain.test.ts` checks `proxy.ts` for each kind of host.

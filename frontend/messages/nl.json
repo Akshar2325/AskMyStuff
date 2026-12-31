@@ -52,6 +52,10 @@
       "title": "Voorwaarden",
       "description": "Duidelijke regels voor het gebruik van AskMyStuff: uw bestanden, de antwoorden en redelijk gebruik."
     },
+    "ownDomain": {
+      "title": "Uw eigen domein voor gedeelde chats",
+      "description": "Koppel een eigen subdomein of domein met één DNS-record en deel chats op uw eigen adres, met uw naam en logo."
+    },
     "signIn": {
       "title": "Inloggen",
       "description": "Log in bij AskMyStuff en stel vragen over uw eigen bestanden."
@@ -103,6 +107,8 @@
     "privacyAbout": "wat er wordt bewaard, wat er naar een AI-aanbieder gaat en hoe u het verwijdert",
     "terms": "Voorwaarden",
     "termsAbout": "regels voor het gebruik van de app",
+    "ownDomain": "Uw eigen domein",
+    "ownDomainAbout": "hoe u chats deelt op een eigen adres",
     "optional": "Optioneel",
     "allPages": "Alle pagina’s in één bestand"
   },
@@ -354,6 +360,10 @@
       "question": "Kan ik een chat aan iemand anders laten zien?",
       "answer": "Ja. Met “Delen” boven een chat maakt u een link naar een alleen-lezen kopie met de bronnen. Anderen zien uw vragen, de antwoorden, de namen van de bestanden en de geciteerde regels, maar nooit uw naam of de bestanden zelf. U kunt de link op elk moment uitzetten."
     },
+    "ownDomain": {
+      "question": "Kunnen gedeelde chats op mijn eigen domein openen?",
+      "answer": "Ja, als “Uw eigen domein” in uw Instellingen staat. Koppel een eigen subdomein of domein met één DNS-record, en kies een naam, een logo en een voorbeeldafbeelding. Elk van deze pagina’s eindigt met een link naar AskMyStuff, en de gewone links blijven werken."
+    },
     "export": {
       "question": "Kan ik mijn gegevens meenemen?",
       "answer": "Ja. Met één knop in Instellingen bewaart u alles als ZIP-bestand: uw bestanden zoals u ze hebt geüpload, uw chats met hun bronnen, en alles nog eens als gegevens voor andere programma’s."
@@ -394,6 +404,7 @@
       "title": "Chats die u via een link deelt",
       "copy": "Met “Delen” boven een chat maakt u er een kopie van die iedereen met de link kan lezen, ook zonder account. In de kopie staan de titel, uw vragen, de antwoorden en voor elke bron de naam van het bestand, de pagina, de sectie en de geciteerde zinnen. Uw naam, uw e-mailadres, het bestand zelf, de rest van de passage en wat u later schrijft, staan er niet in.",
       "link": "De link is niet te raden en zoekmachines krijgen de instructie de pagina niet op te nemen. Maar wie de link heeft, kan die doorgeven.",
+      "ownDomain": "Als u een eigen domein koppelt, gaat de naam ervan naar Vercel, dat deze website host en het certificaat voor het domein maakt. Chats die u op dat domein deelt, tonen ook de naam, het logo en de voorbeeldafbeelding die u ervoor hebt gekozen. Dit alles eindigt wanneer u ze in Instellingen verwijdert of uw account verwijdert.",
       "off": "U kunt een link uitzetten boven de chat of in Instellingen, en dan is de pagina meteen weg. Hetzelfde gebeurt als u de chat, het project ervan of uw account verwijdert. Wat iemand al heeft opgeslagen of gekopieerd, is niet terug te halen."
     },
     "memory": {
@@ -428,6 +439,54 @@
     "fair": {
       "title": "Redelijk gebruik",
       "text": "De app draait op gratis diensten met gedeelde limieten, daarom heeft elk account een daglimiet. Probeer die niet te omzeilen en probeer niet bij de gegevens van anderen te komen."
+    }
+  },
+  "ownDomainGuide": {
+    "title": "Chats delen op uw eigen domein",
+    "intro": "Koppel een eigen subdomein of domein, en uw gedeelde chats openen op uw adres, met uw naam en logo. Er is één DNS-record voor nodig en meestal een paar minuten.",
+    "before": {
+      "title": "Wat u nodig hebt",
+      "domain": "Een eigen domein en toegang tot de DNS-instellingen ervan. Een subdomein zoals chat.example.com is het best, want uw website en uw e-mail blijven zoals ze zijn. Een heel domein zoals example.com kan ook, als het geen andere website toont.",
+      "offered": "Zoek “Uw eigen domein” in Instellingen. Staat het er niet, dan kan de AskMyStuff die u gebruikt geen domeinen koppelen. Dat kan zo zijn bij een kopie die iemand op een eigen server draait."
+    },
+    "connect": {
+      "title": "Koppel het",
+      "enter": "Vul in Instellingen onder “Uw eigen domein” de naam in, zoals chat.example.com, en druk op “Koppelen”.",
+      "record": "Open de DNS-instellingen bij het bedrijf dat uw domein beheert. Voeg het record toe dat Instellingen toont: CNAME voor een subdomein, A voor een heel domein. Kopieer de naam en de waarde daar, niet uit een andere handleiding.",
+      "proof": "Toont Instellingen ook een TXT-record, voeg dat dan ook toe. Het bewijst dat het domein van u is. Het is nodig als de naam elders wordt gebruikt of al eerder hierheen leidde.",
+      "others": "Verwijder andere A-, AAAA- en CNAME-records met dezelfde naam. Die zouden bezoekers ergens anders heen leiden.",
+      "wait": "Laat Instellingen open, of druk op “Nu controleren”. Als er “Werkt” staat, bent u klaar."
+    },
+    "providers": {
+      "title": "Bij uw DNS-aanbieder",
+      "cloudflare": "Cloudflare: open uw domein, dan DNS en Records. Voeg het record toe en zet de proxy status op “DNS only”, zodat de wolk grijs is.",
+      "godaddy": "GoDaddy: open uw domein, dan DNS, en voeg een record toe. De naam is alleen het deel vóór uw domein.",
+      "namecheap": "Namecheap: open Domain List, dan Manage en Advanced DNS, en voeg een record toe. “Host” is de naam.",
+      "hostinger": "Hostinger: open de DNS-records van uw domein. “Points to” of “Target” is de waarde.",
+      "others": "Elders: de meeste willen alleen het deel vóór uw domein, zoals chat. Een @ staat voor het domein zelf. Wordt de punt aan het einde van de waarde geweigerd, laat die dan weg."
+    },
+    "share": {
+      "title": "Deel een chat",
+      "address": "“Delen” boven een chat biedt nu twee adressen: uw domein en het gewone. Beide openen dezelfde kopie, en “Link uitzetten” beëindigt ze allebei.",
+      "short": "Op uw domein kunt u een link een korte naam geven, zoals chat.example.com/lease. Anderen kunnen een korte naam raden. De lange link is niet te raden, dus gebruik die voor alles wat niet voor iedereen is."
+    },
+    "visitors": {
+      "title": "Wat bezoekers zien",
+      "page": "De chat met de bronnen, onder de naam en het logo die u in Instellingen koos. Berichtenapps tonen uw voorbeeldafbeelding bij de link. Elke pagina eindigt met “Gemaakt met AskMyStuff” en een link naar deze website.",
+      "only": "Verder opent er niets op uw domein: geen inlogpagina en geen app. Het adres zonder chat, zoals chat.example.com, leidt naar AskMyStuff. Zoekmachines krijgen de instructie deze pagina’s niet op te nemen."
+    },
+    "trouble": {
+      "title": "Als het niet werkt",
+      "wait": "DNS-wijzigingen komen meestal binnen enkele minuten aan, maar het kan een dag of twee duren.",
+      "name": "Controleer de naam van het record. Veel aanbieders voegen uw domein vanzelf toe, en dan wordt chat.example.com chat.example.com.example.com.",
+      "proxy": "Bij Cloudflare verbergt een oranje wolk waar de naam heen leidt. Zet die op “DNS only”.",
+      "caa": "Is HTTPS er na een uur nog niet, kijk dan of uw domein CAA-records heeft. Die moeten letsencrypt.org toestaan.",
+      "broken": "Staat er in Instellingen “Werkt niet meer”, dan is een DNS-record gewijzigd of verwijderd. Voeg het weer toe, en de links openen weer."
+    },
+    "remove": {
+      "title": "Verwijder het",
+      "press": "Druk op “Domein verwijderen” in Instellingen. Links op uw domein stoppen meteen, en de gewone links blijven werken. Verwijder daarna de DNS-records, zodat de naam niet meer hierheen leidt.",
+      "auto": "Een domein dat na 7 dagen niet werkt, wordt vanzelf verwijderd, en ook een domein dat al 30 dagen niet werkt. Als u uw account verwijdert, verdwijnt het ook."
     }
   },
   "paper": {
@@ -638,6 +697,7 @@
     "ownTitle": "Vraag het uw eigen bestanden",
     "ownText": "Voeg een PDF of een notitie toe, stel uw vraag in gewone woorden en zie uit welke zin elk antwoord komt.",
     "seeHow": "Bekijk hoe het werkt",
+    "madeWith": "Gemaakt met <name></name>",
     "note": "Antwoorden kunnen fout zijn. De nummers tonen de regels waarop ze steunen. De bestanden zelf zijn niet gedeeld, en ook niets wat na deze kopie is geschreven.",
     "busy": {
       "title": "Te veel bezoeken tegelijk",
@@ -911,6 +971,83 @@
       "allOff": "Alle links staan uit"
     }
   },
+  "ownDomain": {
+    "guide": "Stap voor stap",
+    "intro": "Toon uw gedeelde chats op een eigen adres. Vul een subdomein in, of een heel domein dat nog geen website heeft. Links die u al deelde, blijven werken.",
+    "label": "Domein of subdomein",
+    "connect": "Koppelen",
+    "check": "Nu controleren",
+    "checked": "Laatst gecontroleerd om {time}",
+    "records": "DNS-records om toe te voegen",
+    "until": "Als het op {date} nog niet werkt, wordt het vanzelf verwijderd.",
+    "remove": "Domein verwijderen",
+    "removed": "Het domein is verwijderd",
+    "removeTitle": "Dit domein verwijderen?",
+    "removeText": "Links op {domain} werken meteen niet meer. De gewone links van uw chats blijven werken. Verwijder ook de DNS-records.",
+    "status": {
+      "waiting": "Wacht op uw DNS",
+      "securing": "HTTPS wordt ingesteld",
+      "working": "Werkt",
+      "broken": "Werkt niet meer"
+    },
+    "about": {
+      "waiting": "Voeg het onderstaande toe bij het bedrijf dat uw domein beheert. Deze pagina kijkt vanzelf opnieuw. Vaak duurt het een paar minuten, soms een dag.",
+      "securing": "Uw DNS klopt. Het certificaat voor dit adres duurt meestal een paar minuten.",
+      "working": "Als u een chat deelt, kunt u een link op dit domein kiezen.",
+      "broken": "Dit domein leidt niet meer hierheen, dus de links erop openen niet. De gewone links wel. Controleer de DNS-records."
+    },
+    "record": {
+      "leads": "Dit record leidt bezoekers hierheen.",
+      "proves": "Dit record bewijst dat het domein van u is.",
+      "type": "Type",
+      "name": "Naam",
+      "value": "Waarde",
+      "full": "Voluit: {name}",
+      "copyName": "Naam kopiëren",
+      "copyValue": "Waarde kopiëren",
+      "copied": "Gekopieerd",
+      "copyFailed": "Uw browser stond kopiëren niet toe. Selecteer de tekst en kopieer die."
+    },
+    "share": {
+      "address": "Welk adres",
+      "short": "Korte naam (niet verplicht)",
+      "save": "Opslaan",
+      "saved": "Link opgeslagen",
+      "hint": "Makkelijk te zeggen en te onthouden, maar anderen kunnen hem raden. De lange link is niet te raden."
+    },
+    "look": {
+      "title": "Hoe het eruitziet",
+      "text": "Iedereen die een link op uw domein opent, ziet dit. De gewone links blijven zoals ze zijn.",
+      "name": "Naam bovenaan",
+      "pen": "Markeerstift",
+      "pens": {
+        "yellow": "Geel",
+        "mint": "Mint",
+        "peach": "Perzik",
+        "blue": "Blauw"
+      },
+      "save": "Uiterlijk opslaan",
+      "saved": "Uiterlijk opgeslagen",
+      "choose": "Afbeelding kiezen",
+      "replace": "Vervangen",
+      "logo": {
+        "title": "Logo",
+        "text": "PNG, JPEG of WebP, tot 2 MB",
+        "remove": "Logo verwijderen"
+      },
+      "preview": {
+        "title": "Afbeelding voor linkvoorbeelden",
+        "text": "Berichtenapps tonen die bij de link. 1200 × 630 past het best.",
+        "remove": "Afbeelding verwijderen"
+      },
+      "example": {
+        "title": "Voorbeeld",
+        "chat": "Wanneer krijg ik mijn borg terug?",
+        "answer": "Binnen 30 dagen nadat u bent verhuisd.",
+        "quote": "De borg wordt binnen 30 dagen terugbetaald."
+      }
+    }
+  },
   "steps": {
     "count": "{count, plural, one {# stap} other {# stappen}}",
     "ms": "{value, number} ms",
@@ -1115,6 +1252,10 @@
     "shares": {
       "title": "Gedeelde links",
       "text": "Kopieën van chats die iedereen met de link kan lezen"
+    },
+    "ownDomain": {
+      "title": "Uw eigen domein",
+      "text": "Gedeelde chats op uw adres, met uw naam en logo"
     },
     "data": {
       "title": "Uw gegevens",
@@ -1342,7 +1483,21 @@
     "web_status": "De website antwoordde met fout {status}.",
     "web_too_large": "Deze pagina is groter dan een bestand mag zijn.",
     "web_type": "Via een adres kunt u alleen webpagina’s en PDF-, TXT- en MD-bestanden toevoegen.",
-    "web_no_text": "Deze pagina heeft bijna geen tekst om te lezen. Sla de pagina in uw browser op als PDF en upload die."
+    "web_no_text": "Deze pagina heeft bijna geen tekst om te lezen. Sla de pagina in uw browser op als PDF en upload die.",
+    "domain_invalid": "Vul alleen de naam van het domein in, zoals chat.example.com.",
+    "domain_not_allowed": "Deze naam kan niet worden gekoppeld. Gebruik er een die van u is.",
+    "domain_taken": "Een ander account heeft dit domein gekoppeld.",
+    "domain_refused": "Dit domein kon niet worden gekoppeld. Misschien gebruikt een andere website het al.",
+    "one_domain": "Verwijder eerst uw huidige domein.",
+    "domains_full": "Er kunnen nu geen domeinen meer worden gekoppeld.",
+    "domains_down": "De dienst die domeinen koppelt, antwoordt niet. Probeer het over een paar minuten opnieuw.",
+    "domain_not_working": "Uw domein moet eerst werken. Zie Instellingen.",
+    "short_name_invalid": "Gebruik 3 tot 40 letters, cijfers en koppeltekens. Aan het begin en het einde mag geen koppelteken staan.",
+    "short_name_reserved": "Deze naam is gereserveerd. Kies een andere.",
+    "short_name_taken": "Een andere chat van u heeft deze naam.",
+    "picture_unreadable": "Gebruik een afbeelding in PNG, JPEG of WebP.",
+    "picture_too_many_pixels": "Deze afbeelding is te groot. Gebruik er een tot 4000 × 4000.",
+    "picture_too_large": "Deze afbeelding is groter dan de limiet van {limit, number} MB."
   },
   "saved": {
     "notFound": "Ik heb dit niet gevonden in uw bestanden.",

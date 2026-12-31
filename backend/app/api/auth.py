@@ -18,12 +18,14 @@ from app.api.deps import (
     limit_visitor,
 )
 from app.api.email_check import free_address, start_check
+from app.api.own_domain import delete_pictures
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.mail import keep_trying, send_reset_link
 from app.core.ratelimit import check_rate, seconds_left
 from app.core.security import hash_password, hash_token, new_token, verify_password
 from app.db.models import AuthSession, Document, PasswordReset, User, Workspace
+from app.domains import service as own_domains
 from app.two_step import service as two_step
 
 router = APIRouter(tags=["auth"])
@@ -287,6 +289,7 @@ async def _delete_files(db: Db, current: Current) -> None:
     )
     for path in paths:
         await storage.delete(path)
+    await delete_pictures(db, current.user.id)
 
 
 @router.delete("/account", status_code=204)
@@ -299,4 +302,5 @@ async def delete_account(
     await _delete_files(db, current)
     await db.delete(current.user)  # everything else goes with it
     await db.commit()
+    own_domains.wake()  # a domain of this account has to be taken off Vercel too
     response.delete_cookie(COOKIE)

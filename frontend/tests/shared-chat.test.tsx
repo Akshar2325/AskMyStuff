@@ -2,14 +2,18 @@ import { act, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SharedConversation } from "@/components/shared-page";
+import { SharedConversation, SharedPage } from "@/components/shared-page";
 import { PAUSES, WhileWaking } from "@/components/while-waking";
 import { loadSharedChat } from "@/lib/shared-chat";
 import type { SharedChat } from "@/lib/types";
 import english from "@/messages/en.json";
 
+const visit = vi.hoisted(() => {
+  process.env.NEXT_PUBLIC_SITE_URL = "https://ask.example.com";
+  return { host: "ask.example.com" };
+});
 vi.mock("next/headers", () => ({
-  headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7" }),
+  headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7", host: visit.host }),
 }));
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("@/i18n/navigation", () => ({ useRouter: () => ({ refresh }) }));
@@ -22,6 +26,23 @@ const answers = (make: () => Promise<Response>) => {
 };
 
 describe("loading a shared chat", () => {
+  it("asks for the chats of one owner when the page is on their domain", async () => {
+    const fetch = answers(async () => new Response("{}", { status: 404 }));
+    for (const [host, path] of [
+      ["Chat.Acme.com:443", "at/chat.acme.com/rent-2027"],
+      ["preview-1.vercel.app", "rent-2027"],
+      ["localhost:3000", "rent-2027"],
+      ["evil/../../account", "at/evil%2F..%2F..%2Faccount/rent-2027"],
+    ]) {
+      visit.host = host;
+      await loadSharedChat("rent-2027");
+      expect(fetch.mock.lastCall as unknown as [string]).toEqual([
+        expect.stringMatching(new RegExp(`/api/v1/shares/${path}$`)),
+        expect.anything(),
+      ]);
+    }
+    visit.host = "ask.example.com";
+  });
   it("passes the visitor's address along and keeps nothing", async () => {
     const chat = { title: "Rent", shared_at: "2026-07-01T10:00:00Z", messages: [] };
     const fetch = answers(async () => Response.json(chat));
@@ -116,4 +137,38 @@ it("shows what others wrote without running or loading any of it", () => {
   expect(page.querySelector(`#${chip.getAttribute("popovertarget")} mark`)!.textContent).toBe(
     "<i>35 dollars</i>",
   );
+});
+
+it("shows the name of its owner on their domain, and always leads to AskMyStuff", () => {
+  const look = {
+    name: "Acme <b>Homes</b>",
+    accent: "mint" as const,
+    logo: "/share/picture/x.png",
+    preview: null,
+  };
+  const page = document.createElement("div");
+  const draw = (children: React.ReactNode) =>
+    (page.innerHTML = renderToStaticMarkup(
+      <NextIntlClientProvider locale="en" messages={english}>
+        {children}
+      </NextIntlClientProvider>,
+    ));
+  const made = () =>
+    [...page.querySelectorAll("a")].find((link) => link.textContent === "Made with AskMyStuff");
+  draw(
+    <SharedPage domain="chat.acme.com" look={look}>
+      Hi
+    </SharedPage>,
+  );
+  expect(page.querySelector("header")!.textContent).toContain("Acme <b>Homes</b>");
+  expect(page.querySelector("header img")!.getAttribute("src")).toBe(look.logo);
+  expect(page.innerHTML).toContain("var(--pen-mint)");
+  expect(made()!.getAttribute("href")).toMatch(/^https?:\/\/[^/]+\/$/);
+  // Before the chat is there, or when it is off, only the domain is known.
+  draw(<SharedPage domain="chat.acme.com">Hi</SharedPage>);
+  expect(page.querySelector("header")!.textContent).toContain("chat.acme.com");
+  expect(made()).toBeTruthy();
+  draw(<SharedPage>Hi</SharedPage>);
+  expect(page.querySelector("header a")!.textContent).toBe("AskMyStuff");
+  expect(made()).toBeUndefined();
 });

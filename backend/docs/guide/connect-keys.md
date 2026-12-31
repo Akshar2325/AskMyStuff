@@ -12,6 +12,7 @@ part works by itself, so you can add them one at a time. Never commit `.env`. Gi
 | Supabase storage | Files on the local disk | Files in a private bucket |
 | Google | Email and password only | "Continue with Google" |
 | Secret key | Two-step login with passkeys only | Authenticator apps too |
+| Vercel | Shared chats open at the website's address only | People can connect a domain of their own for them |
 | SMTP | Nobody has to verify an email. Reset links are printed in the API log | Codes at sign-up, reset links and security notices arrive by email |
 
 > **Not tried yet:** the code for Gemini, Groq, Supabase Storage and Google sign-in is tested against
@@ -98,6 +99,44 @@ with a passkey or a backup code and set the app up again. See
 
 Passkeys need no key. They belong to the host in `WEB_URL`: move the site to another host and people have
 to add them again.
+
+## Vercel, for people's own domains
+
+With this, Settings offers "Your own domain": people show their shared chats at an address of theirs
+([what they see](../features/sharing.md#on-a-domain-of-ones-own)). It only works for a website that runs at
+Vercel, because Vercel attaches each domain to it and makes the certificate.
+
+1. In Vercel, open the project of the website, then Settings, General. Copy the **Project ID** (`prj_…`)
+   into `VERCEL_PROJECT_ID`.
+2. Make a token at https://vercel.com/account/tokens. Under Scope choose the team and then **only this
+   project**. Choose an expiry date and write it down: after it, nobody can connect a domain any more. Put
+   the token into `VERCEL_TOKEN`. Only the API may have it.
+3. Try the token before you use it. Both must answer with JSON that has no `"error"` in it:
+
+   ```bash
+   curl -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID/domains"
+   curl -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v6/domains/example.com/config?projectIdOrName=$VERCEL_PROJECT_ID"
+   ```
+
+   Vercel's documentation does not say if a token for one project may ask the second question. If it is
+   refused (403), make a token for the whole team ("All Projects") instead.
+4. `VERCEL_TEAM_ID` (team Settings, General, `team_…`) is needed only for a token with the scope "Full
+   Account". Avoid that one: it opens everything you have at Vercel.
+5. Check that `NEXT_PUBLIC_SITE_URL` in Vercel and `WEB_URL` here are the website's own address, and that
+   every other domain in the project's Settings, Domains **redirects** to it. A domain that does not is
+   treated as someone's own, so it shows shared chats and nothing else.
+6. Restart the API. In Settings, connect a subdomain of a domain that you own **outside** the one of the
+   website, because its own subdomains are refused. Add the DNS record, wait for "Working", share a chat
+   and open the link in a private window. On your domain, `/api/v1/health` and `/app` must not open.
+
+**Limits.** The Hobby plan allows 50 domains in one project, including the website's own, and is not for
+commercial use. `MAX_OWN_DOMAINS` (40) stops before that, for all people together, and the API log then says
+"no place for another domain". On the Pro plan you can raise it. Vercel's limits for requests are far away: 100
+changes and 500 looks at DNS settings a minute.
+
+**In your Vercel account.** A domain that is removed here is taken off the project. It may still be listed under
+Domains of your team, which does no harm. The API does not delete it there, because it could be one of
+yours.
 
 ## Email
 

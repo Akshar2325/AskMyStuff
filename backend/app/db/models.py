@@ -327,3 +327,50 @@ class Share(Base):
     messages: Mapped[list] = mapped_column(JSONB)
     created_at: Mapped[dt.datetime] = _now()
     updated_at: Mapped[dt.datetime] = _now()  # when the copy was made
+
+
+class OwnDomain(Base):
+    """A domain that someone connected for their shared chats, as it is attached at Vercel.
+
+    The one table that outlives its owner: the domain has to be taken off Vercel too, which may not
+    answer at that moment. A row without an owner waits for that, and is never served.
+    """
+
+    __tablename__ = "own_domains"
+    id: Mapped[uuid.UUID] = _pk()
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), unique=True
+    )
+    name: Mapped[str] = mapped_column(unique=True)  # lower case, and ASCII ("xn--…")
+    # waiting for DNS, securing (HTTPS is being set up), working, or broken after it once worked
+    status: Mapped[str] = mapped_column(server_default="waiting", default="waiting")
+    # What to add at the DNS provider: type, host, name, value, found
+    records: Mapped[list] = mapped_column(JSONB, server_default="[]", default=list)
+    # Has to be in a TXT record, when the name already led to Vercel before it was connected.
+    proof: Mapped[str | None]
+    created_at: Mapped[dt.datetime] = _now()
+    changed_at: Mapped[dt.datetime] = _now()  # when the status last changed
+    checked_at: Mapped[dt.datetime] = _now()
+    worked_at: Mapped[dt.datetime | None]  # the first time
+
+
+class ShareName(Base):
+    """A short name for a shared chat, on the domain of its owner."""
+
+    __tablename__ = "share_names"
+    __table_args__ = (UniqueConstraint("domain_id", "name"),)
+    thread_id: Mapped[uuid.UUID] = _fk("shares.thread_id", index=False, primary_key=True)
+    domain_id: Mapped[uuid.UUID] = _fk("own_domains.id", index=False)
+    name: Mapped[str]
+
+
+class ShareLook(Base):
+    """How the shared chats of someone look on their own domain. Everyone with a link sees it."""
+
+    __tablename__ = "share_looks"
+    user_id: Mapped[uuid.UUID] = _fk("users.id", index=False, primary_key=True)
+    name: Mapped[str | None]
+    accent: Mapped[str] = mapped_column(server_default="yellow", default="yellow")
+    # The random part of each picture's address, which is also its name in the storage.
+    logo: Mapped[str | None] = mapped_column(unique=True)
+    preview: Mapped[str | None] = mapped_column(unique=True)

@@ -30,6 +30,13 @@ class Settings(BaseSettings):
     # Encrypts the keys of authenticator apps. Without it, two-step login offers passkeys only.
     secret_key: str = ""
 
+    # Set the first two to let people show shared chats on a domain of their own.
+    vercel_token: str = ""
+    vercel_project_id: str = ""
+    vercel_team_id: str = ""  # only for a token that reaches more than one team
+    # For all people together. Vercel allows 50 in a project of the Hobby plan, ours included.
+    max_own_domains: int = 40
+
     session_days: int = 30
     admin_emails: str = ""  # who may open the Feedback page, separated by commas
 
@@ -93,6 +100,10 @@ class Settings(BaseSettings):
     @property
     def google_sign_in(self) -> bool:
         return bool(self.google_client_id and self.google_client_secret)
+
+    @property
+    def own_domains(self) -> bool:
+        return bool(self.vercel_token and self.vercel_project_id)
 
     @property
     def ai_mode(self) -> str:

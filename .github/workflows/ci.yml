@@ -95,6 +95,9 @@ jobs:
           nohup uv run uvicorn app.main:app --port 8000 > /tmp/api.log 2>&1 &
       - name: Start the site
         working-directory: frontend
+        # Without its own address the site shows itself on every domain. See frontend/lib/hosts.ts.
+        env:
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
         run: |
           pnpm install --frozen-lockfile
           pnpm build

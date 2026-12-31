@@ -1,4 +1,4 @@
-import type { StoredFile } from "./types";
+import type { LookPicture, ShareLook, StoredFile } from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -124,3 +124,6 @@ export async function downloadData(onProgress: (bytes: number) => void) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }
+
+export const savePicture = async (kind: LookPicture, file: File): Promise<ShareLook> =>
+  (await send(`/api/v1/own-domain/pictures/${kind}`, { method: "PUT", body: file })).json();

@@ -13,6 +13,7 @@ from app.api import (
     documents,
     google,
     memories,
+    own_domain,
     projects,
     security,
     shares,
@@ -26,6 +27,7 @@ from app.core.config import get_settings
 from app.core.errors import install_error_handlers
 from app.core.logging import event, install_request_logging, setup_logging
 from app.db.session import engine
+from app.domains import service as own_domains
 from app.ingestion import worker
 from app.two_step import notices
 
@@ -34,7 +36,8 @@ from app.two_step import notices
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     setup_logging()
     event("starting", ai_mode=get_settings().ai_mode)
-    loops = [asyncio.create_task(run()) for run in (worker.run_forever, notices.send_forever)]
+    forever = (worker.run_forever, notices.send_forever, own_domains.tend_forever)
+    loops = [asyncio.create_task(run()) for run in forever]
     yield
     for loop in loops:
         loop.cancel()
@@ -77,6 +80,7 @@ for module in (
     projects,
     threads,
     shares,
+    own_domain,
     chat,
     memories,
     usage,

@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { OTHER_HOSTS } from "./lib/hosts";
+import { NO_CHAT } from "./lib/shared-chat-address";
 
 const apiUrl = process.env.API_URL ?? "http://localhost:8000";
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 const dev = process.env.NODE_ENV === "development";
 /** Pages may only load from and talk to this site. React's development tools need eval. */
@@ -21,6 +24,12 @@ const wantsMarkdown = [{ type: "header" as const, key: "accept", value: ".*text/
 /** Files made for every language, such as /hi/privacy.md. The English ones have no prefix. */
 const FILES =
   "index\\.md|tour\\.md|privacy\\.md|terms\\.md|llms\\.txt|llms-full\\.txt|manifest\\.webmanifest";
+/** On a domain that someone connected for their shared chats. proxy.ts opens the chats there. */
+const onOwnDomain = [{ type: "host" as const, value: OTHER_HOSTS }];
+/** The only files such a page needs. Everything else with a dot in its name is closed. */
+const OPEN =
+  "_next/|_vercel/|\\.well-known/(?:acme-challenge|pki-validation|vercel)/|share/picture/|share/awake\\.json$|icon\\.svg$|apple-icon\\.png$";
+const closed = { has: onOwnDomain, destination: `/en/share/${NO_CHAT}` };
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -42,18 +51,38 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [
+        { source: "/api/:path*", ...closed },
+        { source: "/mcp/:path*", ...closed },
+        { source: "/pdfjs/:path*", ...closed },
+        { source: `/:file((?!${OPEN}).*\\..*)`, ...closed },
         { source: "/", has: wantsMarkdown, destination: "/en/index.md" },
         { source: "/:page(tour|privacy|terms)", has: wantsMarkdown, destination: "/en/:page.md" },
+        { source: "/docs/:page(own-domain)", has: wantsMarkdown, destination: "/en/docs/:page.md" },
         { source: "/llm.txt", destination: "/en/llms.txt" },
         { source: `/:file(${FILES})`, destination: "/en/:file" },
+        { source: "/docs/:file(own-domain\\.md)", destination: "/en/docs/:file" },
       ],
-      afterFiles: [{ source: "/api/v1/:path*", destination: `${apiUrl}/api/v1/:path*` }],
+      afterFiles: [
+        { source: "/api/v1/:path*", destination: `${apiUrl}/api/v1/:path*` },
+        // For shared chats, which have to work where /api is closed.
+        {
+          source: "/share/picture/:file",
+          destination: `${apiUrl}/api/v1/shares/pictures/:file`,
+        },
+        { source: "/share/awake.json", destination: `${apiUrl}/api/v1/health` },
+      ],
       fallback: [],
     };
   },
   // Pages do this in proxy.ts.
   async redirects() {
-    return [{ source: `/en/:file(${FILES})`, destination: "/:file", permanent: true }];
+    return [
+      // The API follows this one too, to see whether a new domain leads here. See
+      // app/domains/service.py. In proxy.ts, Next.js could shorten the address to "/", for ever.
+      { source: "/", has: onOwnDomain, destination: `${siteUrl}/`, permanent: false },
+      { source: `/en/:file(${FILES})`, destination: "/:file", permanent: true },
+      { source: "/en/docs/:file(own-domain\\.md)", destination: "/docs/:file", permanent: true },
+    ];
   },
   async headers() {
     return [
@@ -75,6 +104,21 @@ const nextConfig: NextConfig = {
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
           { key: "Referrer-Policy", value: "no-referrer" },
         ],
+      },
+      {
+        // The domain belongs to someone else. Without "includeSubDomains", or their other websites
+        // would have to use https as well, and for a day only, so they can take the name elsewhere.
+        source: "/:path*",
+        has: onOwnDomain,
+        headers: [
+          { key: "Strict-Transport-Security", value: "max-age=86400" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
+        source: "/docs/:page(own-domain)",
+        headers: [{ key: "Vary", value: "Accept" }],
       },
       {
         source: "/:page(tour|privacy|terms)?",

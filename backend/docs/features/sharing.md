@@ -31,3 +31,48 @@ The link has no language in it. Each visitor sees the page around the chat in th
 chat as it was written.
 
 The token in the link has 256 random bits, so it cannot be guessed.
+
+## On a domain of one's own
+
+When the owner of this website has [connected Vercel](../guide/connect-keys.md#vercel-for-peoples-own-domains),
+Settings has "Your own domain". One domain or subdomain for each person, one DNS record, and shared chats open
+there too. The page `/docs/own-domain` explains it for people.
+
+| Address | Opens |
+|---|---|
+| `https://chat.example.com/share/<token>` | A chat of the owner of this domain, never one of anybody else |
+| `https://chat.example.com/lease` | The same, by a short name. Others can guess it, and the window says so |
+| `https://chat.example.com/` | Leads to the website |
+| Anything else there, also `/api` | 404. No sign-in and no app are on someone else's domain |
+
+The normal link stays as it is and goes on working. "Turn off" ends all addresses of a chat at once.
+
+**The look.** A name, a logo, a preview picture for messengers and the colour of the highlighter, only on the own
+domain. Every page there ends with "Made with AskMyStuff" and a link to the website. Pictures are PNG, JPEG
+or WebP up to 2 MB. They are read by content, drawn again small, and stored without anything else that was
+in the file.
+
+**How a domain gets there**
+
+| State | Meaning |
+|---|---|
+| `waiting` | DNS records are missing. Settings shows exactly which, as Vercel names them today |
+| `securing` | DNS is right, and `https://` does not lead to this website yet |
+| `working` | It does. Only now are chats served |
+| `broken` | It worked, and does not any more |
+
+Settings looks every 15 seconds while it is open, and once a minute after five minutes. The API looks by
+itself every 10 minutes, or every 3 hours when a domain works. When Vercel does not answer, nothing changes.
+
+**Whose name it is.** Vercel asks for a TXT record when the name is used in another Vercel account. This
+app asks for one of its own (`_askmystuff.…`) when the name already led to Vercel before it was connected: its owner may only have
+forgotten the DNS record, and without the proof anyone could put a page there. Our own domain with
+all its subdomains, `vercel.app`, IP addresses, local names and public suffixes such as `co.uk` are refused.
+
+**The host is only a claim.** The website tells the API which domain a visitor used. Lying about it gains
+nothing, because it can only make less visible: the chat has to belong to the owner of that domain.
+
+**The end.** Removing a domain, deleting the account, 7 days without working or 30 days broken take it off
+Vercel. If Vercel does not answer, the row stays without an owner, serves nothing, and is tried again.
+
+Sign-in, Google, passkeys and the links in emails belong to the address in `WEB_URL` and never use such a domain.

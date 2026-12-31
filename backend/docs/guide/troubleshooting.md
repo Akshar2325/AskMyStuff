@@ -19,6 +19,9 @@
 | Settings shows no "Authenticator app" | Set `SECRET_KEY`. See [Connect your keys](connect-keys.md#secret-key). |
 | "This server can no longer check codes from your app" | `SECRET_KEY` is not the one the app was set up with. Put the old one back, or remove the app in Settings and set it up again. |
 | Correct app codes are refused | The clock of the phone or of the server is more than 30 seconds off. |
+| Settings shows no "Your own domain" | Set `VERCEL_TOKEN` and `VERCEL_PROJECT_ID`. See [Connect your keys](connect-keys.md#vercel-for-peoples-own-domains). |
+| "The service that connects domains is not answering" | The API log has a line "vercel said no" with the status. 401 or 403: the token is wrong or has expired. 429: too many requests, wait a minute. |
+| A domain stays at "Setting up HTTPS" | `https://` of the domain has to lead to the address in `WEB_URL`. Check that `NEXT_PUBLIC_SITE_URL` in Vercel is the same address, and the CAA records of the domain. |
 | "Passkeys don’t work at this address" | Open the site at the address in `WEB_URL`, with https or on localhost. |
 
 The API log is one JSON object per line. All lines of one request share a request id. Problems with the

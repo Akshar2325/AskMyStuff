@@ -45,6 +45,7 @@ export const questions = (t: AllWords) =>
       "who",
       "deleting",
       "sharing",
+      "ownDomain",
       "export",
       "web",
       "app",
@@ -57,7 +58,7 @@ export const questions = (t: AllWords) =>
 export type Article = {
   title: string;
   intro: string;
-  sections: { title: string; text: string[] }[];
+  sections: { title: string; text: string[]; steps?: string[] }[];
 };
 
 export const privacy = (t: AllWords): Article => ({
@@ -82,7 +83,12 @@ export const privacy = (t: AllWords): Article => ({
     { title: t("privacy.who.title"), text: [t("privacy.who.others"), t("privacy.who.ratings")] },
     {
       title: t("privacy.sharing.title"),
-      text: [t("privacy.sharing.copy"), t("privacy.sharing.link"), t("privacy.sharing.off")],
+      text: [
+        t("privacy.sharing.copy"),
+        t("privacy.sharing.link"),
+        t("privacy.sharing.ownDomain"),
+        t("privacy.sharing.off"),
+      ],
     },
     { title: t("privacy.memory.title"), text: [t("privacy.memory.text")] },
     {
@@ -100,4 +106,46 @@ export const terms = (t: AllWords): Article => ({
     title: t(`terms.${section}.title`),
     text: [t(`terms.${section}.text`)],
   })),
+});
+
+export const ownDomainGuide = (t: AllWords): Article => ({
+  title: t("ownDomainGuide.title"),
+  intro: t("ownDomainGuide.intro"),
+  sections: [
+    {
+      title: t("ownDomainGuide.before.title"),
+      text: [t("ownDomainGuide.before.domain"), t("ownDomainGuide.before.offered")],
+    },
+    {
+      title: t("ownDomainGuide.connect.title"),
+      text: [],
+      steps: (["enter", "record", "proof", "others", "wait"] as const).map((step) =>
+        t(`ownDomainGuide.connect.${step}`),
+      ),
+    },
+    {
+      title: t("ownDomainGuide.providers.title"),
+      text: (["cloudflare", "godaddy", "namecheap", "hostinger", "others"] as const).map((name) =>
+        t(`ownDomainGuide.providers.${name}`),
+      ),
+    },
+    {
+      title: t("ownDomainGuide.share.title"),
+      text: [t("ownDomainGuide.share.address"), t("ownDomainGuide.share.short")],
+    },
+    {
+      title: t("ownDomainGuide.visitors.title"),
+      text: [t("ownDomainGuide.visitors.page"), t("ownDomainGuide.visitors.only")],
+    },
+    {
+      title: t("ownDomainGuide.trouble.title"),
+      text: (["wait", "name", "proxy", "caa", "broken"] as const).map((problem) =>
+        t(`ownDomainGuide.trouble.${problem}`),
+      ),
+    },
+    {
+      title: t("ownDomainGuide.remove.title"),
+      text: [t("ownDomainGuide.remove.press"), t("ownDomainGuide.remove.auto")],
+    },
+  ],
 });
