@@ -52,15 +52,30 @@ test("the sidebar closes and opens with a key or a button", async ({ page }) => 
   await expect(files).toBeVisible();
 
   // It works while typing too.
+  const created = await page.request.post("/api/v1/threads", { data: { title: "Rent questions" } });
+  expect(created.status()).toBe(201);
+  await page.reload();
   await page.getByLabel("Something to remember").focus();
   await page.keyboard.press("Control+b");
-  await expect(files).toHaveCount(0);
+  const separator = page.getByRole("separator", { name: "Resize sidebar" });
+  await expect(separator).toHaveCount(0);
   await expectAccessible(page);
+
+  // The small bar that stays has everything to get around.
+  const bar = page.locator("#app-sidebar");
+  await bar.getByRole("button", { name: "Recent chats" }).click();
+  await page.getByRole("menuitem", { name: "Rent questions" }).click();
+  await page.waitForURL("**/app/chat/**");
+  await bar.getByRole("link", { name: "New chat" }).click();
+  await page.waitForURL("**/app");
+  await bar.getByRole("button", { name: "Account of Test Person" }).click();
+  await page.getByRole("menuitem", { name: "Settings" }).click();
+  await page.waitForURL("**/app/settings");
   await page.reload();
   const toggle = page.getByRole("button", { name: "Open sidebar" });
   await expect(toggle).toBeVisible();
-  await expect(files).toHaveCount(0);
   await toggle.click();
+  await expect(separator).toBeVisible();
   await expect(files).toBeVisible();
   await expect(page.getByRole("button", { name: "Close sidebar" })).toBeFocused();
 

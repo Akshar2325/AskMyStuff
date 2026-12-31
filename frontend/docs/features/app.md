@@ -28,6 +28,8 @@ A project is a folder for one topic. Its chats use only its files. Make one with
 ## Sidebar
 
 Close or open it with Ctrl+B (⌘B on a Mac) or the button at its top. Drag its edge to make it wider.
+Closed, it leaves a small bar with the logo, a new chat, files, memory, projects, recent chats, the theme
+and your account.
 
 ## Accounts
 
