@@ -7,6 +7,7 @@ import {
   Download,
   Files,
   Folder,
+  Link2,
   LogOut,
   MessageCircle,
   MoreHorizontal,
@@ -32,7 +33,7 @@ import { Skeleton, Tip } from "@/components/ui/misc";
 import { api } from "@/lib/api";
 import { groupByDay } from "@/lib/chat";
 import { rememberName } from "@/lib/known-name";
-import { keys, useAction, useProjects, useThreads } from "@/lib/queries";
+import { keys, useAction, useProjects, useShares, useThreads } from "@/lib/queries";
 import type { Account, ThreadSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { NameForm, NewProject } from "./project-dialogs";
@@ -323,6 +324,7 @@ function ThreadRow({
     { refresh: [keys.threads] },
   );
   const [renaming, setRenaming] = useState(false);
+  const shared = useShares().data?.some((share) => share.thread_id === thread.id);
   return (
     <li className="group relative min-w-0">
       <Link
@@ -336,6 +338,9 @@ function ThreadRow({
         </span>
         {thread.pinned && (
           <Pin className="size-3 shrink-0 fill-current text-quiet" role="img" aria-label="Pinned" />
+        )}
+        {shared && (
+          <Link2 className="size-3 shrink-0 text-quiet" role="img" aria-label="Shared by link" />
         )}
       </Link>
       <Menu>

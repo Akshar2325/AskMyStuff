@@ -54,6 +54,19 @@ depends on the running API process.
 `[]` finds nothing, and `_why_empty` explains it. The three tools that take a file id go through
 `_document`, which refuses a file outside the scope.
 
+## A shared chat
+
+1. "Share" above a chat calls `PUT /threads/{id}/share`. It locks the chat, refuses one that is being
+   answered, and stores a copy in `shares`: title, questions, finished answers, and what each source
+   shows. The same call later puts a new copy behind the same link.
+2. A visitor opens `/share/<token>` on the website. Its server asks `GET /shares/{token}` and passes the
+   visitor's address along in `X-Forwarded-For`, because visits are limited per address.
+3. Turning the link off deletes the row, and so does deleting the chat, its project or the account. The
+   next visit gets the 404 of a link that never was. Nothing on the way may keep a copy: `no-store`.
+
+The token is stored as it is, unlike the others, because its owner has to see the link again. It is left
+out of the log.
+
 ## Sign-in
 
 - Password: `sign_in` checks the hash and calls `first_step_done`.

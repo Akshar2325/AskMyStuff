@@ -65,6 +65,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/api/projects.py` | Projects, `own_project` |
 | `app/api/threads.py` | Chats, `own_thread`, `own_document_ids`, `chat_scope` |
 | `app/api/chat_export.py` | A chat as Markdown with footnotes |
+| `app/api/shares.py` | A chat shared by link: the copy, the owner's switch, and the one public read |
 | `app/api/chat.py` | One chat turn: limits, history, streaming, saving, follow-up work |
 | `app/api/memories.py` | Memory and answer ratings |
 | `app/api/usage.py` | What is used today, and the ratings for the owner |
@@ -84,7 +85,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/ingestion/worker.py` | The job queue in Postgres: parse, embed, save |
 | `app/memory/service.py` | Save, find and extract memories. Refuses secrets |
 | `evals/` | Sample files, questions and `run.py`, which scores answers. `claims.py` scores the marked lines and the label for a weak source |
-| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login |
+| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login, `0007` shared links |
 
 ## Tables
 
@@ -105,6 +106,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `jobs` | Queue for the worker |
 | `threads` | `project_id`, `scope_document_ids` (the user's pick), rolling `summary` |
 | `messages`, `tool_calls` | Messages in AI SDK format, with checked `citations` |
+| `shares` | One link for a chat: its token, and the copy made when it was shared. Goes with the chat |
 | `memories`, `usage_daily`, `feedback` | Preferences, daily counters, ratings |
 
 Row level security is on for every table with no policies. The API connects as the owner, so this only
@@ -139,6 +141,9 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message"}}`.
 | `GET /documents/{id}/passages/{chunk_id}` | A passage with the text around it |
 | `GET`, `POST /projects`, `PATCH`, `DELETE /projects/{id}` | Projects |
 | `GET`, `POST /threads`, `GET`, `DELETE /threads/{id}` | Chats. `POST` takes `project_id` |
+| `GET`, `PUT`, `DELETE /threads/{id}/share` | The link of a chat: see it, make or update it, turn it off |
+| `GET`, `DELETE /shares` | All links that are on, and turning all of them off |
+| `GET /shares/{token}` | The copy, for everyone with the link. The only data without a session |
 | `POST /chat` | One question. Streams the AI SDK UI message protocol |
 | `GET /chat/{thread_id}/stream`, `POST /chat/{thread_id}/stop` | Reconnect to an active answer or stop it |
 | `GET`, `POST`, `DELETE /memories`, `PATCH`, `DELETE /memories/{id}` | Memory |
@@ -152,6 +157,7 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message"}}`.
 | `test_email_check.py` | Verifying an email, and what an account may do until then |
 | `test_mail.py` | The emails, and a mail server that fails |
 | `test_account_export.py` | The ZIP with everything: contents, names, missing files, one at a time |
+| `test_shares.py` | Sharing: who may, what the copy leaves out, updates, off means off |
 | `test_isolation.py` | One user can never reach another's data |
 | `test_two_step.py` | Second step, passkeys, backup codes, proof. `passkey_device.py` plays the device |
 | `test_projects.py` | Project scope, moving, deleting |

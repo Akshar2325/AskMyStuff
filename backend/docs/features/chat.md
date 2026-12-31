@@ -22,6 +22,9 @@ searched by itself, so one long file cannot push out the other.
 pinned to the top, and exported as Markdown with its sources as footnotes, or as a PDF through the
 browser's print window.
 
+**Sharing a chat:** "Share" above a chat makes a link that everyone can open without an account. See
+[Sharing](sharing.md).
+
 **How an answer is made**
 
 1. The question goes to an agent with a few tools: list files, search, read an outline, read pages,

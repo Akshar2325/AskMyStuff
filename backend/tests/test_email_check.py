@@ -150,6 +150,7 @@ async def test_an_account_that_waits_can_do_nothing_else(make_client, inbox):
         ("POST", "/auth/passkey"),
         ("GET", "/auth/new-password"),
         ("POST", "/auth/new-password"),
+        ("GET", "/shares/{token}"),
     }
     seen = set()
     # Every endpoint there is, so a new one is covered as well.

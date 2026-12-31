@@ -358,6 +358,34 @@ body:has(.page-progress[data-state="loading"]) .scroll-line {
   }
 }
 
+/* The quoted line behind a source number on a shared page. The browser opens it, without scripts. It
+   sits next to its number, or at the bottom of the screen where a browser cannot place it there. */
+.source-card {
+  inset: auto 0 1rem;
+  margin-inline: auto;
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: 60dvh;
+  overflow-y: auto;
+  &:popover-open {
+    animation: enter 200ms var(--ease-out);
+  }
+  @supports (position-area: block-end) {
+    inset: auto;
+    margin: 8px 1rem;
+    position-area: block-end span-all;
+    position-try-fallbacks: flip-block;
+  }
+  @media print {
+    display: block;
+    position: static;
+    width: auto;
+    max-height: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0 0 0 1.25rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
