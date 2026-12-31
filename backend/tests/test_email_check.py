@@ -9,11 +9,13 @@ import httpx
 import pytest
 from sqlalchemy import text, update
 
+from app.core import ratelimit
 from app.core.config import get_settings
 from app.core.security import hash_token
 from app.db.models import EmailCheck, User
 from app.db.session import SessionLocal, engine
 from app.main import app
+from app.two_step.service import notices_sent
 from tests.test_production import browser, fake_web, go_through_google, google_keys, google_says
 
 __all__ = ["browser", "fake_web", "google_keys"]  # fixtures
@@ -56,7 +58,7 @@ def notices(monkeypatch):
     async def take(*args):
         sent.append(args)
 
-    monkeypatch.setattr("app.api.auth.send_security_notice", take)
+    monkeypatch.setattr("app.two_step.service.send_security_notice", take)
     return sent
 
 
@@ -94,6 +96,7 @@ async def test_the_code_opens_the_account(make_client, inbox):
         "due": True,
         "email": "ann@example.com",
         "resend_in": pytest.approx(60, abs=3),
+        "sent": True,
         "expired": False,
     }
     done = await client.post("/auth/verify-email", json={"code": inbox[0].code})
@@ -103,22 +106,50 @@ async def test_the_code_opens_the_account(make_client, inbox):
     assert (await user_row("ann@example.com"))["email_verified_at"] is not None
     # Used up, and asking again is no error: another device may have been faster.
     link = await client.post("/auth/verify-email/link", json={"token": inbox[0].token})
-    assert link.status_code == 400
+    assert link.status_code == 204
     assert (
         await client.post("/auth/verify-email", json={"code": inbox[0].wrong})
     ).status_code == 204
     assert code_of(await client.post("/auth/verify-email/resend")) == "already_verified"
 
 
-async def test_the_link_works_on_another_device_and_signs_nobody_in(make_client, anonymous, inbox):
-    client = await make_client("ann@example.com")
-    done = await anonymous.post("/auth/verify-email/link", json={"token": inbox[0].token})
-    assert done.status_code == 200 and done.json() == {"email": "ann@example.com"}
-    assert not anonymous.cookies and "set-cookie" not in done.headers
-    assert not await due(client)
-    assert (await client.get("/auth/verify-email")).json()["due"] is False
-    again = await anonymous.post("/auth/verify-email/link", json={"token": inbox[0].token})
-    assert code_of(again) == "bad_link"
+async def test_the_link_verifies_only_the_account_that_is_signed_in(make_client, anonymous, inbox):
+    ann = await make_client("ann@example.com")
+    bob = await make_client("bob@example.com")
+    link = {"token": inbox[0].token}
+    signed_out = await anonymous.post("/auth/verify-email/link", json=link)
+    assert signed_out.status_code == 401 and code_of(signed_out) == "unauthorized"
+    other = await bob.post("/auth/verify-email/link", json=link)
+    assert code_of(other) == "bad_link"
+    assert await due(ann) and await due(bob)
+    # A second browser of the same person is fine: they know the password.
+    body = {"email": "ann@example.com", "password": PASSWORD}
+    await anonymous.post("/auth/sign-in", json=body)
+    done = await anonymous.post("/auth/verify-email/link", json=link)
+    assert done.status_code == 204
+    # The page in the first browser asks for this, and moves on.
+    assert not await due(ann) and await due(bob)
+
+
+async def test_a_stranger_gets_nothing_when_the_owner_of_the_address_presses_the_button(
+    make_client, anonymous, inbox
+):
+    """The owner signs up. A stranger does too, with the same address, which replaces the account."""
+    owner = await make_client("ann@example.com")
+    stranger = await make_client("ann@example.com")
+    for email in inbox:
+        for client in (owner, anonymous):
+            pressed = await client.post("/auth/verify-email/link", json={"token": email.token})
+            assert pressed.status_code == 401
+    assert await due(stranger)
+    assert (await stranger.get("/documents")).status_code == 403
+    # Signing up again makes the address theirs, and the stranger's account is gone.
+    again = await make_client("ann@example.com")
+    assert (await stranger.get("/account")).status_code == 401
+    old = await again.post("/auth/verify-email/link", json={"token": inbox[1].token})
+    assert code_of(old) == "bad_link"
+    new = await again.post("/auth/verify-email/link", json={"token": inbox[2].token})
+    assert new.status_code == 204 and not await due(again)
 
 
 async def test_an_account_that_waits_can_do_nothing_else(make_client, inbox):
@@ -129,6 +160,7 @@ async def test_an_account_that_waits_can_do_nothing_else(make_client, inbox):
         ("POST", "/auth/sign-out"),
         ("GET", "/auth/verify-email"),
         ("POST", "/auth/verify-email"),
+        ("POST", "/auth/verify-email/link"),
         ("POST", "/auth/verify-email/resend"),
         ("POST", "/auth/verify-email/address"),
     }
@@ -142,7 +174,6 @@ async def test_an_account_that_waits_can_do_nothing_else(make_client, inbox):
         ("POST", "/auth/sign-in"),
         ("POST", "/auth/forgot-password"),
         ("POST", "/auth/reset-password"),
-        ("POST", "/auth/verify-email/link"),
         ("GET", "/auth/second-step"),
         ("POST", "/auth/second-step"),
         ("POST", "/auth/second-step/passkey-options"),
@@ -150,6 +181,7 @@ async def test_an_account_that_waits_can_do_nothing_else(make_client, inbox):
         ("POST", "/auth/passkey"),
         ("GET", "/auth/new-password"),
         ("POST", "/auth/new-password"),
+        ("POST", "/auth/not-me"),
         ("GET", "/shares/{token}"),
     }
     seen = set()
@@ -245,7 +277,7 @@ async def test_five_wrong_tries_end_a_code(make_client, inbox):
     assert (await client.get("/auth/verify-email")).json()["expired"] is True
     # The button in the email still works: only its owner has it.
     link = await client.post("/auth/verify-email/link", json={"token": inbox[0].token})
-    assert link.status_code == 200 and not await due(client)
+    assert link.status_code == 204 and not await due(client)
 
 
 async def test_the_fifth_try_may_be_right(make_client, inbox):
@@ -295,19 +327,63 @@ async def test_emails_are_limited_for_each_hour(make_client, inbox):
         await older(seconds=61)
         assert (await client.post("/auth/verify-email/resend")).status_code == 200
     await older(seconds=61)
+    # The page knows it before anyone presses the button.
+    assert 3500 < (await client.get("/auth/verify-email")).json()["resend_in"] <= 3600
     sixth = await client.post("/auth/verify-email/resend")
-    assert sixth.status_code == 429 and sixth.json()["error"]["values"]["unit"] == "minutes"
-    # Another address does not help, and a refused change changes nothing.
-    other = await client.post("/auth/verify-email/address", json={"email": "b@example.com"})
-    assert other.status_code == 429
-    assert (await client.get("/account")).json()["email"] == "ann@example.com"
-    # Nor does signing up again: the emails would go to the same inbox.
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=app), base_url="http://test/api/v1"
-    ) as again:
-        body = {"name": "A", "email": "ann@example.com", "password": PASSWORD}
-        assert (await again.post("/auth/sign-up", json=body)).status_code == 429
-    assert await due(client) and len(inbox) == 5
+    assert sixth.status_code == 429 and "minutes" in sixth.json()["error"]["message"]
+    assert len(inbox) == 5
+    # The code from the last email still works.
+    done = await client.post("/auth/verify-email", json={"code": inbox[-1].code})
+    assert done.status_code == 204
+
+
+def visitor(ip: str, **headers) -> httpx.AsyncClient:
+    transport = httpx.ASGITransport(app=app, client=(ip, 1))
+    return httpx.AsyncClient(transport=transport, base_url="http://test/api/v1", headers=headers)
+
+
+async def test_strangers_cannot_use_up_the_emails_of_an_address(inbox):
+    body = {"name": "A", "email": "ann@example.com", "password": PASSWORD}
+    # One visitor gets five emails out of it, however often they sign up. All together get twenty.
+    for i in range(6 * 5):
+        stranger = await visitor(f"10.0.0.{i // 6}").post("/auth/sign-up", json=body)
+        assert stranger.status_code == 201
+    assert len(inbox) == 20
+    ann = visitor("99.9.9.9")
+    joined = await ann.post("/auth/sign-up", json=body)
+    # She has an account, and it waits: the check is never skipped because of a limit.
+    assert joined.status_code == 201 and joined.json()["email_check_due"] is True
+    assert (await ann.get("/documents")).status_code == 403
+    assert len(inbox) == 20
+    state = (await ann.get("/auth/verify-email")).json()
+    assert state["due"] and state["expired"] and not state["sent"]
+    assert 3500 < state["resend_in"] <= 3600
+    assert (await ann.post("/auth/verify-email/resend")).status_code == 429
+    # No code of a stranger fits, and there is none of her own to guess.
+    guess = await ann.post("/auth/verify-email", json={"code": inbox[-1].code})
+    assert code_of(guess) == "code_expired"
+    # An hour later the code comes.
+    ratelimit.reset()
+    assert (await ann.get("/auth/verify-email")).json()["resend_in"] == 0
+    sent = (await ann.post("/auth/verify-email/resend")).json()
+    assert sent["sent"] and sent["resend_in"] > 55 and len(inbox) == 21
+    done = await ann.post("/auth/verify-email", json={"code": inbox[-1].code})
+    assert done.status_code == 204
+
+
+async def test_a_limit_does_not_stop_a_correction_of_the_address(make_client, inbox):
+    client = await make_client("one@example.com")
+    for name in ("two", "three", "four", "five", "six"):
+        address = {"email": f"{name}@example.com"}
+        state = await client.post("/auth/verify-email/address", json=address)
+        assert state.status_code == 200 and state.json()["email"] == address["email"]
+    # The sixth address got no email, and the code of the fifth does not verify it.
+    assert [email.to for email in inbox][-1] == "five@example.com" and len(inbox) == 5
+    assert state.json()["due"] and not state.json()["sent"]
+    old = await client.post("/auth/verify-email", json={"code": inbox[-1].code})
+    assert code_of(old) == "code_expired"
+    link = await client.post("/auth/verify-email/link", json={"token": inbox[-1].token})
+    assert code_of(link) == "bad_link" and await due(client)
 
 
 async def test_only_hashes_are_stored(make_client, inbox):
@@ -353,7 +429,7 @@ async def test_an_account_that_was_never_asked_is_not_replaced(make_client, inbo
     assert (await ann.get("/account")).status_code == 200
 
 
-async def test_the_address_can_be_corrected(make_client, anonymous, inbox):
+async def test_the_address_can_be_corrected(make_client, inbox):
     client = await make_client("anm@example.com")
     waiting = await make_client("ann@example.com")  # a stranger, who does not get to keep it
     changed = await client.post("/auth/verify-email/address", json={"email": "ann@example.com"})
@@ -361,7 +437,7 @@ async def test_the_address_can_be_corrected(make_client, anonymous, inbox):
     assert changed.json()["email"] == "ann@example.com" and changed.json()["resend_in"] > 55
     assert (await waiting.get("/account")).status_code == 401
     # The code and link that went to the old address do not verify the new one.
-    old = await anonymous.post("/auth/verify-email/link", json={"token": inbox[0].token})
+    old = await client.post("/auth/verify-email/link", json={"token": inbox[0].token})
     assert code_of(old) == "bad_link"
     assert inbox[-1].to == "ann@example.com"
     done = await client.post("/auth/verify-email", json={"code": inbox[-1].code})
@@ -407,6 +483,7 @@ async def test_a_new_password_is_reported_by_email(make_client, notices, monkeyp
     await client.post("/auth/forgot-password", json={"email": "ann@example.com"})
     body = {"token": links[0].split("token=")[1], "password": "a new password"}
     assert (await client.post("/auth/reset-password", json=body)).status_code == 204
+    await notices_sent()
     assert len(notices) == 1 and notices[0][:2] == ("ann@example.com", "Your password was changed")
 
 
@@ -420,8 +497,14 @@ async def test_every_endpoint_here_belongs_to_the_one_who_asks(make_client, inbo
 
 
 async def test_signed_out_people_get_nothing(anonymous):
-    for method, path in (("GET", ""), ("POST", ""), ("POST", "/resend"), ("POST", "/address")):
-        body = {"code": "123456", "email": "a@example.com"}
+    for method, path in (
+        ("GET", ""),
+        ("POST", ""),
+        ("POST", "/link"),
+        ("POST", "/resend"),
+        ("POST", "/address"),
+    ):
+        body = {"code": "123456", "email": "a@example.com", "token": "x"}
         response = await anonymous.request(method, f"/auth/verify-email{path}", json=body)
         assert response.status_code == 401
 
@@ -445,6 +528,8 @@ async def test_google_takes_an_account_that_never_verified(
     make_client, browser, google_keys, fake_web, inbox
 ):
     stranger = await make_client("ann@example.com")
+    # The owner pressed the button in the email first, where nobody is signed in.
+    await browser.post("/auth/verify-email/link", json={"token": inbox[0].token})
     fake_web(google_says())
     await go_through_google(browser)
     assert (await browser.get("/account")).json()["email_check_due"] is False

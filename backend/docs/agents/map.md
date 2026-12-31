@@ -46,7 +46,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/core/mail.py` | The words of each email, and sending over SMTP. `False` if it was not handed over |
 | `app/core/mail_layout.py` | How emails look: `compose` and the parts `say`, `note`, `code`, `button` |
 | `app/core/mail_assets/` | The HTML layout, the pictures, and `make_images.py`, which draws them |
-| `app/core/ratelimit.py` | `check_rate(key, limit, seconds)` and `forget(key)`, in memory |
+| `app/core/ratelimit.py` | `check_rate(key, limit, seconds)` and `forget(key)`, in memory. For a limit per visitor use `limit_visitor` in `app/api/deps.py` |
 | `app/core/security.py` | Password hashes, random tokens |
 | `app/db/models.py` | Every table |
 | `app/db/session.py` | Engine, `SessionLocal`, `get_db` |
@@ -56,11 +56,11 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/api/verify_email.py` | Its endpoints |
 | `app/api/account_export.py` | Everything of one account as a ZIP that is streamed while it is made |
 | `app/api/google.py` | Google sign-in (code flow with state and PKCE) and `/auth/options` |
-| `app/api/two_step.py` | The second step, signing in with a passkey, the new password after a backup code |
-| `app/api/security.py` | Security settings. `ProvenUser` is a signed-in user who proved it in the last ten minutes |
+| `app/api/two_step.py` | The second step, signing in with a passkey, the new password after a backup code, "This wasn't me" |
+| `app/api/security.py` | Security settings. `ProvenUser` is a signed-in user who proved it in the last ten minutes, `ReachableUser` also has a checked address |
 | `app/two_step/codes.py` | App codes (TOTP), backup codes, and the encryption with `SECRET_KEY` |
 | `app/two_step/passkeys.py` | What a browser is asked for, and the check of its answer |
-| `app/two_step/service.py` | Methods, codes and begun steps in the database. `_notify` hears of every change |
+| `app/two_step/service.py` | Methods, codes and begun steps in the database. `save` ends every change with an email, `take_back` undoes it |
 | `app/api/documents.py` | Upload in three steps, list, rename, move, delete, retry, one passage |
 | `app/api/projects.py` | Projects, `own_project` |
 | `app/api/threads.py` | Chats, `own_thread`, `own_document_ids`, `chat_scope` |
@@ -78,14 +78,15 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/rag/search.py` | `hybrid_search`: vectors and full text, merged by rank |
 | `app/rag/summary.py` | File summaries |
 | `app/rag/follow_ups.py` | Questions to ask next, from the sections of the cited files |
-| `app/rag/text.py` | Words, sentences, numbers, `best_quote`: the line that proves a claim, or none, and `matches_loosely`: is a source weak |
+| `app/rag/numbers.py` | Numbers in one spelling, also written out or with "million" and "lakh", and which ones a source lacks |
+| `app/rag/text.py` | Words, sentences, `best_quote`: the line that proves a claim, or none, and `matches_loosely`: is a source weak |
 | `app/ingestion/parse.py` | File bytes to blocks with page and heading level |
 | `app/ingestion/web.py` | Fetches a public web page safely and turns it into Markdown |
 | `app/ingestion/chunk.py` | Blocks to passages, and the outline |
 | `app/ingestion/worker.py` | The job queue in Postgres: parse, embed, save |
 | `app/memory/service.py` | Save, find and extract memories. Refuses secrets |
 | `evals/` | Sample files, questions and `run.py`, which scores answers. `claims.py` scores the marked lines and the label for a weak source |
-| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login, `0007` shared links |
+| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login, `0007` shared links, `0008` "This wasn't me" |
 
 ## Tables
 
@@ -98,6 +99,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `auth_sessions`, `password_resets` | Hold only hashes of tokens. `proved_at`: last sign-in or confirmation. `signs_in`: a reset after password and backup code |
 | `authenticator_apps`, `passkeys` | The methods of two-step login. A row in either turns it on |
 | `backup_codes` | Hashes. Using one deletes it |
+| `security_notices` | The hash behind each "This wasn't me" button, and the time of the change it is about |
 | `auth_challenges` | Second steps and passkey requests that were begun, for ten minutes |
 | `projects` | Deleting one deletes its threads and sets `documents.project_id` to null |
 | `documents` | `status`: uploaded, parsing, indexing, ready, failed. `sha256` stays null until the bytes arrive |
@@ -122,11 +124,13 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 | `POST /auth/sign-up`, `/auth/sign-in`, `/auth/sign-out` | Sessions |
 | `POST /auth/forgot-password`, `/auth/reset-password` | Reset |
 | `GET`, `POST /auth/verify-email` | Is a check due, and enter the code |
-| `POST /auth/verify-email/link`, `/resend`, `/address` | The button in the email (no session), a new email, another address |
+| `POST /auth/verify-email/link`, `/resend`, `/address` | The button in the email (only for the account that is signed in), a new email, another address |
 | `GET /auth/options`, `/auth/google`, `/auth/google/callback` | Google sign-in |
 | `GET`, `POST /auth/second-step`, `POST /auth/second-step/passkey-options` | The second step |
 | `POST /auth/passkey-options`, `/auth/passkey` | Sign in with a passkey |
 | `GET`, `POST /auth/new-password` | A new password after a backup code |
+| `POST /auth/verify-email/start` | A code for an open account whose address was never checked |
+| `POST /auth/not-me` | "This wasn't me" in an email about a change |
 | `GET /security`, `POST /security/proof`, `/security/proof/passkey-options` | What is set up, and proving who is there |
 | `POST`, `DELETE /security/app`, `POST /security/app/confirm` | Authenticator app |
 | `POST /security/passkeys/options`, `/security/passkeys`, `PATCH`, `DELETE /security/passkeys/{id}` | Passkeys |
@@ -143,6 +147,7 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 | `GET`, `POST /threads`, `GET`, `DELETE /threads/{id}` | Chats. `POST` takes `project_id` |
 | `GET`, `PUT`, `DELETE /threads/{id}/share` | The link of a chat: see it, make or update it, turn it off |
 | `GET`, `DELETE /shares` | All links that are on, and turning all of them off |
+| `GET /documents/{id}/links` | How many shared copies quote a file |
 | `GET /shares/{token}` | The copy, for everyone with the link. The only data without a session |
 | `POST /chat` | One question. Streams the AI SDK UI message protocol |
 | `GET /chat/{thread_id}/stream`, `POST /chat/{thread_id}/stop` | Reconnect to an active answer or stop it |
@@ -155,10 +160,13 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 |---|---|
 | `test_api.py` | Accounts, files, chat, memory, limits |
 | `test_email_check.py` | Verifying an email, and what an account may do until then |
-| `test_mail.py` | The emails, and a mail server that fails |
+| `test_mail.py` | The emails, and a mail server that fails or hangs |
+| `test_visitor_limits.py` | Limits per visitor with invented addresses, and reset emails per account |
 | `test_account_export.py` | The ZIP with everything: contents, names, missing files, one at a time |
 | `test_shares.py` | Sharing: who may, what the copy leaves out, updates, off means off |
+| `test_migrations.py` | A migration waits only a moment for a slow query, tries again, and gives up cleanly |
 | `test_isolation.py` | One user can never reach another's data |
+| `test_account_recovery.py` | "This wasn't me", a checked address first, the last backup code, links that work once |
 | `test_two_step.py` | Second step, passkeys, backup codes, proof. `passkey_device.py` plays the device |
 | `test_projects.py` | Project scope, moving, deleting |
 | `test_production.py` | Google sign-in and Supabase Storage against fakes, hosted settings |

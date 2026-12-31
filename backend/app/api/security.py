@@ -13,7 +13,7 @@ from app.api.deps import Current, CurrentUser, Db
 from app.api.two_step import WRONG_CODE, WRONG_PASSKEY, Answer, use_passkey
 from app.core.config import get_settings
 from app.core.errors import AppError, not_found
-from app.core.ratelimit import check_rate
+from app.core.ratelimit import check_rate, forget
 from app.core.security import verify_password
 from app.db.models import AuthSession, Passkey
 from app.two_step import codes, passkeys, service
@@ -22,6 +22,7 @@ router = APIRouter(prefix="/security", tags=["security"])
 
 # How long a sign-in or a confirmation counts as fresh. Also how long setting up an app may take.
 FRESH = dt.timedelta(minutes=10)
+PASSWORDS_PER_HOUR = 10
 
 KeyName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 
@@ -38,6 +39,18 @@ async def proven(current: CurrentUser, db: Db) -> Current:
 
 
 ProvenUser = Annotated[Current, Depends(proven)]
+
+
+async def reachable(current: ProvenUser) -> Current:
+    """A method is only added to an account whose address was checked. A stranger who once signed up
+    with it could otherwise shut its owner out, and "Continue with Google" takes the methods of an
+    unchecked account away. `/auth/verify-email/start` sends the code."""
+    if current.user.email_verified_at is None and get_settings().sends_email:
+        raise AppError(403, "verify_first", "Verify your email first.")
+    return current
+
+
+ReachableUser = Annotated[Current, Depends(reachable)]
 
 
 class Proof(BaseModel):
@@ -91,10 +104,14 @@ async def prove(body: Proof, current: CurrentUser, request: Request, db: Db) -> 
     limit_auth(request)
     user = current.user
     if body.password is not None:
-        # The same count as for signing in, so this is no second place to guess a password.
-        check_rate(f"sign-in:{user.email}", get_settings().auth_per_minute)
+        # Counted for this session: a stolen one is no good place to guess a password, and wrong
+        # passwords from anywhere else do not keep the owner out.
+        tries = f"prove:{current.token_hash}"
+        check_rate(tries, PASSWORDS_PER_HOUR, seconds=3600)
         kind, wrong = "password", "That password is not right."
         right = verify_password(body.password, user.password_hash)
+        if right:
+            forget(tries)
     elif body.credential is not None:
         kind, wrong = "passkey", WRONG_PASSKEY
         # The owner matters: someone could answer with a challenge and a passkey of their own.
@@ -126,7 +143,7 @@ async def proof_options(current: CurrentUser, db: Db) -> dict:
 
 
 @router.post("/app")
-async def start_app(current: ProvenUser) -> dict:
+async def start_app(current: ReachableUser) -> dict:
     """The only answer with the key in it. Nothing is stored until a code from the app works:
     `setup` is the same key encrypted, for this person, and comes back with that code."""
     if not get_settings().secret_key:
@@ -164,7 +181,7 @@ async def remove_app(current: ProvenUser, db: Db) -> None:
 
 
 @router.post("/passkeys/options")
-async def new_passkey_options(current: ProvenUser, db: Db) -> dict:
+async def new_passkey_options(current: ReachableUser, db: Db) -> dict:
     methods = await service.methods_of(db, current.user.id)
     challenge, options = passkeys.options_to_add(current.user, methods.passkeys)
     await service.begin(db, "add-passkey", challenge, current.user.id)
@@ -188,7 +205,6 @@ async def add_passkey(body: NewPasskey, current: CurrentUser, db: Db) -> dict:
         sign_count=verified.sign_count,
         transports=passkeys.transports_of(body.credential),
         name=body.name,
-        created_at=dt.datetime.now(dt.UTC),
     )
     fresh = await service.add_passkey(db, current.user, passkey)
     return {"passkey": passkey_out(passkey), "backup_codes": fresh}

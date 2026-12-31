@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { savedText } from "@/lib/api-text";
+import { takeFirstPage } from "@/lib/first-page";
 import { keys, useAction, useFiles, useUploading } from "@/lib/queries";
 import type { Account } from "@/lib/types";
 
@@ -27,7 +28,7 @@ function Onboarding({ account }: { account: Account }) {
   const finish = useAction(async () => {
     const updated = await api<Account>("/account", { method: "PATCH", body: { onboarded: true } });
     client.setQueryData(keys.account, updated);
-    router.push("/app");
+    router.push(takeFirstPage());
   });
 
   return (

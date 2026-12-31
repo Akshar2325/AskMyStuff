@@ -105,6 +105,12 @@ async def make_session_old() -> None:
     await change(update(AuthSession).values(proved_at=old))
 
 
+def a_minute_later() -> None:
+    """For the limits on addresses and sign-ins. Those for an hour go on."""
+    for key in [key for key in ratelimit._hits if key.startswith(("auth:", "sign-in:"))]:
+        ratelimit.forget(key)
+
+
 def error(response) -> str:
     return response.json()["error"]["code"]
 
@@ -209,9 +215,8 @@ async def test_wrong_codes_are_counted_for_the_account_too(ann, clock, anonymous
         await anonymous.post("/auth/sign-in", json=ACCOUNT)
         for _ in range(service.MAX_TRIES):
             await second_step(anonymous, "000000")
-        # Waiting a minute between attempts does not help.
-        for key in [key for key in ratelimit._hits if not key.startswith("app-code")]:
-            ratelimit.forget(key)
+        # Neither waiting a minute between attempts nor a restart of the API helps.
+        ratelimit.reset()
     await anonymous.post("/auth/sign-in", json=ACCOUNT)
     tomorrow = await second_step(anonymous, clock.next_code(secret))
     assert (tomorrow.status_code, error(tomorrow)) == (429, "wrong_codes_today")
@@ -599,11 +604,38 @@ async def test_nobody_proves_anything_with_an_account_of_their_own(ann, make_cli
     assert error(await ann.post("/security/app")) == "proof_needed"
 
 
-async def test_a_proof_is_no_second_place_to_guess_a_password(ann, monkeypatch):
-    monkeypatch.setattr(get_settings(), "auth_per_minute", 3)
-    ratelimit.reset()
-    tries = [await ann.post("/security/proof", json={"password": str(n)}) for n in range(4)]
-    assert [answer.status_code for answer in tries] == [403, 403, 403, 429]
+async def test_a_proof_is_no_second_place_to_guess_a_password(ann, anonymous):
+    # A stranger who fails at the sign-in page is counted there, and does not keep Ann out here.
+    for _ in range(get_settings().auth_per_minute):
+        await anonymous.post("/auth/sign-in", json=ACCOUNT | {"password": "wrong"})
+    blocked = await anonymous.post("/auth/sign-in", json=ACCOUNT)
+    assert blocked.status_code == 429
+    a_minute_later()
+    assert (await ann.post("/security/proof", json={"password": PASSWORD})).status_code == 204
+
+    # Waiting a minute between tries does not help someone who holds a stolen session.
+    async def guess(client) -> int:
+        a_minute_later()
+        return (await client.post("/security/proof", json={"password": "wrong"})).status_code
+
+    assert [await guess(ann) for _ in range(11)] == [403] * 10 + [429]
+    # Only that session: the owner still gets in from another one.
+    await anonymous.post("/auth/sign-in", json=ACCOUNT)
+    assert await guess(anonymous) == 403
+
+
+async def test_nobody_can_send_emails_without_end(ann, clock, monkeypatch):
+    changes = []
+    monkeypatch.setattr(service, "event", lambda message, **fields: changes.append(fields))
+    await set_up_app(ann, clock)
+    limit = service.ADDITIONS_PER_HOUR
+    made = [(await ann.post("/security/backup-codes")).status_code for _ in range(limit)]
+    assert made == [200] * (limit - 1) + [429]
+    # Removing still works, or a thief could use the limit up to keep his method. It says so once.
+    changes.clear()
+    for path in ("/security/app", "/security/app", "/security/two-step"):
+        assert (await ann.delete(path)).status_code == 204
+    assert changes == [{"change": "app_removed"}] and not await two_step_on(ann)
 
 
 async def test_removing_the_last_method_turns_it_off(ann, clock, anonymous):
@@ -683,7 +715,7 @@ async def test_every_table_has_row_level_security():
 async def test_every_change_sends_an_email_that_holds_nothing_up(ann, clock, monkeypatch):
     sent, answer = [], asyncio.Event()
 
-    async def slow_server(to, title, text):
+    async def slow_server(to, title, text, link):
         await answer.wait()
         sent.append((to, title))
         return True

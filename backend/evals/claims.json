@@ -44,5 +44,13 @@
   {"text": "ભાડું દર મહિનાની પહેલી તારીખે ભરવાનું છે. મોડું થાય તો ૩૫ રૂપિયા દંડ લાગે છે. ડિપોઝિટ ૨૧ દિવસમાં પાછી મળે છે.", "claim": "The late fee is 35 rupees", "line": "૩૫ રૂપિયા", "weak": false},
   {"text": "ભાડું દર મહિનાની પહેલી તારીખે ભરવાનું છે. મોડું થાય તો ૩૫ રૂપિયા દંડ લાગે છે. ડિપોઝિટ ૨૧ દિવસમાં પાછી મળે છે.", "claim": "મોડું ભાડું ભરો તો ૩૫ રૂપિયા દંડ છે", "line": "૩૫ રૂપિયા", "weak": false},
   {"text": "La fianza de la vivienda se devuelve en un plazo de 21 días. El inquilino paga la luz, el gas y el internet de la casa. No se permiten animales en el edificio.", "claim": "El propietario de la casa es de la ciudad y no de la zona", "line": null, "weak": true},
-  {"text": "La fianza de la vivienda se devuelve en un plazo de 21 días. El inquilino paga la luz, el gas y el internet de la casa. No se permiten animales en el edificio.", "claim": "La luz y el gas los paga el inquilino", "line": "paga la luz", "weak": false}
+  {"text": "La fianza de la vivienda se devuelve en un plazo de 21 días. El inquilino paga la luz, el gas y el internet de la casa. No se permiten animales en el edificio.", "claim": "La luz y el gas los paga el inquilino", "line": "paga la luz", "weak": false},
+  {"text": "The deposit is returned within twenty-one days after the end of the lease. Pets are not allowed. The late fee is forty-five euros.", "claim": "The deposit is returned within 21 days", "line": "twenty-one days", "weak": false},
+  {"text": "The deposit is returned within twenty-one days after the end of the lease. Pets are not allowed. The late fee is forty-five euros.", "claim": "The late fee is 45 euros", "line": "forty-five euros", "weak": false},
+  {"text": "The deposit is returned within twenty-one days after the end of the lease. Pets are not allowed. The late fee is forty-five euros.", "claim": "The deposit is returned within 20 days", "line": "twenty-one days", "weak": true},
+  {"text": "The company sold goods for 1,200,000 dollars last year. It has two offices.", "claim": "Sales reached 1.2 million dollars", "line": "1,200,000", "weak": false},
+  {"text": "The company sold goods for 1.2 billion dollars last year. It has two offices.", "claim": "The company sold goods for 1.2 million dollars", "line": "1.2 billion", "weak": true},
+  {"text": "The guarantee lasts two years from the day of delivery. Batteries are not covered.", "claim": "The guarantee lasts 24 months from delivery", "line": "two years", "weak": false},
+  {"text": "The guarantee lasts two years from the day of delivery. Batteries are not covered.", "claim": "The guarantee lasts 36 months from delivery", "line": "two years", "weak": true},
+  {"text": "The stamp duty is Rs 1,50,000 for this property. Registration takes a week.", "claim": "The stamp duty for the property is ₹1.5 lakh", "line": "1,50,000", "weak": false}
 ]

@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select, update
+from sqlalchemy import select, update
 
 from app.api.auth import (
     NEW_PASSWORD,
@@ -19,11 +19,11 @@ from app.api.auth import (
     limit_auth,
     save_new_password,
     start_session,
+    use_reset,
 )
-from app.api.deps import Db, check_origin, client_ip
+from app.api.deps import COOKIE, Db, check_origin, limit_visitor
 from app.core.config import get_settings
 from app.core.errors import AppError
-from app.core.ratelimit import check_rate
 from app.core.security import hash_token
 from app.db.models import Passkey, PasswordReset, User
 from app.two_step import codes, passkeys, service
@@ -46,6 +46,10 @@ class Answer(BaseModel):
 
 class NewPassword(BaseModel):
     password: Password
+
+
+class NotMe(BaseModel):
+    token: str
 
 
 def _start_again(reason: Literal["time", "tries"] = "time") -> AppError:
@@ -108,7 +112,7 @@ async def second_step_passkey(request: Request, db: Db) -> dict:
 @router.post("/passkey-options")
 async def passkey_options(request: Request, db: Db) -> dict:
     """The sign-in page asks for these when it opens, so they do not count as an attempt."""
-    check_rate(f"passkey:{client_ip(request)}", 3 * get_settings().auth_per_minute)
+    limit_visitor(request, "passkey", 3 * get_settings().auth_per_minute)
     challenge, options = passkeys.options_to_use()
     await service.begin(db, "use-passkey", challenge)
     return options
@@ -151,14 +155,21 @@ async def sign_in_with_passkey(body: Answer, request: Request, response: Respons
     return account_out(user)
 
 
-# --- a new password after a backup code ---
+# --- a new password, after a backup code or a change that was someone else's ---
 
 
-def _allowed(request: Request) -> tuple:
-    return (
-        PasswordReset.token_hash == hash_token(request.cookies.get(NEW_PASSWORD, "")),
-        PasswordReset.expires_at > dt.datetime.now(dt.UTC),
-    )
+@router.post("/not-me")
+async def not_me(body: NotMe, request: Request, response: Response, db: Db) -> dict:
+    """The button in an email about a change. It proves only that someone reads the mailbox, so it
+    gives a new password and signs nobody in."""
+    limit_auth(request)
+    user = await service.take_back(db, body.token)
+    if not user:
+        message = "This link does not work anymore. It works once, for 7 days."
+        raise AppError(400, "notice_over", message)
+    for cookie in (COOKIE, SECOND_STEP):
+        response.delete_cookie(cookie)
+    return await allow_new_password(db, user, response, signs_in=False)
 
 
 @router.get("/new-password")
@@ -166,7 +177,10 @@ async def new_password(request: Request, db: Db) -> dict:
     found = await db.execute(
         select(User.password_hash, PasswordReset.signs_in)
         .join(PasswordReset, PasswordReset.user_id == User.id)
-        .where(*_allowed(request))
+        .where(
+            PasswordReset.token_hash == hash_token(request.cookies.get(NEW_PASSWORD, "")),
+            PasswordReset.expires_at > dt.datetime.now(dt.UTC),
+        )
     )
     if not (row := found.first()):
         raise _start_again()
@@ -176,16 +190,12 @@ async def new_password(request: Request, db: Db) -> dict:
 @router.post("/new-password")
 async def set_new_password(body: NewPassword, request: Request, response: Response, db: Db) -> dict:
     limit_auth(request)
-    taken = await db.execute(
-        delete(PasswordReset)
-        .where(*_allowed(request))
-        .returning(PasswordReset.user_id, PasswordReset.signs_in)
-    )
-    if not (row := taken.first()):
+    reset = await use_reset(db, request.cookies.get(NEW_PASSWORD, ""))
+    if not reset:
         raise _start_again()
-    user = await db.get(User, row.user_id)
+    user, signs_in = reset
     await save_new_password(db, user, body.password)
     response.delete_cookie(NEW_PASSWORD)
-    if row.signs_in:
+    if signs_in:
         await start_session(db, user, response)
-    return {"account": account_out(user) if row.signs_in else None}
+    return {"account": account_out(user) if signs_in else None}

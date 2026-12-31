@@ -52,6 +52,7 @@ A link to a section of the same page does not start it.
      digits, because the API (pdfium) and pdf.js read spaces, hyphens and ligatures differently.
    - No quote, or a quote that is not there: the whole passage is marked instead.
    - The page is drawn first, then the marks, because measuring a part of a line needs the fonts of the page.
+   - After each drawing the page is cleaned up. pdf.js would keep the pictures of every page, 15 MB for a scan.
 4. Reopening a chat with an unanswered question reconnects to the active stream. So does an answer that
    ends without its `data-answer` part, because then the connection was cut. After that the chat shows
    its saved messages. Stop explicitly cancels generation.
@@ -66,17 +67,24 @@ menu. The browser remembers the width and whether it is closed.
 ## Verifying an email
 
 `/verify-email` shows the code page while `account.email_check_due` is true. It asks for the account every
-five seconds, so it also moves on when the button in the email is pressed on a phone. With `?token=` it is
-the page behind that button. Opening it changes nothing, because mail scanners open links. It sends the
-token by itself only in the browser where the account waits, and after a press everywhere else.
+five seconds, so it also moves on when the check is done in another tab or browser. With `?token=` it is
+the page behind the button in the email. It sends the token only where the waiting account is signed in, and
+there by itself. Everywhere else it changes nothing and says to type the code, because the account may
+belong to a stranger who used this address.
+
+`gate.tsx` keeps the page a signed-out person asked for (`lib/first-page.ts`), and onboarding ends there.
 
 ## A shared chat
 
 `/share/[token]` is the only page with data from the API that is drawn on the server. `lib/shared-chat.ts`
 asks the API directly, passes the visitor's address along and keeps nothing. The answer is drawn with
 `components/answer-text.tsx`, like in the app. A source number is a button with `popoverTarget`, so the
-browser opens the quoted line by itself, without scripts. While the API wakes up, the page says so and
-loads itself again once the API answers (`components/reload-when-awake.tsx`).
+browser opens the quoted line by itself, without scripts.
+
+When the API gives no answer, or a proxy answers for it with 502, 503 or 504, the page says that the server
+is waking up. `components/while-waking.tsx` then asks again with growing pauses for about two minutes. It
+refreshes the page and does not load it anew, so the tries are counted to the end. Any other problem gets a
+calm notice with "Try again".
 
 ## Who may see the app
 

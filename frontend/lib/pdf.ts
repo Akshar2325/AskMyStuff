@@ -27,7 +27,8 @@ export async function readPage(pdf: PDFDocumentProxy, number: number): Promise<P
   return { page: number, sheet: page.getViewport({ scale: 1 }), runs, styles };
 }
 
-/** Draws a page out of sight, so the old picture stays until the new one is complete. */
+/** Draws a page out of sight, so the old picture stays until the new one is complete. Set the width of
+ *  the canvas to 0 after use: browsers are slow to give its memory back. */
 export function drawPage(pdf: PDFDocumentProxy, number: number, width: number) {
   let cancelled = false;
   let stop = () => {};
@@ -43,8 +44,16 @@ export function drawPage(pdf: PDFDocumentProxy, number: number, width: number) {
     if (cancelled) return null;
     const task = page.render({ canvas, viewport });
     stop = () => task.cancel();
-    await task.promise;
-    return { canvas, sheet };
+    try {
+      await task.promise;
+      return { canvas, sheet };
+    } catch (error) {
+      canvas.width = 0;
+      throw error;
+    } finally {
+      // pdf.js keeps the pictures of every page it has drawn, and a scan has 15 MB of them.
+      page.cleanup();
+    }
   })();
   return {
     /** Null when it was cancelled before it began. */

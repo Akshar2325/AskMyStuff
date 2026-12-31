@@ -11,6 +11,7 @@ import { drawPage, isDark, measureIn, openPdf, readPage } from "@/lib/pdf";
 import {
   findEvidence,
   marksOn,
+  nextMarked,
   pagesOf,
   readLetters,
   type Found,
@@ -145,7 +146,7 @@ function Pages({
 
   const page = turned ?? evidence.pages[0] ?? Math.min(citation.page_start!, pdf.numPages);
   const zoom = chosen ?? (small ? closeUp(evidence) : 1);
-  const elsewhere = evidence.pages.find((other) => other !== page);
+  const elsewhere = nextMarked(evidence.pages, page);
   const step = ZOOMS.indexOf(zoom);
   return (
     <>
@@ -221,12 +222,13 @@ function Pages({
 
 /** A whole page is hard to read on a phone. This leaves out its margins, but none of the marked text. */
 function closeUp({ texts, letters, ...found }: Evidence): number {
-  const index = texts.findIndex(({ page }) => page === found.pages[0]);
-  if (index < 0) return 1;
-  const marks = marksOn(texts[index], index, letters, found);
-  const left = Math.min(...marks.map((mark) => mark.left));
-  const right = Math.max(...marks.map((mark) => mark.left + mark.width));
-  return ZOOMS.findLast((zoom) => zoom <= 1.5 && (right - left) * zoom <= 100) ?? 1;
+  if (!found.pages.length) return 1;
+  const widths = texts.map((text, index) => {
+    const marks = marksOn(text, index, letters, found);
+    const left = Math.min(...marks.map((mark) => mark.left));
+    return Math.max(...marks.map((mark) => mark.left + mark.width)) - left;
+  });
+  return ZOOMS.findLast((zoom) => zoom <= 1.5 && Math.max(...widths) * zoom <= 100) ?? 1;
 }
 
 /** Says what is marked if it is not simply the line, and why nothing is. */
@@ -281,6 +283,12 @@ function Note({
 }
 const link = "font-medium text-ink underline underline-offset-4";
 
+function copy(from: HTMLCanvasElement, to: HTMLCanvasElement) {
+  to.width = from.width;
+  to.height = from.height;
+  to.getContext("2d")!.drawImage(from, 0, 0);
+}
+
 type Picture = { page: number; ratio: number; marks: Mark[]; dark: boolean };
 
 /** One page, drawn as wide as the panel times the zoom. */
@@ -305,7 +313,6 @@ function Sheet({
   const t = useTranslations("pdf");
   const scroller = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const first = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState(0);
   const [picture, setPicture] = useState<Picture | null>(null);
   const width = room * zoom;
@@ -322,18 +329,17 @@ function Sheet({
     const drawing = drawPage(pdf, page, width);
     drawing.picture
       .then((drawn) => {
-        if (!live || !drawn) return;
-        const target = canvas.current!;
-        target.width = drawn.canvas.width;
-        target.height = drawn.canvas.height;
-        target.getContext("2d")!.drawImage(drawn.canvas, 0, 0);
+        if (!drawn) return;
+        if (live) copy(drawn.canvas, canvas.current!);
+        drawn.canvas.width = 0;
+        if (!live) return;
         const { sheet } = drawn;
         const index = evidence.texts.findIndex((text) => text.page === page);
         const text = evidence.texts[index];
         const marks = text
           ? marksOn(text, index, evidence.letters, evidence, measureIn(text.styles))
           : [];
-        const dark = marks.length > 0 && isDark(target, marks[0]);
+        const dark = marks.length > 0 && isDark(canvas.current!, marks[0]);
         setPicture({ page, ratio: sheet.width / sheet.height, marks, dark });
       })
       .catch(() => live && onFail());
@@ -348,8 +354,21 @@ function Sheet({
   // Bring the line into view when its page appears, but leave the reader alone after a zoom.
   const shown = picture?.page;
   useEffect(() => {
-    if (first.current) first.current.scrollIntoView({ block: "center", inline: "center" });
-    else scroller.current!.scrollTo(0, 0);
+    const area = scroller.current!;
+    const marks = [...area.querySelectorAll("[data-mark]")].map((m) => m.getBoundingClientRect());
+    if (!marks.length) {
+      area.scrollTo(0, 0); // not returned: new browsers give a promise, and React would call it
+      return;
+    }
+    const view = area.getBoundingClientRect();
+    // Up and down the first line counts. Sideways all of them do, or a long second line is cut off.
+    const left = Math.min(...marks.map((mark) => mark.left));
+    const right = Math.max(...marks.map((mark) => mark.right));
+    area.scrollBy({
+      left: (left + right) / 2 - (view.left + view.width / 2),
+      top: (marks[0].top + marks[0].bottom) / 2 - (view.top + view.height / 2),
+      behavior: "instant",
+    });
   }, [shown]);
 
   // Zoom in on what is in the middle.
@@ -393,7 +412,6 @@ function Sheet({
         {picture?.marks.map(({ left, top, width, height, angle }, index) => (
           <div
             key={`${picture.page}-${index}`}
-            ref={index === 0 ? first : undefined}
             aria-hidden
             data-mark={kind}
             className={cn(

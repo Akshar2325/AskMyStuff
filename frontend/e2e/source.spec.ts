@@ -106,6 +106,38 @@ test("the cited line is marked on the real page", async ({ page }) => {
   await expectAccessible(page);
 });
 
+test("on a phone every marked line is in view, also one that is longer than the first", async ({
+  page,
+}) => {
+  const { open, panel } = await openSource(page, "When will I get my deposit back?");
+  await page.setViewportSize({ width: 375, height: 740 });
+  await open();
+  const sheet = panel.getByRole("region", { name: "Page 1 of lease.pdf" });
+  const marks = sheet.locator("[data-mark=line]");
+  await expect(marks.first()).toBeInViewport();
+  expect(await marks.count()).toBeGreaterThan(2);
+  const outside = await marks.evaluateAll((lines) => {
+    const area = lines[0].closest<HTMLElement>("[role=region]")!;
+    const left = area.getBoundingClientRect().left + (area.offsetWidth - area.clientWidth) / 2;
+    return lines
+      .map((line) => line.getBoundingClientRect())
+      .filter((line) => line.left < left || line.right > left + area.clientWidth).length;
+  });
+  expect(outside).toBe(0);
+});
+
+test("in the dark the stroke covers the whole letters", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  const { open, panel } = await openSource(page, deposit);
+  await open();
+  await panel.getByRole("tab", { name: "Text" }).click();
+  const mark = panel.getByRole("region", { name: "Passage" }).locator("mark").first();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(mark).toHaveCSS("background-size", "100% 100%");
+  // Taller than the letters of the font, so that Hindi signs above the line are covered too.
+  await expect(mark).not.toHaveCSS("padding-top", "0px");
+});
+
 test("an answer in other words marks the whole passage and says so", async ({ page }) => {
   const { open, panel } = await openSource(page, deposit, (citation) => (citation.quotes = []));
   await page.setViewportSize({ width: 375, height: 740 });

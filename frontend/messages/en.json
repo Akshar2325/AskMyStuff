@@ -58,6 +58,7 @@
     },
     "verifyEmail": "Verify your email",
     "twoStep": "Confirm it’s you",
+    "notMe": "This wasn’t me",
     "forgotPassword": "Reset your password",
     "resetPassword": "Choose a new password",
     "onboarding": "Get started",
@@ -282,7 +283,7 @@
     },
     "deleting": {
       "question": "What happens when I delete a file?",
-      "answer": "The file, its passages, its search index and its outline are removed. Deleting your account removes everything, including chats and memory."
+      "answer": "The file, its passages, its search index and its outline are removed. Lines that an answer quotes from it stay in that chat, and in a copy you shared, until you delete the chat. Deleting your account removes everything, including chats and memory."
     },
     "sharing": {
       "question": "Can I show a chat to someone else?",
@@ -480,6 +481,7 @@
       "introNewSignIn": "That was one of your backup codes. Choose a new password, then sign in with it. Every device will be signed out.",
       "introFirst": "Your backup code worked. Until now you signed in with Google only. With a password you have a second way in. Every other device will be signed out.",
       "introFirstSignIn": "That was one of your backup codes. Until now you signed in with Google only. Choose a password, then sign in with it.",
+      "introNotMe": "Everyone is signed out, and what was added since then is gone. Now choose a password that nobody else knows, then sign in with it.",
       "label": "New password",
       "action": "Save password",
       "actionSignIn": "Save and sign in",
@@ -498,6 +500,7 @@
     "title": "Check your email",
     "intro": "We sent a 6-digit code to {email}. It works for 15 minutes.",
     "introExpired": "The code we sent to {email} does not work anymore. Send a new one to go on.",
+    "introNotSent": "No code went to {email} this time, because too many were sent there in the last hour. The button below shows when you can send one.",
     "label": "Your code",
     "action": "Verify my email",
     "wrongAddress": "Wrong address? <change>Change it</change>",
@@ -505,6 +508,7 @@
     "spam": "Nothing there? Look in the spam folder too.",
     "resend": "Send a new code",
     "resendIn": "Send a new code in {seconds, number} s",
+    "resendInMinutes": "{minutes, plural, one {Send a new code in # minute} other {Send a new code in # minutes}}",
     "resent": "A new code is on its way. Older ones stopped working.",
     "change": {
       "title": "Change your email",
@@ -513,17 +517,15 @@
       "back": "Back to the code"
     },
     "link": {
-      "title": "Verify your email",
-      "text": "Did you just sign up for AskMyStuff? Then press the button to finish. If not, close this page and nothing happens."
+      "title": "Verify your email"
     },
-    "done": {
-      "title": "Your email is verified",
-      "text": "Go back to where you signed up for {email}. That page has moved on by itself.",
-      "signIn": "Sign in here instead"
+    "elsewhere": {
+      "title": "Type the code instead",
+      "text": "The button only works in the browser where you signed up. Go back there and type the code from the email. If you did not sign up, close this page and nothing happens."
     },
     "dead": {
       "title": "This link does not work anymore",
-      "text": "It works once, for 15 minutes, and only in the newest email. If your email is verified already, there is nothing left to do.",
+      "text": "It works once, for 15 minutes, only in the newest email and only for the account that asked for it. If your email is verified already, there is nothing left to do.",
       "useCode": "Use a code instead",
       "open": "Open AskMyStuff",
       "signIn": "Sign in"
@@ -548,6 +550,17 @@
       "instead": "Use a backup code"
     }
   },
+  "notMe": {
+    "title": "Wasn’t this you?",
+    "text": "Press the button if you did not make the change in the email. Everyone is signed out, passkeys and authenticator apps added since then are removed, and all backup codes stop working. Then you choose a new password.",
+    "action": "This wasn’t me",
+    "itWasMe": "It was you? Then there is nothing to do. <link>Open AskMyStuff</link>",
+    "dead": {
+      "title": "This link does not work anymore",
+      "text": "It works once, for 7 days. If something still looks wrong, choose a new password, then look at Security in Settings.",
+      "action": "Choose a new password"
+    }
+  },
   "sharedChat": {
     "previewTitle": "Shared chat",
     "previewText": "A copy of a chat, shared by someone using AskMyStuff. Each answer shows the line it comes from.",
@@ -565,6 +578,10 @@
     "waking": {
       "title": "The server is waking up",
       "text": "It sleeps when nobody is here. The chat opens by itself in up to a minute."
+    },
+    "broken": {
+      "title": "This chat did not open",
+      "text": "Something went wrong on our side. Try again in a few minutes."
     },
     "off": {
       "title": "There is no shared chat here",
@@ -875,6 +892,7 @@
     "renamed": "File renamed",
     "deleteTitle": "Delete this file?",
     "deleteText": "{name}, its passages and its index will be removed. Answers can no longer use it.",
+    "deleteQuoted": "{count, plural, one {# shared link quotes this file. It keeps showing those lines until you turn it off in Settings.} other {# shared links quote this file. They keep showing those lines until you turn them off in Settings.}}",
     "deleteAction": "Delete file",
     "deleted": "File deleted",
     "open": "Open the original",
@@ -1080,6 +1098,11 @@
       "sheetMade": "Made on {date}. Each code works once.",
       "sheetHow": "On the sign-in page, type one of these instead of your password or your second step."
     },
+    "verifyFirst": {
+      "title": "Verify your email first",
+      "text": "With two-step login, your email is the way back if something goes wrong. We’ll send a 6-digit code to {email} to make sure that it is yours.",
+      "sending": "Sending the code"
+    },
     "prove": {
       "title": "Confirm it’s you",
       "text": "You signed in a while ago. Security settings only change for someone who can show it is still you.",
@@ -1141,6 +1164,8 @@
     "email_on_its_way": "{seconds, plural, one {An email is on its way. You can send another one in # second.} other {An email is on its way. You can send another one in # seconds.}}",
     "sign_in_again": "{reason, select, tries {Too many wrong codes. Sign in again.} other {This sign-in took too long. Sign in again.}}",
     "bad_code": "{kind, select, backup {That backup code is not right.} setup {That code is not right. Check that your phone shows the right time.} other {That code is not right. Codes change every 30 seconds, and each one works once.}}",
+    "last_backup_code": "This is your last backup code, so keep it. Reset your password by email, then sign in and use this code as the second step.",
+    "notice_over": "This link does not work anymore. It works once, for 7 days.",
     "wrong_codes_today": "Too many wrong codes today. Use a passkey or a backup code, or try tomorrow.",
     "bad_passkey": "{kind, select, new {The passkey could not be saved. Try again.} other {That passkey did not work. Try again, or sign in another way.}}",
     "passkey_not_used": "No passkey was used. Try again when you’re ready.",
@@ -1152,6 +1177,8 @@
   "appErrors": {
     "proof_needed": "Confirm that it is you first.",
     "bad_proof": "{kind, select, password {That password is not right.} passkey {That passkey did not work. Try again, or sign in another way.} other {That code is not right. Codes change every 30 seconds, and each one works once.}}",
+    "verify_first": "Verify your email first.",
+    "email_not_sent": "The email could not be sent. Try again later.",
     "nothing_changed": "Nothing was changed.",
     "setup_expired": "This took too long. Close this window and try again.",
     "too_many_passkeys": "Remove a passkey you no longer use first.",

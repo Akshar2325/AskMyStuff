@@ -92,6 +92,8 @@ A straight `'` directly before a brace or a tag hides it. Use `’` in your text
 | `security.codes.text`                                   | "8 of 10 left"                                                                                           |
 | `security.on`                                           | "Something only you have" is a device                                                                    |
 | `auth.reset.introNew`, `introFirst`                     | After a backup code: someone with a password chooses a new one, someone who used only Google a first one |
+| `notMe.*`, `auth.reset.introNotMe`                      | Reached from an email that tells about a change to the account. The person did not make that change      |
+| `security.verifyFirst`                                  | Asked once, before the first passkey or authenticator app                                                |
 | `export.*`                                              | Everything the person has here, as one ZIP file                                                          |
 | `feedback.score`                                        | "75% good of 4, 2.1 s on average": three of four ratings were good                                       |
 | `notFound.title`                                        | A joke: the page with the number 404 has run away. The game shows it running home                        |

@@ -2,6 +2,7 @@ import {
   browserSupportsWebAuthn,
   startAuthentication,
   startRegistration,
+  type AuthenticationResponseJSON,
   type PublicKeyCredentialCreationOptionsJSON,
   type PublicKeyCredentialRequestOptionsJSON,
   type RegistrationResponseJSON,
@@ -54,10 +55,11 @@ export async function askForPasskey(path: string, { autofill }: Waiting = {}) {
   return ask(() => startAuthentication({ optionsJSON, useBrowserAutofill: Boolean(autofill) }));
 }
 
-export async function signInWithPasskey(path: string, waiting?: Waiting) {
-  const credential = await askForPasskey(path, waiting);
-  return api<Account>("/auth/passkey", { method: "POST", body: { credential } });
-}
+/** Signs in with the answer of the browser's window. */
+export const checkPasskey = (credential: AuthenticationResponseJSON) =>
+  api<Account>("/auth/passkey", { method: "POST", body: { credential } });
+
+export const signInWithPasskey = async (path: string) => checkPasskey(await askForPasskey(path));
 
 export const createPasskey = (optionsJSON: PublicKeyCredentialCreationOptionsJSON) =>
   ask(() => startRegistration({ optionsJSON }));

@@ -8,8 +8,10 @@ async function waitingAccount(page: Page, { signedIn = true, resendIn = 60 } = {
   const state = {
     signedIn,
     due: true,
+    onboarded: false,
     email: "ann@example.com",
     resendIn,
+    sent: true,
     expired: false,
     codes: [] as string[],
     links: [] as string[],
@@ -20,7 +22,7 @@ async function waitingAccount(page: Page, { signedIn = true, resendIn = 60 } = {
     email: state.email,
     name: "Ann Lee",
     memory_enabled: true,
-    onboarded: false,
+    onboarded: state.onboarded,
     has_password: true,
     ai_mode: "offline",
     is_admin: false,
@@ -30,6 +32,7 @@ async function waitingAccount(page: Page, { signedIn = true, resendIn = 60 } = {
     due: state.due,
     email: state.email,
     resend_in: state.resendIn,
+    sent: state.sent,
     expired: state.expired,
   });
   const refusal = (status: number, code: string, message: string) => ({
@@ -45,15 +48,18 @@ async function waitingAccount(page: Page, { signedIn = true, resendIn = 60 } = {
     const body = () => route.request().postDataJSON();
     if (path === "/auth/options") return route.fulfill({ json: { google: false } });
     if (path === "/auth/sign-up" || path === "/auth/sign-in") return route.fulfill(signIn());
+    if (path === "/auth/verify-email/link") state.links.push(body().token);
+    if (!state.signedIn) return route.fulfill(refusal(401, "unauthorized", "Sign in to continue."));
+    if (path === "/account") {
+      if (route.request().method() === "PATCH") state.onboarded = true;
+      return route.fulfill({ json: account() });
+    }
     if (path === "/auth/verify-email/link") {
-      state.links.push(body().token);
-      if (body().token !== "good" || !state.due)
+      if (body().token !== "good")
         return route.fulfill(refusal(400, "bad_link", "This link does not work anymore."));
       state.due = false;
-      return route.fulfill({ json: { email: state.email } });
+      return route.fulfill({ status: 204 });
     }
-    if (!state.signedIn) return route.fulfill(refusal(401, "unauthorized", "Sign in to continue."));
-    if (path === "/account") return route.fulfill({ json: account() });
     if (path === "/auth/sign-out") {
       state.signedIn = false;
       return route.fulfill({ status: 204 });
@@ -68,6 +74,7 @@ async function waitingAccount(page: Page, { signedIn = true, resendIn = 60 } = {
       }
       state.emails.push(state.email);
       state.resendIn = 60;
+      state.sent = true;
       state.expired = false;
       return route.fulfill({ json: check() });
     }
@@ -168,13 +175,30 @@ test("a new code can be sent after a minute", async ({ page }) => {
   expect(state.emails).toEqual(["ann@example.com"]);
 });
 
+test("an account without a code learns when it can have one", async ({ page }) => {
+  const state = await waitingAccount(page, { resendIn: 2390 });
+  Object.assign(state, { sent: false, expired: true });
+  await page.goto("/verify-email");
+  await expect(page.getByText("No code went to ann@example.com this time")).toBeVisible();
+  const send = page.getByRole("button", { name: /^Send a new code/ });
+  await expect(send).toHaveText("Send a new code in 40 minutes");
+  await expect(send).toBeDisabled();
+  await expect(page.getByText("spam folder")).toHaveCount(0);
+  await expectAccessible(page);
+  state.resendIn = 0;
+  await page.reload();
+  await send.click();
+  await expect(page.getByText("6-digit code to ann@example.com")).toBeVisible();
+  await expect(page.getByText("spam folder")).toBeVisible();
+});
+
 test("if no email can be sent, the account opens", async ({ page }) => {
   const state = await waitingAccount(page, { resendIn: 0 });
   await page.goto("/verify-email");
   await page.route("**/api/v1/auth/verify-email/resend", (route) => {
     state.due = false;
     return route.fulfill({
-      json: { due: false, email: state.email, resend_in: 0, expired: true },
+      json: { due: false, email: state.email, resend_in: 0, sent: false, expired: true },
     });
   });
   await page.getByRole("button", { name: "Send a new code" }).click();
@@ -207,27 +231,64 @@ test("the button in the email verifies at once where the account waits", async (
   expect(state.links).toEqual(["good"]);
 });
 
-test("elsewhere the button in the email needs one more press", async ({ page }) => {
+test("anywhere else the button in the email does nothing", async ({ page }) => {
+  // A stranger may have signed up with this address, and its owner presses the button.
   const state = await waitingAccount(page, { signedIn: false });
   await page.goto("/verify-email?token=good");
-  const verify = page.getByRole("button", { name: "Verify my email" });
-  await expect(verify).toBeEnabled();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Type the code instead");
+  await expect(page.getByText("only works in the browser where you signed up")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Verify my email" })).toHaveCount(0);
   await expectAccessible(page);
-  // Mail scanners open links. Opening the page alone changes nothing.
   expect(state.links).toEqual([]);
-  await verify.click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your email is verified");
-  await expect(page.getByRole("link", { name: "Sign in here instead" })).toBeVisible();
-  expect(state.links).toEqual(["good"]);
-  await expectAccessible(page);
+  expect(state.due).toBe(true);
 
+  // The person who signed up but was signed out since gets to the code from here.
+  await page.getByRole("link", { name: "Sign in", exact: true }).click();
+  await page.getByLabel("Email").fill("ann@example.com");
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("**/verify-email");
+  await expect(box(page)).toBeVisible();
+});
+
+test("the button in the email is no use to an account that is verified", async ({ page }) => {
+  const state = await waitingAccount(page);
+  state.due = false;
+  state.onboarded = true;
   await page.goto("/verify-email?token=good");
-  await verify.click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "This link does not work anymore",
   );
-  await expect(page.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open AskMyStuff" })).toBeVisible();
   await expectAccessible(page);
+  expect(state.links).toEqual([]);
+});
+
+test("a lost connection leaves the button in the email to try again", async ({ page }) => {
+  const state = await waitingAccount(page);
+  await page.route("**/api/v1/auth/verify-email/link", (route) => route.abort());
+  await page.goto("/verify-email?token=good");
+  const again = page.getByRole("button", { name: "Verify my email" });
+  await expect(again).toBeEnabled();
+  await expect(page.getByRole("alert").filter({ hasText: "reach the server" })).toBeVisible();
+  await page.unroute("**/api/v1/auth/verify-email/link");
+  await again.click();
+  await page.waitForURL("**/onboarding");
+  expect(state.links).toEqual(["good"]);
+});
+
+test("a new account starts on the page it first asked for", async ({ page }) => {
+  await waitingAccount(page, { signedIn: false });
+  await page.goto("/app/memory");
+  await page.waitForURL("**/sign-in?next=**");
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await page.getByLabel("Name").fill("Ann Lee");
+  await page.getByLabel("Email").fill("ann@example.com");
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await box(page).fill(RIGHT);
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.waitForURL("**/app/memory");
 });
 
 test("an old link leads to the code where the account waits", async ({ page }) => {

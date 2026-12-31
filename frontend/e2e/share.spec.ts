@@ -193,3 +193,25 @@ test("a link that is off follows the dark theme too", async ({ browser }) => {
   expect((await stranger.goto("/share/none"))!.status()).toBe(404);
   await expect(stranger.locator("html")).toHaveAttribute("data-theme", "dark");
 });
+
+test("deleting a file says when a shared link still quotes it", async ({ page }) => {
+  await askFirst(page);
+  const askToDelete = async () => {
+    await page.goto("/app/files");
+    await page.getByRole("button", { name: "Options for rental-agreement.pdf" }).click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
+    return page.getByRole("dialog", { name: "Delete this file?" });
+  };
+  const chat = page.url();
+  await expect((await askToDelete()).getByRole("status")).toHaveCount(0);
+  await page.goto(chat);
+  const { url } = await shareLink(page);
+  const dialog = await askToDelete();
+  await expect(dialog.getByRole("status")).toContainText("1 shared link quotes this file.");
+  await expectAccessible(page);
+  await dialog.getByRole("button", { name: "Delete file" }).click();
+  await expect(page.getByText("File deleted")).toBeVisible();
+  // It is so: the copy is still there, with the name of the file.
+  await page.goto(url);
+  await expect(page.getByRole("article")).toContainText("rental-agreement.pdf");
+});

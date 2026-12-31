@@ -138,7 +138,14 @@ export type FeedbackReport = {
 export type Memory = { id: string; content: string; updated_at: string };
 
 /** An account that waits for its email check, and when it may ask for the next email. */
-export type EmailCheck = { due: boolean; email: string; resend_in: number; expired: boolean };
+export type EmailCheck = {
+  due: boolean;
+  email: string;
+  resend_in: number;
+  /** False when too many emails went to the address, so none was sent for this account. */
+  sent: boolean;
+  expired: boolean;
+};
 
 /** What the second step of a sign-in can ask for. A backup code always works too. */
 export type SecondStep = { passkey: boolean; app: boolean };

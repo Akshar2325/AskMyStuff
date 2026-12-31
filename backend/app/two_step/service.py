@@ -1,6 +1,6 @@
 """Two-step login in the database: what someone has set up, and the steps they are in the middle of.
 
-Every change to someone's security goes through this file, so `_notify` hears about all of them.
+Every change to someone's security ends in `save`, which also tells them about it by email.
 """
 
 import asyncio
@@ -9,23 +9,40 @@ import uuid
 from dataclasses import dataclass
 from typing import Literal
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import Select, case, delete, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.logging import event
 from app.core.mail import send_security_notice
-from app.core.ratelimit import check_rate, forget
-from app.core.security import hash_token
-from app.db.models import AuthChallenge, AuthenticatorApp, BackupCode, Passkey, User
+from app.core.ratelimit import check_rate
+from app.core.security import hash_password, hash_token, new_token
+from app.db.models import (
+    AuthChallenge,
+    AuthenticatorApp,
+    AuthSession,
+    BackupCode,
+    Passkey,
+    PasswordReset,
+    SecurityNotice,
+    User,
+)
 from app.two_step import codes
 
 LIFE = dt.timedelta(minutes=10)
 MAX_TRIES = 5
 WRONG_CODES_PER_DAY = 20
+DAY = dt.timedelta(days=1)
 MAX_PASSKEYS = 20
+# Each of them sends an email. Without a limit someone could bury the one that matters, or use up
+# what the mail server allows for everybody. Removing is always allowed: it may be the owner, who
+# throws someone out.
+ADDITIONS_PER_HOUR = 30
+# How long the button in such an email works.
+TAKE_BACK = dt.timedelta(days=7)
 
 # What a challenge was made for. It is good for nothing else.
 Purpose = Literal["second-step", "use-passkey", "prove", "add-passkey"]
@@ -37,6 +54,7 @@ Change = Literal[
     "backup_codes_made",
     "backup_code_used",
     "turned_off",
+    "password_changed",
 ]
 
 
@@ -66,17 +84,71 @@ NOTICES: dict[Change, tuple[str, str]] = {
         "Two-step login was turned off",
         "Your account can now be opened with just your password or Google.",
     ),
+    "password_changed": (
+        "Your password was changed",
+        "A new password was chosen for your account.",
+    ),
 }
 _sending: set[asyncio.Task] = set()
 
 
-async def _notify(user: User, change: Change) -> None:
-    """Called after every change here is saved. The email goes out while the answer is on its way,
-    because a slow mail server must not hold up a sign-in."""
+async def save(db: AsyncSession, user: User, change: Change) -> None:
+    """Commits a change together with the button that takes it back, then sends the email. It goes
+    out while the answer is on its way: a slow mail server must not hold up a sign-in."""
+    token = new_token()
+    if get_settings().sends_email:
+        now = dt.datetime.now(dt.UTC)
+        await db.execute(
+            delete(SecurityNotice).where(
+                SecurityNotice.user_id == user.id, SecurityNotice.expires_at < now
+            )
+        )
+        db.add(
+            SecurityNotice(
+                token_hash=hash_token(token), user_id=user.id, expires_at=now + TAKE_BACK
+            )
+        )
+    await db.commit()
     event("security changed", change=change)
-    task = asyncio.create_task(send_security_notice(user.email, *NOTICES[change]))
+    link = f"{get_settings().web_url}/not-me?token={token}"
+    task = asyncio.create_task(send_security_notice(user.email, *NOTICES[change], link))
     _sending.add(task)
     task.add_done_callback(_sending.discard)
+
+
+async def take_back(db: AsyncSession, token: str) -> User | None:
+    """The owner says that a change was not theirs. Whoever made it is thrown out: everything that
+    was added for signing in since then, all backup codes, sessions and begun steps, and the
+    password. Older methods stay, because all this proves is that someone reads the mailbox.
+    Does not commit."""
+    valid = (
+        SecurityNotice.token_hash == hash_token(token),
+        SecurityNotice.expires_at > dt.datetime.now(dt.UTC),
+    )
+    owner = select(SecurityNotice.user_id).where(*valid).scalar_subquery()
+    user = await db.scalar(select(User).where(User.id == owner).with_for_update())
+    since = await db.scalar(
+        delete(SecurityNotice).where(*valid).returning(SecurityNotice.changed_at)
+    )
+    if user is None or since is None:
+        return None
+    for method in (AuthenticatorApp, Passkey):
+        await db.execute(
+            delete(method).where(method.user_id == user.id, method.created_at >= since)
+        )
+    for table in (BackupCode, AuthChallenge, AuthSession, PasswordReset):
+        await db.execute(delete(table).where(table.user_id == user.id))
+    # Later emails are about changes that are gone now.
+    await db.execute(
+        delete(SecurityNotice).where(
+            SecurityNotice.user_id == user.id, SecurityNotice.changed_at >= since
+        )
+    )
+    # At once and not with the new password: until then the old one would still let the other in.
+    if user.password_hash:
+        user.password_hash = hash_password(new_token())
+    event("security change taken back")
+    return user
 
 
 async def notices_sent() -> None:
@@ -179,66 +251,93 @@ async def count_try(db: AsyncSession, token: str) -> int | None:
 # --- checking codes ---
 
 
-def _wrong_codes(user_id: uuid.UUID) -> str:
-    return f"app-code:{user_id}"
-
-
 async def check_app_code(db: AsyncSession, user_id: uuid.UUID, code: str) -> bool:
-    # Six digits can be guessed by someone patient, so wrong ones are also counted for the account.
-    check_rate(
-        _wrong_codes(user_id),
-        WRONG_CODES_PER_DAY,
-        seconds=24 * 60 * 60,
-        refusal=(
+    """Six digits can be guessed by someone patient, so wrong ones are also counted for the account.
+    Counts first and checks after, like `count_try`."""
+    app = AuthenticatorApp
+    now = dt.datetime.now(dt.UTC)
+    today = app.wrong_since > now - DAY
+    counted = await db.execute(
+        update(app)
+        .where(app.user_id == user_id)
+        .where(or_(app.wrong_since.is_(None), ~today, app.wrong_codes < WRONG_CODES_PER_DAY))
+        .values(
+            wrong_codes=case((today, app.wrong_codes + 1), else_=1),
+            wrong_since=case((today, app.wrong_since), else_=now),
+        )
+        .returning(app.secret, app.last_step)
+    )
+    row = counted.first()
+    await db.commit()
+    if row is None:
+        if await db.scalar(select(app.user_id).where(app.user_id == user_id)) is None:
+            return False
+        raise AppError(
+            429,
             "wrong_codes_today",
             "Too many wrong codes today. Use a passkey or a backup code, or try tomorrow.",
-        ),
-    )
-    app = await db.scalar(select(AuthenticatorApp).where(AuthenticatorApp.user_id == user_id))
-    secret = codes.decrypt(app.secret) if app else None
-    step = codes.matching_step(secret, code, after=app.last_step) if app and secret else None
+        )
+    secret = codes.decrypt(row.secret)
+    step = codes.matching_step(secret, code, after=row.last_step) if secret else None
     if step is None:
         return False
     # The condition is checked again while writing: the same code may arrive twice at once.
     accepted = await db.scalar(
         update(AuthenticatorApp)
         .where(AuthenticatorApp.user_id == user_id, AuthenticatorApp.last_step < step)
-        .values(last_step=step)
+        .values(last_step=step, wrong_codes=0)
         .returning(AuthenticatorApp.last_step)
     )
     await db.commit()
-    if accepted is None:
-        return False
-    forget(_wrong_codes(user_id))
-    return True
+    return accepted is not None
 
 
-async def spend_backup_code(db: AsyncSession, user: User | None, text: str) -> bool:
+async def spend_backup_code(
+    db: AsyncSession, user: User | None, text: str, keep_last: bool = False
+) -> bool:
     """Does the same work for an unknown person, so the time it takes tells nothing."""
     code = codes.as_backup_code(text)
     if code is None:
         return False
     user_id = user.id if user else uuid.uuid4()
     code_hash = await asyncio.to_thread(codes.hash_backup_code, user_id, code)
-    spent = await db.scalar(
-        delete(BackupCode)
-        .where(BackupCode.user_id == user_id, BackupCode.code_hash == code_hash)
-        .returning(BackupCode.user_id)
+    # One at a time, so a code works once, and two of them at once cannot leave none.
+    await db.execute(_locked(user_id))
+    unused = set(
+        await db.scalars(select(BackupCode.code_hash).where(BackupCode.user_id == user_id))
     )
-    await db.commit()
-    if user is None or spent is None:
+    if user is None or code_hash not in unused:
         return False
-    await _notify(user, "backup_code_used")
+    if keep_last and len(unused) == 1:
+        raise AppError(
+            409,
+            "last_backup_code",
+            "This is your last backup code, so keep it. Reset your password by email, then sign in "
+            "and use this code as the second step.",
+        )
+    await db.execute(
+        delete(BackupCode).where(BackupCode.user_id == user_id, BackupCode.code_hash == code_hash)
+    )
+    await save(db, user, "backup_code_used")
     return True
 
 
 # --- changes in Settings ---
 
 
+def _locked(user_id: uuid.UUID) -> Select:
+    return select(User.id).where(User.id == user_id).with_for_update(key_share=True)
+
+
 async def _lock(db: AsyncSession, user_id: uuid.UUID) -> Methods:
     """One change at a time for each person, so "first" and "last" method are never wrong."""
-    await db.execute(select(User.id).where(User.id == user_id).with_for_update(key_share=True))
+    await db.execute(_locked(user_id))
     return await methods_of(db, user_id)
+
+
+async def _lock_to_add(db: AsyncSession, user_id: uuid.UUID) -> Methods:
+    check_rate(f"security:{user_id}", ADDITIONS_PER_HOUR, seconds=3600)
+    return await _lock(db, user_id)
 
 
 async def _write_backup_codes(db: AsyncSession, user_id: uuid.UUID) -> list[str]:
@@ -256,21 +355,25 @@ async def _write_backup_codes(db: AsyncSession, user_id: uuid.UUID) -> list[str]
 
 async def add_app(db: AsyncSession, user: User, secret: str, step: int) -> list[str] | None:
     """Backup codes come back only with the first method. Nobody can read them again later."""
-    before = await _lock(db, user.id)
-    values = {"secret": codes.encrypt(secret), "last_step": step, "created_at": func.now()}
+    before = await _lock_to_add(db, user.id)
+    values = {
+        "secret": codes.encrypt(secret),
+        "last_step": step,
+        "wrong_codes": 0,
+        "created_at": func.now(),
+    }
     await db.execute(
         insert(AuthenticatorApp)
         .values(user_id=user.id, **values)
         .on_conflict_do_update(index_elements=[AuthenticatorApp.user_id], set_=values)
     )
     fresh = None if before.on else await _write_backup_codes(db, user.id)
-    await db.commit()
-    await _notify(user, "app_added")
+    await save(db, user, "app_added")
     return fresh
 
 
 async def add_passkey(db: AsyncSession, user: User, passkey: Passkey) -> list[str] | None:
-    before = await _lock(db, user.id)
+    before = await _lock_to_add(db, user.id)
     if len(before.passkeys) >= MAX_PASSKEYS:
         raise AppError(409, "too_many_passkeys", "Remove a passkey you no longer use first.")
     db.add(passkey)
@@ -280,17 +383,15 @@ async def add_passkey(db: AsyncSession, user: User, passkey: Passkey) -> list[st
         await db.rollback()
         raise AppError(409, "known_passkey", "This passkey is already in use.") from None
     fresh = None if before.on else await _write_backup_codes(db, user.id)
-    await db.commit()
-    await _notify(user, "passkey_added")
+    await save(db, user, "passkey_added")
     return fresh
 
 
 async def new_backup_codes(db: AsyncSession, user: User) -> list[str]:
-    if not (await _lock(db, user.id)).on:
+    if not (await _lock_to_add(db, user.id)).on:
         raise AppError(409, "two_step_off", "Turn on two-step login first.")
     fresh = await _write_backup_codes(db, user.id)
-    await db.commit()
-    await _notify(user, "backup_codes_made")
+    await save(db, user, "backup_codes_made")
     return fresh
 
 
@@ -298,12 +399,12 @@ async def _save_removal(db: AsyncSession, user: User, change: Change) -> None:
     """Without a method two-step login is off, and then backup codes must not work either."""
     if not (await methods_of(db, user.id)).on:
         await db.execute(delete(BackupCode).where(BackupCode.user_id == user.id))
-    await db.commit()
-    await _notify(user, change)
+    await save(db, user, change)
 
 
 async def remove_app(db: AsyncSession, user: User) -> None:
-    await _lock(db, user.id)
+    if (await _lock(db, user.id)).app is None:
+        return
     await db.execute(delete(AuthenticatorApp).where(AuthenticatorApp.user_id == user.id))
     await _save_removal(db, user, "app_removed")
 
@@ -315,10 +416,10 @@ async def remove_passkey(db: AsyncSession, user: User, passkey_id: uuid.UUID) ->
 
 
 async def turn_off(db: AsyncSession, user: User) -> None:
-    await _lock(db, user.id)
+    if not (await _lock(db, user.id)).on:
+        return
     await forget_methods(db, user.id)
-    await db.commit()
-    await _notify(user, "turned_off")
+    await save(db, user, "turned_off")
 
 
 async def forget_methods(db: AsyncSession, user_id: uuid.UUID) -> None:
@@ -330,4 +431,6 @@ async def forget_methods(db: AsyncSession, user_id: uuid.UUID) -> None:
 async def password_changed(db: AsyncSession, user_id: uuid.UUID) -> None:
     """A second step begun with the old password ends here. Two-step login itself stays on."""
     await db.execute(delete(AuthChallenge).where(AuthChallenge.user_id == user_id))
-    forget(_wrong_codes(user_id))
+    await db.execute(
+        update(AuthenticatorApp).where(AuthenticatorApp.user_id == user_id).values(wrong_codes=0)
+    )

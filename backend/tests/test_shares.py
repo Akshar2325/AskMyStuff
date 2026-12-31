@@ -288,3 +288,32 @@ async def test_the_download_of_all_data_has_the_link_and_its_copy(client):
     assert link["url"] == f"{get_settings().web_url}/share/{token}"
     assert link["messages"][0]["text"] == FEE
     assert chats[other]["shared_link"] is None
+
+
+async def test_deleting_a_file_can_say_which_links_still_quote_it(make_client, anonymous):
+    client, stranger = await make_client(), await make_client()
+    lease = await client.upload_sample(LEASE)
+    handbook = await client.upload_sample("fernhill-api-handbook.md")
+
+    async def links(document_id: str) -> int:
+        response = await client.get(f"/documents/{document_id}/links")
+        assert response.status_code == 200, response.text
+        return response.json()["count"]
+
+    first = (await client.ask(FEE, document_ids=[lease])).thread_id
+    assert await links(lease) == 0  # quoted, but not shared
+    token = token_of((await client.put(f"/threads/{first}/share")).json())
+    assert await links(lease) == 1 and await links(handbook) == 0
+    # A copy keeps the old name, and what was written later is not in it.
+    await client.patch(f"/documents/{lease}", json={"name": "flat.pdf"})
+    await client.ask("How are webhooks signed?", first, document_ids=[handbook])
+    assert await links(lease) == 1 and await links(handbook) == 0
+    await client.put(f"/threads/{first}/share")
+    assert await links(handbook) == 1
+
+    path = f"/documents/{lease}/links"
+    assert (await stranger.get(path)).status_code == 404
+    assert (await anonymous.get(path)).status_code == 401
+    # This is what the window warns about.
+    await client.delete(f"/documents/{lease}")
+    assert LEASE in (await anonymous.get(f"/shares/{token}")).text

@@ -39,13 +39,16 @@
   }
 }
 
-/* The signature: a highlighter stroke over words from a file. */
+/* The signature: a highlighter stroke over words from a file. On paper it is a little lower than the
+   letters, like a real one. On a dark ground --stroke makes it cover them all, or their tops would be
+   dark on dark. design-tokens.css sets it. */
 @utility highlight {
-  background: linear-gradient(var(--color-yellow), var(--color-yellow)) 0 62% / 100% 82% no-repeat;
+  background: linear-gradient(var(--color-yellow), var(--color-yellow)) 0 62% / 100%
+    var(--stroke, 82%) no-repeat;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   color: var(--color-on-yellow);
-  padding: 0 0.12em;
+  padding: var(--stroke-top, 0) 0.12em var(--stroke-bottom, 0);
   margin: 0 -0.12em;
   border-radius: 2px;
 }
@@ -57,10 +60,10 @@
 
 @keyframes highlight-draw {
   from {
-    background-size: 0% 82%;
+    background-size: 0% var(--stroke, 82%);
   }
   to {
-    background-size: 100% 82%;
+    background-size: 100% var(--stroke, 82%);
   }
 }
 
@@ -130,12 +133,13 @@
 
 /* A highlighter stroke under the pointer, for things to ask. */
 @utility hover-highlight {
-  background: linear-gradient(var(--color-yellow), var(--color-yellow)) 0 60% / 0% 78% no-repeat;
+  background: linear-gradient(var(--color-yellow), var(--color-yellow)) 0 60% / 0%
+    var(--stroke, 78%) no-repeat;
   transition:
     background-size 320ms var(--ease-out),
     color 200ms;
   &:is(:hover > *, :focus-visible > *) {
-    background-size: 100% 78%;
+    background-size: 100% var(--stroke, 78%);
     color: var(--color-on-yellow);
   }
 }

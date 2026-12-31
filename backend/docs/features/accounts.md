@@ -16,23 +16,28 @@
 **How the ZIP is made:** it is written while it is sent, so the server holds one file at a time and
 nothing touches its disk. PDF and DOCX are not compressed again. A file that does not load within 25
 seconds is left out, and a note at the top of the ZIP names it. One person can run one download at a
-time, and the server runs at most five.
+time, and the server runs at most five. So that nobody blocks a place, a download ends when the browser
+takes nothing for a minute, or after 3 minutes plus the time its files need at 2 Mbit/s: 17 minutes for the
+most someone can have, 200 MB.
 
-The forgot-password page gives the same reply whether or not an email has an account.
+The forgot-password page gives the same reply whether or not an email has an account, and also when
+the account got its five emails for this hour.
 
 ## Verifying an email
 
 - The code and the button work once, for 15 minutes. After five wrong codes only a new one helps. A new
   email ends the old one. It can be sent after a minute, five times an hour.
-- The code goes on the page where you signed up. The button works on any device. In the browser where
-  you signed up it finishes by itself. Elsewhere it asks for one more press, because mail scanners open
-  links too, and it signs nobody in there.
+- The code goes on the page where you signed up. The button works only in a browser that is signed in to
+  the account that waits, and there it finishes by itself. Anywhere else it changes nothing and says to
+  type the code. **Why:** anyone can sign up with someone else's address. If the owner of the address
+  could verify that account by pressing the button, the stranger would keep its password.
 - Until then the account can only be verified, given another address, signed out or deleted.
 - **Nobody is locked out by the mail setup.** Without a mail server, or if it refuses the email, the
   account works right away and is never asked. So are accounts from before this existed. Google
   accounts count as verified.
 - Signing up with someone else's address does not block it. A new sign-up with the same address
-  replaces an account that still waits.
+  replaces an account that still waits. When too many emails went to an address, a sign-up still works.
+  The account then waits without a code, and the page shows when one can be sent.
 - If someone with a verified email later uses "Continue with Google", both ways to sign in work. If the
   email was never verified, the password and all sessions are removed first, because a stranger may have
   made the account.
@@ -42,6 +47,7 @@ The rules are in `app/api/email_check.py`, the endpoints in `app/api/verify_emai
 
 ## The emails
 
+Sending has two threads of its own and ten seconds, so a mail server that hangs holds up nothing else.
 All emails share `app/core/mail_assets/layout.html` and the small parts in `app/core/mail_layout.py`, which
 write the HTML and the plain text together. The moving pictures are drawn by a script. After a change:
 
@@ -64,7 +70,13 @@ It is on as soon as someone has one of these, and off when the last one is remov
 A passkey also signs in by itself with "Use a passkey", because the device checks the person. After a
 password or Google, the page `/sign-in/two-step` asks for the second step. That sign-in ends after ten
 minutes or five wrong codes. Twenty wrong app codes in a day stop codes for that account until the next
-day, but not passkeys and backup codes.
+day, but not passkeys and backup codes. A restart does not clear that count.
+
+**A checked address first.** Accounts from before addresses were checked have never proven theirs. When
+such an account adds its first method, a window sends a code to the address and goes on once it is typed.
+Nothing else is blocked meanwhile. Otherwise a stranger who once signed up with the address could shut its
+owner out, and "Continue with Google" would take the methods away. Without a mail server nobody is asked.
+If the mail server fails, the window says so, and two-step login has to wait.
 
 **Backup codes.** The first method comes with ten. They are shown once, stored scrambled and work once.
 Someone who uses one has lost something, so it always leads to a new password:
@@ -77,12 +89,60 @@ Someone who uses one has lost something, so it always leads to a new password:
 So a sheet of backup codes and the email address together open an account. The page says to keep the
 sheet somewhere safe.
 
+The **last** backup code does nothing in the password field. It would be missing at the second step
+afterwards, and its owner would be locked out. The page says to reset the password by email and to keep the
+code for the second step.
+
 **Changing any of it** needs a proof from the last ten minutes: a sign-in, the password, a code or a
-passkey. An old session is not enough. A password reset by email never turns two-step login off.
+passkey. An old session is not enough. Ten wrong passwords in an hour stop that session from trying, and
+wrong passwords at the sign-in page do not count here. A password reset by email never turns two-step
+login off. One account can add methods and make new codes 30 times an hour, because each sends an email.
+Removing is not limited.
 
 **If `SECRET_KEY` is lost or changed**, codes from apps stop working and nobody is let in without a
 second step because of it. Passkeys and backup codes still work. In Settings people then see that their
 app no longer works, remove it and set it up again.
 
-When Google takes over an account whose email was never verified, the methods and codes that were on it are removed
-with the old password.
+When Google takes over an account whose email was never verified, the methods and codes that were on it
+are removed with the old password. With a mail server such an account has none.
+
+## "This wasn't me"
+
+Every change to two-step login, a used backup code and a new password send an email with this button. It
+works once, for 7 days. The page behind it asks for one more press, because mail scanners open links. Then
+
+- every passkey and app that was added at the time of that change or later is removed,
+- all backup codes, sessions, reset links and begun sign-ins end, and the old password stops working at once,
+- the person chooses a new password, and signs in with it.
+
+Methods from before the change stay. The button only proves that someone reads the mailbox, and that must
+not be enough to remove a second step that was there before. So with several emails about changes that were
+not yours, the oldest one undoes the most. The emails say so.
+
+The links are in their own table, `security_notices`. A thief can empty `password_resets` by changing the
+password, but not this one. The rules are `take_back` in `app/two_step/service.py`.
+
+## Helping someone who lost everything
+
+Someone without their devices, backup codes and a "This wasn't me" email cannot get past the second step,
+and there is no page for it on purpose. Whoever runs the site can turn it off in the database.
+
+1. **Make sure it is the owner.** Write to the address of the account and wait for the answer from there: a
+   sender can be faked. Someone else may read that mailbox, which is what two-step login is for, so also ask
+   for something only the owner knows, such as the names of their files. After this step one email is enough
+   to open the account.
+2. Remove the methods, the backup codes and the sessions, all at once:
+
+   ```sql
+   BEGIN;
+   DELETE FROM authenticator_apps WHERE user_id = (SELECT id FROM users WHERE email = 'ann@example.com');
+   DELETE FROM passkeys WHERE user_id = (SELECT id FROM users WHERE email = 'ann@example.com');
+   DELETE FROM backup_codes WHERE user_id = (SELECT id FROM users WHERE email = 'ann@example.com');
+   DELETE FROM auth_challenges WHERE user_id = (SELECT id FROM users WHERE email = 'ann@example.com');
+   DELETE FROM auth_sessions WHERE user_id = (SELECT id FROM users WHERE email = 'ann@example.com');
+   COMMIT;
+   ```
+
+   Addresses are stored in small letters. Two-step login is on as long as one row is left in the first two
+   tables.
+3. Tell them to use "Forgot it?" for a new password, and to set two-step login up again.

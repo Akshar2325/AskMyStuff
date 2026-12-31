@@ -296,8 +296,9 @@ kept as published below. Where these notes and the rest differ, these notes win.
   the file serif. Both are in `fonts/`.
 - **Signature: the highlighter.** `signature-yellow` marks the exact sentence an answer relies on
   (the `highlight` utility) and the citation chips that lead to it. It is not used as decoration.
-  On a drawn PDF page the stroke is `page-line`. A whole passage gets `page-passage`: a pale tint with a
-  bar, so that nobody takes it for an exact line.
+  On a dark ground the stroke covers the letters from edge to edge (`--stroke`), because their tops would
+  be dark on dark. On a drawn PDF page it is `page-line`. A whole passage gets `page-passage`: a pale tint
+  with a bar, so that nobody takes it for an exact line.
 - **Scale.** The hero runs larger than the source (up to 84px) at weight 500 with tight tracking.
   Marketing body text is 18px and app text is 14 to 16px, because people read long answers here.
 - **Signature cards.** Coral carries the "not in your files" promise, forest carries tool activity.

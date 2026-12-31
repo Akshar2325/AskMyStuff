@@ -12,6 +12,9 @@ Nobody has done these steps with this project yet, so follow the checks.
 3. Deploy. If the address is not what you put in `WEB_URL`, change it in Render.
 4. For Google sign-in, add `https://<your-site>/api/v1/auth/google/callback` in Google's console.
 
+For a new version of both sides, the website goes first:
+[Deploy a new version](../../../backend/docs/guide/deploy.md#deploy-a-new-version).
+
 ## Check
 
 - Do the checks at the end of [Deploy the API](../../../backend/docs/guide/deploy.md#4-check-the-real-thing).

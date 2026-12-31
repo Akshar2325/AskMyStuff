@@ -1,8 +1,11 @@
 """The emails themselves, and handing them to a mail server. A stand-in replaces the server."""
 
+import asyncio
 import logging
 import re
 import smtplib
+import threading
+import time
 from io import BytesIO
 from unittest.mock import MagicMock, call
 
@@ -13,6 +16,7 @@ from app.core import mail
 from app.core.config import get_settings
 
 SITE = "https://askmystuff.example.org"
+NOT_ME = f"{SITE}/not-me?token=example&source=email"
 RESET = f"{SITE}/reset-password?token=example&source=email"
 VERIFY = f"{SITE}/verify-email?token=example&source=email"
 ADDRESS = "reader@example.org"
@@ -21,8 +25,9 @@ EMAILS = {
     "verification": lambda: mail.send_verification(ADDRESS, "048213", VERIFY),
     "reset": lambda: mail.send_reset_link(ADDRESS, RESET),
     "notice": lambda: mail.send_security_notice(
-        ADDRESS, "Something changed", "It was <b>this</b>."
+        ADDRESS, "Something changed", "It was <b>this</b>.", NOT_ME
     ),
+    "address code": lambda: mail.send_address_code(ADDRESS, "048213"),
 }
 
 
@@ -59,7 +64,7 @@ def sent(smtp):
 async def test_an_email_goes_to_the_mail_server(smtp):
     assert await mail.send_reset_link(ADDRESS, RESET) is True
     settings = get_settings()
-    smtp.assert_called_once_with(settings.smtp_host, settings.smtp_port, timeout=15)
+    smtp.assert_called_once_with(settings.smtp_host, settings.smtp_port, timeout=10)
     server = smtp.return_value.__enter__.return_value
     assert server.method_calls[:2] == [
         call.starttls(),
@@ -82,6 +87,9 @@ async def test_the_verification_email_has_the_code_and_the_button(smtp):
     assert VERIFY in text and f'href="{VERIFY.replace("&", "&amp;")}"' in html
     for body in (text, html):
         assert "15 minutes" in body and "ignore this email" in body
+        # The button works nowhere else. A stranger may have made the account with this address.
+        assert "in the browser where you signed up" in body
+        assert "cannot use it without this code" in body
 
 
 @pytest.mark.parametrize("name", EMAILS)
@@ -107,9 +115,20 @@ async def test_every_email_works_everywhere(smtp, name):
     assert len(pictures[1].get_content()) < 200_000
 
 
-async def test_words_are_escaped(smtp):
+async def test_a_code_for_someone_who_is_signed_in_has_no_button(smtp):
+    await EMAILS["address code"]()
+    message, html, text = sent(smtp)
+    assert message["Subject"] == "048213 is your AskMyStuff code" and ">048213<" in html
+    # One press by someone else would prove an address that is not theirs.
+    assert "verify-email" not in html + text and 'class="button"' not in html
+
+
+async def test_words_are_escaped_and_the_button_takes_the_change_back(smtp):
     await EMAILS["notice"]()
     message, html, text = sent(smtp)
+    assert NOT_ME in text and f'href="{NOT_ME.replace("&", "&amp;")}"' in html
+    for body in (text, html):
+        assert "This wasn’t me" in body and "7 days" in body and "use the oldest" in body
     assert message["Subject"] == "Something changed"
     assert "It was &lt;b&gt;this&lt;/b&gt;." in html and "It was <b>this</b>." in text
 
@@ -136,7 +155,35 @@ async def test_a_mail_server_that_fails_is_reported_without_private_words(smtp, 
 async def test_without_a_mail_server_only_the_reset_link_is_logged(monkeypatch, log):
     monkeypatch.setattr(get_settings(), "smtp_host", "")
     assert await mail.send_verification(ADDRESS, "048213", VERIFY) is False
-    assert await mail.send_security_notice(ADDRESS, "Title", "Text") is False
+    assert await mail.send_security_notice(ADDRESS, "Title", "Text", NOT_ME) is False
     assert log == []
     assert await mail.send_reset_link(ADDRESS, RESET) is False
     assert len(log) == 1 and RESET in log[0]
+
+
+async def test_a_mail_server_that_hangs_holds_up_nothing_else(smtp, monkeypatch):
+    monkeypatch.setattr(mail, "PATIENCE", 0.3)
+    over, threads = threading.Event(), set()
+
+    def hang(_):
+        threads.add(threading.current_thread().name)
+        over.wait(5)
+
+    server = smtp.return_value.__enter__.return_value
+    server.send_message.side_effect = hang
+    try:
+        begun = time.monotonic()
+        # More than there are threads. Those that find none free give up after the same time.
+        waiting = [asyncio.create_task(EMAILS["verification"]()) for _ in range(6)]
+        await asyncio.sleep(0.1)
+        other = time.monotonic()
+        assert await asyncio.to_thread(lambda: "a file was read") and time.monotonic() - other < 0.1
+        assert await asyncio.gather(*waiting) == [False] * 6
+        assert time.monotonic() - begun < 1
+        assert len(threads) == 2 and all(name.startswith("mail") for name in threads)
+    finally:
+        over.set()
+    # What was still waiting is not sent later, and the next email goes out again.
+    server.send_message.side_effect = None
+    assert await EMAILS["verification"]() is True
+    assert server.send_message.call_count == 3

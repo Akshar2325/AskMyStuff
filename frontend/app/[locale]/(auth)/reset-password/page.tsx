@@ -12,10 +12,13 @@ import { api } from "@/lib/api";
 import { useSignInAnswer } from "@/lib/signed-in";
 import type { Account } from "@/lib/types";
 
-/** Reached from the link in an email, which has a token, or after a backup code, which has none. */
+/**
+ * Reached from the link in an email, which has a token. After a backup code or "This wasn't me" there
+ * is none.
+ */
 export default function ResetPasswordPage() {
   const token = useSearchParams().get("token");
-  return token ? <FromEmail token={token} /> : <AfterBackupCode />;
+  return token ? <FromEmail token={token} /> : <Allowed />;
 }
 
 function NewPassword() {
@@ -52,10 +55,11 @@ function FromEmail({ token }: { token: string }) {
 }
 
 /** The API knows from a cookie whose password this is, and what was proven before. */
-function AfterBackupCode() {
+function Allowed() {
   const t = useTranslations("auth.reset");
   const common = useTranslations("common");
   const router = useRouter();
+  const notMe = useSearchParams().get("why") === "not-me";
   const follow = useSignInAnswer("/app/settings?lost=device#security");
   const { data: waiting, error } = useQuery({
     queryKey: ["new-password"],
@@ -80,13 +84,15 @@ function AfterBackupCode() {
     <AuthForm
       title={t(again ? "title" : "titleFirst")}
       intro={t(
-        again
-          ? signsIn
-            ? "introNew"
-            : "introNewSignIn"
-          : signsIn
-            ? "introFirst"
-            : "introFirstSignIn",
+        notMe
+          ? "introNotMe"
+          : again
+            ? signsIn
+              ? "introNew"
+              : "introNewSignIn"
+            : signsIn
+              ? "introFirst"
+              : "introFirstSignIn",
       )}
       action={t(signsIn ? "actionSignIn" : "action")}
       onSubmit={async ({ password }) => {

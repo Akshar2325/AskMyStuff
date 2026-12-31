@@ -5,6 +5,8 @@ import re
 import unicodedata
 from collections import Counter
 
+from app.rag.numbers import is_small, missing, numbers, numbers_of_file
+
 STOPWORDS = frozenset(
     """
     a about according after again all also am an and any are as at back be been before being but by
@@ -96,65 +98,14 @@ def sentences(text: str) -> list[str]:
     return out
 
 
-# 1,450.00 and 1,45,000 and 3.5.
-_NUMBER = re.compile(
-    r"(?<!\d)(?:"
-    r"\d{1,3}(?:[,.'’\u00a0\u202f]\d{3})+(?!\d)(?:[.,]\d{1,2}(?!\d))?"
-    r"|\d{1,2}(?:,\d{2})+,\d{3}(?!\d)(?:\.\d{1,2}(?!\d))?"
-    r"|\d+(?:[.,]\d{1,2}(?![\d.,]*\d))?"
-    r"|\d+)"
-)
-_GROUPED = re.compile(r"(?<=\d) (?=\d{3}(?!\d))")  # the space in "1 450"
-_AFTERNOON = re.compile(r"\b(\d{1,2})(?:[:.]\d{2})?\s*p\.?m\b", re.I)
-_SPELLED_OUT = """
-    two three four five six seven eight nine ten eleven twelve
-    twenty thirty forty fifty sixty seventy eighty ninety"""
-_NUMBER_WORDS = dict(
-    zip(_SPELLED_OUT.split(), map(str, [*range(2, 13), *range(20, 100, 10)]), strict=True)
-)
 # Chinese and Japanese are written without spaces, so pairs of letters stand in for words.
 _UNSPACED = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]{2,}")
-# Small numbers turn up everywhere and files often spell them out, so alone they prove nothing.
-SMALL_NUMBER = 12
 # How much of a claim's words and numbers one sentence must have, and how much more a number
 # counts than a word. Chosen with evals/claims.json.
 MIN_SUPPORT = 0.3
 NUMBER_WEIGHT = 2.0
 # With less than this share of a claim's words, a passage matches only loosely. The same file.
 MIN_SHARED = 0.1
-
-
-def numbers(text: str) -> set[str]:
-    """The numbers in a text in one spelling: "1,450.00" and "१४५०" are both "1450".
-
-    The 256 of a name such as SHA256 is not a number.
-    """
-    return _find_numbers(re.sub(r"[^\W\d_]\d[\d.,]*", " ", text))
-
-
-def _find_numbers(text: str) -> set[str]:
-    text = re.sub(r"[^\x00-\x7f]", lambda m: str(unicodedata.decimal(m[0], m[0])), text)
-    return {_one_spelling(found) for found in _NUMBER.findall(text)}
-
-
-def _one_spelling(number: str) -> str:
-    fraction = re.search(r"[.,](\d{1,2})$", number)
-    whole = number[: fraction.start()] if fraction else number
-    decimals = fraction[1].rstrip("0") if fraction else ""
-    whole = re.sub(r"\D", "", whole).lstrip("0") or "0"
-    return f"{whole}.{decimals}" if decimals else whole
-
-
-def numbers_of_file(text: str) -> set[str]:
-    """Every number a file could mean: also the 35 of "Rs35", the 10 of "ten percent" and the 17 of
-    "5 pm"."""
-    spelled_out = {_NUMBER_WORDS[word] for word in words(text) if word in _NUMBER_WORDS}
-    afternoon = {str(int(hour) + 12) for hour in _AFTERNOON.findall(text)}
-    return _find_numbers(text) | spelled_out | afternoon
-
-
-def is_small(number: str) -> bool:
-    return number.isdigit() and int(number) <= SMALL_NUMBER
 
 
 def content_words(text: str) -> set[str]:
@@ -233,22 +184,26 @@ def matches_loosely(claims: list[str], passage: str) -> bool:
     That is a number the passage does not have, or words of which it has almost none. Words only
     count when both are in the same language, and when no sentence supports a claim.
     """
-    figures = set().union(*(numbers(_GROUPED.sub("", claim)) for claim in claims))
-    known = figures & (numbers_of_file(passage) | numbers_of_file(_GROUPED.sub("", passage)))
-    if any(not is_small(f) for f in figures - known):
-        return True
+    lines = [best_quote(passage, claim) for claim in claims]
+    # Number words are read in English only, so a file in another language may hide its numbers.
+    if numbers_of_file(passage) or "English" in _languages(passage):
+        pairs = zip(claims, lines, strict=True)
+        if any(missing(claim, passage, line) for claim, line in pairs):
+            return True
     text = " ".join(claims)
     said = content_words(text)
     if len(said) < 3 or not _same_language(text, passage):
         return False
-    if any(best_quote(passage, claim) for claim in claims):
+    if any(lines):
         return False
     have = content_words(passage)
     # PDF readers put spaces into Hindi and Gujarati words, and German joins words. A short word is
     # inside of others by chance.
     letters = re.sub(r"\s+", "", passage.lower())
     found = sum(word in have or (len(word) > 3 and word in letters) for word in said)
-    return (found + len(known)) / (len(said) + len(figures)) < MIN_SHARED
+    figures = numbers(text)
+    found += len(figures & numbers_of_file(passage))
+    return found / (len(said) + len(figures)) < MIN_SHARED
 
 
 def token_estimate(text: str) -> int:

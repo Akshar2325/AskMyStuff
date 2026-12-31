@@ -148,11 +148,19 @@
   --color-focus: #6ea8ff;
   --color-success: #6fce87;
   --color-danger: #ff9d7c;
+  /* The highlighter covers the letters from edge to edge. It takes most of the room between two lines,
+     because Hindi and Gujarati have signs above the letters, where a font for English ends. */
+  --stroke: 100%;
+  --stroke-top: max(0em, (1lh - 1.2em) * 0.65);
+  --stroke-bottom: max(0em, (1lh - 1.2em) * 0.35);
 }
 
 /* A sheet of paper is light in both themes, so everything on it uses the light values again. */
 [data-theme="light"] {
   color-scheme: light;
+  --stroke: initial;
+  --stroke-top: initial;
+  --stroke-bottom: initial;
   --color-primary: #181d26;
   --color-on-primary: #ffffff;
   --color-ink: #181d26;
