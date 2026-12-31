@@ -44,9 +44,11 @@ export function NameForm({
   name,
   action,
   busy,
+  placeholder = "Flat move",
   onSubmit,
 }: {
   name?: string;
+  placeholder?: string;
   action: string;
   busy?: boolean;
   onSubmit: (name: string) => void;
@@ -63,7 +65,7 @@ export function NameForm({
         label="Name"
         name="name"
         defaultValue={name}
-        placeholder="Flat move"
+        placeholder={placeholder}
         maxLength={80}
         required
         autoFocus

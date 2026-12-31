@@ -10,6 +10,7 @@ import { Tip } from "@/components/ui/misc";
 import type { Account } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Gate } from "./gate";
+import { SearchChats } from "./search-chats";
 import { Rail, Sidebar } from "./sidebar";
 
 const SIDEBAR_WIDTH = "askmystuff.sidebarWidth";
@@ -47,6 +48,7 @@ function Frame({ account, children }: { account: Account; children: React.ReactN
   const [open, setOpen] = useState(false);
   const [width, setWidth] = useState(readSidebarWidth);
   const [closed, setClosed] = useState(readSidebarClosed);
+  const [searching, setSearching] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -70,16 +72,23 @@ function Frame({ account, children }: { account: Account; children: React.ReactN
     if (window.matchMedia("(min-width: 48rem)").matches) setClosed((current) => !current);
     else setOpen((current) => !current);
   }, []);
+  const search = useCallback(() => {
+    setOpen(false);
+    setSearching(true);
+  }, []);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== "b" || !(event.ctrlKey || event.metaKey)) return;
+      const key = event.key.toLowerCase();
+      if ((key !== "b" && key !== "k") || !(event.ctrlKey || event.metaKey)) return;
       if (event.shiftKey || event.altKey) return;
       event.preventDefault();
-      if (!event.repeat) toggleSidebar();
+      if (event.repeat) return;
+      if (key === "b") toggleSidebar();
+      else search();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [toggleSidebar]);
+  }, [search, toggleSidebar]);
 
   useEffect(() => {
     if (!account.onboarded) router.replace("/onboarding");
@@ -87,10 +96,10 @@ function Frame({ account, children }: { account: Account; children: React.ReactN
   if (!account.onboarded) return null;
 
   const toggleLabel = closed ? "Open sidebar" : "Close sidebar";
-  const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘B" : "Ctrl+B";
+  const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+";
 
   return (
-    <div className="flex h-dvh">
+    <div className="flex h-dvh print:block print:h-auto">
       <a
         href="#main"
         className="sr-only z-50 rounded-sm bg-ink px-3 py-2 text-canvas focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -99,10 +108,10 @@ function Frame({ account, children }: { account: Account; children: React.ReactN
       </a>
       <aside
         id="app-sidebar"
-        className="relative hidden shrink-0 border-r border-hairline bg-surface-soft md:block"
+        className="relative hidden shrink-0 border-r border-hairline bg-surface-soft md:block print:hidden"
         style={{ width: closed ? "3.75rem" : `${width}rem` }}
       >
-        <Tip label={`${toggleLabel} (${shortcut})`} side={closed ? "right" : undefined}>
+        <Tip label={`${toggleLabel} (${modifier}B)`} side={closed ? "right" : undefined}>
           <Button
             variant="ghost"
             size="icon"
@@ -116,10 +125,10 @@ function Frame({ account, children }: { account: Account; children: React.ReactN
           </Button>
         </Tip>
         {closed ? (
-          <Rail account={account} />
+          <Rail account={account} onSearch={search} />
         ) : (
           <>
-            <Sidebar account={account} />
+            <Sidebar account={account} onSearch={search} shortcut={`${modifier}K`} />
             <div
               role="separator"
               tabIndex={0}
@@ -154,7 +163,7 @@ function Frame({ account, children }: { account: Account; children: React.ReactN
         )}
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-hairline px-3 md:hidden">
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-hairline px-3 md:hidden print:hidden">
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <Button variant="ghost" size="icon" aria-label="Open menu">
@@ -162,7 +171,7 @@ function Frame({ account, children }: { account: Account; children: React.ReactN
               </Button>
             </DialogTrigger>
             <DialogContent title="Menu" side="left">
-              <Sidebar account={account} onNavigate={() => setOpen(false)} />
+              <Sidebar account={account} onSearch={search} onNavigate={() => setOpen(false)} />
             </DialogContent>
           </Dialog>
           <Logo href="/app" className="text-base" />
@@ -171,6 +180,7 @@ function Frame({ account, children }: { account: Account; children: React.ReactN
           {children}
         </main>
       </div>
+      <SearchChats open={searching} onOpenChange={setSearching} />
     </div>
   );
 }

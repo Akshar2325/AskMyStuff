@@ -230,7 +230,7 @@ function Actions({
   };
   const small = "size-8 text-quiet";
   return (
-    <div className="enter mt-3 -ml-2 flex gap-0.5">
+    <div className="enter mt-3 -ml-2 flex gap-0.5 print:hidden">
       <Tip label={copied ? "Copied" : "Copy answer"}>
         <Button
           variant="ghost"

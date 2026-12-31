@@ -95,8 +95,12 @@ export type ThreadSummary = {
   title: string;
   project_id: string | null;
   document_ids: string[];
+  pinned: boolean;
   updated_at: string;
 };
+
+/** A chat that has the searched words. The snippet is null when only the title has them. */
+export type FoundChat = ThreadSummary & { snippet: string | null };
 
 export type Thread = ThreadSummary & { messages: ChatMessage[] };
 
