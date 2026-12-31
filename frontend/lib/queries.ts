@@ -27,10 +27,12 @@ import type {
   FileDetail,
   FoundChat,
   Memory,
+  OwnShare,
   Passage,
   Project,
   SecondStep,
   Security,
+  Share,
   StoredFile,
   Thread,
   ThreadSummary,
@@ -260,3 +262,42 @@ export function useDownloadData() {
   const running = useMutationState({ filters: { mutationKey: EXPORT, status: "pending" } }).length;
   return { start: () => mutate(), running: running > 0, received };
 }
+
+const SHARES = ["shares"];
+
+/** Every link that is on. */
+export const useShares = () =>
+  useQuery({ queryKey: SHARES, queryFn: () => api<Share[]>("/shares") });
+
+/** The link of one chat, or null. Asked anew each time, because the chat may have gone on. */
+export const useShare = (threadId: string) =>
+  useQuery({
+    queryKey: [...SHARES, threadId],
+    queryFn: () => api<OwnShare | null>(`/threads/${threadId}/share`),
+    staleTime: 0,
+  });
+
+/** Makes the link of a chat, or puts the chat as it is now behind it. */
+export const useShareChat = (threadId: string, done?: string) =>
+  useAction(
+    async (_: void, client) => {
+      const share = await api<OwnShare>(`/threads/${threadId}/share`, { method: "PUT" });
+      client.setQueryData([...SHARES, threadId], share);
+    },
+    { refresh: [SHARES], done },
+  );
+
+export const useTurnOffShare = (threadId: string) =>
+  useAction(
+    async (_: void, client) => {
+      await api(`/threads/${threadId}/share`, { method: "DELETE" });
+      client.setQueryData([...SHARES, threadId], null);
+    },
+    { refresh: [SHARES], done: "The link is off" },
+  );
+
+export const useTurnOffAllShares = () =>
+  useAction(() => api("/shares", { method: "DELETE" }), {
+    refresh: [SHARES],
+    done: "All links are off",
+  });

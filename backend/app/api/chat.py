@@ -91,6 +91,10 @@ async def background_done() -> None:
         _background.difference_update(tasks)
 
 
+def is_running(thread_id: uuid.UUID) -> bool:
+    return thread_id in _active_turns
+
+
 async def stop_active_turns() -> None:
     tasks = [turn.task for turn in _active_turns.values() if turn.task]
     for task in tasks:

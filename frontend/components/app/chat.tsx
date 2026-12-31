@@ -17,6 +17,7 @@ import type { ChatMessage, Citation, Thread } from "@/lib/types";
 import { Composer } from "./composer";
 import { AssistantMessage, Failed, FollowUps, Reading, UserMessage } from "./message";
 import { PassagePanel, type OpenPassage } from "./passage-panel";
+import { ShareChat } from "./share-chat";
 
 /** The API explains a refused request (limits, deleted chat) in a JSON body. */
 async function fetchChat(input: RequestInfo | URL, init?: RequestInit) {
@@ -209,7 +210,9 @@ export function Chat({ thread }: { thread: Thread }) {
             Drop to add to this chat
           </div>
         )}
-        <ChatBar thread={thread} title={title} empty={messages.length === 0} />
+        <ChatBar thread={thread} title={title} empty={messages.length === 0}>
+          <ShareChat threadId={thread.id} messages={messages} busy={busy} />
+        </ChatBar>
         <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto print:overflow-visible">
           <div className="mx-auto grid max-w-3xl grid-cols-1 gap-10 px-5 py-10 sm:px-8" role="log">
             <h1 className="sr-only print:not-sr-only print:text-title-lg">{title}</h1>
@@ -273,7 +276,17 @@ export function Chat({ thread }: { thread: Thread }) {
 }
 
 /** The title, the project the chat belongs to, and ways to take the chat along. */
-function ChatBar({ thread, title, empty }: { thread: Thread; title: string; empty: boolean }) {
+function ChatBar({
+  thread,
+  title,
+  empty,
+  children,
+}: {
+  thread: Thread;
+  title: string;
+  empty: boolean;
+  children: React.ReactNode;
+}) {
   const { data: projects } = useProjects();
   const project = projects?.find((item) => item.id === thread.project_id);
   return (
@@ -293,6 +306,7 @@ function ChatBar({ thread, title, empty }: { thread: Thread; title: string; empt
         </>
       )}
       <span className="min-w-0 flex-1 truncate text-quiet">{title}</span>
+      {!empty && children}
       {!empty && (
         <Menu>
           <MenuTrigger asChild>

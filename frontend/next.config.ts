@@ -21,6 +21,9 @@ const wantsMarkdown = [{ type: "header" as const, key: "accept", value: ".*text/
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
+  // Written into the build like the rewrite below, so both always ask the same API. Only
+  // lib/shared-chat.ts reads it, and that runs on the server.
+  env: { API_URL: apiUrl },
   turbopack: {
     rules: {
       "*.css": {
@@ -53,6 +56,14 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+      {
+        // Search engines must not list a shared chat, and other sites must not learn its address.
+        source: "/share/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Referrer-Policy", value: "no-referrer" },
         ],
       },
       {

@@ -60,6 +60,14 @@ five seconds, so it also moves on when the button in the email is pressed on a p
 the page behind that button. Opening it changes nothing, because mail scanners open links. It sends the
 token by itself only in the browser where the account waits, and after a press everywhere else.
 
+## A shared chat
+
+`/share/[token]` is the only page with data from the API that is drawn on the server. `lib/shared-chat.ts`
+asks the API directly, passes the visitor's address along and keeps nothing. The answer is drawn with
+`components/answer-text.tsx`, like in the app. A source number is a button with `popoverTarget`, so the
+browser opens the quoted line by itself, without scripts. While the API wakes up, the page says so and
+loads itself again once the API answers (`components/reload-when-awake.tsx`).
+
 ## Who may see the app
 
 `gate.tsx` asks for the account and sends signed-out people to `/sign-in?next=…`, and people who still

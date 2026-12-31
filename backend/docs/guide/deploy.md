@@ -39,6 +39,8 @@ After the website is online too:
 - Sign up, upload a PDF, wait for "Ready", ask about it and open a citation.
 - Ask something the file does not say. It should refuse.
 - Make a project and check that its chat does not see files outside it.
+- Share a chat, open the link in a private window, turn the link off and load the page again. It is gone.
+- Download your data in Settings and open the ZIP.
 - Delete the test account.
 
 ## Your own server instead

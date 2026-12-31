@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { DownloadData } from "@/components/app/download-data";
 import { SecuritySettings } from "@/components/app/security";
+import { SharedLinks } from "@/components/app/shared-links";
 import { Page } from "@/components/app/shell";
 import { useSignOut } from "@/components/app/sidebar";
 import { UsageBars } from "@/components/app/usage";
@@ -114,6 +115,10 @@ export default function SettingsPage() {
             </Link>
           </p>
         )}
+      </Section>
+
+      <Section title="Shared links" text="Copies of chats that everyone with the link can read">
+        <SharedLinks />
       </Section>
 
       <Section title="Your data" text="Take everything with you in one file">

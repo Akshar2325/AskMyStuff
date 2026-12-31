@@ -9,7 +9,10 @@ const UNFINISHED = /[ \t]?\[(?:S[\dS,; ]*)?$/;
  * is streaming there is no checked citation list yet, so chips are numbered in order. Afterwards
  * any marker the server did not confirm is removed.
  */
-export function linkCitations(text: string, citations: Citation[] | null): string {
+export function linkCitations(
+  text: string,
+  citations: Pick<Citation, "id" | "number">[] | null,
+): string {
   const order = new Map<string, number>();
   citations?.forEach((citation) => order.set(citation.id, citation.number));
   const linked = text.replace(MARKER, (_, ids: string) =>

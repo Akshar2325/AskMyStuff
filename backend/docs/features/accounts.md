@@ -7,7 +7,7 @@
   email tells you that the password was changed.
 - **Sign-in lasts 30 days** in one cookie that scripts cannot read.
 - **Two-step login**, in Settings under Security. See below.
-- **Delete account** in Settings removes files, chats, projects and memory at once. People with a
+- **Delete account** in Settings removes files, chats, projects, shared links and memory at once. People with a
   password must type it. People who use Google only confirm.
 - **Download my data** in Settings saves everything as one ZIP: the files as they were uploaded, every
   chat as Markdown, and `data.json` with the account, projects, file summaries, chats, memories and daily

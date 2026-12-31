@@ -16,6 +16,7 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | `/app/chat/[id]`, `/app/files`, `/app/files/[id]`                      | `app/app/…`                                  |
 | `/app/projects/[id]`, `/app/memory`, `/app/settings`                   | `app/app/…`                                  |
 | `/index.md`, `/privacy.md`, `/terms.md`, `/llms.txt`, `/llms-full.txt` | Route handlers in `app/`                     |
+| `/share/[token]` (public, not listed)                                  | `app/share/[token]/`                         |
 | Any other address                                                      | `app/not-found.tsx`                          |
 | `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`                 | `app/robots.ts`, `sitemap.ts`, `manifest.ts` |
 
@@ -32,6 +33,7 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | `usage.tsx`                                        | The bars for what is used today                                                      |
 | `download-data.tsx`                                | "Your data" in Settings: saves everything as a ZIP and shows how far it is           |
 | `search-chats.tsx`                                 | The search window for chats                                                          |
+| `share-chat.tsx`, `shared-links.tsx`               | "Share" above a chat, and all links that are on in Settings                          |
 | `start-chat.tsx`                                   | The question box that opens a new chat, on `/app` and on a project                   |
 | `composer.tsx`                                     | The question box, file picker for the scope, attached files                          |
 | `message.tsx`                                      | A question, an answer with source numbers, copy, retry, rating, "Reading your files" |
@@ -79,6 +81,8 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | `components/ui/`                                                                           | Button, dialog, field, menu, small parts. Reuse them                                     |
 | `components/auth-form.tsx`, `auth-paper.tsx`, `google-sign-in.tsx`                         | Account pages                                                                            |
 | `components/verify-email.tsx`, `code-input.tsx`                                            | Entering the code from the email, the page behind its button, and the six boxes          |
+| `components/answer-text.tsx`                                                               | An answer as safe Markdown, for the app and for shared chats                             |
+| `components/shared-page.tsx`, `lib/shared-chat.ts`                                         | The page of a shared chat, drawn on the server, and how it is loaded                     |
 | `components/theme-toggle.tsx`, `install-button.tsx`, `service-worker.tsx`, `providers.tsx` | Theme, install, offline page, query client                                               |
 | `components/page-progress.tsx`, `instrumentation-client.ts`                                | The bar at the top while a page loads, and the event that starts it                      |
 | `components/passkey-sign-in.tsx`, `lib/passkeys.ts`                                        | "Use a passkey", passkeys in the email field, and errors of the browser in plain words   |
@@ -113,6 +117,10 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
   first question from a timeout for this reason.
 - The React compiler lint rules forbid reading refs while rendering and setting state in effects.
 - Only the address in `WEB_URL` may change data, so tests must use port 3000.
+- `/share/…` sends no referrer. A browser that goes on from there without a page load says `Origin: null`,
+  and the API refuses to change anything. So links on that page are `<a>`, not `<Link>`.
+- With `notFound()` the server sends an empty page and React draws `not-found.tsx`. A link that is off
+  therefore needs scripts to say so. A shared chat itself does not.
 - `FEATURES` in `lib/content.ts` is unpacked by position in `inside.tsx`. Keep the order in step.
 
 ## Tests
@@ -123,4 +131,4 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 `projects.spec.ts` (project scope, dark pages), `source.spec.ts` (the marked line on a PDF page, scans, broken
 and deleted files), `chat.spec.ts` (a cut connection, closing the sidebar),
 `two-step.spec.ts` (passkeys with Chrome's test device, app codes, backup codes),
-`export.spec.ts` (downloading all data).
+`export.spec.ts` (downloading all data), `share.spec.ts` (sharing a chat, the page for strangers).

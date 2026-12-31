@@ -294,3 +294,17 @@ class Feedback(Base):
     message_id: Mapped[uuid.UUID] = _fk("messages.id", index=False, primary_key=True)
     rating: Mapped[str]
     note: Mapped[str | None]
+
+
+class Share(Base):
+    """A copy of a chat for everyone who has its link, until the owner turns the link off."""
+
+    __tablename__ = "shares"
+    # The key, because a chat has one link.
+    thread_id: Mapped[uuid.UUID] = _fk("threads.id", index=False, primary_key=True)
+    # Not scrambled like the other tokens: the owner has to see the link again.
+    token: Mapped[str] = mapped_column(unique=True)
+    title: Mapped[str]
+    messages: Mapped[list] = mapped_column(JSONB)
+    created_at: Mapped[dt.datetime] = _now()
+    updated_at: Mapped[dt.datetime] = _now()  # when the copy was made

@@ -2,15 +2,13 @@
 
 import { Check, Copy, RefreshCw, ThumbsDown, ThumbsUp } from "lucide-react";
 import { memo, useState } from "react";
-import Markdown, { type Components } from "react-markdown";
-import rehypeSanitize from "rehype-sanitize";
-import remarkGfm from "remark-gfm";
+import { AnswerText, CHIP, QUESTION } from "@/components/answer-text";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Tip } from "@/components/ui/misc";
 import { api } from "@/lib/api";
 import { answerOf, textOf, toolSteps } from "@/lib/chat";
-import { citationPlace, linkCitations, plainText } from "@/lib/citations";
+import { citationPlace, plainText } from "@/lib/citations";
 import { useAction, useFollowUps } from "@/lib/queries";
 import type { AnswerData, ChatMessage, Citation, Rating } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -48,11 +46,7 @@ export function Reading() {
 }
 
 export function UserMessage({ message }: { message: ChatMessage }) {
-  return (
-    <div className="sent ml-auto w-fit max-w-[85%] rounded-lg bg-bubble px-4 py-3 leading-relaxed break-words whitespace-pre-wrap text-white">
-      {textOf(message)}
-    </div>
-  );
+  return <div className={cn("sent", QUESTION)}>{textOf(message)}</div>;
 }
 
 export const AssistantMessage = memo(function AssistantMessage({
@@ -156,57 +150,33 @@ function Answer({
   openChunk: string | null;
   onOpen: OpenCitation;
 }) {
-  const components: Components = {
-    a({ href, children }) {
-      const id = href?.startsWith("#cite-") ? href.slice("#cite-".length) : null;
-      if (id === null) {
-        return (
-          <a href={href} target="_blank" rel="noopener noreferrer nofollow">
-            {children}
-          </a>
-        );
-      }
-      const citation = citations?.find((item) => item.id === id);
-      return (
-        <button
-          type="button"
-          disabled={!citation}
-          onClick={() => citation && onOpen(citations!, id)}
-          aria-label={
-            citation
-              ? `Source ${citation.number}: ${citation.document_name}, ${citationPlace(citation)}`
-              : `Source ${children}`
-          }
-          className={cn(
-            "chip-in mx-0.5 inline-grid h-5 min-w-5 place-items-center rounded-xs bg-yellow px-1 align-[1px] font-sans text-xs font-medium text-on-yellow tabular-nums transition-colors duration-150",
-            citation && "hover:bg-on-yellow hover:text-yellow",
-            citation &&
-              citation.chunk_id === openChunk &&
-              "bg-on-yellow text-yellow ring-1 ring-yellow",
-          )}
-        >
-          {children}
-        </button>
-      );
-    },
-    // An image address could carry private text to another server, so images are never loaded.
-    img: () => null,
-    table: ({ children }) => (
-      <div className="overflow-x-auto">
-        <table>{children}</table>
-      </div>
-    ),
-  };
   return (
-    <div className="answer text-ink" data-live={live || undefined}>
-      <Markdown
-        remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeSanitize]}
-        components={components}
-      >
-        {linkCitations(text, citations)}
-      </Markdown>
-    </div>
+    <AnswerText text={text} live={live} citations={citations}>
+      {(id, children) => {
+        const citation = citations?.find((item) => item.id === id);
+        return (
+          <button
+            type="button"
+            disabled={!citation}
+            onClick={() => citation && onOpen(citations!, id)}
+            aria-label={
+              citation
+                ? `Source ${citation.number}: ${citation.document_name}, ${citationPlace(citation)}`
+                : `Source ${children}`
+            }
+            className={cn(
+              CHIP,
+              citation && "hover:bg-on-yellow hover:text-yellow",
+              citation &&
+                citation.chunk_id === openChunk &&
+                "bg-on-yellow text-yellow ring-1 ring-yellow",
+            )}
+          >
+            {children}
+          </button>
+        );
+      }}
+    </AnswerText>
   );
 }
 

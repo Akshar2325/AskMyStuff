@@ -163,3 +163,23 @@ export type Security = {
   passkeys: Passkey[];
   backup_codes_left: number;
 };
+
+/** The link of a chat, for its owner. */
+export type Share = {
+  thread_id: string;
+  title: string;
+  url: string;
+  created_at: string;
+  /** When the copy behind the link was made. */
+  updated_at: string;
+};
+
+/** Outdated when the chat has changed since the copy was made. */
+export type OwnShare = Share & { outdated: boolean };
+
+export type SharedSource = Omit<Citation, "id" | "document_id" | "chunk_id">;
+export type SharedMessage =
+  { role: "user"; text: string } | { role: "assistant"; text: string; sources: SharedSource[] };
+
+/** What everyone with the link gets. */
+export type SharedChat = { title: string; shared_at: string; messages: SharedMessage[] };

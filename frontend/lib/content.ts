@@ -83,12 +83,17 @@ export const QUESTIONS = [
   {
     question: "Who can see my files?",
     answer:
-      "Only your account can open them. To write an answer, the relevant passages go to the AI provider. On Google’s free Gemini tier, that content can be used to improve Google’s products, so keep private or client documents out of it.",
+      "Only your account can open them. If you share a chat by link, people with the link see the lines it quotes, not the file. To write an answer, the relevant passages go to the AI provider. On Google’s free Gemini tier, that content can be used to improve Google’s products, so keep private or client documents out of it.",
   },
   {
     question: "What happens when I delete a file?",
     answer:
       "The file, its passages, its search index and its outline are removed. Deleting your account removes everything, including chats and memory.",
+  },
+  {
+    question: "Can I show a chat to someone else?",
+    answer:
+      "Yes. “Share” above a chat makes a link to a read-only copy with its sources. People see your questions, the answers, the names of the files and the quoted lines, but never your name or the files themselves. You can turn the link off at any time.",
   },
   {
     question: "Can I take my data with me?",
@@ -105,6 +110,13 @@ export const QUESTIONS = [
       "Yes. The website installs as an app on phones, tablets and computers, straight from the browser. Use the “Install app” button on the site.",
   },
 ];
+
+/** What a link preview says about a shared chat, besides its title. Never what is in it. */
+export const SHARED_CHAT = {
+  title: "Shared chat",
+  description:
+    "A copy of a chat, shared by someone using AskMyStuff. Each answer shows the line it comes from.",
+};
 
 export type Article = {
   title: string;
@@ -141,8 +153,16 @@ export const PRIVACY: Article = {
     {
       title: "Who can see it",
       text: [
-        "Other users cannot see your files, chats or memory. Whoever runs this server can reach its database and storage.",
+        "Other users cannot see your files, chats or memory. The one exception is a chat that you share by link yourself. Whoever runs this server can reach its database and storage.",
         "When you rate an answer, the owner of this site sees the rating and your comment, without your name, your question, the answer or your files.",
+      ],
+    },
+    {
+      title: "Chats you share by link",
+      text: [
+        "“Share” above a chat makes a copy of it that everyone with the link can read, without an account. The copy has the title, your questions, the answers and, for each source, the name of the file, the page, the section and the quoted sentences. It does not have your name, your email, the file itself, the rest of the passage or anything you write later.",
+        "The link cannot be guessed, and search engines are told not to list the page. But whoever has the link can pass it on.",
+        "You can turn a link off above the chat or in Settings, and the page is gone at once. Deleting the chat, its project or your account does the same. What someone has already saved or copied cannot be taken back.",
       ],
     },
     {
@@ -154,14 +174,14 @@ export const PRIVACY: Article = {
     {
       title: "Deleting",
       text: [
-        "Deleting a file removes the file, its passages, its index and its outline. Quotes in old chats stay until you delete the chat.",
+        "Deleting a file removes the file, its passages, its index and its outline. Quotes in old chats, and in copies you shared, stay until you delete the chat.",
         "Deleting your account in Settings removes everything at once. It cannot be undone.",
       ],
     },
     {
       title: "Taking your data with you",
       text: [
-        "“Download my data” in Settings saves everything stored about you as one ZIP file: your files as you uploaded them, your chats, your projects, what is in memory and how much you used. Your password and the search index are not in it.",
+        "“Download my data” in Settings saves everything stored about you as one ZIP file: your files as you uploaded them, your chats, your shared links, your projects, what is in memory and how much you used. Your password and the search index are not in it.",
       ],
     },
   ],
@@ -181,7 +201,7 @@ export const TERMS: Article = {
     {
       title: "Your files",
       text: [
-        "Your files stay yours. Upload only files you are allowed to use, and nothing illegal or harmful.",
+        "Your files stay yours. Upload only files you are allowed to use, and nothing illegal or harmful. Share a chat by link only if you may show others the lines it quotes.",
       ],
     },
     {

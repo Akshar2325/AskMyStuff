@@ -49,7 +49,9 @@ device. After a change to `public/offline.html`, raise the number in `public/sw.
 
 A request for a public page with `Accept: text/markdown` gets the Markdown version. The home page has
 structured data (site, app, how-to and questions). Password reset, onboarding and the app
-itself are kept out of search results.
+itself are kept out of search results. So are shared chats, with `noindex` in the page and in a header.
+`robots.txt` does not mention them, because a search engine that may not open a page cannot see that it
+should not be listed.
 
 All public words live in `lib/content.ts`, so the page, the Markdown and the structured data
 always say the same. Set `NEXT_PUBLIC_SITE_URL` before building, or links point to localhost.

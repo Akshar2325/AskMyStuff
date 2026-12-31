@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 import time
 import uuid
 from contextvars import ContextVar
@@ -8,6 +9,7 @@ from fastapi import FastAPI, Request
 
 request_id: ContextVar[str] = ContextVar("request_id", default="-")
 log = logging.getLogger("askmystuff")
+_SHARE_TOKEN = re.compile(r"/shares/.+")
 
 
 class JsonFormatter(logging.Formatter):
@@ -37,6 +39,11 @@ def event(message: str, **fields) -> None:
     log.info(message, extra={"fields": fields})
 
 
+def _loggable(path: str) -> str:
+    """Whoever has the token of a shared chat can read it, so it stays out of the log."""
+    return _SHARE_TOKEN.sub("/shares/…", path)
+
+
 def install_request_logging(app: FastAPI) -> None:
     @app.middleware("http")
     async def log_request(request: Request, call_next):
@@ -48,7 +55,7 @@ def install_request_logging(app: FastAPI) -> None:
             event(
                 "request",
                 method=request.method,
-                path=request.url.path,
+                path=_loggable(request.url.path),
                 status=response.status_code,
                 ms=round((time.perf_counter() - started) * 1000),
             )
