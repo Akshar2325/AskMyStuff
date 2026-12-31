@@ -136,14 +136,19 @@ class AuthChallenge(Base):
 
 
 class SecurityNotice(Base):
-    """The "This wasn't me" button of an email about a change. Pressing it takes the change back."""
+    """An email about a change, with the "This wasn't me" button that takes it back."""
 
     __tablename__ = "security_notices"
-    token_hash: Mapped[str] = mapped_column(primary_key=True)
+    id: Mapped[uuid.UUID] = _pk()
     user_id: Mapped[uuid.UUID] = _fk("users.id")
+    change: Mapped[str]
+    token_hash: Mapped[str | None] = mapped_column(unique=True)  # empty until the first try
     # The time of the change itself: both are written in one transaction, so now() is the same.
     changed_at: Mapped[dt.datetime] = _now()
     expires_at: Mapped[dt.datetime]
+    sent_at: Mapped[dt.datetime | None]  # empty until the mail server took the email
+    tries: Mapped[int] = mapped_column(server_default="0", default=0)
+    next_try_at: Mapped[dt.datetime] = _now()
 
 
 class EmailCheck(Base):

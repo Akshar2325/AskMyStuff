@@ -117,7 +117,7 @@ async def test_google_does_not_skip_the_second_step(browser, google_keys, fake_w
     code = {"code": added.json()["backup_codes"][0]}
     assert (await browser.post("/auth/second-step", json=code)).json() == {"new_password": True}
     waiting = (await browser.get("/auth/new-password")).json()
-    assert waiting == {"has_password": False, "signs_in": True}
+    assert waiting == {"has_password": False, "signs_in": True, "older_changes": 0}
     await browser.post("/auth/new-password", json={"password": "a first password"})
     assert (await browser.get("/account")).json()["has_password"] is True
 

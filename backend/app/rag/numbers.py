@@ -149,6 +149,9 @@ def _value_of(phrase: str) -> str:
         if word == "half":
             part += Decimal("0.5")
         elif word == "hundred":
+            if part >= 100:  # "two hundred two hundred": the first one was complete
+                done.append(total + part // 100 * 100)
+                total, part, smallest = Decimal(0), part % 100, None
             part = (part or 1) * 100
         elif word in _BIG_WORDS:
             scale = _BIG_WORDS[word]

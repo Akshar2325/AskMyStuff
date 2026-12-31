@@ -482,6 +482,7 @@
       "introFirst": "Votre code de secours a fonctionné. Jusqu’ici, vous vous connectiez uniquement avec Google. Un mot de passe vous donne un second moyen d’entrer. Tous les autres appareils seront déconnectés.",
       "introFirstSignIn": "C’était l’un de vos codes de secours. Jusqu’ici, vous vous connectiez uniquement avec Google. Choisissez un mot de passe, puis connectez-vous avec.",
       "introNotMe": "Toutes les sessions ont été fermées, et les méthodes de connexion ajoutées depuis ont été retirées. Choisissez maintenant un mot de passe que personne d’autre ne connaît, puis connectez-vous avec.",
+      "olderChanges": "{count, plural, one {Il y a eu # autre changement les jours précédents. Si ce n’était pas vous non plus, appuyez aussi sur le bouton de cet e-mail.} many {Il y a eu # d’autres changements les jours précédents. Si l’un d’eux ne vient pas de vous non plus, appuyez aussi sur le bouton de l’e-mail correspondant.} other {Il y a eu # autres changements les jours précédents. Si l’un d’eux ne vient pas de vous non plus, appuyez aussi sur le bouton de l’e-mail correspondant.}}",
       "label": "Nouveau mot de passe",
       "action": "Enregistrer",
       "actionSignIn": "Enregistrer et entrer",
@@ -501,6 +502,7 @@
     "intro": "Nous avons envoyé un code à 6 chiffres à {email}. Il fonctionne pendant 15 minutes.",
     "introExpired": "Le code envoyé à {email} ne fonctionne plus. Envoyez-en un nouveau pour continuer.",
     "introNotSent": "Aucun code n’a été envoyé à {email} cette fois, car trop de codes y ont été envoyés au cours de la dernière heure. Le bouton ci-dessous indique quand vous pourrez en envoyer un.",
+    "introNoCode": "Aucun code n’a encore été envoyé à {email}. Envoyez-en un avec le bouton ci-dessous.",
     "label": "Votre code",
     "action": "Confirmer mon adresse",
     "wrongAddress": "Mauvaise adresse ? <change>Changez-la</change>",
@@ -557,7 +559,7 @@
     "itWasMe": "C’était vous ? Alors il n’y a rien à faire. <link>Ouvrir AskMyStuff</link>",
     "dead": {
       "title": "Ce lien ne fonctionne plus",
-      "text": "Il fonctionne une seule fois, pendant 7 jours. Si quelque chose vous semble encore anormal, choisissez un nouveau mot de passe, puis consultez Sécurité dans les paramètres.",
+      "text": "Il fonctionne une seule fois, pendant 3 jours. Si quelque chose vous semble encore anormal, choisissez un nouveau mot de passe, puis consultez Sécurité dans les paramètres.",
       "action": "Choisir un nouveau mot de passe"
     }
   },
@@ -1165,7 +1167,7 @@
     "sign_in_again": "{reason, select, tries {Trop de codes incorrects. Reconnectez-vous.} other {Cette connexion a pris trop de temps. Reconnectez-vous.}}",
     "bad_code": "{kind, select, backup {Ce code de secours n’est pas correct.} setup {Ce code n’est pas correct. Vérifiez que votre téléphone affiche la bonne heure.} other {Ce code n’est pas correct. Les codes changent toutes les 30 secondes, et chacun fonctionne une seule fois.}}",
     "last_backup_code": "C’est votre dernier code de secours, alors gardez-le. Réinitialisez votre mot de passe par e-mail, puis connectez-vous et utilisez ce code comme seconde étape.",
-    "notice_over": "Ce lien ne fonctionne plus. Il fonctionne une seule fois, pendant 7 jours.",
+    "notice_over": "Ce lien ne fonctionne plus. Il fonctionne une seule fois, pendant 3 jours.",
     "wrong_codes_today": "Trop de codes incorrects aujourd’hui. Utilisez une clé d’accès ou un code de secours, ou réessayez demain.",
     "bad_passkey": "{kind, select, new {La clé d’accès n’a pas pu être enregistrée. Réessayez.} other {Cette clé d’accès n’a pas fonctionné. Réessayez, ou connectez-vous autrement.}}",
     "passkey_not_used": "Aucune clé d’accès n’a été utilisée. Réessayez quand vous voulez.",

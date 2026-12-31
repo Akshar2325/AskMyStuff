@@ -16,7 +16,6 @@ from app.api.email_check import (
     VALID,
     confirm_address,
     free_address,
-    limit_emails,
     lock_user,
     next_email_in,
     send_check,
@@ -123,9 +122,8 @@ async def _again(db: Db, user: User, ip: str) -> dict:
             {"Retry-After": str(wait)},
             {"seconds": wait},
         )
-    limit_emails(user, ip)
     waits = user.email_check_due
-    if not await send_check(db, user, waits) and not waits:
+    if not await send_check(db, user, ip, waits) and not waits:
         raise AppError(503, "email_not_sent", "The email could not be sent. Try again later.")
     return await _state(db, user, ip)
 

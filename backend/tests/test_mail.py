@@ -128,7 +128,7 @@ async def test_words_are_escaped_and_the_button_takes_the_change_back(smtp):
     message, html, text = sent(smtp)
     assert NOT_ME in text and f'href="{NOT_ME.replace("&", "&amp;")}"' in html
     for body in (text, html):
-        assert "This wasn’t me" in body and "7 days" in body and "use the oldest" in body
+        assert "This wasn’t me" in body and "3 days" in body and "use the oldest" in body
     assert message["Subject"] == "Something changed"
     assert "It was &lt;b&gt;this&lt;/b&gt;." in html and "It was <b>this</b>." in text
 
@@ -152,6 +152,11 @@ async def test_a_mail_server_that_fails_is_reported_without_private_words(smtp, 
         assert private not in log[0]
 
 
+async def test_a_server_that_is_rude_at_the_goodbye_has_the_email(smtp):
+    smtp.return_value.__exit__.side_effect = smtplib.SMTPResponseException(500, b"no")
+    assert await mail.send_reset_link(ADDRESS, RESET) is True
+
+
 async def test_without_a_mail_server_only_the_reset_link_is_logged(monkeypatch, log):
     monkeypatch.setattr(get_settings(), "smtp_host", "")
     assert await mail.send_verification(ADDRESS, "048213", VERIFY) is False
@@ -173,14 +178,15 @@ async def test_a_mail_server_that_hangs_holds_up_nothing_else(smtp, monkeypatch)
     server.send_message.side_effect = hang
     try:
         begun = time.monotonic()
-        # More than there are threads. Those that find none free give up after the same time.
+        # More than there are threads for codes. The rest gives up as well, but for another reason.
         waiting = [asyncio.create_task(EMAILS["verification"]()) for _ in range(6)]
         await asyncio.sleep(0.1)
         other = time.monotonic()
         assert await asyncio.to_thread(lambda: "a file was read") and time.monotonic() - other < 0.1
-        assert await asyncio.gather(*waiting) == [False] * 6
+        ends = await asyncio.gather(*waiting, return_exceptions=True)
+        assert ends[:2] == [False] * 2 and [type(end) for end in ends[2:]] == [mail.MailBusy] * 4
         assert time.monotonic() - begun < 1
-        assert len(threads) == 2 and all(name.startswith("mail") for name in threads)
+        assert len(threads) == 2 and all(name.startswith("mail-code") for name in threads)
     finally:
         over.set()
     # What was still waiting is not sent later, and the next email goes out again.

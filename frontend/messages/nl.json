@@ -482,6 +482,7 @@
       "introFirst": "Uw back-upcode werkte. Tot nu toe logde u alleen in met Google. Met een wachtwoord hebt u een tweede manier om binnen te komen. Alle andere apparaten worden uitgelogd.",
       "introFirstSignIn": "Dat was een van uw back-upcodes. Tot nu toe logde u alleen in met Google. Kies een wachtwoord en log daarna daarmee in.",
       "introNotMe": "Alle apparaten zijn uitgelogd en inlogmethoden die sindsdien zijn toegevoegd, zijn verwijderd. Kies nu een wachtwoord dat niemand anders kent en log daarna daarmee in.",
+      "olderChanges": "{count, plural, one {In de dagen ervoor was er nog # andere wijziging. Hebt u die ook niet zelf gedaan, druk dan ook op de knop in die e-mail.} other {In de dagen ervoor waren er nog # andere wijzigingen. Hebt u een daarvan ook niet zelf gedaan, druk dan ook op de knop in die e-mail.}}",
       "label": "Nieuw wachtwoord",
       "action": "Wachtwoord opslaan",
       "actionSignIn": "Opslaan en inloggen",
@@ -501,6 +502,7 @@
     "intro": "Wij hebben een 6-cijferige code naar {email} gestuurd. De code werkt 15 minuten.",
     "introExpired": "De code die wij naar {email} hebben gestuurd, werkt niet meer. Vraag een nieuwe aan om verder te gaan.",
     "introNotSent": "Er is deze keer geen code naar {email} gestuurd, omdat er het afgelopen uur te veel naartoe zijn gestuurd. De knop hieronder laat zien wanneer u er weer een kunt sturen.",
+    "introNoCode": "Er is nog geen code naar {email} gestuurd. Stuur er een met de knop hieronder.",
     "label": "Uw code",
     "action": "E-mail bevestigen",
     "wrongAddress": "Verkeerd adres? <change>Wijzigen</change>",
@@ -557,7 +559,7 @@
     "itWasMe": "Was u het wel? Dan hoeft u niets te doen. <link>AskMyStuff openen</link>",
     "dead": {
       "title": "Deze link werkt niet meer",
-      "text": "De link werkt maar één keer, 7 dagen lang. Vertrouwt u iets nog steeds niet, kies dan een nieuw wachtwoord en kijk daarna bij “Beveiliging” in Instellingen.",
+      "text": "De link werkt maar één keer, 3 dagen lang. Vertrouwt u iets nog steeds niet, kies dan een nieuw wachtwoord en kijk daarna bij “Beveiliging” in Instellingen.",
       "action": "Nieuw wachtwoord kiezen"
     }
   },
@@ -1165,7 +1167,7 @@
     "sign_in_again": "{reason, select, tries {Te veel verkeerde codes. Log opnieuw in.} other {Het inloggen duurde te lang. Log opnieuw in.}}",
     "bad_code": "{kind, select, backup {Deze back-upcode klopt niet.} setup {Deze code klopt niet. Controleer of uw telefoon de juiste tijd aangeeft.} other {Deze code klopt niet. Codes veranderen elke 30 seconden en elke code werkt één keer.}}",
     "last_backup_code": "Dit is uw laatste back-upcode, dus bewaar die. Stel uw wachtwoord opnieuw in via e-mail, log daarna in en gebruik deze code als tweede stap.",
-    "notice_over": "Deze link werkt niet meer. De link werkt maar één keer, 7 dagen lang.",
+    "notice_over": "Deze link werkt niet meer. De link werkt maar één keer, 3 dagen lang.",
     "wrong_codes_today": "Te veel verkeerde codes vandaag. Gebruik een passkey of een back-upcode, of probeer het morgen.",
     "bad_passkey": "{kind, select, new {De passkey kon niet worden opgeslagen. Probeer het opnieuw.} other {Deze passkey werkte niet. Probeer het opnieuw of log op een andere manier in.}}",
     "passkey_not_used": "Er is geen passkey gebruikt. Probeer het opnieuw als u zover bent.",

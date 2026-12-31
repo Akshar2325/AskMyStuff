@@ -27,21 +27,22 @@ from app.core.errors import install_error_handlers
 from app.core.logging import event, install_request_logging, setup_logging
 from app.db.session import engine
 from app.ingestion import worker
-from app.two_step.service import notices_sent
+from app.two_step import notices
 
 
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     setup_logging()
     event("starting", ai_mode=get_settings().ai_mode)
-    jobs = asyncio.create_task(worker.run_forever())
+    loops = [asyncio.create_task(run()) for run in (worker.run_forever, notices.send_forever)]
     yield
-    jobs.cancel()
-    with contextlib.suppress(asyncio.CancelledError):
-        await jobs
+    for loop in loops:
+        loop.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await loop
     await chat.stop_active_turns()
     await chat.background_done()
-    await notices_sent()
+    await notices.finished()
     await engine.dispose()
 
 

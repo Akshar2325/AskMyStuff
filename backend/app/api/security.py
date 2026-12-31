@@ -169,12 +169,14 @@ async def confirm_app(body: AppCode, current: CurrentUser, request: Request, db:
     if step is None:
         message = "That code is not right. Check that your phone shows the right time."
         raise AppError(400, "bad_code", message, values={"kind": "setup"})
-    return {"backup_codes": await service.add_app(db, current.user, secret, step)}
+    return {
+        "backup_codes": await service.add_app(db, current.user, current.token_hash, secret, step)
+    }
 
 
 @router.delete("/app", status_code=204)
 async def remove_app(current: ProvenUser, db: Db) -> None:
-    await service.remove_app(db, current.user)
+    await service.remove_app(db, current.user, current.token_hash)
 
 
 # --- passkeys ---
@@ -206,7 +208,7 @@ async def add_passkey(body: NewPasskey, current: CurrentUser, db: Db) -> dict:
         transports=passkeys.transports_of(body.credential),
         name=body.name,
     )
-    fresh = await service.add_passkey(db, current.user, passkey)
+    fresh = await service.add_passkey(db, current.user, current.token_hash, passkey)
     return {"passkey": passkey_out(passkey), "backup_codes": fresh}
 
 
@@ -230,7 +232,7 @@ async def rename_passkey(
 @router.delete("/passkeys/{passkey_id}", status_code=204)
 async def remove_passkey(passkey_id: uuid.UUID, current: ProvenUser, db: Db) -> None:
     await own_passkey(db, current, passkey_id)
-    await service.remove_passkey(db, current.user, passkey_id)
+    await service.remove_passkey(db, current.user, current.token_hash, passkey_id)
 
 
 # --- backup codes and turning it off ---
@@ -238,9 +240,9 @@ async def remove_passkey(passkey_id: uuid.UUID, current: ProvenUser, db: Db) -> 
 
 @router.post("/backup-codes")
 async def new_backup_codes(current: ProvenUser, db: Db) -> dict:
-    return {"backup_codes": await service.new_backup_codes(db, current.user)}
+    return {"backup_codes": await service.new_backup_codes(db, current.user, current.token_hash)}
 
 
 @router.delete("/two-step", status_code=204)
 async def turn_off(current: ProvenUser, db: Db) -> None:
-    await service.turn_off(db, current.user)
+    await service.turn_off(db, current.user, current.token_hash)

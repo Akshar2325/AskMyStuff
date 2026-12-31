@@ -17,8 +17,8 @@ from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.mail import send_address_code, send_verification
-from app.core.ratelimit import check_rate, seconds_left
+from app.core.mail import MailBusy, send_address_code, send_verification
+from app.core.ratelimit import check_rates, seconds_left, uncount
 from app.core.security import hash_password, hash_token, new_token
 from app.db.models import EmailCheck, User
 
@@ -45,10 +45,7 @@ def next_email_in(user: User, ip: str) -> int:
 
 def limit_emails(user: User, ip: str) -> None:
     """So nobody can fill a stranger's inbox or guess code after code."""
-    # The longest wait first, so an email that is refused counts for none of them.
-    fullest = sorted(_limits(user, ip), key=lambda each: -seconds_left(*each, HOUR))
-    for key, limit in fullest:
-        check_rate(key, limit, HOUR)
+    check_rates(_limits(user, ip), HOUR)
 
 
 async def lock_user(db: AsyncSession, user_id: uuid.UUID) -> User | None:
@@ -69,22 +66,24 @@ async def confirm_address(db: AsyncSession, user: User) -> None:
 
 
 async def start_check(db: AsyncSession, user: User, ip: str) -> None:
-    """For a new account or a new address. Commits. When too many emails went there, the account
-    waits without a code. A refusal would let a stranger use up the limit and so keep the owner of
-    the address out, and skipping the check would let everyone around it."""
+    """For a new account or a new address. Commits. When too many emails went there, or too many
+    others are being sent, the account waits without a code. A refusal would let a stranger use up
+    the limit and so keep the owner of the address out, and skipping the check would let everyone
+    around it."""
     if next_email_in(user, ip):
         # A code for the address before this one must not verify it.
         await db.execute(delete(EmailCheck).where(EmailCheck.user_id == user.id))
         await db.commit()
         return
-    limit_emails(user, ip)
-    await send_check(db, user)
+    await send_check(db, user, ip)
 
 
-async def send_check(db: AsyncSession, user: User, waits: bool = True) -> bool:
+async def send_check(db: AsyncSession, user: User, ip: str, waits: bool = True) -> bool:
     """Email a new code and link, which end the old ones. Commits. If the mail server does not take
-    the email, the person is not asked. With `waits` false the account stays open meanwhile, and the
-    email has only the code."""
+    the email, the person is not asked. If the email never got its turn, that says nothing about the
+    server: the account goes on waiting, without a code. With `waits` false the account stays open
+    meanwhile, and the email has only the code."""
+    limit_emails(user, ip)
     code, token = f"{secrets.randbelow(10**6):06}", new_token()
     await db.merge(
         EmailCheck(
@@ -100,15 +99,21 @@ async def send_check(db: AsyncSession, user: User, waits: bool = True) -> bool:
     # Before the email goes out, which can take seconds: no lock is held while we wait for it.
     await db.commit()
     link = f"{get_settings().web_url}/verify-email?token={token}"
-    if waits and await send_verification(user.email, code, link):
-        return True
-    if not waits and await send_address_code(user.email, code):
-        return True
+    busy = False
+    try:
+        if waits and await send_verification(user.email, code, link):
+            return True
+        if not waits and await send_address_code(user.email, code):
+            return True
+    except MailBusy:
+        busy = True
+        for key, _ in _limits(user, ip):
+            uncount(key)
     locked = await lock_user(db, user.id)
     check = await db.get(EmailCheck, user.id, populate_existing=True)
     # Unless the account is gone, or a newer email is on its way by now.
     if locked and check and check.token_hash == hash_token(token):
-        locked.email_check_due = False
+        locked.email_check_due = waits and busy
         await db.delete(check)
     await db.commit()
     return False

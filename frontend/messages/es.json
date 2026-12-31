@@ -482,6 +482,7 @@
       "introFirst": "Su código de respaldo funcionó. Hasta ahora solo iniciaba sesión con Google. Con una contraseña tiene una segunda forma de entrar. Se cerrará la sesión en todos los demás dispositivos.",
       "introFirstSignIn": "Ese era uno de sus códigos de respaldo. Hasta ahora solo iniciaba sesión con Google. Elija una contraseña y luego inicie sesión con ella.",
       "introNotMe": "Se cerró la sesión en todos los dispositivos y se quitaron los métodos de inicio de sesión añadidos desde entonces. Ahora elija una contraseña que nadie más conozca y luego inicie sesión con ella.",
+      "olderChanges": "{count, plural, one {En los días anteriores hubo # cambio más. Si tampoco fue usted, pulse también el botón de ese correo.} many {En los días anteriores hubo # de cambios más. Si alguno de ellos tampoco lo hizo usted, pulse también el botón de ese correo.} other {En los días anteriores hubo # cambios más. Si alguno de ellos tampoco lo hizo usted, pulse también el botón de ese correo.}}",
       "label": "Contraseña nueva",
       "action": "Guardar contraseña",
       "actionSignIn": "Guardar y entrar",
@@ -501,6 +502,7 @@
     "intro": "Enviamos un código de 6 dígitos a {email}. Funciona durante 15 minutos.",
     "introExpired": "El código que enviamos a {email} ya no funciona. Envíe uno nuevo para continuar.",
     "introNotSent": "Esta vez no se envió ningún código a {email}, porque se enviaron demasiados en la última hora. El botón de abajo muestra cuándo puede enviar uno.",
+    "introNoCode": "Todavía no se ha enviado ningún código a {email}. Envíe uno con el botón de abajo.",
     "label": "Su código",
     "action": "Verificar mi correo",
     "wrongAddress": "¿No es la dirección correcta? <change>Cámbiela</change>",
@@ -557,7 +559,7 @@
     "itWasMe": "¿Fue usted? Entonces no tiene que hacer nada. <link>Abrir AskMyStuff</link>",
     "dead": {
       "title": "Este enlace ya no funciona",
-      "text": "Funciona una vez, durante 7 días. Si todavía ve algo raro, elija una contraseña nueva y luego revise Seguridad en Configuración.",
+      "text": "Funciona una vez, durante 3 días. Si todavía ve algo raro, elija una contraseña nueva y luego revise Seguridad en Configuración.",
       "action": "Elegir una contraseña nueva"
     }
   },
@@ -1165,7 +1167,7 @@
     "sign_in_again": "{reason, select, tries {Demasiados códigos incorrectos. Inicie sesión de nuevo.} other {Este inicio de sesión tardó demasiado. Inicie sesión de nuevo.}}",
     "bad_code": "{kind, select, backup {Ese código de respaldo no es correcto.} setup {Ese código no es correcto. Compruebe que su teléfono muestre la hora correcta.} other {Ese código no es correcto. Los códigos cambian cada 30 segundos y cada uno funciona una sola vez.}}",
     "last_backup_code": "Este es su último código de respaldo, así que consérvelo. Restablezca su contraseña por correo, luego inicie sesión y use este código como segundo paso.",
-    "notice_over": "Este enlace ya no funciona. Funciona una vez, durante 7 días.",
+    "notice_over": "Este enlace ya no funciona. Funciona una vez, durante 3 días.",
     "wrong_codes_today": "Demasiados códigos incorrectos hoy. Use una llave de acceso o un código de respaldo, o inténtelo mañana.",
     "bad_passkey": "{kind, select, new {No se pudo guardar la llave de acceso. Inténtelo de nuevo.} other {Esa llave de acceso no funcionó. Inténtelo de nuevo o inicie sesión de otra forma.}}",
     "passkey_not_used": "No se usó ninguna llave de acceso. Inténtelo de nuevo cuando quiera.",

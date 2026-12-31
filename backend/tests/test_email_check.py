@@ -15,7 +15,7 @@ from app.core.security import hash_token
 from app.db.models import EmailCheck, User
 from app.db.session import SessionLocal, engine
 from app.main import app
-from app.two_step.service import notices_sent
+from tests.conftest import notices_sent
 from tests.test_production import browser, fake_web, go_through_google, google_keys, google_says
 
 __all__ = ["browser", "fake_web", "google_keys"]  # fixtures
@@ -57,8 +57,9 @@ def notices(monkeypatch):
 
     async def take(*args):
         sent.append(args)
+        return True
 
-    monkeypatch.setattr("app.two_step.service.send_security_notice", take)
+    monkeypatch.setattr("app.two_step.notices.send_security_notice", take)
     return sent
 
 
@@ -472,7 +473,7 @@ async def test_a_reset_link_in_the_old_inbox_does_not_open_the_new_address(
     assert notices == []
 
 
-async def test_a_new_password_is_reported_by_email(make_client, notices, monkeypatch):
+async def test_a_new_password_is_reported_by_email(make_client, inbox, notices, monkeypatch):
     links = []
 
     async def capture(to, link):
