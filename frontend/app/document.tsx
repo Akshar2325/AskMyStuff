@@ -28,10 +28,14 @@ export async function Document({ children }: { children: React.ReactNode }) {
     // The head script sets data-theme before React starts, which React would report as a mismatch.
     <html
       lang={LANGUAGES[language].tag}
+      // The languages are our own. Chrome would offer Google Translate on top, which also changes the
+      // page behind React's back and breaks it.
+      translate="no"
       className={`${schibsted.variable} ${newsreader.variable}`}
       suppressHydrationWarning
     >
       <head>
+        <meta name="google" content="notranslate" />
         <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
       </head>
       <body className="min-h-dvh">

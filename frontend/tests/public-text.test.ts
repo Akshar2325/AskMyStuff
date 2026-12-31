@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { features, privacy, questions, steps, terms } from "@/lib/content";
 import { everythingMarkdown, homeMarkdown, llmsTxt } from "@/lib/markdown";
-import { inEveryLanguage, structuredData } from "@/lib/seo";
+import { structuredData } from "@/lib/seo";
 import { words } from "./words";
 
 test("the Markdown pages say everything the pages say", () => {
@@ -10,8 +10,8 @@ test("the Markdown pages say everything the pages say", () => {
     ...features(words).flatMap((item) => [item.title, item.text]),
     ...questions(words).flatMap((item) => [item.question, item.answer]),
   ];
-  for (const line of said) expect(homeMarkdown(words, "en")).toContain(line);
-  const everything = everythingMarkdown(words, "en");
+  for (const line of said) expect(homeMarkdown(words)).toContain(line);
+  const everything = everythingMarkdown(words);
   for (const { title, text } of [...privacy(words).sections, ...terms(words).sections])
     for (const line of [title, ...text]) expect(everything).toContain(line);
 });
@@ -26,14 +26,11 @@ test("llms.txt has a title, a summary and links to Markdown", () => {
   expect(llmsTxt(words, "en")).toContain("/index.md)");
 });
 
-test("a language has its own addresses, and English has none", () => {
+test("a page has one address in every language, and only files have their own", () => {
   expect(llmsTxt(words, "hi")).toContain("/hi/privacy.md)");
-  expect(homeMarkdown(words, "hi")).toMatch(/^Web page: http.+\/hi$/m);
-  expect(structuredData(words, "hi")["@graph"][1]).toMatchObject({ inLanguage: "hi" });
-  expect(inEveryLanguage("/privacy")).toMatchObject({
-    en: "/privacy",
-    hi: "/hi/privacy",
-    "x-default": "/privacy",
+  expect(homeMarkdown(words)).toMatch(/^Web page: https?:\/\/[^/]+\/$/m);
+  expect(structuredData(words, "hi")["@graph"][1]).toMatchObject({
+    inLanguage: "hi",
+    url: expect.stringMatching(/^https?:\/\/[^/]+\/$/),
   });
-  expect(inEveryLanguage("/").hi).toBe("/hi");
 });

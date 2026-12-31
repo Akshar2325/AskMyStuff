@@ -142,4 +142,4 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 and deleted files), `chat.spec.ts` (a cut connection, closing the sidebar),
 `two-step.spec.ts` (passkeys with Chrome's test device, app codes, backup codes),
 `export.spec.ts` (downloading all data), `share.spec.ts` (sharing a chat, the page for strangers),
-`languages.spec.ts` (choosing a language, its addresses, signing in, a shared chat in Hindi).
+`languages.spec.ts` (choosing a language, one address for all, signing in, a shared chat in Hindi).

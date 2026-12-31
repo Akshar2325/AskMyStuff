@@ -2,8 +2,8 @@
 
 ## Which language a page has
 
-1. `proxy.ts` looks at the address, then at the cookie, then at the browser. It sends `/privacy` to
-   `/hi/privacy` for someone who reads Hindi, and shows `app/[locale]/…` for the rest.
+1. `proxy.ts` looks at the cookie, then at the browser. It shows `app/[locale]/…` in that language and
+   leaves the address as it is. A page is made once for each language and cached under that inner path.
 2. `i18n/request.ts` loads the words of that language on the server. Server components read them with
    `getTranslations()` or `useTranslations()`.
 3. `<Words of={["chat", "files"]}>` in a layout sends parts of them to the browser, for the client

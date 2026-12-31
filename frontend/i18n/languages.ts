@@ -1,7 +1,6 @@
 /**
- * The languages of the website, in the order of the language menu. The code is also the start of the
- * address (/hi/privacy), except for English, which has none. A new language needs a line here and a
- * file in messages/.
+ * The languages of the website, in the order of the language menu. A page has the same address
+ * in all of them. A new language needs a line here and a file in messages/.
  */
 export const LANGUAGES = {
   en: { name: "English", tag: "en", region: "en_US", speech: "en-IN" },
@@ -32,14 +31,10 @@ export type Language = keyof typeof LANGUAGES;
 export const LANGUAGE_CODES = Object.keys(LANGUAGES) as Language[];
 export const DEFAULT_LANGUAGE = "en";
 
-/** For addresses: "hi|gu|es|…", every language that has a prefix. */
-export const PREFIXES = LANGUAGE_CODES.filter((code) => code !== DEFAULT_LANGUAGE).join("|");
-
-/** The address of a page in a language: pathIn("hi", "/privacy") is /hi/privacy. */
-export function pathIn(language: Language, path: string): string {
-  if (language === DEFAULT_LANGUAGE) return path;
-  return path === "/" ? `/${language}` : `/${language}${path}`;
-}
+/** The address of a file that is made for each language: fileIn("hi", "/privacy.md") is
+ *  /hi/privacy.md. Only files have one, pages do not. */
+export const fileIn = (language: Language, file: string) =>
+  language === DEFAULT_LANGUAGE ? file : `/${language}${file}`;
 
 /** For Next.js: make this page or file once for every language. */
 export const everyLanguage = () => LANGUAGE_CODES.map((locale) => ({ locale }));

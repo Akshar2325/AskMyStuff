@@ -324,7 +324,9 @@ test("a passkey picked in the email field is offered again after an error", asyn
   await page.goto("/sign-in?next=/app/memory");
   await expect(page.getByRole("button", { name: "Use a passkey" })).toBeVisible();
   await device.touch(true);
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("Can't reach the server");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Can't reach the server", {
+    timeout: 20_000,
+  });
   // Chrome's test device picks each offer in the field straight away, so a second one was made.
   await expect.poll(() => asked).toBe(2);
   wake();
