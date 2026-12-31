@@ -24,7 +24,7 @@ from pydantic_ai.ui.vercel_ai.response_types import (
     TextDeltaChunk,
     TextStartChunk,
 )
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -41,6 +41,7 @@ from app.core.ratelimit import check_rate
 from app.db.models import Message, Thread, ToolCall, UsageDaily
 from app.db.session import SessionLocal
 from app.memory import service as memory
+from app.rag import follow_ups
 from app.rag.embed import get_embedder
 
 router = APIRouter(tags=["chat"])
@@ -83,7 +84,11 @@ def _later(work) -> None:
 
 async def background_done() -> None:
     while _background:
-        await asyncio.gather(*_background, return_exceptions=True)
+        # Taken out here, because waiting for a finished task gives its own clean-up no turn, and
+        # this would then go round forever.
+        tasks = set(_background)
+        await asyncio.gather(*tasks, return_exceptions=True)
+        _background.difference_update(tasks)
 
 
 async def stop_active_turns() -> None:
@@ -242,6 +247,36 @@ async def stop_chat(thread_id: uuid.UUID, current: CurrentUser, db: Db) -> Respo
     return Response(status_code=204)
 
 
+@router.post("/chat/{thread_id}/follow-ups")
+async def suggest_follow_ups(thread_id: uuid.UUID, current: CurrentUser, db: Db) -> list[str]:
+    """What to ask next. Written once for the last answer, then read from it."""
+    thread = await own_thread(db, current, thread_id)
+    last = await db.scalar(
+        select(Message).where(Message.thread_id == thread.id).order_by(Message.seq.desc()).limit(1)
+    )
+    if not last or last.role != "assistant" or not last.citations:
+        return []
+    kept = [p["data"] for p in last.parts if p["type"] == follow_ups.PART]
+    if kept:
+        return kept[0]
+    check_rate(f"follow-ups:{current.user.id}", get_settings().chat_per_minute)
+    scope = await chat_scope(db, thread)
+    asked = await db.scalars(
+        select(Message).where(Message.thread_id == thread.id, Message.role == "user")
+    )
+    questions = await follow_ups.write(
+        db, current.workspace_id, scope, last, [message_text(m) for m in asked]
+    )
+    # The answer may have been replaced or deleted while the questions were written.
+    await db.execute(
+        update(Message)
+        .where(Message.id == last.id)
+        .values(parts=[*last.parts, {"type": follow_ups.PART, "data": questions}])
+    )
+    await db.commit()
+    return questions
+
+
 class _Turn:
     """One server-owned generation, with a replay buffer for its HTTP subscribers."""
 
@@ -253,6 +288,7 @@ class _Turn:
         self.text = ""
         self.started = time.perf_counter()
         self.saved = False
+        self.failure: str | None = None  # why there is no full answer, in words for the user
         self.task: asyncio.Task | None = None
         self.chunks: list[BaseChunk] = []
         self.changed = asyncio.Event()
@@ -311,18 +347,29 @@ class _Turn:
                         self.text += "\n\n"
                     elif isinstance(chunk, TextDeltaChunk):
                         self.text += chunk.delta
+                    elif isinstance(chunk, ErrorChunk):
+                        self.failure = chunk.error_text
                     self.publish(chunk)
         except TimeoutError:
-            self.publish(ErrorChunk(error_text="This answer took too long. Try again."))
+            self.fail("This answer took too long. Try again.")
         except Exception:
             log.exception("chat generation failed")
-            self.publish(ErrorChunk(error_text="Something went wrong while writing this answer."))
+            self.fail("Something went wrong while writing this answer.")
+        except asyncio.CancelledError:
+            if not self.text:
+                self.failure = "This answer was stopped before it began."
+            raise
         finally:
-            if not self.saved and self.text:
+            # Saved even without a word, so the question does not stand there unanswered later.
+            if not self.saved:
                 try:
                     await self.save(model=None, tokens_in=None, tokens_out=None)
                 except Exception:
                     log.exception("could not save partial answer")
+
+    def fail(self, reason: str) -> None:
+        self.failure = reason
+        self.publish(ErrorChunk(error_text=reason))
 
     async def complete(self, result: AgentRunResult) -> AsyncIterator[BaseChunk]:
         usage = result.usage
@@ -340,6 +387,10 @@ class _Turn:
         if is_ungrounded(text, citations, {run.name for run in self.deps.runs}):
             event("ungrounded answer replaced", model=model)
             text = REFUSAL
+        failure = self.failure or (None if text else "This answer came back empty. Try again.")
+        ending = [{"type": "text", "text": text}] if text else []
+        if failure:
+            ending.append({"type": "data-failed", "data": {"message": failure}})
         steps = [
             {
                 "type": f"tool-{run.name}",
@@ -368,7 +419,7 @@ class _Turn:
             thread_id=self.thread_id,
             seq=self.seq,
             role="assistant",
-            parts=[*steps, *details, {"type": "text", "text": text}],
+            parts=[*steps, *details, *ending],
             citations=citations,
             model=model,
             tokens_in=tokens_in,

@@ -169,6 +169,7 @@ class Thread(Base):
     scope_document_ids: Mapped[list[uuid.UUID]] = mapped_column(
         ARRAY(UUID(as_uuid=True)), server_default="{}", default=list
     )
+    pinned: Mapped[bool] = mapped_column(server_default="false", default=False)
     updated_at: Mapped[dt.datetime] = _now()
 
 

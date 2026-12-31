@@ -4,11 +4,12 @@ import { FileList } from "@/components/app/file-list";
 import { Page } from "@/components/app/shell";
 import { SampleFiles, UploadZone } from "@/components/app/uploads";
 import { Skeleton } from "@/components/ui/misc";
-import { useFiles, useUploading } from "@/lib/queries";
+import { useFiles, useUploading, useUsage } from "@/lib/queries";
 
 export default function FilesPage() {
   const { data: files, error } = useFiles();
   const uploading = useUploading();
+  const { data: usage } = useUsage();
   const empty = files?.length === 0 && uploading.length === 0;
 
   return (
@@ -16,7 +17,7 @@ export default function FilesPage() {
       title="Files"
       intro={
         files?.length
-          ? `${files.length} of 20 files. Answers come from these and nothing else.`
+          ? `${files.length} of ${usage?.files.limit ?? "…"} files. Answers come from these and nothing else.`
           : "Answers come from the files you add here and nothing else."
       }
     >

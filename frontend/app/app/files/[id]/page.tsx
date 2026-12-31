@@ -7,7 +7,7 @@ import { Page } from "@/components/app/shell";
 import { StatusBadge } from "@/components/app/uploads";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/misc";
-import { fileSize } from "@/lib/files";
+import { fileSize, originalFile } from "@/lib/files";
 import { useFile } from "@/lib/queries";
 import type { OutlineNode } from "@/lib/types";
 
@@ -34,6 +34,7 @@ export default function FilePage() {
     );
   }
 
+  const original = originalFile(file);
   const facts = [
     ["Size", fileSize(file.size)],
     ["Pages", file.pages],
@@ -46,7 +47,12 @@ export default function FilePage() {
       title={file.name}
       intro={<StatusBadge status={file.status} />}
       action={
-        <div className="flex gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button asChild variant="secondary">
+            <a href={original.href} target="_blank">
+              {original.label}
+            </a>
+          </Button>
           {file.status === "ready" && (
             <Button asChild>
               <Link href={askAbout(file)}>Ask about this file</Link>

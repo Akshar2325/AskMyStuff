@@ -68,7 +68,7 @@ export const QUESTIONS = [
   {
     question: "Which files can I upload?",
     answer:
-      "PDF, DOCX, TXT and MD. A file can be up to 10 MB and 200 pages, and you can keep 20 files at a time. Scanned PDFs work when the server has a Gemini API key.",
+      "PDF, DOCX, TXT, MD and public web pages. A file can be up to 10 MB and 200 pages, and you can keep 20 files at a time. Scanned PDFs work when the server has a Gemini API key.",
   },
   {
     question: "Can I keep topics apart?",
@@ -127,6 +127,7 @@ export const PRIVACY: Article = {
       text: [
         "To answer a question, the question and the passages it needs go to an AI provider: Google Gemini, or Groq when Gemini is unavailable. When a file is indexed, its text goes to Gemini too.",
         "On Gemini’s free tier, Google can use that content to improve its products, and people at Google may read it. Do not upload private, confidential or client documents while the app runs on the free tier.",
+        "If you use the microphone button, your browser turns the speech into text. Chrome and some others send the sound to their maker for that. It never reaches this server.",
         "When no AI key is set up, the app runs in offline mode and nothing leaves the server.",
       ],
     },
@@ -134,6 +135,7 @@ export const PRIVACY: Article = {
       title: "Who can see it",
       text: [
         "Other users cannot see your files, chats or memory. Whoever runs this server can reach its database and storage.",
+        "When you rate an answer, the owner of this site sees the rating and your comment, without your name, your question, the answer or your files.",
       ],
     },
     {

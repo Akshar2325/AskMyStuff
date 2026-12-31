@@ -1,8 +1,10 @@
+import datetime as dt
 import hashlib
 import uuid
 from pathlib import PurePath
+from urllib.parse import quote
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,17 +14,26 @@ from app.api.deps import CurrentUser, Db
 from app.api.projects import own_project
 from app.core.config import get_settings
 from app.core.errors import AppError, not_found
+from app.core.ratelimit import check_rate
 from app.db.models import Chunk, DocTree, Document, Job, Workspace
-from app.ingestion import worker
-from app.ingestion.parse import EXTENSIONS, UnreadableFile, sniff_mime
+from app.ingestion import web, worker
+from app.ingestion.parse import EXTENSIONS, MD, PDF, TXT, UnreadableFile, sniff_mime
 from app.rag.search import passages_query
 
 router = APIRouter(prefix="/documents", tags=["documents"])
+
+# An upload that has not finished by now never will.
+ABANDONED = dt.timedelta(hours=1)
 
 
 class UploadRequest(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     size: int = Field(gt=0)
+    project_id: uuid.UUID | None = None
+
+
+class WebAddress(BaseModel):
+    url: str = Field(min_length=1, max_length=2000)
     project_id: uuid.UUID | None = None
 
 
@@ -59,6 +70,29 @@ def _too_big() -> AppError:
 
 @router.post("/upload-url", status_code=201)
 async def create_upload(body: UploadRequest, current: CurrentUser, db: Db) -> dict:
+    document = await _new_document(db, current, body)
+    return {
+        "document": document_out(document),
+        "upload_url": f"/api/v1/documents/{document.id}/content",
+    }
+
+
+@router.post("/from-url", status_code=202)
+async def add_web_page(body: WebAddress, current: CurrentUser, db: Db) -> dict:
+    """Add a public web page. It becomes a file like any other."""
+    check_rate(f"web:{current.user.id}", 10)
+    if body.project_id:
+        await own_project(db, current, body.project_id)
+        await db.rollback()  # no connection is held while the website answers
+    page = await web.fetch(body.url.strip())
+    wanted = UploadRequest(name=page.name, size=len(page.data), project_id=body.project_id)
+    document = await _new_document(db, current, wanted)
+    await storage.save(document.storage_path, page.data)
+    return await _accept(db, current, document, page.data)
+
+
+async def _new_document(db: AsyncSession, current: CurrentUser, body: UploadRequest) -> Document:
+    """A row for a file that is on its way, if it is allowed and there is room."""
     settings = get_settings()
     # Drop any folder the browser sent along with the name.
     name = PurePath(body.name.replace("\\", "/")).name.strip()
@@ -73,6 +107,16 @@ async def create_upload(body: UploadRequest, current: CurrentUser, db: Db) -> di
     await db.execute(
         select(Workspace.id).where(Workspace.id == current.workspace_id).with_for_update()
     )
+    abandoned = await db.scalars(
+        select(Document).where(
+            Document.workspace_id == current.workspace_id,
+            Document.sha256.is_(None),
+            Document.created_at < dt.datetime.now(dt.UTC) - ABANDONED,
+        )
+    )
+    # They are not in the list of files, so nobody could delete them to make room.
+    left_over = [document.storage_path for document in abandoned]
+    await db.execute(delete(Document).where(Document.storage_path.in_(left_over)))
     count = await db.scalar(
         select(func.count())
         .select_from(Document)
@@ -95,10 +139,9 @@ async def create_upload(body: UploadRequest, current: CurrentUser, db: Db) -> di
     db.add(document)
     await db.commit()
     await db.refresh(document)
-    return {
-        "document": document_out(document),
-        "upload_url": f"/api/v1/documents/{document_id}/content",
-    }
+    for path in left_over:
+        await storage.delete(path)
+    return document
 
 
 @router.put("/{document_id}/content", status_code=204)
@@ -127,6 +170,11 @@ async def complete_upload(document_id: uuid.UUID, current: CurrentUser, db: Db) 
         data = await storage.load(document.storage_path)
     except FileNotFoundError:
         raise AppError(409, "no_content", "The file content has not arrived yet.") from None
+    return await _accept(db, current, document, data)
+
+
+async def _accept(db: AsyncSession, current: CurrentUser, document: Document, data: bytes) -> dict:
+    """Check the real content and queue the file. A bad or known file is removed again."""
     digest = hashlib.sha256(data).hexdigest()
     twin = await db.scalar(
         select(Document.name).where(
@@ -174,6 +222,32 @@ async def get_document(document_id: uuid.UUID, current: CurrentUser, db: Db) -> 
         "passages": passages,
         "summary": document.summary,
     }
+
+
+# What a browser can show by itself. Text goes out as plain text, so nothing in it ever runs.
+SHOWN = {PDF: PDF, TXT: "text/plain; charset=utf-8", MD: "text/plain; charset=utf-8"}
+
+
+@router.get("/{document_id}/file")
+async def get_file(document_id: uuid.UUID, current: CurrentUser, db: Db) -> Response:
+    """The file as it was uploaded. A Word file is downloaded, the others open in the browser."""
+    document = await own_document(db, current, document_id)
+    if not document.sha256:
+        raise not_found("File")
+    try:
+        data = await storage.load(document.storage_path)
+    except FileNotFoundError:
+        raise not_found("File") from None
+    place = "inline" if document.mime in SHOWN else "attachment"
+    return Response(
+        data,
+        media_type=SHOWN.get(document.mime, document.mime),
+        headers={
+            "Content-Disposition": f"{place}; filename*=UTF-8''{quote(document.name)}",
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.patch("/{document_id}")

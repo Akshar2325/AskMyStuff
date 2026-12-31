@@ -3,22 +3,33 @@
 What people see after signing in. How each part works inside is described in
 [backend/docs](../../../backend/docs/README.md).
 
-| Page              | What it is for                                            |
-| ----------------- | --------------------------------------------------------- |
-| `/app`            | Ask a new question                                        |
-| `/app/chat/…`     | One chat. Drop files on it to add them                    |
-| `/app/files`      | Upload, rename, move, process again, delete               |
-| `/app/files/…`    | One file: summary, outline and state                      |
-| `/app/projects/…` | One project: its files, its chats, a new question         |
-| `/app/memory`     | Read, add, edit, delete or switch off what is remembered  |
-| `/app/settings`   | Theme, installing, which AI is used, deleting the account |
+| Page              | What it is for                                                   |
+| ----------------- | ---------------------------------------------------------------- |
+| `/app`            | Ask a new question                                               |
+| `/app/chat/…`     | One chat. Drop files on it to add them                           |
+| `/app/files`      | Upload, rename, move, process again, delete                      |
+| `/app/files/…`    | One file: summary, outline and state                             |
+| `/app/projects/…` | One project: its files, its chats, a new question                |
+| `/app/memory`     | Read, add, edit, delete or switch off what is remembered         |
+| `/app/feedback`   | Ratings of all answers, for the owner of the site only           |
+| `/app/settings`   | Usage, theme, installing, which AI is used, deleting the account |
 
 ## Chat
 
 - The files button in the question box limits a chat to some files.
 - Each yellow number opens the source next to the chat, with its sentence highlighted.
+- From a source, "Open the original" shows the PDF at that page.
+- Under the newest answer are questions to ask next.
+- The microphone writes what you say into the question box. The browser does this, in the language set in
+  Settings. Firefox cannot, so the button is not there.
+- "Compare two files" on a new chat puts two files side by side.
 - The steps above an answer show what was searched and read, and how long it took.
 - An answer can be stopped, copied, asked again and rated.
+- Search all chats with Ctrl+K (⌘K on a Mac) or "Search chats" in the sidebar.
+- Rename, pin, export or delete a chat with the dots next to its name.
+- "Export" above a chat saves it as Markdown, or as a PDF through the print window, always in light.
+
+"Add a web page" under the upload box takes an address and adds the text of that page.
 
 ## Projects
 

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  keepPreviousData,
   useMutation,
   useMutationState,
   useQuery,
@@ -8,18 +9,21 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { api, ApiError, uploadFile, type Upload } from "./api";
+import { addWebPage, api, ApiError, uploadFile, type Upload } from "./api";
 import { rejectReason } from "./files";
 import { rememberName } from "./known-name";
 import type {
   Account,
+  FeedbackReport,
   FileDetail,
+  FoundChat,
   Memory,
   Passage,
   Project,
   StoredFile,
   Thread,
   ThreadSummary,
+  Usage,
 } from "./types";
 
 export const keys = {
@@ -31,6 +35,7 @@ export const keys = {
   thread: (id: string) => ["thread", id],
   memories: ["memories"],
   projects: ["projects"],
+  usage: ["usage"],
 };
 
 const isWorking = (file: StoredFile) => file.status !== "ready" && file.status !== "failed";
@@ -67,6 +72,16 @@ export const useFile = (id: string) =>
 export const useThreads = () =>
   useQuery({ queryKey: keys.threads, queryFn: () => api<ThreadSummary[]>("/threads") });
 
+/** Under "threads", so a renamed or deleted chat is right here too. */
+export const useFoundChats = (words: string) =>
+  useQuery({
+    queryKey: [...keys.threads, "search", words],
+    queryFn: ({ signal }) =>
+      api<FoundChat[]>(`/threads/search?q=${encodeURIComponent(words)}`, { signal }),
+    enabled: words !== "",
+    placeholderData: keepPreviousData,
+  });
+
 export const useThread = (id: string) =>
   useQuery({
     queryKey: keys.thread(id),
@@ -83,8 +98,23 @@ export const usePassage = (documentId: string, chunkId: string) =>
     staleTime: Infinity,
   });
 
+/** What to ask next. The API writes it once for an answer and then keeps it. */
+export const useFollowUps = (threadId: string, messageId: string) =>
+  useQuery({
+    queryKey: ["follow-ups", messageId],
+    queryFn: () => api<string[]>(`/chat/${threadId}/follow-ups`, { method: "POST" }),
+    staleTime: Infinity,
+    retry: false,
+  });
+
 export const useProjects = () =>
   useQuery({ queryKey: keys.projects, queryFn: () => api<Project[]>("/projects") });
+
+export const useUsage = () =>
+  useQuery({ queryKey: keys.usage, queryFn: () => api<Usage>("/usage") });
+
+export const useFeedback = () =>
+  useQuery({ queryKey: ["feedback"], queryFn: () => api<FeedbackReport>("/admin/feedback") });
 
 export const useMemories = () =>
   useQuery({ queryKey: keys.memories, queryFn: () => api<Memory[]>("/memories") });
@@ -119,6 +149,7 @@ export function useUpload(projectId: string | null = null) {
       Promise.all([
         client.invalidateQueries({ queryKey: keys.files }),
         client.invalidateQueries({ queryKey: keys.projects }),
+        client.invalidateQueries({ queryKey: keys.usage }),
       ]),
   });
   /** Uploads each file by itself, so one bad file does not stop the others. */
@@ -137,6 +168,14 @@ export function useUpload(projectId: string | null = null) {
     );
     return results.filter((file) => file !== null);
   };
+}
+
+/** Adds a public web page as a file. */
+export function useWebPage(projectId: string | null = null, onDone?: (file: StoredFile) => void) {
+  return useAction(async (url: string) => onDone?.(await addWebPage(url, projectId)), {
+    refresh: [keys.files, keys.projects, keys.usage],
+    done: "Page added",
+  });
 }
 
 /** Names of files whose bytes are still on their way, for one project or for all of them. */

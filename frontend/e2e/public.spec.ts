@@ -228,7 +228,7 @@ test.describe("the 404 page", () => {
     // The game listens once its own file has loaded.
     await expect(async () => {
       await page.keyboard.press("Space");
-      await expect(game).toHaveAttribute("data-state", "running", { timeout: 500 });
+      await expect(game).not.toHaveAttribute("data-state", "ready", { timeout: 1000 });
     }).toPass();
     // Without another jump it runs into the first eraser.
     await expect(game).toHaveAttribute("data-state", "over", { timeout: 15_000 });
@@ -249,8 +249,10 @@ test.describe("the 404 page", () => {
       await page.goto("/no/such/page");
       const game = page.getByTestId("page-run");
       await expect(async () => {
-        await game.getByRole("button", { name: "Play" }).tap({ timeout: 500 });
-        await expect(game).toHaveAttribute("data-state", "running", { timeout: 500 });
+        // The button is gone once a tap has worked, even if that shows only later.
+        if ((await game.getAttribute("data-state")) === "ready")
+          await game.getByRole("button", { name: "Play" }).tap({ timeout: 2000 });
+        await expect(game).not.toHaveAttribute("data-state", "ready", { timeout: 1000 });
       }).toPass();
       await expect(game).toHaveAttribute("data-state", "over", { timeout: 15_000 });
       await page.waitForTimeout(500);

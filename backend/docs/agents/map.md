@@ -51,8 +51,10 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/api/documents.py` | Upload in three steps, list, rename, move, delete, retry, one passage |
 | `app/api/projects.py` | Projects, `own_project` |
 | `app/api/threads.py` | Chats, `own_thread`, `own_document_ids`, `chat_scope` |
+| `app/api/chat_export.py` | A chat as Markdown with footnotes |
 | `app/api/chat.py` | One chat turn: limits, history, streaming, saving, follow-up work |
 | `app/api/memories.py` | Memory and answer ratings |
+| `app/api/usage.py` | What is used today, and the ratings for the owner |
 | `app/agent/agent.py` | The agent: RULES and tools. `_run` adds the cache, call limit, timeout and trace |
 | `app/agent/deps.py` | `ChatDeps`: everything one turn may touch, and the passages it found |
 | `app/agent/grounding.py` | `REFUSAL`, `OFF_TOPIC`, `check_citations`, `is_ungrounded` |
@@ -61,8 +63,10 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/rag/embed.py` | Vectors: Gemini or local word hashing, both 768 long |
 | `app/rag/search.py` | `hybrid_search`: vectors and full text, merged by rank |
 | `app/rag/summary.py` | File summaries |
+| `app/rag/follow_ups.py` | Questions to ask next, from the sections of the cited files |
 | `app/rag/text.py` | Words, sentences, `best_quote` |
 | `app/ingestion/parse.py` | File bytes to blocks with page and heading level |
+| `app/ingestion/web.py` | Fetches a public web page safely and turns it into Markdown |
 | `app/ingestion/chunk.py` | Blocks to passages, and the outline |
 | `app/ingestion/worker.py` | The job queue in Postgres: parse, embed, save |
 | `app/memory/service.py` | Save, find and extract memories. Refuses secrets |

@@ -9,6 +9,8 @@ export type Account = {
   /** False for people who only sign in with Google. */
   has_password: boolean;
   ai_mode: "gemini" | "offline";
+  /** Listed in ADMIN_EMAILS. Only decides if the link to Feedback shows. */
+  is_admin: boolean;
 };
 
 export type FileStatus = "uploaded" | "parsing" | "indexing" | "ready" | "failed";
@@ -82,15 +84,25 @@ export type ToolData = {
   durationMs: number;
 };
 
-export type ChatMessage = UIMessage<unknown, { answer: AnswerData; tool: ToolData }>;
+/** Why an answer is missing or incomplete, in words for the reader. */
+export type FailedData = { message: string };
+
+export type ChatMessage = UIMessage<
+  unknown,
+  { answer: AnswerData; tool: ToolData; failed: FailedData; "follow-ups": string[] }
+>;
 
 export type ThreadSummary = {
   id: string;
   title: string;
   project_id: string | null;
   document_ids: string[];
+  pinned: boolean;
   updated_at: string;
 };
+
+/** A chat that has the searched words. The snippet is null when only the title has them. */
+export type FoundChat = ThreadSummary & { snippet: string | null };
 
 export type Thread = ThreadSummary & { messages: ChatMessage[] };
 
@@ -100,6 +112,22 @@ export type Project = {
   created_at: string;
   files: number;
   chats: number;
+};
+
+export type Used = { used: number; limit: number };
+export type Usage = { questions: Used; tokens: Used; files: Used; resets_at: string };
+
+export type FeedbackReport = {
+  models: { model: string | null; up: number; down: number; latency_ms: number }[];
+  ratings: {
+    rating: "up" | "down";
+    note: string | null;
+    model: string | null;
+    latency_ms: number | null;
+    created_at: string;
+    sources: number;
+    steps: number;
+  }[];
 };
 
 export type Memory = { id: string; content: string; updated_at: string };

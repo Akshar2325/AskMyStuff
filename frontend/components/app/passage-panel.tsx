@@ -1,12 +1,13 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/misc";
 import { citationPlace, markQuotes } from "@/lib/citations";
+import { originalFile } from "@/lib/files";
 import { usePassage } from "@/lib/queries";
 import type { Citation } from "@/lib/types";
 import { useMedia } from "@/lib/use-media";
@@ -45,6 +46,10 @@ function Content({ open: { citations, index }, onMove, onClose }: Props) {
   const citation = citations[index];
   const { data: passage, error } = usePassage(citation.document_id, citation.chunk_id);
   const mark = useRef<HTMLElement>(null);
+  const original = originalFile(
+    { id: citation.document_id, name: citation.document_name },
+    citation.page_start,
+  );
 
   useEffect(() => {
     if (passage) mark.current?.scrollIntoView({ block: "center" });
@@ -61,6 +66,17 @@ function Content({ open: { citations, index }, onMove, onClose }: Props) {
             {citation.document_name}
           </Link>
           <p className="mt-0.5 text-sm text-quiet">{citationPlace(citation)}</p>
+          {!error && (
+            <a
+              href={original.href}
+              target="_blank"
+              className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-ink underline underline-offset-4"
+            >
+              {original.label}
+              {citation.page_start && ` at page ${citation.page_start}`}
+              <ExternalLink className="size-3.5" strokeWidth={1.5} aria-hidden />
+            </a>
+          )}
         </div>
         <Button variant="ghost" size="icon" aria-label="Close source" onClick={onClose}>
           <X strokeWidth={1.5} />

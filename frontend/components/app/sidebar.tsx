@@ -4,21 +4,29 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   Brain,
   ChevronsUpDown,
+  Download,
   Files,
   Folder,
   LogOut,
   MessageCircle,
   MoreHorizontal,
+  Pencil,
+  Pin,
+  PinOff,
   Plus,
+  Search,
   Settings,
   SquarePen,
+  ThumbsUp,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { Logo, Mark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Skeleton, Tip } from "@/components/ui/misc";
 import { api } from "@/lib/api";
@@ -27,7 +35,7 @@ import { rememberName } from "@/lib/known-name";
 import { keys, useAction, useProjects, useThreads } from "@/lib/queries";
 import type { Account, ThreadSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { NewProject } from "./project-dialogs";
+import { NameForm, NewProject } from "./project-dialogs";
 
 const NAV = [
   { href: "/app/files", label: "Files", icon: Files },
@@ -37,7 +45,18 @@ const NAV = [
 const row =
   "flex h-9 items-center gap-2.5 rounded-sm px-2.5 text-sm text-ink transition-colors duration-150 hover:bg-ink/5";
 
-export function Sidebar({ account, onNavigate }: { account: Account; onNavigate?: () => void }) {
+export function Sidebar({
+  account,
+  onSearch,
+  shortcut,
+  onNavigate,
+}: {
+  account: Account;
+  onSearch: () => void;
+  /** The keys that open the search, where there is a keyboard. */
+  shortcut?: string;
+  onNavigate?: () => void;
+}) {
   const path = usePathname();
   return (
     <div className="flex h-full flex-col bg-surface-soft">
@@ -51,6 +70,15 @@ export function Sidebar({ account, onNavigate }: { account: Account; onNavigate?
           <SquarePen className="size-4" strokeWidth={1.5} aria-hidden />
           New chat
         </Link>
+        <button type="button" onClick={onSearch} className={row}>
+          <Search className="size-4 text-quiet" strokeWidth={1.5} aria-hidden />
+          Search chats
+          {shortcut && (
+            <kbd aria-hidden className="ml-auto font-sans text-xs text-quiet">
+              {shortcut}
+            </kbd>
+          )}
+        </button>
         {NAV.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
@@ -75,7 +103,7 @@ export function Sidebar({ account, onNavigate }: { account: Account; onNavigate?
 const RECENT = 10;
 
 /** What stays of the sidebar when it is closed. The button that opens it is under the logo. */
-export function Rail({ account }: { account: Account }) {
+export function Rail({ account, onSearch }: { account: Account; onSearch: () => void }) {
   const path = usePathname();
   const { data: projects = [] } = useProjects();
   const { data: threads = [] } = useThreads();
@@ -97,6 +125,11 @@ export function Rail({ account }: { account: Account }) {
           icon={SquarePen}
           className="border border-hairline"
         />
+        <Tip label="Search chats" side="right">
+          <Button variant="ghost" size="icon" aria-label="Search chats" onClick={onSearch}>
+            <Search strokeWidth={1.5} aria-hidden />
+          </Button>
+        </Tip>
         {NAV.map((item) => (
           <RailLink key={item.href} {...item} current={path.startsWith(item.href)} />
         ))}
@@ -238,6 +271,11 @@ function ProjectList({ path, onNavigate }: { path: string; onNavigate?: () => vo
 function ThreadList({ path, onNavigate }: { path: string; onNavigate?: () => void }) {
   const { data } = useThreads();
   const threads = data?.filter((thread) => !thread.project_id);
+  const pinned = threads?.filter((thread) => thread.pinned) ?? [];
+  const groups = [
+    ...(pinned.length ? [{ label: "Pinned", items: pinned }] : []),
+    ...groupByDay(threads?.filter((thread) => !thread.pinned) ?? []),
+  ];
   return (
     <div className="mt-2">
       {!threads && (
@@ -246,7 +284,7 @@ function ThreadList({ path, onNavigate }: { path: string; onNavigate?: () => voi
           <Skeleton className="h-4 w-3/5" />
         </div>
       )}
-      {groupByDay(threads ?? []).map((group) => (
+      {groups.map((group) => (
         <section key={group.label} className="pt-4">
           <h2 className="px-2.5 pb-1.5 text-xs font-medium text-quiet">{group.label}</h2>
           <ul className="stagger grid grid-cols-1 gap-0.5">
@@ -279,6 +317,12 @@ function ThreadRow({
     refresh: [keys.threads, keys.projects],
     done: "Chat deleted",
   });
+  const change = useAction(
+    (body: { title?: string; pinned?: boolean }) =>
+      api(`/threads/${thread.id}`, { method: "PATCH", body }),
+    { refresh: [keys.threads] },
+  );
+  const [renaming, setRenaming] = useState(false);
   return (
     <li className="group relative min-w-0">
       <Link
@@ -290,6 +334,9 @@ function ThreadRow({
         <span className="min-w-0 truncate" title={thread.title}>
           {thread.title}
         </span>
+        {thread.pinned && (
+          <Pin className="size-3 shrink-0 fill-current text-quiet" role="img" aria-label="Pinned" />
+        )}
       </Link>
       <Menu>
         <MenuTrigger asChild>
@@ -303,6 +350,20 @@ function ThreadRow({
           </Button>
         </MenuTrigger>
         <MenuContent align="end">
+          <MenuItem onSelect={() => setRenaming(true)}>
+            <Pencil strokeWidth={1.5} />
+            Rename
+          </MenuItem>
+          <MenuItem onSelect={() => change.mutate({ pinned: !thread.pinned })}>
+            {thread.pinned ? <PinOff strokeWidth={1.5} /> : <Pin strokeWidth={1.5} />}
+            {thread.pinned ? "Unpin" : "Pin"}
+          </MenuItem>
+          <MenuItem asChild>
+            <a href={`/api/v1/threads/${thread.id}/export`} download>
+              <Download strokeWidth={1.5} />
+              Export as Markdown
+            </a>
+          </MenuItem>
           <MenuItem
             danger
             onSelect={() => {
@@ -316,6 +377,19 @@ function ThreadRow({
           </MenuItem>
         </MenuContent>
       </Menu>
+      <Dialog open={renaming} onOpenChange={setRenaming}>
+        <DialogContent title="Rename chat">
+          <NameForm
+            name={thread.title}
+            placeholder="Questions about the flat"
+            action="Rename"
+            onSubmit={(title) => {
+              setRenaming(false);
+              change.mutate({ title });
+            }}
+          />
+        </DialogContent>
+      </Dialog>
     </li>
   );
 }
@@ -356,6 +430,12 @@ function AccountMenu({ account, small }: { account: Account; small?: boolean }) 
             <Settings strokeWidth={1.5} />
             Settings
           </MenuItem>
+          {account.is_admin && (
+            <MenuItem onSelect={() => router.push("/app/feedback")}>
+              <ThumbsUp strokeWidth={1.5} />
+              Feedback
+            </MenuItem>
+          )}
           <MenuItem onSelect={signOut}>
             <LogOut strokeWidth={1.5} />
             Sign out

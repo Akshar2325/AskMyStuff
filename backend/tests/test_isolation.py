@@ -25,6 +25,10 @@ async def test_one_user_cannot_reach_another(make_client):
         bob.get(f"{document}/passages/{chunk_id}"),
         bob.get(thread),
         bob.delete(thread),
+        bob.patch(thread, json={"title": "mine"}),
+        bob.get(f"{thread}/export"),
+        bob.get(f"{document}/file"),
+        bob.post(f"/chat/{answer.thread_id}/follow-ups"),
         bob.post("/chat", json={"thread_id": answer.thread_id, "text": "hi"}),
         bob.patch(f"/memories/{memory_id}", json={"content": "x"}),
         bob.delete(f"/memories/{memory_id}"),
@@ -34,7 +38,7 @@ async def test_one_user_cannot_reach_another(make_client):
         response = await attempt
         assert response.status_code == 404, response.request.url
 
-    for path in ("/documents", "/threads", "/memories"):
+    for path in ("/documents", "/threads", "/memories", "/threads/search?q=late"):
         assert (await bob.get(path)).json() == []
     assert (await bob.ask("How much is the late fee?")).text.startswith(REFUSAL)
     # Asking with someone else's file id finds nothing either.

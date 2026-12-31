@@ -33,6 +33,9 @@ What the browser does before and after: [website flows](../../../frontend/docs/a
 6. `_Turn.follow_up` runs after the reply: save memories, write a title, update the rolling summary.
    It may fail without the user noticing.
 
+An answer that fails or is stopped before its first word is saved too, with a `data-failed` part that
+says why.
+
 Pressing Stop calls `POST /chat/{thread_id}/stop`. The server cancels the task and saves a checked
 partial answer if there is text. Both endpoints check ownership of the chat. In-flight generation
 depends on the running API process.
