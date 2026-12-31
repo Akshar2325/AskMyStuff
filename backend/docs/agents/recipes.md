@@ -34,7 +34,7 @@ Add it to `Settings` in `core/config.py` with a default that works locally, to `
 ## Add a file type
 
 1. `ingestion/parse.py`: `EXTENSIONS`, `sniff_mime`, and a function that returns blocks.
-2. `frontend/lib/files.ts`: the accepted types. `frontend/lib/content.ts`: the public text.
+2. `frontend/lib/files.ts`: the accepted types. `frontend/messages/`: the text that names them.
 3. Add a sample and a test in `test_text_units.py`.
 
 ## Change search or offline answers

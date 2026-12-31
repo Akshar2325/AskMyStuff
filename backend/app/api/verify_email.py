@@ -69,9 +69,13 @@ async def verify_code(body: Code, current: SignedIn, request: Request, db: Db) -
         return  # done already, on this device or another
     check = await db.get(EmailCheck, user.id)
     if not check or _expired(check):
-        raise AppError(400, "code_expired", "This code has expired. Send a new one.")
+        raise AppError(
+            400, "code_expired", "This code has expired. Send a new one.", values={"reason": "time"}
+        )
     if check.wrong_tries >= MAX_WRONG_TRIES:
-        raise AppError(400, "code_expired", "Too many wrong codes. Send a new one.")
+        raise AppError(
+            400, "code_expired", "Too many wrong codes. Send a new one.", values={"reason": "tries"}
+        )
     if not verify_password(body.code, check.code_hash):
         check.wrong_tries += 1
         await db.commit()
@@ -85,7 +89,7 @@ async def verify_link(body: Token, request: Request, db: Db) -> dict:
     """The button in the email. It may be opened on another device, so nobody has to be signed in.
     It also signs nobody in: the account may have been made by someone else, with this address."""
     limit_auth(request)
-    dead = AppError(400, "bad_link", "This link does not work anymore.")
+    dead = AppError(400, "bad_link", "This link does not work anymore.", values={"kind": "verify"})
     token_hash = hash_token(body.token)
     user_id = await db.scalar(select(EmailCheck.user_id).where(EmailCheck.token_hash == token_hash))
     user = await lock_user(db, user_id) if user_id else None
@@ -112,9 +116,10 @@ async def _again(db: Db, user: User, ip: str) -> dict:
         wait = round((check.sent_at + RESEND_AFTER - now).total_seconds()) or 1
         raise AppError(
             429,
-            "rate_limited",
+            "email_on_its_way",
             f"An email is on its way. You can send another one in {wait} seconds.",
             {"Retry-After": str(wait)},
+            {"seconds": wait},
         )
     limit_emails(user, ip)
     await send_check(db, user)

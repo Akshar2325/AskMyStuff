@@ -189,7 +189,10 @@ async def check_app_code(db: AsyncSession, user_id: uuid.UUID, code: str) -> boo
         _wrong_codes(user_id),
         WRONG_CODES_PER_DAY,
         seconds=24 * 60 * 60,
-        message="Too many wrong codes today. Use a passkey or a backup code, or try tomorrow.",
+        refusal=(
+            "wrong_codes_today",
+            "Too many wrong codes today. Use a passkey or a backup code, or try tomorrow.",
+        ),
     )
     app = await db.scalar(select(AuthenticatorApp).where(AuthenticatorApp.user_id == user_id))
     secret = codes.decrypt(app.secret) if app else None

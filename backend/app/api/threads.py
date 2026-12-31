@@ -197,7 +197,7 @@ async def change_thread(
     if body.title is not None:
         title = " ".join(body.title.split())
         if not title:
-            raise AppError(422, "empty", "Give the chat a name.")
+            raise AppError(422, "empty_chat_name", "Give the chat a name.")
         thread.title = title
     if body.pinned is not None:
         thread.pinned = body.pinned

@@ -138,7 +138,9 @@ async def export_account(current: CurrentUser, db: Db) -> StreamingResponse:
         )
     if len(_running) >= AT_ONCE:
         raise AppError(
-            503, "busy", "Many people are downloading their data. Try again in a few minutes."
+            503,
+            "export_busy",
+            "Many people are downloading their data. Try again in a few minutes.",
         )
     # Nothing may fail between here and the answer, which gives the place back.
     _running.add(user_id)

@@ -41,7 +41,9 @@ class Profile(BaseModel):
 
 
 def _safe_next(path: str) -> str:
-    """Only our own pages, by the same rule as `frontend/lib/safe-next.ts`."""
+    """Only our own pages, by the same rule as `frontend/lib/safe-next.ts`. The language in front is
+    taken off, because the website finds it by itself."""
+    path = re.sub(r"^/[a-z]{2}(?=/)", "", path)
     return path if re.match(r"/app(?![^/?#])", path) and "\\" not in path else "/app"
 
 

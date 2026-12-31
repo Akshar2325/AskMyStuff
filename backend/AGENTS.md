@@ -28,7 +28,12 @@ website in `../frontend` is its only client.
 
 ## Style
 
-- Errors a person can see are `AppError(status, code, "What to do about it.")`, in plain words.
+- Errors a person can see are `AppError(status, code, "What to do about it.")`, in plain words. The
+  website finds their translation by the code, so a code has one meaning. A limit or a name in the
+  message goes in `values` too, and so does the reason if one code has several sentences. The text goes in
+  `errors` or `appErrors` in `../frontend/messages/en.json`.
+- A sentence that is stored with an answer or a file has no code. Add it to
+  `../frontend/lib/api-text.ts`. The unit tests of the website tell you when one is missing.
 - A change to `app/db/models.py` needs a migration, and a new table needs row level security.
 - Type hints everywhere. Comments say why, not what.
 

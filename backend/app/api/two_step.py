@@ -4,7 +4,7 @@ Setting any of it up is in `security.py`.
 """
 
 import datetime as dt
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
@@ -48,8 +48,9 @@ class NewPassword(BaseModel):
     password: Password
 
 
-def _start_again(message: str = "This sign-in took too long.") -> AppError:
-    return AppError(401, "sign_in_again", f"{message} Sign in again.")
+def _start_again(reason: Literal["time", "tries"] = "time") -> AppError:
+    why = "Too many wrong codes." if reason == "tries" else "This sign-in took too long."
+    return AppError(401, "sign_in_again", f"{why} Sign in again.", values={"reason": reason})
 
 
 async def _asked(request: Request, db: Db) -> User:
@@ -72,7 +73,7 @@ async def check_second_step(body: Code, request: Request, response: Response, db
     token = request.cookies[SECOND_STEP]
     left = await service.count_try(db, token)
     if left is None:
-        raise _start_again("Too many wrong codes.")
+        raise _start_again("tries")
     code = codes.as_app_code(body.code)
     if code and await service.check_app_code(db, user.id, code):
         await _step_done(db, token, response)
@@ -84,8 +85,10 @@ async def check_second_step(body: Code, request: Request, response: Response, db
         await _step_done(db, token, response)
         return await allow_new_password(db, user, response, signs_in=True)
     if left == 0:
-        raise _start_again("Too many wrong codes.")
-    raise AppError(401, "bad_code", WRONG_CODE if code else "That backup code is not right.")
+        raise _start_again("tries")
+    if code:
+        raise AppError(401, "bad_code", WRONG_CODE, values={"kind": "app"})
+    raise AppError(401, "bad_code", "That backup code is not right.", values={"kind": "backup"})
 
 
 async def _step_done(db: Db, token: str, response: Response) -> None:
@@ -141,7 +144,7 @@ async def sign_in_with_passkey(body: Answer, request: Request, response: Respons
     limit_auth(request)
     user = await use_passkey(db, "use-passkey", body.credential)
     if not user:
-        raise AppError(401, "bad_passkey", WRONG_PASSKEY)
+        raise AppError(401, "bad_passkey", WRONG_PASSKEY, values={"kind": "use"})
     if token := request.cookies.get(SECOND_STEP):
         await _step_done(db, token, response)
     await start_session(db, user, response)

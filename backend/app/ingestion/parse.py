@@ -10,6 +10,8 @@ import docx
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 
+from app.core.errors import Values
+
 PDF = "application/pdf"
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 TXT = "text/plain"
@@ -24,7 +26,15 @@ _BULLET = re.compile(r"^\s*(?:[•◦▪*-]|\(?[a-z0-9]{1,2}[.)])\s+")
 
 
 class UnreadableFile(Exception):
-    """The file cannot be processed. The message is shown to the user and there is no retry."""
+    """The file cannot be processed. The message is shown to the user and there is no retry.
+
+    The code and the values are for an error that is answered at once, like those of AppError.
+    """
+
+    def __init__(self, message: str, code: str = "unreadable", values: Values | None = None):
+        super().__init__(message)
+        self.code = code
+        self.values = values
 
 
 @dataclass
@@ -57,7 +67,10 @@ def sniff_mime(data: bytes, extension: str) -> str:
         except UnicodeDecodeError:
             actual = None
     if actual is None or actual != EXTENSIONS.get(extension):
-        raise UnreadableFile(f"The content of this file is not a valid {extension[1:].upper()}.")
+        kind = extension[1:].upper()
+        raise UnreadableFile(
+            f"The content of this file is not a valid {kind}.", "bad_content", {"type": kind}
+        )
     return actual
 
 
@@ -65,7 +78,7 @@ def _sniff_zip(data: bytes) -> str | None:
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             if sum(item.file_size for item in archive.infolist()) > MAX_UNZIPPED:
-                raise UnreadableFile("This file is too large once unpacked.")
+                raise UnreadableFile("This file is too large once unpacked.", "too_large_unpacked")
             return DOCX if "word/document.xml" in archive.namelist() else None
     except zipfile.BadZipFile:
         return None
