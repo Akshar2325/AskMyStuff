@@ -8,7 +8,7 @@ import { Mark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { answerText } from "@/lib/api-text";
-import { citationPlace } from "@/lib/citations";
+import { citationPlace, SHOWN_SOURCES } from "@/lib/citations";
 import { NAME } from "@/lib/content";
 import type { SharedChat, SharedMessage, SharedSource } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -134,7 +134,7 @@ function Message({ message, turn }: { message: SharedMessage; turn: number }) {
         }}
       </AnswerText>
       {sources.length > 0 && (
-        <ul className="mt-4 grid gap-1" aria-label={t("list")}>
+        <ul className="few-sources mt-4 grid gap-1" aria-label={t("list")}>
           {sources.map((source) => (
             <li key={source.number}>
               <button
@@ -152,6 +152,13 @@ function Message({ message, turn }: { message: SharedMessage; turn: number }) {
             </li>
           ))}
         </ul>
+      )}
+      {sources.length > SHOWN_SOURCES + 1 && (
+        <details className="mt-3 open:hidden print:hidden">
+          <Button asChild variant="secondary" size="sm">
+            <summary>{t("all", { count: sources.length })}</summary>
+          </Button>
+        </details>
       )}
       {sources.some((source) => source.weak) && (
         <p className="mt-3 flex max-w-prose items-start gap-2 text-sm">

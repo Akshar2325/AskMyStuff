@@ -179,10 +179,21 @@
   }
 }
 
+/* The source beside the chat. A paper plane brings it and takes it back (lib/paper-plane.ts). */
+@utility panel-in {
+  animation: panel-in 380ms var(--ease-out) both;
+}
 @keyframes panel-in {
   from {
-    opacity: 0;
-    transform: translateX(16px);
+    transform: translateX(100%);
+  }
+}
+@utility panel-out {
+  animation: panel-out 240ms ease-in both;
+}
+@keyframes panel-out {
+  to {
+    transform: translateX(100%);
   }
 }
 
@@ -387,6 +398,18 @@ body:has(.page-progress[data-state="loading"]) .scroll-line {
     border: 0;
     box-shadow: none;
     padding: 0 0 0 1.25rem;
+  }
+}
+
+/* Under an answer on a shared page stand the first three of many sources. The <details> after the list
+   shows the rest, without scripts. The cards of the hidden ones stay, because the numbers in the text open
+   them. On paper there are always all. */
+@media screen {
+  .few-sources:has(+ details:not([open])) > li:nth-child(n + 4) {
+    display: contents;
+    & > button {
+      display: none;
+    }
   }
 }
 

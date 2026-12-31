@@ -11,6 +11,7 @@ export const DialogTrigger = Primitive.Trigger;
 export const DialogClose = Primitive.Close;
 
 export function DialogContent({
+  id,
   title,
   description,
   side,
@@ -18,6 +19,7 @@ export function DialogContent({
   className,
   children,
 }: {
+  id?: string;
   title: string;
   description?: string;
   /** Leaves out the close button, for a dialog that ends in one way only. */
@@ -32,6 +34,7 @@ export function DialogContent({
     <Primitive.Portal>
       <Primitive.Overlay className="fixed inset-0 z-40 bg-black/55 data-[state=open]:animate-[enter_150ms_ease-out]" />
       <Primitive.Content
+        id={id}
         aria-describedby={description ? undefined : ""}
         className={cn(
           "fixed z-50 bg-canvas focus-visible:outline-none",

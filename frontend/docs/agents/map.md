@@ -43,6 +43,9 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | `weak-source.tsx`                                  | The label under an answer that rests on one weak source                              |
 | `tool-activity.tsx`                                | The steps above an answer                                                            |
 | `passage-panel.tsx`                                | The panel of a source, with its "Page" and "Text" tabs                               |
+| `sources.tsx`                                      | The list under an answer, and the box with all of them                               |
+| `../ui/resizer.tsx`                                | The edge to drag, of the sidebar and of the source                                   |
+| `../../lib/paper-plane.ts`                         | The plane between a number and its source                                            |
 | `pdf-page.tsx`                                     | The page of a PDF with the line marked: loading, zoom, turning, problems             |
 | `passage-text.tsx`                                 | The passage as text, with its sentence highlighted                                   |
 | `uploads.tsx`, `file-list.tsx`, `file-actions.tsx` | Upload zone, file rows, file menu                                                    |

@@ -15,10 +15,11 @@ import { citationPlace, plainText } from "@/lib/citations";
 import { useAction, useFollowUps } from "@/lib/queries";
 import type { AnswerData, ChatMessage, Citation, Rating } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Sources } from "./sources";
 import { ToolActivity } from "./tool-activity";
 import { WeakSource } from "./weak-source";
 
-export type OpenCitation = (citations: Citation[], id: string) => void;
+export type OpenCitation = (citations: Citation[], id: string, from: HTMLElement) => void;
 
 /** Shown until the first word arrives: the highlighter goes over a page, line by line. */
 export function Reading() {
@@ -207,7 +208,8 @@ function Answer({
           <button
             type="button"
             disabled={!citation}
-            onClick={() => citation && onOpen(citations!, id)}
+            data-chunk={citation?.chunk_id}
+            onClick={(event) => citation && onOpen(citations!, id, event.currentTarget)}
             aria-label={
               citation
                 ? t("open", {
@@ -230,40 +232,6 @@ function Answer({
         );
       }}
     </AnswerText>
-  );
-}
-
-function Sources({
-  citations,
-  openChunk,
-  onOpen,
-}: {
-  citations: Citation[];
-  openChunk: string | null;
-  onOpen: OpenCitation;
-}) {
-  const t = useTranslations("chat.source");
-  return (
-    <ul className="stagger mt-4 grid gap-1" aria-label={t("list")}>
-      {citations.map((citation) => (
-        <li key={citation.id}>
-          <button
-            type="button"
-            onClick={() => onOpen(citations, citation.id)}
-            className={cn(
-              "-ml-2 flex max-w-full items-baseline gap-2.5 rounded-sm px-2 py-1 text-left text-sm transition-colors duration-150 hover:bg-ink/5",
-              citation.chunk_id === openChunk && "bg-ink/5",
-            )}
-          >
-            <span className="text-quiet tabular-nums">{citation.number}</span>
-            <span className="min-w-0">
-              <span className="font-medium break-words text-ink">{citation.document_name}</span>{" "}
-              <span className="text-quiet">{citationPlace(t, citation)}</span>
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
   );
 }
 

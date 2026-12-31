@@ -70,3 +70,6 @@ export function markQuotes(content: string, quotes: string[]): Piece[] {
   if (position < content.length) pieces.push({ text: content.slice(position), marked: false });
   return pieces;
 }
+
+/** How many sources stand under an answer before the rest goes into a box. */
+export const SHOWN_SOURCES = 3;

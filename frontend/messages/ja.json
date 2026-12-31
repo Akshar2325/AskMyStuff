@@ -790,6 +790,9 @@
     "source": {
       "title": "出典",
       "list": "出典",
+      "all": "{count, number}件の出典をすべて表示",
+      "allTitle": "すべての出典",
+      "resize": "出典パネルの幅を変更",
       "number": "出典{number, number}",
       "open": "出典{number, number}：{file}、{place}",
       "page": "{page, number}ページ",

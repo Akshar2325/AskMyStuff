@@ -790,6 +790,9 @@
     "source": {
       "title": "来源",
       "list": "来源",
+      "all": "显示全部 {count, number} 个来源",
+      "allTitle": "全部来源",
+      "resize": "调整来源面板宽度",
       "number": "来源 {number, number}",
       "open": "来源 {number, number}：{file}，{place}",
       "page": "第 {page, number} 页",
