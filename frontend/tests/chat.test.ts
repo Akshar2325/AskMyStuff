@@ -12,6 +12,7 @@ import { rejectReason } from "@/lib/files";
 import { keys } from "@/lib/queries";
 import { safeNext } from "@/lib/safe-next";
 import type { ChatMessage } from "@/lib/types";
+import { heardText } from "@/lib/voice";
 
 it("joins tool calls with their result details", () => {
   const message = {
@@ -80,4 +81,13 @@ it("only follows sign-in redirects inside the app", () => {
   for (const bad of [null, "//evil.com", "https://evil.com", "/application", "/app\\evil"]) {
     expect(safeNext(bad)).toBe("/app");
   }
+});
+
+it("joins what was heard into one line", () => {
+  const results = [
+    [{ transcript: "किराया कब " }],
+    [{ transcript: " " }],
+    [{ transcript: "देना है" }],
+  ];
+  expect(heardText({ results })).toBe("किराया कब देना है");
 });

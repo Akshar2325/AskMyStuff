@@ -20,6 +20,8 @@ What people see after signing in. How each part works inside is described in
 - Each yellow number opens the source next to the chat, with its sentence highlighted.
 - From a source, "Open the original" shows the PDF at that page.
 - Under the newest answer are questions to ask next.
+- The microphone writes what you say into the question box. The browser does this, in the language set in
+  Settings. Firefox cannot, so the button is not there.
 - "Compare two files" on a new chat puts two files side by side.
 - The steps above an answer show what was searched and read, and how long it took.
 - An answer can be stopped, copied, asked again and rated.

@@ -11,6 +11,7 @@ import type { StoredFile } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { StatusBadge } from "./uploads";
 import { nearLimit } from "./usage";
+import { VoiceButton } from "./voice-button";
 
 export type ComposerProps = {
   text: string;
@@ -112,6 +113,7 @@ export function Composer(props: ComposerProps) {
             all={projectId ? "All files in this project" : "All files"}
           />
           <span className="flex-1" />
+          <VoiceButton text={text} onText={onText} />
           {busy && onStop ? (
             <Button size="icon" className="enter" aria-label="Stop" onClick={onStop}>
               <Square className="!size-3 fill-current" />

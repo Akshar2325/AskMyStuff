@@ -12,7 +12,7 @@ from app.agent.grounding import check_citations, is_ungrounded, strip_markers
 from app.ingestion.chunk import TARGET_TOKENS, make_chunks, make_tree
 from app.ingestion.parse import DOCX, MD, PDF, Block, UnreadableFile, parse, sniff_mime
 from app.rag.search import Passage, fuse
-from app.rag.text import best_quote, sentences, stem, token_estimate
+from app.rag.text import best_quote, sentences, stem, token_estimate, words
 from tests.conftest import SAMPLES
 
 
@@ -205,3 +205,11 @@ def test_only_long_or_code_answers_need_a_source():
     assert not is_ungrounded(code, [{"id": "S1"}], set())
     assert not is_ungrounded(long, [], {"list_documents"})  # file names have no passage
     assert not is_ungrounded("Hello. Which file do you mean?", [], set())
+
+
+def test_hindi_and_gujarati_words_and_sentences_are_kept_whole():
+    assert words("किराया ₹१४५० है।") == ["किराया", "१४५०", "है"]
+    assert words("ભાડું દર મહિને") == ["ભાડું", "દર", "મહિને"]
+    text = "किराया हर महीने की पहली तारीख को देना है। देर होने पर 35 रुपये लगते हैं।"
+    assert len(sentences(text)) == 2
+    assert best_quote(text, "देर होने पर कितने रुपये?").startswith("देर होने पर 35")

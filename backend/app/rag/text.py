@@ -13,8 +13,13 @@ STOPWORDS = frozenset(
     when where which while who whom whose why will with would you your""".split()  # noqa: SIM905
 )
 
-_WORD = re.compile(r"[a-z0-9]+(?:[.'-][a-z0-9]+)*")
-_SENTENCE = re.compile(r"(?<=[.!?])[\"')\]]*\s+(?=[\"'(\[]?[A-Z0-9])|\n+")
+# Hindi and Gujarati write vowels as signs on a letter, which \w leaves out.
+_INDIC = "\u0900-\u0963\u0966-\u097f\u0a80-\u0aff"
+_LETTERS = rf"(?:[^\W_]|[{_INDIC}])+"
+_WORD = re.compile(rf"{_LETTERS}(?:[.'-]{_LETTERS})*")
+_SENTENCE = re.compile(
+    r"(?<=[.!?])[\"')\]]*\s+(?=[\"'(\[]?[A-Z0-9])|(?<=[।॥])\s*|(?<=[.!?])\s+(?=[\u0900-\u0aff])|\n+"
+)
 # "e.g." and a list number such as "2." on its own do not end a sentence.
 _ABBREVIATION = re.compile(r"\b(?:e\.g|i\.e|etc|vs|no|fig|dr|mr|mrs|ms|st)\.$|^\d{1,2}\.$", re.I)
 

@@ -68,6 +68,9 @@ Safety
 - Call save_memory only when the user asks you to remember something or states a lasting preference.
 
 Style
+- Answer in the language of the question, also when the file is in another one. Search in the
+  language of the file. Keep names, numbers and citation ids as they are. The two fixed replies
+  stay in English.
 - Answer first, in plain words. Be brief. Use Markdown lists or tables only when they help.
 - Greetings and questions about this app need no tools and no citations.
 """
