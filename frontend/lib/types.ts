@@ -50,7 +50,10 @@ export type Citation = {
   page_start: number | null;
   page_end: number | null;
   section: string | null;
+  /** The sentences that prove the claims. Empty when the answer sums up the whole passage. */
   quotes: string[];
+  /** True for the only source of an answer if it hardly matches it. Missing in older answers. */
+  weak?: boolean;
 };
 
 export type Passage = {

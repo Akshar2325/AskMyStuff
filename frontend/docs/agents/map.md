@@ -32,6 +32,7 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | `start-chat.tsx`                                   | The question box that opens a new chat, on `/app` and on a project                   |
 | `composer.tsx`                                     | The question box, file picker for the scope, attached files                          |
 | `message.tsx`                                      | A question, an answer with source numbers, copy, retry, rating, "Reading your files" |
+| `weak-source.tsx`                                  | The label under an answer that rests on one weak source                              |
 | `tool-activity.tsx`                                | The steps above an answer                                                            |
 | `passage-panel.tsx`                                | The panel of a source, with its "Page" and "Text" tabs                               |
 | `pdf-page.tsx`                                     | The page of a PDF with the line marked: loading, zoom, turning, problems             |
