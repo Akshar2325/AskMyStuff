@@ -241,8 +241,8 @@ test("the panel is made wider and narrower, and the chat keeps its room", async 
   await drag(1430);
   await expect.poll(width).toBeCloseTo(22 * 16, 0);
   await drag(800);
+  await expect.poll(width).toBeCloseTo(640, -1);
   const chosen = await width();
-  expect(chosen).toBeCloseTo(640, -1);
 
   // Large, it takes the place of the chat, and gives it back as it was.
   const large = panel.locator("[data-full]");
