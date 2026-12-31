@@ -4,7 +4,7 @@ FastAPI, async SQLAlchemy, Postgres with pgvector, Pydantic AI. Python 3.13 with
 from this folder.
 
 It turns uploaded files into passages, answers questions from them, and checks each citation. The
-website in `../frontend` is its only client.
+website in `../frontend` is its client. Other AI apps may only read, over MCP (`app/mcp_server/`).
 
 ## Read first
 

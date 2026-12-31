@@ -75,9 +75,11 @@ async def start(request: Request, next: str = "") -> RedirectResponse:
         "prompt": "select_account",
     }
     response = RedirectResponse(f"{AUTHORIZE}?{urlencode(query)}", 302)
+    after = quote(_safe_next(next), safe="")
     response.set_cookie(
         COOKIE,
-        f"{state}.{verifier}.{quote(_safe_next(next), safe='')}",
+        # A browser drops a cookie over 4 KB. Then nobody could sign in at all.
+        f"{state}.{verifier}.{after if len(after) < 3500 else ''}",
         max_age=600,
         httponly=True,
         samesite="lax",

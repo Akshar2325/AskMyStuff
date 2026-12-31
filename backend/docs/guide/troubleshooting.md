@@ -22,6 +22,7 @@
 | Settings shows no "Your own domain" | Set `VERCEL_TOKEN` and `VERCEL_PROJECT_ID`. See [Connect your keys](connect-keys.md#vercel-for-peoples-own-domains). |
 | "The service that connects domains is not answering" | The API log has a line "vercel said no" with the status. 401 or 403: the token is wrong or has expired. 429: too many requests, wait a minute. |
 | A domain stays at "Setting up HTTPS" | `https://` of the domain has to lead to the address in `WEB_URL`. Check that `NEXT_PUBLIC_SITE_URL` in Vercel is the same address, and the CAA records of the domain. |
+| An app cannot connect over MCP | `WEB_URL` must be the exact address of the website, because it is in everything that the app reads. `/.well-known/oauth-protected-resource` on the website shows it. |
 | "Passkeys don’t work at this address" | Open the site at the address in `WEB_URL`, with https or on localhost. |
 
 The API log is one JSON object per line. All lines of one request share a request id. Problems with the

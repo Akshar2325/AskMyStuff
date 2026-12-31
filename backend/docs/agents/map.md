@@ -33,6 +33,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | Who is signed in? | `get_current` in `app/api/deps.py` |
 | Who must verify an email? | `app/api/email_check.py` |
 | Who must do a second step? | `first_step_done` in `app/api/auth.py` |
+| May this app read over MCP? | `open_access` in `app/mcp_server/connections.py` |
 | Every setting | `app/core/config.py` |
 | Every table | `app/db/models.py` |
 
@@ -80,11 +81,18 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/api/chat.py` | One chat turn: limits, history, streaming, saving, follow-up work |
 | `app/api/memories.py` | Memory, what an answer did to it, undo, and answer ratings |
 | `app/api/usage.py` | What is used today, and the ratings for the owner |
+| `app/api/mcp_auth.py` | OAuth for apps: discovery, registering, tokens, and what the page `/connect` asks |
+| `app/api/connections.py` | Connected apps and keys in Settings |
+| `app/mcp_server/endpoint.py` | The address `/mcp`: who may come in |
+| `app/mcp_server/server.py` | The MCP server: every tool, resource and prompt |
+| `app/mcp_server/ask.py` | The tool `ask`: the agent without the tools that change something |
+| `app/mcp_server/connections.py` | Codes, tokens and keys in the database |
+| `app/mcp_server/clients.py` | Which app is asking, and where it may be sent back to |
 | `app/agent/agent.py` | The agent: RULES and tools. `_run` adds the cache, call limit, timeout and trace |
 | `app/agent/memory_tools.py` | The four memory tools, and what the instructions say about the person. A file cannot write to memory |
 | `app/agent/table_tool.py` | The work of `calculate_table`: finds sheet and column, and the rows to cite |
 | `app/agent/deps.py` | `ChatDeps`: everything one turn may touch, and the passages it found |
-| `app/agent/grounding.py` | `REFUSAL`, `OFF_TOPIC`, `check_citations`, `saved_citations`, `is_ungrounded` |
+| `app/agent/grounding.py` | `REFUSAL`, `OFF_TOPIC`, `check_citations`, `saved_citations`, `is_ungrounded`, and `settle`, which every answer goes through |
 | `app/agent/models.py` | Which AI to use, fallbacks, `ask_utility` for small jobs, error texts |
 | `app/agent/queue.py` | The queue for MegaSeek: 10 requests in a minute, 3 at once, for all users together |
 | `app/agent/offline.py` | The rule-based stand-in for an AI |
@@ -109,7 +117,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/memory/service.py` | Every line goes in through `prepare` (refuses secrets) and `write` (limits, near-duplicates). `relevant` picks those for a prompt |
 | `app/memory/notes.py` | The note after an answer, the list of changes in a message, undo, and `take_back` before an answer is replaced |
 | `evals/` | Sample files, questions and `run.py`, which scores answers. `claims.py` scores the marked lines and the label for a weak source |
-| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login, `0007` shared links, `0008` "This wasn't me", `0009` own domains, `0010` made files, `0011` kinds of memory, `0012` rows of tables and figures |
+| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login, `0007` shared links, `0008` "This wasn't me", `0009` own domains, `0010` made files, `0011` kinds of memory, `0012` rows of tables and figures, `0013` MCP |
 
 ## Tables
 
@@ -140,6 +148,8 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `made_files` | The text and the sources of files the AI made. Goes with the chat |
 | `memories` | `kind`: about or work. `by_ai` turns false once the person edits it. `thread_id` is set for a note of the AI about a chat, and goes with that chat |
 | `usage_daily`, `feedback` | Daily counters, ratings |
+| `mcp_connections`, `mcp_tokens` | Apps and keys that may read over MCP, and the tokens of the apps. Hashes only |
+| `mcp_clients`, `mcp_codes` | Apps that registered themselves, and codes that wait for two minutes to be exchanged |
 
 Row level security is on for every table with no policies. The API connects as the owner, so this only
 shuts out other ways in, such as Supabase's public API.
@@ -191,6 +201,13 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 | `GET /messages/{id}/memory` | What an answer did to memory. Waits up to 20 seconds for the note after the answer |
 | `POST /messages/{id}/memory/{index}/undo` | Takes one change back, once |
 | `POST /feedback` | Rate an answer |
+| `GET`, `DELETE /connections`, `DELETE /connections/{id}` | Connected apps and keys: list, end all, end one |
+| `POST /connections/keys` | A new key. The only answer with the key in it |
+| `GET`, `POST /connect/request` | What an app asks for, and the person's yes or no |
+| `POST /connect/register`, `/connect/token`, `/connect/revoke` | For apps, without a session |
+
+Outside `/api/v1`: `/mcp`, and `/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server` and
+`/.well-known/openid-configuration`, each also with `/mcp` at the end.
 
 ## Tests
 
@@ -205,6 +222,8 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 | `test_account_export.py` | The ZIP with everything: contents, names, missing files, one at a time |
 | `test_shares.py` | Sharing: who may, what the copy leaves out, updates, off means off |
 | `test_own_domain.py` | Own domains: every state, theft, lies about the host, names, pictures, cleaning up. `fake_vercel.py` plays Vercel, DNS and the domains |
+| `test_mcp_auth.py` | Connecting an app, keys, and every attack on both |
+| `test_mcp_tools.py` | Each MCP tool with the official client, limits, permissions, other users |
 | `test_migrations.py` | A migration waits only a moment for a slow query, tries again, and gives up cleanly |
 | `test_isolation.py` | One user can never reach another's data |
 | `test_account_recovery.py` | "This wasn't me", a checked address first, the last backup code, links that work once |

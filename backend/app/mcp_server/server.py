@@ -745,17 +745,16 @@ async def read_chat(
 async def search(query: Query) -> SearchResults:
     """Search the files and get ids for fetch. Made for ChatGPT deep research and company knowledge.
     If you can use search_files, use that: it returns the text at once."""
-    found = await search_files(query)
-    return SearchResults(
-        results=[
-            SearchResult(id=str(p.id), title=f"{p.file}{_page_words(p)}", url=p.url)
-            for p in found.passages
-        ]
-    )
-
-
-def _page_words(passage: Passage) -> str:
-    return f", page {passage.page_start}" if passage.page_start else ""
+    me = access.get()
+    async with SessionLocal() as db:
+        found = await rag.hybrid_search(db, get_embedder(), me.current.workspace_id, query)
+    results = []
+    for passage in map(_passage, found):
+        page = f", page {passage.page_start}" if passage.page_start else ""
+        results.append(
+            SearchResult(id=str(passage.id), title=f"{passage.file}{page}", url=passage.url)
+        )
+    return SearchResults(results=results)
 
 
 @tool(FILES, "Fetch (for ChatGPT)")

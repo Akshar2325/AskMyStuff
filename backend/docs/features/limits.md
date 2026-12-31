@@ -16,6 +16,7 @@
 | Own domains | One for each person, 40 for all together | in `app/domains/service.py`, `MAX_OWN_DOMAINS` |
 | Connecting a domain | 10 an hour for each person, 12 checks a minute | in `app/api/own_domain.py` |
 | Logo and preview picture | 2 MB and 16 million pixels, 20 changes a minute | in `app/domains/pictures.py` |
+| Connected apps and keys | 30 apps, 10 keys. The other limits are in [MCP server](mcp.md#limits) | in `app/mcp_server/` |
 | Sign-in attempts | 20 a minute for each address and each account | `AUTH_PER_MINUTE` |
 | Emails to verify an address | One a minute, five an hour for each account and each visitor, 20 an hour to one address | in `app/api/email_check.py` |
 | Password reset emails | Five an hour for each account | in `app/api/auth.py` |

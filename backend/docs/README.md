@@ -19,6 +19,7 @@ The website has its own documentation in [frontend/docs](../../frontend/docs/REA
 | [Files](features/files.md) | PDF, Word, Excel, CSV, PowerPoint, text, web pages and photos become passages that can be searched, and the pictures in them come along |
 | [Chat and sources](features/chat.md) | Answers from the files, each claim linked to its sentence |
 | [Sharing](features/sharing.md) | A copy of a chat for everyone with its link, until it is turned off, also on a domain of one's own |
+| [MCP server](features/mcp.md) | Claude, ChatGPT, Cursor and other apps read someone's files, if they allow it |
 | [Projects](features/projects.md) | Folders whose chats see only their own files |
 | [Memory](features/memory.md) | Remembers how someone likes answers and what they worked on |
 | [Accounts](features/accounts.md) | Sign up, sign in, reset, delete |
