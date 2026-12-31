@@ -52,7 +52,11 @@ log = logging.getLogger("askmystuff")
 PER_MINUTE = 3
 AT_ONCE = 5  # for all people together, because each one keeps a file in memory
 FILE_SECONDS = 25  # the website's proxy ends an answer after 30 seconds without a byte
-LONGEST_SECONDS = 30 * 60  # a browser that stops reading does not keep its place forever
+STALLED_SECONDS = 60  # a browser that takes nothing for so long loses its place
+# The slowest line that still gets 200 MB: 2 Mbit/s, a weak phone connection. That takes 14 minutes.
+# Smaller downloads may be slower, because of the spare time.
+SLOWEST_LINE = 250_000  # bytes in a second
+SPARE_SECONDS = 3 * 60  # for loading the files, and for chats
 PIECE = 256 * 1024
 CHATS_PER_QUERY = 10
 
@@ -147,9 +151,15 @@ async def export_account(current: CurrentUser, db: Db) -> StreamingResponse:
     return _Download(contents)
 
 
+def longest_seconds(documents: list[Document]) -> float:
+    """How long one download may keep its place, which someone else may be waiting for."""
+    return SPARE_SECONDS + sum(document.size for document in documents) / SLOWEST_LINE
+
+
 class _Download(StreamingResponse):
     def __init__(self, contents: _Contents):
         self.user_id = contents.user.id
+        self.longest = longest_seconds(contents.documents)
         super().__init__(
             _write(contents),
             media_type="application/zip",
@@ -164,9 +174,14 @@ class _Download(StreamingResponse):
 
     async def __call__(self, scope, receive, send) -> None:
         """Not in the generator, because one that never started has no end to clean up in."""
+
+        async def send_in_time(message) -> None:
+            async with asyncio.timeout(STALLED_SECONDS):
+                await send(message)
+
         try:
-            async with asyncio.timeout(LONGEST_SECONDS):
-                await super().__call__(scope, receive, send)
+            async with asyncio.timeout(self.longest):
+                await super().__call__(scope, receive, send_in_time)
         finally:
             _running.discard(self.user_id)
 

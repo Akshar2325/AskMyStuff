@@ -13,6 +13,7 @@ from app.api import account_export
 from app.api.account_export import safe_name
 from app.db.models import Document, Project, Thread
 from app.db.session import SessionLocal, engine
+from app.main import app
 from tests.conftest import SAMPLES
 from tests.passkey_device import Device, add_passkey
 
@@ -205,6 +206,81 @@ async def test_a_browser_that_leaves_gives_its_place_back(client, monkeypatch):
     with pytest.raises(asyncio.CancelledError):
         await leaving
     assert not account_export._running
+
+
+async def read(client, take) -> int:
+    """The export as a browser gets it, which calls `take` before each piece. Returns the bytes."""
+    request = client.build_request("GET", "/account/export")
+    received = 0
+
+    async def receive() -> dict:
+        return await asyncio.Event().wait()
+
+    async def send(message: dict) -> None:
+        nonlocal received
+        if message["type"] == "http.response.body":
+            await take()
+            received += len(message["body"])
+
+    scope = {
+        "type": "http",
+        "http_version": "1.1",
+        "method": "GET",
+        "scheme": "http",
+        "path": request.url.path,
+        "raw_path": request.url.raw_path,
+        "root_path": "",
+        "query_string": b"",
+        "headers": [(name.lower(), value) for name, value in request.headers.raw],
+        "client": ("203.0.113.7", 1),
+        "server": ("test", 80),
+    }
+    await app(scope, receive, send)
+    return received
+
+
+async def test_a_reader_that_takes_nothing_loses_its_place(client, monkeypatch):
+    await client.upload_sample(LEASE)
+    monkeypatch.setattr(account_export, "STALLED_SECONDS", 0.1)
+    waiting = asyncio.Event()
+
+    async def nothing() -> None:
+        waiting.set()
+        await asyncio.Event().wait()
+
+    reading = asyncio.create_task(read(client, nothing))
+    await waiting.wait()
+    assert len(account_export._running) == 1
+    await asyncio.sleep(0.4)
+    assert not account_export._running
+    reading.cancel()  # the connection itself ends when the browser goes
+
+
+async def test_a_slow_reader_that_goes_on_gets_everything(client, monkeypatch):
+    await client.upload_sample(LEASE)
+    monkeypatch.setattr(account_export, "STALLED_SECONDS", 0.2)
+    pieces = 0
+
+    async def slowly() -> None:
+        nonlocal pieces
+        pieces += 1
+        await asyncio.sleep(0.05)
+
+    received = await read(client, slowly)
+    assert pieces * 0.05 > 0.2  # longer than a pause may be
+    assert received > (SAMPLES / LEASE).stat().st_size
+    assert not account_export._running
+
+
+def test_the_longest_download_fits_a_slow_phone_line_and_no_more():
+    def minutes(*megabytes: int) -> float:
+        files = [Document(size=size * 1024 * 1024) for size in megabytes]
+        return account_export.longest_seconds(files) / 60
+
+    everything = [10] * 20  # as many and as large files as someone may have
+    at_two_megabits = 200 * 1024 * 1024 * 8 / 2_000_000 / 60
+    assert at_two_megabits < minutes(*everything) < 20
+    assert minutes(1, 2) < 5
 
 
 async def test_names_are_unique_and_stay_in_their_folder(client):

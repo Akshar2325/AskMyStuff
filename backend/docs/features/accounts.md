@@ -16,7 +16,9 @@
 **How the ZIP is made:** it is written while it is sent, so the server holds one file at a time and
 nothing touches its disk. PDF and DOCX are not compressed again. A file that does not load within 25
 seconds is left out, and a note at the top of the ZIP names it. One person can run one download at a
-time, and the server runs at most five.
+time, and the server runs at most five. So that nobody blocks a place, a download ends when the browser
+takes nothing for a minute, or after 3 minutes plus the time its files need at 2 Mbit/s: 17 minutes for the
+most someone can have, 200 MB.
 
 The forgot-password page gives the same reply whether or not an email has an account, and also when
 the account got its five emails for this hour.
