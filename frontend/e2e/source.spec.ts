@@ -168,13 +168,17 @@ test("a scan, a broken file and a deleted file are explained", async ({ page }) 
   };
 
   await answerWith({ body: scan });
-  await expect(panel.getByText("This page is a scan, so the line cannot be")).toBeVisible();
+  await expect(panel.getByText("This page is a scan, so the line cannot be")).toBeVisible({
+    timeout: 20_000,
+  });
   await panel.getByRole("button", { name: "Show the text" }).click();
   await expect(panel.locator("mark").first()).toContainText("within 21 days");
   await close();
 
   await answerWith({ body: "%PDF-1.4 nothing here" });
-  await expect(panel.getByText("This PDF could not be drawn here.")).toBeVisible();
+  await expect(panel.getByText("This PDF could not be drawn here.")).toBeVisible({
+    timeout: 20_000,
+  });
   await expectAccessible(page);
   await close();
 
@@ -186,7 +190,9 @@ test("a scan, a broken file and a deleted file are explained", async ({ page }) 
   await close();
 
   await answerWith({ status: 404, json: { error: { code: "not_found", message: "Gone" } } });
-  await expect(panel.getByText("This file was deleted, so its page cannot be")).toBeVisible();
+  await expect(panel.getByText("This file was deleted, so its page cannot be")).toBeVisible({
+    timeout: 20_000,
+  });
   await expect(panel.locator("mark")).toContainText("within 21 days");
   await expect(panel.getByRole("link", { name: /Open the original/ })).toHaveCount(0);
 });

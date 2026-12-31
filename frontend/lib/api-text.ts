@@ -1,3 +1,4 @@
+import { gapAfter } from "@/components/marketing/line-breaks";
 import { type MessageKeys, type Messages, type NestedKeyOf, useTranslations } from "next-intl";
 import type { AllWords } from "@/i18n/messages";
 import { ApiError } from "./api";
@@ -94,7 +95,8 @@ export function answerText(t: AllWords, text: string): string {
   const fixed = [NOT_FOUND, OFF_TOPIC].find((sentence) => text.startsWith(sentence));
   if (!fixed) return text;
   const rest = text.slice(fixed.length).trim();
-  return [savedText(t, fixed), rest && savedText(t, rest)].filter(Boolean).join(" ");
+  const said = savedText(t, fixed);
+  return rest ? said + gapAfter(said) + savedText(t, rest) : said;
 }
 
 /** True while a fixed reply is being typed. Showing it would mean English first, then a swap. */

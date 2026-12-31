@@ -1,3 +1,4 @@
+import { gapAfter } from "@/components/marketing/line-breaks";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createTranslator } from "next-intl";
@@ -116,4 +117,8 @@ describe("errors", () => {
     expect(errorText(words, new ApiError(429, "rate_limited", "Slow down."))).toBe("Slow down.");
     expect(errorText(words, new Error("Odd."))).toBe("Odd.");
   });
+});
+
+it("puts no space after the wide marks of Chinese and Japanese", () => {
+  expect(["Yes.", "是。", "はい、", "“Yes”", ""].map(gapAfter)).toEqual([" ", "", "", " ", ""]);
 });

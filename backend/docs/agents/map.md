@@ -43,7 +43,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/core/config.py` | All settings, read from `.env`. `get_settings()` is cached |
 | `app/core/errors.py` | `AppError(status, code, message)`. Users see the message, or its translation, which is found by the code |
 | `app/core/logging.py` | JSON logs, request ids, `event(...)` |
-| `app/core/mail.py` | The words of each email, and sending over SMTP. `False` if it was not handed over |
+| `app/core/mail.py` | The words of each email, and sending over SMTP in three lines. `False` if the server failed, `MailBusy` if a code never got its turn |
 | `app/core/mail_layout.py` | How emails look: `compose` and the parts `say`, `note`, `code`, `button` |
 | `app/core/mail_assets/` | The HTML layout, the pictures, and `make_images.py`, which draws them |
 | `app/core/ratelimit.py` | `check_rate(key, limit, seconds)` and `forget(key)`, in memory. For a limit per visitor use `limit_visitor` in `app/api/deps.py` |
@@ -60,7 +60,8 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/api/security.py` | Security settings. `ProvenUser` is a signed-in user who proved it in the last ten minutes, `ReachableUser` also has a checked address |
 | `app/two_step/codes.py` | App codes (TOTP), backup codes, and the encryption with `SECRET_KEY` |
 | `app/two_step/passkeys.py` | What a browser is asked for, and the check of its answer |
-| `app/two_step/service.py` | Methods, codes and begun steps in the database. `save` ends every change with an email, `take_back` undoes it |
+| `app/two_step/service.py` | Methods, codes and begun steps in the database. `save` ends every change with a notice, `take_back` undoes it |
+| `app/two_step/notices.py` | The emails about changes: `write` in the same transaction, `send_forever` with retries |
 | `app/api/documents.py` | Upload in three steps, list, rename, move, delete, retry, one passage |
 | `app/api/projects.py` | Projects, `own_project` |
 | `app/api/threads.py` | Chats, `own_thread`, `own_document_ids`, `chat_scope` |
@@ -99,7 +100,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `auth_sessions`, `password_resets` | Hold only hashes of tokens. `proved_at`: last sign-in or confirmation. `signs_in`: a reset after password and backup code |
 | `authenticator_apps`, `passkeys` | The methods of two-step login. A row in either turns it on |
 | `backup_codes` | Hashes. Using one deletes it |
-| `security_notices` | The hash behind each "This wasn't me" button, and the time of the change it is about |
+| `security_notices` | One email about a change: the hash behind its button, when the change was, and `sent_at`, `tries`, `next_try_at` for sending it |
 | `auth_challenges` | Second steps and passkey requests that were begun, for ten minutes |
 | `projects` | Deleting one deletes its threads and sets `documents.project_id` to null |
 | `documents` | `status`: uploaded, parsing, indexing, ready, failed. `sha256` stays null until the bytes arrive |
@@ -160,6 +161,7 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 |---|---|
 | `test_api.py` | Accounts, files, chat, memory, limits |
 | `test_email_check.py` | Verifying an email, and what an account may do until then |
+| `test_notices.py` | Notices and reset links arrive whatever the mail server does, and a full line opens no account |
 | `test_mail.py` | The emails, and a mail server that fails or hangs |
 | `test_visitor_limits.py` | Limits per visitor with invented addresses, and reset emails per account |
 | `test_account_export.py` | The ZIP with everything: contents, names, missing files, one at a time |

@@ -187,6 +187,8 @@ test("an account without a code learns when it can have one", async ({ page }) =
   await expectAccessible(page);
   state.resendIn = 0;
   await page.reload();
+  // Also what someone sees when too many other emails were being sent just then.
+  await expect(page.getByText("No code went to ann@example.com yet")).toBeVisible();
   await send.click();
   await expect(page.getByText("6-digit code to ann@example.com")).toBeVisible();
   await expect(page.getByText("spam folder")).toBeVisible();

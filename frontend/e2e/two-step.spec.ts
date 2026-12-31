@@ -108,8 +108,9 @@ test("add a passkey, sign out and sign in with it", async ({ page }) => {
   // By itself, without a password.
   await device.touch(false);
   await page.goto("/sign-in?next=/app/files");
-  await device.touch(true);
   await page.getByRole("button", { name: "Use a passkey" }).click();
+  // Only now, or the device would answer the email field before the button is pressed.
+  await device.touch(true);
   await page.waitForURL("**/app/files");
   await signOut(page);
 
@@ -312,19 +313,21 @@ test("a passkey picked in the email field is offered again after an error", asyn
   await signOut(page);
 
   await device.touch(false);
-  let broken = true;
   let asked = 0;
-  await page.route("**/api/v1/auth/passkey", (route) => {
-    asked++;
-    return broken ? route.fulfill({ status: 503, body: "asleep" }) : route.continue();
+  let wake = () => {};
+  const awake = new Promise<void>((resolve) => (wake = resolve));
+  await page.route("**/api/v1/auth/passkey", async (route) => {
+    if (++asked === 1) return route.fulfill({ status: 503, body: "asleep" });
+    await awake;
+    return route.continue();
   });
   await page.goto("/sign-in?next=/app/memory");
   await expect(page.getByRole("button", { name: "Use a passkey" })).toBeVisible();
   await device.touch(true);
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Can't reach the server");
   // Chrome's test device picks each offer in the field straight away, so a second one was made.
-  await expect.poll(() => asked).toBeGreaterThan(1);
-  broken = false;
+  await expect.poll(() => asked).toBe(2);
+  wake();
   await page.waitForURL("**/app/memory");
 });
 
@@ -339,7 +342,7 @@ test("“This wasn’t me” needs a press and leads to a new password", async (
   });
   await page.route("**/api/v1/auth/new-password", (route) => {
     if (route.request().method() === "GET")
-      return route.fulfill({ json: { has_password: true, signs_in: false } });
+      return route.fulfill({ json: { has_password: true, signs_in: false, older_changes: 2 } });
     saved = true;
     return route.fulfill({ json: { account: null } });
   });
@@ -352,6 +355,10 @@ test("“This wasn’t me” needs a press and leads to a new password", async (
   await page.getByRole("button", { name: "This wasn’t me" }).click();
   await page.waitForURL("**/reset-password?why=not-me");
   await expect(page.getByText("Everyone is signed out", { exact: false })).toBeVisible();
+  // The newest email does not undo what came before it.
+  await expect(
+    page.getByRole("status").filter({ hasText: "There were 2 other changes" }),
+  ).toBeVisible();
   await expectAccessible(page);
   await page.getByLabel("New password").fill("another-long-pass");
   await page.getByRole("button", { name: "Save password" }).click();

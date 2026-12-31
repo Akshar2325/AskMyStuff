@@ -97,6 +97,10 @@ def test_number_words_that_make_no_number_together_stay_apart():
     assert numbers_of_file("nineteen ninety") == {"19", "90"}
     assert numbers_of_file("a tent for someone") == set()
     assert numbers("5 m and 5km") == {"5"}  # metres, not millions
+    # A column of prices, read as one long line.
+    assert "200" in numbers_of_file("two hundred " * 30)
+    assert numbers_of_file("one hundred five hundred") >= {"100", "500"}
+    assert "100" in numbers_of_file("hundred " * 18)
 
 
 def test_a_scale_must_be_the_same_unless_a_table_leaves_it_out():

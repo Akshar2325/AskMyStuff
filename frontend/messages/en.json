@@ -481,7 +481,8 @@
       "introNewSignIn": "That was one of your backup codes. Choose a new password, then sign in with it. Every device will be signed out.",
       "introFirst": "Your backup code worked. Until now you signed in with Google only. With a password you have a second way in. Every other device will be signed out.",
       "introFirstSignIn": "That was one of your backup codes. Until now you signed in with Google only. Choose a password, then sign in with it.",
-      "introNotMe": "Everyone is signed out, and what was added since then is gone. Now choose a password that nobody else knows, then sign in with it.",
+      "introNotMe": "Everyone is signed out, and sign-in methods added since then are gone. Now choose a password that nobody else knows, then sign in with it.",
+      "olderChanges": "{count, plural, one {There was # other change in the days before. If that was not you either, press the button in that email too.} other {There were # other changes in the days before. If one of them was not you either, press the button in that email too.}}",
       "label": "New password",
       "action": "Save password",
       "actionSignIn": "Save and sign in",
@@ -501,6 +502,7 @@
     "intro": "We sent a 6-digit code to {email}. It works for 15 minutes.",
     "introExpired": "The code we sent to {email} does not work anymore. Send a new one to go on.",
     "introNotSent": "No code went to {email} this time, because too many were sent there in the last hour. The button below shows when you can send one.",
+    "introNoCode": "No code went to {email} yet. Send one with the button below.",
     "label": "Your code",
     "action": "Verify my email",
     "wrongAddress": "Wrong address? <change>Change it</change>",
@@ -521,7 +523,7 @@
     },
     "elsewhere": {
       "title": "Type the code instead",
-      "text": "The button only works in the browser where you signed up. Go back there and type the code from the email. If you did not sign up, close this page and nothing happens."
+      "text": "The button in the email only works in the browser where you signed up. Go back there and type the code from the email. If you did not sign up, close this page and nothing happens."
     },
     "dead": {
       "title": "This link does not work anymore",
@@ -557,7 +559,7 @@
     "itWasMe": "It was you? Then there is nothing to do. <link>Open AskMyStuff</link>",
     "dead": {
       "title": "This link does not work anymore",
-      "text": "It works once, for 7 days. If something still looks wrong, choose a new password, then look at Security in Settings.",
+      "text": "It works once, for 3 days. If something still looks wrong, choose a new password, then look at Security in Settings.",
       "action": "Choose a new password"
     }
   },
@@ -1165,7 +1167,7 @@
     "sign_in_again": "{reason, select, tries {Too many wrong codes. Sign in again.} other {This sign-in took too long. Sign in again.}}",
     "bad_code": "{kind, select, backup {That backup code is not right.} setup {That code is not right. Check that your phone shows the right time.} other {That code is not right. Codes change every 30 seconds, and each one works once.}}",
     "last_backup_code": "This is your last backup code, so keep it. Reset your password by email, then sign in and use this code as the second step.",
-    "notice_over": "This link does not work anymore. It works once, for 7 days.",
+    "notice_over": "This link does not work anymore. It works once, for 3 days.",
     "wrong_codes_today": "Too many wrong codes today. Use a passkey or a backup code, or try tomorrow.",
     "bad_passkey": "{kind, select, new {The passkey could not be saved. Try again.} other {That passkey did not work. Try again, or sign in another way.}}",
     "passkey_not_used": "No passkey was used. Try again when you’re ready.",

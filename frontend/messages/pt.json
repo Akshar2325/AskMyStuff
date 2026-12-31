@@ -1,1 +1,1268 @@
-{}
+{
+  "common": {
+    "add": "Adicionar",
+    "atLeast": "Pelo menos {count, number} caracteres",
+    "backupCode": "Código de backup",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "delete": "Excluir",
+    "loading": "Carregando",
+    "menu": "Menu",
+    "notifications": "Notificações",
+    "openMenu": "Abrir menu",
+    "rename": "Renomear",
+    "save": "Salvar",
+    "serverDown": "O servidor não está respondendo",
+    "showPassword": "Mostrar o que digito",
+    "sixDigits": "Código de 6 dígitos",
+    "tryAgain": "Tentar de novo",
+    "usePasskey": "Usar chave de acesso"
+  },
+  "language": {
+    "title": "Idioma",
+    "change": "Mudar idioma"
+  },
+  "theme": {
+    "title": "Tema",
+    "useDark": "Usar tema escuro",
+    "useLight": "Usar tema claro",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Igual ao dispositivo"
+  },
+  "crash": {
+    "title": "Esta página amassou",
+    "text": "Seus arquivos e conversas estão seguros. Recarregar a página costuma resolver.",
+    "action": "Recarregar"
+  },
+  "meta": {
+    "site": {
+      "title": "AskMyStuff: pergunte aos seus arquivos e veja a linha exata",
+      "description": "Envie PDFs, arquivos do Word e anotações e faça perguntas. Cada resposta vem só dos seus arquivos e leva ao trecho exato."
+    },
+    "privacy": {
+      "title": "Privacidade",
+      "description": "O que o AskMyStuff guarda, o que é enviado a um provedor de IA, quem pode ver seus arquivos e como excluí-los."
+    },
+    "terms": {
+      "title": "Termos",
+      "description": "Regras simples para usar o AskMyStuff: seus arquivos, as respostas e o uso justo."
+    },
+    "signIn": {
+      "title": "Entrar",
+      "description": "Entre no AskMyStuff para fazer perguntas sobre os seus próprios arquivos."
+    },
+    "signUp": {
+      "title": "Criar uma conta",
+      "description": "Crie uma conta no AskMyStuff, adicione um arquivo e faça sua primeira pergunta."
+    },
+    "verifyEmail": "Confirme seu e-mail",
+    "twoStep": "Confirme que é você",
+    "notMe": "Não fui eu",
+    "forgotPassword": "Redefina sua senha",
+    "resetPassword": "Escolha uma nova senha",
+    "onboarding": "Primeiros passos",
+    "app": "Seus arquivos",
+    "notFound": "Página não encontrada",
+    "shortcuts": {
+      "newChat": "Nova conversa",
+      "files": "Arquivos"
+    },
+    "facts": {
+      "requires": "Requer JavaScript",
+      "howTo": "Como fazer perguntas sobre seus arquivos",
+      "onlyFiles": "Responde só com base nos arquivos enviados",
+      "exactPassage": "Liga cada afirmação ao trecho exato",
+      "saysNo": "Avisa quando os arquivos não respondem a uma pergunta",
+      "formats": "Lê arquivos PDF, DOCX, TXT e MD",
+      "projects": "Projetos que mantêm separados os arquivos de cada assunto",
+      "sharing": "Compartilha uma conversa por link, somente para leitura e com as fontes, até você desativar o link",
+      "export": "Salva todos os seus dados em um único arquivo ZIP"
+    }
+  },
+  "markdown": {
+    "webPage": "Página da web: {address}",
+    "how": "Como funciona",
+    "inside": "Recursos",
+    "questions": "Perguntas",
+    "start": "Começar",
+    "createAccount": "Criar uma conta",
+    "signIn": "Entrar",
+    "madeBy": "Feito por {maker}.",
+    "about": "O AskMyStuff é um aplicativo da web. Ele não pesquisa na web e avisa quando os arquivos do usuário não respondem a uma pergunta. Lê arquivos PDF, DOCX, TXT e MD de até 10 MB e 200 páginas. É preciso ter uma conta para usá-lo, e tudo o que está em {address} é privado dessa conta. Foi feito por {maker}.",
+    "pages": "Páginas",
+    "home": "Início",
+    "homeAbout": "o que ele faz, como funciona e perguntas comuns",
+    "privacy": "Privacidade",
+    "privacyAbout": "o que é guardado, o que vai para um provedor de IA e como excluir",
+    "terms": "Termos",
+    "termsAbout": "regras para usar o app",
+    "optional": "Opcional",
+    "allPages": "Todas as páginas em um só arquivo"
+  },
+  "offline": {
+    "pageTitle": "Sem conexão",
+    "title": "Você está off-line",
+    "text": "Seus arquivos estão seguros no servidor. Esta página volta sozinha quando a conexão retornar.",
+    "action": "Tentar de novo"
+  },
+  "header": {
+    "label": "Principal",
+    "how": "Como funciona",
+    "inside": "Recursos",
+    "questions": "Perguntas",
+    "signIn": "Entrar",
+    "createAccount": "Criar conta"
+  },
+  "footer": {
+    "label": "Rodapé",
+    "madeBy": "Feito com <heart></heart> por <maker></maker>",
+    "love": "amor",
+    "portfolio": "Portfólio",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "explore": "Explorar",
+    "how": "Como funciona",
+    "inside": "Recursos",
+    "questions": "Perguntas",
+    "yourFiles": "Seus arquivos",
+    "createAccount": "Criar conta",
+    "signIn": "Entrar",
+    "finePrint": "Letras miúdas",
+    "privacy": "Privacidade",
+    "terms": "Termos"
+  },
+  "install": {
+    "action": "Instalar app",
+    "title": "Instalar o AskMyStuff",
+    "text": "Ele abre em uma janela própria, como qualquer outro app. Sem loja de apps e sem download.",
+    "iphone": {
+      "where": "iPhone ou iPad",
+      "how": "No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”."
+    },
+    "android": {
+      "where": "Android",
+      "how": "No Chrome, abra o menu e toque em “Instalar app” ou “Adicionar à tela inicial”."
+    },
+    "computer": {
+      "where": "Computador",
+      "how": "No Chrome ou no Edge, use o ícone de instalação na barra de endereço."
+    },
+    "mac": {
+      "where": "Mac com Safari",
+      "how": "Abra o menu Arquivo e escolha “Adicionar ao Dock”."
+    }
+  },
+  "landing": {
+    "title": "Pergunte aos seus arquivos. Veja a linha que comprova.",
+    "text": "Envie PDFs, arquivos do Word e anotações e pergunte com suas próprias palavras. O AskMyStuff responde só com base no que você enviou e leva você até a frase exata.",
+    "upload": "Enviar seu primeiro arquivo",
+    "seeHow": "Ver como funciona",
+    "ask": {
+      "title": "Pergunte, e o arquivo abre na página certa",
+      "try": "Experimente uma pergunta",
+      "source": "{file}, {place}",
+      "page": "Página {page, number} de {total, number}",
+      "previous": "Página anterior",
+      "next": "Próxima página"
+    },
+    "steps": {
+      "title": "Do arquivo que você nunca terminou de ler a uma resposta direta",
+      "add": {
+        "title": "Adicione um arquivo",
+        "text": "Solte um PDF, um arquivo do Word, um arquivo de texto ou uma nota em Markdown. Você pode adicionar mais quando quiser, até no meio de uma conversa."
+      },
+      "split": {
+        "title": "Ele vira trechos",
+        "text": "O arquivo é dividido pelos próprios títulos. Cada trecho guarda sua página e sua seção, e arquivos longos ganham uma estrutura que pode ser lida capítulo por capítulo."
+      },
+      "find": {
+        "title": "A pergunta encontra seu trecho",
+        "text": "A pesquisa compara as palavras e o significado ao mesmo tempo. A resposta é escrita com base nos trechos encontrados, e cada afirmação leva a um deles."
+      }
+    },
+    "refusal": {
+      "title": "Quando a resposta não está lá, ele diz",
+      "text": "A maioria dos chatbots preenche uma lacuna com um palpite. O AskMyStuff não tem de onde tirar palpites: se nenhum trecho dos seus arquivos sustenta uma resposta, você recebe um simples não.",
+      "question": "O apartamento tem vaga de garagem?",
+      "answer": "Não encontrei isso nos seus arquivos.",
+      "detail": "O contrato de aluguel fala do aluguel, da caução, dos animais, dos reparos e das visitas, mas nunca menciona garagem."
+    },
+    "activity": {
+      "title": "Cada etapa aparece na tela",
+      "text": "Abra qualquer resposta para ver quais arquivos ele verificou, o que pesquisou, quais páginas leu e quanto tempo cada etapa levou.",
+      "time": "{ms, number} ms",
+      "files": {
+        "label": "Arquivos verificados",
+        "result": "3 arquivos"
+      },
+      "outline": {
+        "label": "Estrutura lida",
+        "result": "12 seções principais"
+      },
+      "search": {
+        "label": "Pesquisa feita: “multa por atraso”",
+        "result": "8 trechos em 2 arquivos"
+      },
+      "pages": {
+        "label": "Páginas 14 a 16 lidas",
+        "result": "5 trechos"
+      }
+    },
+    "projects": {
+      "title": "Projetos separam os assuntos",
+      "text": "Coloque os arquivos de um assunto em um projeto. As conversas do projeto respondem com base nos arquivos dele e em nenhum outro.",
+      "open": "Abrir um projeto",
+      "question": "Qual é o prazo?",
+      "flat": {
+        "name": "Mudança",
+        "line": "O aluguel vence no primeiro dia de cada mês.",
+        "source": "rental-agreement.pdf, página 1"
+      },
+      "biology": {
+        "name": "Biologia 201",
+        "line": "Os relatórios de laboratório devem ser entregues até sexta-feira, às 17h.",
+        "source": "biology-lecture-notes.docx"
+      }
+    },
+    "memory": {
+      "title": "Ele lembra como você gosta das respostas, não o que dizer",
+      "text": "Suas preferências valem para todas as conversas. Elas mudam o tom e o formato. Os fatos continuam vindo dos seus arquivos.",
+      "label": "Memória",
+      "preference": "Prefere respostas curtas",
+      "short": "24 horas de aviso por escrito.",
+      "long": "O locador deve avisar por escrito com pelo menos 24 horas de antecedência antes de entrar no imóvel, exceto em uma emergência, como incêndio ou inundação."
+    },
+    "readers": {
+      "title": "Para os documentos em que não dá para errar",
+      "leases": {
+        "who": "Aluguéis, apólices e contratos",
+        "question": "Quanto o aluguel pode subir?",
+        "line": "em no máximo 4 por cento, com sessenta dias de aviso por escrito",
+        "source": "rental-agreement.pdf, página 1"
+      },
+      "notes": {
+        "who": "Anotações de aula e artigos",
+        "question": "Qual é o aceptor final de elétrons?",
+        "line": "O oxigênio é o aceptor final de elétrons e se combina com prótons para formar água.",
+        "source": "biology-lecture-notes.docx, A cadeia de transporte de elétrons"
+      },
+      "manuals": {
+        "who": "Manuais e documentação técnica",
+        "question": "Por quanto tempo uma chave antiga continua funcionando?",
+        "line": "Depois de uma rotação, a chave antiga continua funcionando por 72 horas",
+        "source": "fernhill-api-handbook.md, Autenticação"
+      }
+    }
+  },
+  "closing": {
+    "title": "Traga aquele documento que você vive adiando",
+    "text": "Está sem arquivo por perto? Comece com um dos exemplos."
+  },
+  "questions": {
+    "title": "O que as pessoas perguntam antes de enviar um arquivo",
+    "what": {
+      "question": "O que é o AskMyStuff?",
+      "answer": "Um chatbot que responde a perguntas só com base nos arquivos que você envia. Cada afirmação de uma resposta leva à frase de onde ela veio, destacada na página."
+    },
+    "files": {
+      "question": "Quais arquivos posso enviar?",
+      "answer": "PDF, DOCX, TXT, MD e páginas públicas da web. Um arquivo pode ter até 10 MB e 200 páginas, e você pode manter 20 arquivos por vez. PDFs digitalizados funcionam quando o servidor tem uma chave de API do Gemini."
+    },
+    "topics": {
+      "question": "Posso separar os assuntos?",
+      "answer": "Sim. Crie um projeto e coloque arquivos nele. As conversas desse projeto usam só os arquivos dele. As conversas fora de um projeto podem usar todos."
+    },
+    "wrong": {
+      "question": "Mesmo assim ele pode errar?",
+      "answer": "Sim. Ele pode entender mal um trecho ou deixar um passar. É por isso que cada afirmação leva à sua fonte: abra a citação e você verá a frase destacada na página real do seu PDF. Se uma resposta resume um trecho com outras palavras, o trecho inteiro é marcado."
+    },
+    "who": {
+      "question": "Quem pode ver meus arquivos?",
+      "answer": "Só a sua conta pode abri-los. Se você compartilha uma conversa por link, quem tem o link vê as linhas citadas, não o arquivo. Para escrever uma resposta, os trechos relevantes vão para o provedor de IA. No plano gratuito do Google Gemini, esse conteúdo pode ser usado para melhorar os produtos do Google, então não inclua documentos particulares nem de clientes."
+    },
+    "deleting": {
+      "question": "O que acontece quando excluo um arquivo?",
+      "answer": "O arquivo, seus trechos, seu índice de pesquisa e sua estrutura são removidos. As linhas dele citadas em uma resposta ficam nessa conversa, e em uma cópia que você compartilhou, até você excluir a conversa. Excluir sua conta remove tudo, inclusive as conversas e a memória."
+    },
+    "sharing": {
+      "question": "Posso mostrar uma conversa para outra pessoa?",
+      "answer": "Sim. “Compartilhar”, acima de uma conversa, cria um link para uma cópia somente leitura com as fontes. As pessoas veem suas perguntas, as respostas, os nomes dos arquivos e as linhas citadas, mas nunca seu nome nem os próprios arquivos. Você pode desativar o link a qualquer momento."
+    },
+    "export": {
+      "question": "Posso levar meus dados comigo?",
+      "answer": "Sim. Um botão em Configurações salva tudo em um arquivo ZIP: seus arquivos como você os enviou, suas conversas com as fontes e tudo isso de novo como dados para outros programas."
+    },
+    "web": {
+      "question": "Ele pesquisa na web?",
+      "answer": "Não. Ele responde com base nos arquivos que você envia e em nada mais."
+    },
+    "app": {
+      "question": "Existe um app para o meu celular ou computador?",
+      "answer": "Sim. O site pode ser instalado como um app em celulares, tablets e computadores, direto do navegador. Use o botão “Instalar app” no site."
+    }
+  },
+  "privacy": {
+    "title": "O que acontece com seus arquivos",
+    "intro": "Em resumo: seus arquivos são usados para responder às suas perguntas, e um provedor de IA vê as partes de que precisa.",
+    "stored": {
+      "title": "O que é guardado",
+      "account": "Seu nome, seu e-mail e uma versão embaralhada da sua senha. Se você entra com o Google, o número da sua Conta do Google em vez de uma senha. Os arquivos que você envia, os trechos feitos a partir deles, suas conversas e tudo o que é salvo na memória.",
+      "twoStep": "Se você ativa a verificação em duas etapas: a metade pública de cada chave de acesso, a chave do seu app autenticador em forma criptografada e seus códigos de backup em forma embaralhada. Sua impressão digital e seu rosto nunca saem do seu dispositivo.",
+      "browser": "Um cookie mantém sua sessão aberta, e outro lembra seu idioma. O tema claro ou escuro é lembrado no seu navegador. Não há publicidade nem rastreamento."
+    },
+    "leaves": {
+      "title": "O que sai do servidor",
+      "provider": "Para responder a uma pergunta, a pergunta e os trechos necessários vão para um provedor de IA: o Google Gemini, ou o Groq quando o Gemini não está disponível. Quando um arquivo é indexado, o texto dele também vai para o Gemini.",
+      "freeTier": "No plano gratuito do Gemini, o Google pode usar esse conteúdo para melhorar seus produtos, e pessoas do Google podem lê-lo. Não envie documentos particulares, confidenciais nem de clientes enquanto o app funcionar no plano gratuito.",
+      "microphone": "Se você usa o botão do microfone, seu navegador transforma a fala em texto. O Chrome e alguns outros enviam o som para o fabricante para fazer isso. O som nunca chega a este servidor.",
+      "offline": "Quando nenhuma chave de IA está configurada, o app funciona no modo off-line e nenhum dos seus arquivos ou perguntas sai do servidor.",
+      "mail": "Seu endereço de e-mail vai para um serviço de e-mail quando escrevemos para você: para confirmá-lo, para redefinir sua senha ou para avisar sobre uma mudança na sua conta."
+    },
+    "who": {
+      "title": "Quem pode ver",
+      "others": "Outros usuários não podem ver seus arquivos, suas conversas nem sua memória. A única exceção é uma conversa que você compartilha por link por conta própria. Quem administra este servidor tem acesso ao banco de dados e ao armazenamento dele.",
+      "ratings": "Quando você avalia uma resposta, o dono deste site vê a avaliação e o seu comentário, sem seu nome, sua pergunta, a resposta nem seus arquivos."
+    },
+    "sharing": {
+      "title": "Conversas que você compartilha por link",
+      "copy": "“Compartilhar”, acima de uma conversa, faz uma cópia dela que qualquer pessoa com o link pode ler, sem ter uma conta. A cópia tem o título, suas perguntas, as respostas e, para cada fonte, o nome do arquivo, a página, a seção e as frases citadas. Ela não tem seu nome, seu e-mail, o próprio arquivo, o resto do trecho nem nada do que você escrever depois.",
+      "link": "O link não pode ser adivinhado, e os mecanismos de busca são instruídos a não listar a página. Mas quem tem o link pode passá-lo adiante.",
+      "off": "Você pode desativar um link acima da conversa ou em Configurações, e a página some na hora. Excluir a conversa, o projeto dela ou a sua conta faz o mesmo. O que alguém já salvou ou copiou não pode ser recolhido."
+    },
+    "memory": {
+      "title": "Memória",
+      "text": "O app pode lembrar preferências duradouras, como querer respostas curtas. Você pode ler, editar, excluir ou desativar a memória a qualquer momento. Senhas, chaves e números de cartão nunca são salvos nela."
+    },
+    "deleting": {
+      "title": "Exclusão",
+      "file": "Excluir um arquivo remove o arquivo, seus trechos, seu índice e sua estrutura. As citações em conversas antigas, e em cópias que você compartilhou, ficam até você excluir a conversa.",
+      "account": "Excluir sua conta em Configurações remove tudo de uma vez. Não é possível desfazer."
+    },
+    "export": {
+      "title": "Levar seus dados com você",
+      "text": "“Baixar meus dados”, em Configurações, salva tudo o que está guardado sobre você em um arquivo ZIP: seus arquivos como você os enviou, suas conversas, seus links compartilhados, seus projetos, o que está na memória e quanto você usou. Sua senha e o índice de pesquisa não estão nele."
+    }
+  },
+  "terms": {
+    "title": "Termos de uso",
+    "intro": "Regras simples para usar um projeto pequeno.",
+    "what": {
+      "title": "O que é isto",
+      "text": "O AskMyStuff é um projeto pessoal e não comercial. Ele é oferecido como está, sem promessa de que estará sempre disponível."
+    },
+    "files": {
+      "title": "Seus arquivos",
+      "text": "Seus arquivos continuam sendo seus. Envie só arquivos que você tem permissão para usar, e nada ilegal ou prejudicial. Compartilhe uma conversa por link só se você tiver permissão para mostrar a outras pessoas as linhas que ela cita."
+    },
+    "answers": {
+      "title": "Respostas",
+      "text": "As respostas podem estar erradas ou incompletas. Abra a citação e leia o trecho antes de confiar em uma resposta, principalmente em decisões jurídicas, médicas ou financeiras."
+    },
+    "fair": {
+      "title": "Uso justo",
+      "text": "O app funciona com serviços gratuitos que têm limites compartilhados, por isso cada conta tem um limite diário. Não tente burlá-lo nem acessar os dados de outras pessoas."
+    }
+  },
+  "paper": {
+    "faceDown": "Virada para baixo enquanto você digita sua senha",
+    "deposit": {
+      "question": "Quando recebo minha caução de volta?",
+      "answer": "Em até 21 dias após o fim do contrato, com uma lista por escrito de eventuais descontos.",
+      "place": "página 1, Caução",
+      "title": "Contrato de aluguel",
+      "before1": "O aluguel é de 1.450 por mês e vence no primeiro dia de cada mês, por transferência bancária.",
+      "before2": "O pagamento recebido com mais de cinco dias de atraso tem multa de 35.",
+      "heading": "4. Caução",
+      "lead": "A caução fica guardada em uma conta separada e protegida.",
+      "line": "O locador deve devolver a caução em até 21 dias após o fim do contrato,",
+      "rest": "com uma lista por escrito de eventuais descontos.",
+      "after1": "O locador só pode reter parte da caução por aluguéis não pagos, danos além do desgaste normal ou limpeza necessária para devolver o imóvel ao estado original.",
+      "after2": "O aluguel inclui água e manutenção do prédio. O locatário paga a luz, o gás e a internet."
+    },
+    "glycolysis": {
+      "question": "Onde acontece a glicólise?",
+      "answer": "No citoplasma. Ela não precisa de oxigênio.",
+      "place": "glicólise",
+      "title": "Anotações de aula de Biologia 201",
+      "before1": "A respiração celular é o processo que libera a energia da glicose e a armazena em ATP.",
+      "before2": "Ela acontece em todas as células vivas, o tempo todo.",
+      "heading": "Glicólise",
+      "line": "A glicólise ocorre no citoplasma e não precisa de oxigênio.",
+      "rest": "Uma molécula de glicose é quebrada em duas moléculas de piruvato.",
+      "after1": "O ganho líquido da glicólise é de dois ATP e dois NADH para cada molécula de glicose. Quatro ATP são produzidos, mas dois são gastos nas primeiras etapas.",
+      "after2": "O piruvato passa para a matriz mitocondrial, onde perde um carbono na forma de dióxido de carbono."
+    },
+    "webhooks": {
+      "question": "O que acontece quando um webhook falha?",
+      "answer": "A Fernhill tenta de novo até 8 vezes em 24 horas.",
+      "place": "webhooks",
+      "title": "Manual da API da Fernhill",
+      "before1": "Os erros usam os códigos de status HTTP padrão. O status 409 significa que a reserva se sobrepõe a outra.",
+      "before2": "Toda resposta de erro tem um ID de solicitação. Inclua esse ID ao falar com o suporte.",
+      "heading": "Webhooks",
+      "lead": "Seu endpoint deve responder com o status 200 em até 10 segundos.",
+      "line": "Se isso não acontecer, a Fernhill tenta de novo até 8 vezes em 24 horas,",
+      "rest": "com intervalos cada vez maiores.",
+      "after1": "Cada webhook é assinado com HMAC-SHA256 no cabeçalho de assinatura.",
+      "after2": "Cada versão tem suporte por 18 meses após o lançamento da versão seguinte."
+    },
+    "pets": {
+      "question": "Posso ter um cachorro?",
+      "answer": "Sim, um cachorro pequeno, com permissão por escrito e uma caução de 300 pelo animal.",
+      "place": "página 2, Animais",
+      "title": "Regras da casa",
+      "before1": "O aluguel inclui água e manutenção do prédio.",
+      "before2": "O locatário deve manter o aquecimento em 12 graus ou mais de novembro a março.",
+      "heading": "6. Animais",
+      "line": "O locatário pode ter um gato ou um cachorro pequeno com permissão por escrito.",
+      "rest": "É cobrada uma caução de 300 pelo animal.",
+      "after1": "Répteis e aves não são permitidos no prédio.",
+      "after2": "O locatário deve informar qualquer vazamento, falha elétrica ou fechadura quebrada em até 24 horas após perceber o problema."
+    },
+    "rubisco": {
+      "question": "O que a rubisco faz?",
+      "answer": "Ela é a enzima que fixa o dióxido de carbono no ciclo de Calvin.",
+      "place": "fotossíntese",
+      "title": "Fotossíntese",
+      "before1": "A fotossíntese ocorre nos cloroplastos.",
+      "before2": "A clorofila absorve principalmente a luz vermelha e a azul e reflete a luz verde.",
+      "heading": "O ciclo de Calvin",
+      "line": "A rubisco é a enzima que fixa o dióxido de carbono no ciclo de Calvin.",
+      "rest": "Ela é lenta e às vezes se liga ao oxigênio, o que desperdiça energia.",
+      "after1": "As reações dependentes de luz ocorrem nas membranas dos tilacoides, e o ciclo de Calvin ocorre no estroma.",
+      "after2": "Os relatórios de laboratório devem ser entregues até sexta-feira, às 17h."
+    }
+  },
+  "notFound": {
+    "title": "A página 404 fugiu",
+    "text": "Ninguém mora neste endereço. Ele pode ter sido digitado errado, ou a página foi excluída.",
+    "home": "Ir para a página inicial",
+    "game": "Um jogo: uma folha de papel corre por uma mesa e pula lápis, borrachas e livros.",
+    "readyTitle": "Leve-a para casa",
+    "readyText": "Toque, espaço ou ↑ para pular. Duas vezes, mais alto.",
+    "arrived": "A página 404 está em casa. Até onde ela consegue ir?",
+    "won": "Chegou, e foi até {score, number}",
+    "lost": "Amassada em {score, number}",
+    "best": "Seu recorde é {score, number}",
+    "play": "Jogar",
+    "again": "Correr de novo"
+  },
+  "auth": {
+    "name": "Nome",
+    "email": "E-mail",
+    "password": "Senha",
+    "backToSignIn": "Voltar para o login",
+    "signIn": {
+      "title": "Olá de novo",
+      "intro": "Seus arquivos e conversas estão onde você os deixou.",
+      "action": "Entrar",
+      "forgot": "Esqueceu?",
+      "footer": "Primeira vez aqui? <link>Crie uma conta</link>"
+    },
+    "signUp": {
+      "title": "Crie sua conta",
+      "intro": "Depois, adicione um arquivo e pergunte algo a ele. Leva cerca de um minuto.",
+      "action": "Criar conta",
+      "footer": "Já tem uma conta? <signin>Entre</signin>. Leia o que acontece com seus arquivos no <privacy>aviso de privacidade</privacy>."
+    },
+    "forgot": {
+      "title": "Redefina sua senha",
+      "intro": "Digite seu e-mail e enviaremos um link para escolher uma nova.",
+      "action": "Enviar link",
+      "sentTitle": "Confira seu e-mail",
+      "sentText": "Se {email} tiver uma conta, um link para escolher uma nova senha está a caminho. Ele funciona por uma hora."
+    },
+    "reset": {
+      "title": "Escolha uma nova senha",
+      "titleFirst": "Escolha uma senha",
+      "intro": "Sua sessão será encerrada em todos os dispositivos.",
+      "introNew": "Seu código de backup funcionou. Caso algo tenha sido perdido ou roubado, escolha uma nova senha. A sessão será encerrada em todos os outros dispositivos.",
+      "introNewSignIn": "Esse era um dos seus códigos de backup. Escolha uma nova senha e depois entre com ela. A sessão será encerrada em todos os dispositivos.",
+      "introFirst": "Seu código de backup funcionou. Até agora você entrava só com o Google. Com uma senha, você tem uma segunda forma de entrar. A sessão será encerrada em todos os outros dispositivos.",
+      "introFirstSignIn": "Esse era um dos seus códigos de backup. Até agora você entrava só com o Google. Escolha uma senha e depois entre com ela.",
+      "introNotMe": "A sessão foi encerrada em todos os dispositivos, e os métodos de login adicionados desde então foram removidos. Agora escolha uma senha que ninguém mais conheça e depois entre com ela.",
+      "olderChanges": "{count, plural, one {Houve mais # mudança nos dias anteriores. Se também não foi você, aperte o botão daquele e-mail também.} many {Houve mais # de mudanças nos dias anteriores. Se alguma delas também não foi feita por você, aperte o botão daquele e-mail também.} other {Houve mais # mudanças nos dias anteriores. Se alguma delas também não foi feita por você, aperte o botão daquele e-mail também.}}",
+      "label": "Nova senha",
+      "action": "Salvar senha",
+      "actionSignIn": "Salvar e entrar",
+      "saved": "Senha salva. Entre com a nova.",
+      "savedSignedIn": "Senha salva",
+      "brokenTitle": "Este link está incompleto",
+      "brokenText": "Abra de novo o link do seu e-mail ou <link>peça um novo</link>. Se você usou um código de backup, faça login outra vez."
+    },
+    "google": {
+      "action": "Continuar com o Google",
+      "or": "ou use seu e-mail",
+      "failed": "O login com o Google não foi concluído. Tente de novo ou use seu e-mail e sua senha."
+    }
+  },
+  "verify": {
+    "title": "Confira seu e-mail",
+    "intro": "Enviamos um código de 6 dígitos para {email}. Ele funciona por 15 minutos.",
+    "introExpired": "O código que enviamos para {email} não funciona mais. Envie um novo para continuar.",
+    "introNotSent": "Nenhum código foi enviado para {email} desta vez, porque códigos demais foram enviados na última hora. O botão abaixo mostra quando você poderá enviar um.",
+    "introNoCode": "Nenhum código foi enviado para {email} ainda. Envie um com o botão abaixo.",
+    "label": "Seu código",
+    "action": "Confirmar meu e-mail",
+    "wrongAddress": "Endereço errado? <change>Mude aqui</change>",
+    "notYou": "Não é você? <leave>Saia da conta</leave>",
+    "spam": "Não chegou nada? Veja também a pasta de spam.",
+    "resend": "Enviar um novo código",
+    "resendIn": "Enviar um novo código em {seconds, number} s",
+    "resendInMinutes": "{minutes, plural, one {Enviar um novo código em # minuto} many {Enviar um novo código em # de minutos} other {Enviar um novo código em # minutos}}",
+    "resent": "Um novo código está a caminho. Os anteriores deixaram de funcionar.",
+    "change": {
+      "title": "Mude seu e-mail",
+      "intro": "Enviaremos um novo código para o endereço que você digitar aqui.",
+      "action": "Enviar o código",
+      "back": "Voltar ao código"
+    },
+    "link": {
+      "title": "Confirme seu e-mail"
+    },
+    "elsewhere": {
+      "title": "Digite o código",
+      "text": "O botão do e-mail só funciona no navegador em que você se cadastrou. Volte para ele e digite o código do e-mail. Se você não se cadastrou, feche esta página e nada acontecerá."
+    },
+    "dead": {
+      "title": "Este link não funciona mais",
+      "text": "Ele funciona uma vez, por 15 minutos, só no e-mail mais recente e só para a conta que o pediu. Se o seu endereço de e-mail já está confirmado, não há mais nada a fazer.",
+      "useCode": "Usar um código",
+      "open": "Abrir o AskMyStuff",
+      "signIn": "Entrar"
+    }
+  },
+  "twoStep": {
+    "again": "Começar de novo",
+    "proceed": "Continuar",
+    "passkey": {
+      "title": "Confirme que é você",
+      "intro": "Use sua impressão digital, seu rosto ou o bloqueio de tela. Um celular por perto ou uma chave de segurança também servem.",
+      "instead": "Usar uma chave de acesso"
+    },
+    "app": {
+      "title": "Digite seu código",
+      "intro": "Abra seu app autenticador e digite os seis dígitos que ele mostra para o AskMyStuff.",
+      "instead": "Usar um código do app"
+    },
+    "backup": {
+      "title": "Use um código de backup",
+      "intro": "Ele funciona uma vez. Em seguida você escolherá uma nova senha, caso outra pessoa esteja com o que você perdeu.",
+      "instead": "Usar um código de backup"
+    }
+  },
+  "notMe": {
+    "title": "Não foi você?",
+    "text": "Aperte o botão se você não fez a mudança informada no e-mail. A sessão será encerrada em todos os dispositivos, as chaves de acesso e os apps autenticadores adicionados desde então serão removidos, e todos os códigos de backup deixarão de funcionar. Depois você escolherá uma nova senha.",
+    "action": "Não fui eu",
+    "itWasMe": "Foi você? Então não há nada a fazer. <link>Abrir o AskMyStuff</link>",
+    "dead": {
+      "title": "Este link não funciona mais",
+      "text": "Ele funciona uma vez, por 3 dias. Se algo ainda parecer errado, escolha uma nova senha e depois confira Segurança em Configurações.",
+      "action": "Escolher uma nova senha"
+    }
+  },
+  "sharedChat": {
+    "previewTitle": "Conversa compartilhada",
+    "previewText": "Cópia de uma conversa, compartilhada por alguém que usa o AskMyStuff. Cada resposta mostra a linha de onde ela vem.",
+    "by": "Cópia compartilhada por alguém que usa o AskMyStuff",
+    "weak": "Esta resposta se baseia em um único trecho, que corresponde só em parte.",
+    "noLine": "A resposta resume um trecho deste arquivo, então não há uma linha específica para mostrar.",
+    "ownTitle": "Pergunte aos seus próprios arquivos",
+    "ownText": "Adicione um PDF ou uma anotação, pergunte com suas próprias palavras e veja a frase de onde vem cada resposta.",
+    "seeHow": "Ver como funciona",
+    "note": "As respostas podem estar erradas. Os números mostram as linhas em que elas se baseiam. Os arquivos em si não são compartilhados, nem nada do que foi escrito depois que esta cópia foi feita.",
+    "busy": {
+      "title": "Visitas demais ao mesmo tempo",
+      "text": "Espere um minuto e abra a conversa de novo."
+    },
+    "waking": {
+      "title": "O servidor está acordando",
+      "text": "Ele dorme quando não há ninguém aqui. A conversa abre sozinha em até um minuto."
+    },
+    "broken": {
+      "title": "Esta conversa não abriu",
+      "text": "Algo deu errado do nosso lado. Tente de novo em alguns minutos."
+    },
+    "off": {
+      "title": "Não há nenhuma conversa compartilhada aqui",
+      "text": "O dono desativou o link, ou o endereço está incompleto. Peça um novo link à pessoa que o enviou para você.",
+      "action": "O que é o AskMyStuff?"
+    }
+  },
+  "onboarding": {
+    "skip": "Pular",
+    "title": "Três coisas para saber antes",
+    "onlyFiles": {
+      "title": "As respostas vêm só dos seus arquivos",
+      "text": "Se eles não falarem de algo, avisamos você em vez de dar um palpite."
+    },
+    "source": {
+      "title": "Toda afirmação tem uma fonte",
+      "text": "Selecione um número amarelo para ver a frase exata, destacada na página."
+    },
+    "where": {
+      "title": "Saiba para onde vai seu texto",
+      "offline": "Este servidor não tem chave de IA, então nada sai dele. As respostas são citações diretas dos seus arquivos.",
+      "gemini": "Os trechos são enviados ao Google Gemini. No plano gratuito, o Google pode usá-los para melhorar seus produtos, então não envie documentos particulares nem de clientes."
+    },
+    "next": "Adicionar seu primeiro arquivo",
+    "addTitle": "Adicione seu primeiro arquivo",
+    "addText": "Você pode adicionar mais a qualquer momento.",
+    "start": "Começar a perguntar",
+    "preparing": "Preparando seu arquivo"
+  },
+  "shell": {
+    "skip": "Ir para o conteúdo",
+    "openSidebar": "Abrir barra lateral",
+    "closeSidebar": "Fechar barra lateral",
+    "withKeys": "{label} ({keys})",
+    "resize": "Ajustar barra lateral",
+    "label": "App",
+    "newChat": "Nova conversa",
+    "files": "Arquivos",
+    "memory": "Memória",
+    "projects": "Projetos",
+    "recentChats": "Conversas recentes",
+    "noProjects": "Reúna os arquivos e as conversas de um mesmo assunto",
+    "chatsIn": "Conversas em {project}",
+    "pinned": "Fixadas",
+    "shared": "Compartilhada por link",
+    "today": "Hoje",
+    "yesterday": "Ontem",
+    "week": "Últimos 7 dias",
+    "older": "Mais antigas",
+    "options": "Opções de {name}",
+    "pin": "Fixar",
+    "unpin": "Desafixar",
+    "export": "Exportar em Markdown",
+    "deleteChat": "Excluir conversa",
+    "chatDeleted": "Conversa excluída",
+    "renameChat": "Renomear conversa",
+    "chatExample": "Perguntas sobre o apartamento",
+    "account": "Conta de {name}",
+    "settings": "Configurações",
+    "feedback": "Avaliações",
+    "signOut": "Sair",
+    "search": {
+      "title": "Pesquisar",
+      "label": "Palavras para encontrar",
+      "placeholder": "Um título, uma pergunta ou uma palavra de uma resposta",
+      "recent": "Recentes",
+      "searching": "Pesquisando",
+      "none": "Nenhuma conversa tem estas palavras",
+      "found": "{count, plural, one {# conversa} many {# de conversas} other {# conversas}}"
+    }
+  },
+  "chat": {
+    "newTitle": "O que você quer encontrar?",
+    "emptyTitle": "Adicione um arquivo para perguntar",
+    "emptyText": "As respostas vêm só dos seus arquivos, então ainda não há o que perguntar.",
+    "goneTitle": "Esta conversa não está aqui",
+    "goneText": "Ela pode ter sido excluída.",
+    "startNew": "Começar uma nova conversa",
+    "notReady": "Seus arquivos ainda não estão prontos. Veja como eles estão em <link>Arquivos</link>.",
+    "drop": "Solte para adicionar a esta conversa",
+    "project": "Projeto",
+    "export": "Exportar",
+    "print": "Salvar como PDF ou imprimir",
+    "markdown": "Arquivo Markdown",
+    "reading": "Lendo seus arquivos",
+    "askNext": "Continue perguntando",
+    "box": {
+      "label": "Sua pergunta",
+      "placeholder": "Pergunte sobre seus arquivos",
+      "addHere": "Adicionar arquivos a esta conversa",
+      "add": "Adicionar arquivos",
+      "hide": "Ocultar {name}",
+      "searchIn": "Pesquisar em",
+      "allFiles": "Todos os arquivos",
+      "allInProject": "Todos os arquivos deste projeto",
+      "someFiles": "{count, plural, one {# arquivo} many {# de arquivos} other {# arquivos}}",
+      "send": "Enviar pergunta",
+      "stop": "Parar",
+      "offline": "Modo off-line: as respostas são frases citadas dos seus arquivos",
+      "check": "As respostas podem estar erradas. Abra uma fonte para conferir",
+      "used": "{used, number} de {limit, number} perguntas usadas hoje"
+    },
+    "voice": {
+      "start": "Usar o microfone",
+      "stop": "Parar o microfone",
+      "blocked": "Permita o microfone para este site no seu navegador e tente de novo.",
+      "failed": "Seu navegador não conseguiu ouvir. Tente de novo."
+    },
+    "compare": {
+      "title": "Comparar dois arquivos",
+      "text": "Você vê o que cada arquivo diz, lado a lado, com fontes dos dois.",
+      "first": "Primeiro arquivo",
+      "second": "Segundo arquivo",
+      "topic": "Assunto",
+      "topicExample": "Prazos de aviso",
+      "topicHint": "Deixe em branco para comparar os pontos principais",
+      "same": "Escolha dois arquivos diferentes.",
+      "action": "Comparar",
+      "question": "Compare {first} e {second}",
+      "questionOn": "Compare {first} e {second} neste assunto: {topic}"
+    },
+    "answer": {
+      "copy": "Copiar resposta",
+      "copied": "Copiado",
+      "again": "Responder de novo",
+      "good": "Boa resposta",
+      "bad": "Resposta ruim",
+      "why": "O que deu errado?",
+      "whyHint": "O dono deste site lê isto, sem sua pergunta nem seus arquivos.",
+      "send": "Enviar",
+      "noThanks": "Agora não",
+      "thanks": "Obrigado"
+    },
+    "source": {
+      "title": "Fonte",
+      "list": "Fontes",
+      "number": "Fonte {number, number}",
+      "open": "Fonte {number, number}: {file}, {place}",
+      "page": "Página {page, number}",
+      "pages": "Páginas {from, number} a {to, number}",
+      "pageAndSection": "{page}, {section}",
+      "passage": "Trecho",
+      "close": "Fechar fonte",
+      "gone": "Este trecho não existe mais. O arquivo foi excluído ou processado de novo depois desta resposta.",
+      "whole": "A resposta resume este trecho, por isso ele está marcado por inteiro.",
+      "position": "Fonte {number, number} de {total, number}",
+      "previous": "Fonte anterior",
+      "next": "Próxima fonte"
+    },
+    "suggest": {
+      "summary": "Resuma {name}",
+      "deposit": "Quantos dias o locador tem para devolver a caução?",
+      "dog": "Posso ter um cachorro no apartamento?",
+      "glycolysis": "Onde ocorre a glicólise?",
+      "atp": "Qual é o ganho líquido de ATP da glicólise?",
+      "limit": "Quantas solicitações por minuto a API permite?",
+      "webhooks": "Como os webhooks são assinados?"
+    },
+    "weak": "Baseada em um único trecho, que corresponde só em parte. <open>Abra para conferir</open>"
+  },
+  "pdf": {
+    "view": "Como mostrar a fonte",
+    "page": "Página",
+    "text": "Texto",
+    "showText": "Mostrar o texto",
+    "position": "Página {page, number} de {total, number}",
+    "previous": "Página anterior",
+    "next": "Próxima página",
+    "zoomIn": "Ampliar",
+    "zoomOut": "Reduzir",
+    "fit": "Ajustar à largura",
+    "region": "Página {page, number} de {name}",
+    "marked": "Marcado na página {page, number}: <mark></mark>",
+    "back": "Voltar à página marcada ({page, number})",
+    "also": "Também marcado na página {page, number}",
+    "loading": "Abrindo a página",
+    "loaded": "Carregada",
+    "basedOn": "A resposta se baseou nesta linha:",
+    "deleted": "Este arquivo foi excluído, então a página não pode ser mostrada.",
+    "fileNotDrawn": "Não foi possível mostrar este PDF aqui. A visualização em texto mostra o que foi lido dele.",
+    "pageNotDrawn": "Não foi possível mostrar esta página. A visualização em texto mostra o que foi lido dela.",
+    "noExactLine": "Não foi possível localizar a linha exata nesta página, então o trecho inteiro está marcado.",
+    "scan": "Esta página é uma digitalização, então a linha não pode ser marcada nela.",
+    "processedAgain": "O arquivo foi processado de novo depois desta resposta, então nada está marcado.",
+    "noLine": "Não foi possível encontrar a linha nesta página."
+  },
+  "share": {
+    "action": "Compartilhar",
+    "title": "Compartilhar esta conversa",
+    "text": "Qualquer pessoa com o link pode ler uma cópia desta conversa como ela está agora, sem ter uma conta.",
+    "visible": "As pessoas veem o título, suas perguntas e as respostas. Também veem os nomes destes arquivos e as linhas citadas deles:",
+    "visibleNoFiles": "As pessoas veem o título, suas perguntas e as respostas. Nenhum arquivo é citado.",
+    "hidden": "Seu nome, seu e-mail, os próprios arquivos e tudo o que você escrever depois continuam privados. Você pode desativar o link a qualquer momento.",
+    "create": "Criar link",
+    "on": "Qualquer pessoa com este link pode ler a cópia que você fez em {date}.",
+    "label": "Link para a conversa compartilhada",
+    "outdated": "Esta conversa mudou desde então. O link continua mostrando a cópia antiga até você atualizá-lo.",
+    "current": "O que você escrever a partir de agora não aparece na cópia até você atualizar o link aqui.",
+    "update": "Atualizar link",
+    "updated": "O link mostra a conversa como ela está agora",
+    "turnOff": "Desativar link",
+    "isOff": "Link desativado",
+    "send": "Enviar",
+    "open": "Abrir",
+    "copy": "Copiar link",
+    "copied": "Copiado",
+    "linkCopied": "Link copiado",
+    "copyFailed": "Seu navegador não permitiu copiar. Abra o link e copie o endereço.",
+    "list": {
+      "empty": "Nenhum link está ativo. “Compartilhar”, acima de uma conversa, cria um.",
+      "copyOf": "Cópia de {date}",
+      "open": "Abrir {title}",
+      "turnOff": "Desativar",
+      "turnOffThis": "Desativar o link para {title}",
+      "turnOffAll": "Desativar todos",
+      "allTitle": "Desativar todos os links?",
+      "allText": "Ninguém mais poderá abrir estas páginas. Suas conversas ficam como estão.",
+      "allOff": "Links desativados"
+    }
+  },
+  "steps": {
+    "count": "{count, plural, one {# etapa} many {# de etapas} other {# etapas}}",
+    "ms": "{value, number} ms",
+    "seconds": "{value, number, ::.0} s",
+    "list": {
+      "running": "Verificando seus arquivos",
+      "done": "Arquivos verificados"
+    },
+    "search": {
+      "running": "Pesquisando",
+      "done": "Pesquisa feita",
+      "runningFor": "Pesquisando “{query}”",
+      "doneFor": "Pesquisa feita: “{query}”"
+    },
+    "outline": {
+      "running": "Lendo a estrutura",
+      "done": "Estrutura lida"
+    },
+    "read": {
+      "running": "Lendo páginas",
+      "done": "Páginas lidas",
+      "runningPage": "Lendo a página {page, number}",
+      "donePage": "Página {page, number} lida",
+      "runningPages": "Lendo as páginas {start, number} a {end, number}",
+      "donePages": "Páginas {start, number} a {end, number} lidas"
+    },
+    "compare": {
+      "running": "Comparando",
+      "done": "Comparação feita",
+      "runningOn": "Comparando “{topic}”",
+      "doneOn": "Comparação feita: “{topic}”"
+    },
+    "summary": {
+      "running": "Escolhendo os trechos principais",
+      "done": "Trechos principais escolhidos"
+    },
+    "remember": {
+      "running": "Salvando na memória",
+      "done": "Salvo na memória"
+    },
+    "forget": {
+      "running": "Removendo da memória",
+      "done": "Removido da memória"
+    }
+  },
+  "files": {
+    "title": "Arquivos",
+    "intro": "{count, number} de {limit, number} arquivos. As respostas vêm deles e de nada mais.",
+    "introUnknown": "As respostas vêm destes arquivos e de nada mais.",
+    "introEmpty": "As respostas vêm dos arquivos que você adicionar aqui e de nada mais.",
+    "choose": "Escolher arquivos",
+    "drop": "Solte arquivos aqui ou escolha-os",
+    "dropNow": "Solte para enviar",
+    "limits": "PDF, DOCX, TXT ou MD, com até 10 MB e 200 páginas cada",
+    "webPage": "Adicionar página da web",
+    "webAddress": "Endereço da página",
+    "webAdded": "Página adicionada",
+    "status": {
+      "uploading": "Enviando",
+      "uploaded": "Na fila",
+      "parsing": "Lendo",
+      "indexing": "Indexando",
+      "ready": "Pronto",
+      "failed": "Falhou"
+    },
+    "samples": {
+      "title": "Está sem arquivo por perto? Adicione um exemplo.",
+      "lease": "Um contrato de aluguel de duas páginas",
+      "notes": "Anotações sobre respiração celular",
+      "handbook": "Documentação de uma API"
+    },
+    "pageCount": "{count, plural, one {# página} many {# de páginas} other {# páginas}}",
+    "details": "{pages}, {size}",
+    "bytes": "{value, number} B",
+    "kilobytes": "{value, number} KB",
+    "megabytes": "{value, number, ::.0} MB",
+    "options": "Opções de {name}",
+    "ask": "Perguntar sobre este arquivo",
+    "again": "Processar de novo",
+    "move": "Mover para projeto",
+    "moveTitle": "Mover arquivo",
+    "moveText": "As conversas de um projeto só usam os arquivos desse projeto.",
+    "noProject": "Sem projeto",
+    "hereNow": "Está aqui agora",
+    "moved": "Arquivo movido",
+    "name": "Nome",
+    "renameTitle": "Renomear arquivo",
+    "renamed": "Arquivo renomeado",
+    "deleteTitle": "Excluir este arquivo?",
+    "deleteText": "{name}, seus trechos e seu índice serão removidos. As respostas não poderão mais usá-lo.",
+    "deleteQuoted": "{count, plural, one {# link compartilhado cita este arquivo. Ele continua mostrando essas linhas até você desativá-lo em Configurações.} many {# de links compartilhados citam este arquivo. Eles continuam mostrando essas linhas até você desativá-los em Configurações.} other {# links compartilhados citam este arquivo. Eles continuam mostrando essas linhas até você desativá-los em Configurações.}}",
+    "deleteAction": "Excluir arquivo",
+    "deleted": "Arquivo excluído",
+    "open": "Abrir o original",
+    "openAt": "Abrir o original na página {page, number}",
+    "download": "Baixar o original",
+    "goneTitle": "Este arquivo não está aqui",
+    "goneText": "Ele pode ter sido excluído.",
+    "all": "Ver todos os arquivos",
+    "size": "Tamanho",
+    "pages": "Páginas",
+    "passages": "Trechos",
+    "added": "Adicionado",
+    "summary": "Resumo",
+    "outline": "Estrutura",
+    "noOutline": "Este arquivo não tem títulos, então não há estrutura.",
+    "page": "Página {page, number}"
+  },
+  "projects": {
+    "new": "Novo projeto",
+    "newText": "Uma pasta com seus próprios arquivos. As conversas dela respondem com base nesses arquivos e em nenhum outro.",
+    "create": "Criar projeto",
+    "name": "Nome",
+    "example": "Mudança",
+    "goneTitle": "Este projeto não está aqui",
+    "goneText": "Ele pode ter sido excluído.",
+    "intro": "As conversas aqui respondem só com base nos arquivos deste projeto.",
+    "introEmpty": "Primeiro adicione arquivos. As conversas deste projeto vão responder com base neles e em nada mais.",
+    "files": "Arquivos",
+    "moveHere": "Trazer um arquivo para cá",
+    "moveHereText": "Um arquivo fica em um projeto por vez, então ele sai do projeto em que está agora.",
+    "noProject": "Sem projeto",
+    "move": "Mover",
+    "moveFile": "Mover {name}",
+    "movedHere": "Arquivo movido para cá",
+    "options": "Opções do projeto",
+    "renameTitle": "Renomear projeto",
+    "renamed": "Projeto renomeado",
+    "deleteTitle": "Excluir este projeto?",
+    "deleteText": "As conversas dele serão excluídas. Os arquivos dele ficam em Arquivos, sem projeto.",
+    "deleteAction": "Excluir projeto",
+    "deleted": "Projeto excluído"
+  },
+  "memory": {
+    "title": "Memória",
+    "intro": "Preferências que valem para todas as conversas. Elas influenciam como as respostas são escritas, nunca quais são os fatos.",
+    "use": "Usar a memória nas conversas",
+    "on": "As novas preferências que você mencionar são salvas aqui",
+    "off": "Nada é salvo nem usado enquanto ela está desativada",
+    "label": "Algo para lembrar",
+    "example": "Prefiro respostas curtas",
+    "empty": "Nada salvo ainda. Adicione algo acima ou diga “lembre que…” em uma conversa.",
+    "edit": "Editar memória",
+    "editThis": "Editar: {text}",
+    "deleteThis": "Excluir: {text}",
+    "deleteAll": "Excluir tudo",
+    "deleteAllTitle": "Excluir tudo o que está na memória?",
+    "deleteAllText": "Todas as preferências salvas serão removidas. Seus arquivos e conversas ficam.",
+    "cleared": "Memória apagada"
+  },
+  "settings": {
+    "title": "Configurações",
+    "profile": {
+      "title": "Perfil",
+      "text": "Sessão iniciada como {email}",
+      "name": "Nome",
+      "saved": "Nome salvo"
+    },
+    "signOut": "Sair",
+    "security": {
+      "title": "Segurança",
+      "text": "A verificação em duas etapas impede que outros entrem, mesmo com sua senha"
+    },
+    "usage": {
+      "title": "Uso",
+      "text": "O que resta antes de você atingir um limite",
+      "questions": "Perguntas hoje",
+      "tokens": "Tokens de IA hoje",
+      "files": "Arquivos",
+      "value": "{used, number} de {limit, number}",
+      "resets": "As perguntas e os tokens recomeçam todo dia neste horário: {time} (hora local)."
+    },
+    "language": {
+      "title": "Idioma",
+      "text": "O idioma deste site. As respostas seguem o idioma da sua pergunta."
+    },
+    "theme": {
+      "title": "Tema",
+      "text": "Salvo neste navegador"
+    },
+    "speaking": {
+      "title": "Ditado",
+      "text": "O idioma do botão do microfone. As respostas seguem o idioma da sua pergunta.",
+      "label": "Idioma que você fala",
+      "same": "O mesmo deste site"
+    },
+    "app": {
+      "title": "App",
+      "text": "Abra o AskMyStuff pela tela inicial ou pelo Dock"
+    },
+    "ai": {
+      "title": "Provedor de IA",
+      "text": "Para onde suas perguntas e trechos são enviados",
+      "offline": "Modo off-line. Nenhuma chave de API está configurada, então nada sai deste servidor e as respostas são frases citadas dos seus arquivos. Adicione <code>GEMINI_API_KEY</code> ao arquivo <code>.env</code> e reinicie a API para receber respostas escritas. Depois use “Processar de novo” nos seus arquivos.",
+      "gemini": "Google Gemini. No plano gratuito, o Google pode usar o que você envia para melhorar seus produtos, então não inclua documentos particulares nem de clientes. <link>Leia o aviso de privacidade</link>"
+    },
+    "shares": {
+      "title": "Links compartilhados",
+      "text": "Cópias de conversas que qualquer pessoa com o link pode ler"
+    },
+    "data": {
+      "title": "Seus dados",
+      "text": "Leve tudo com você em um só arquivo"
+    },
+    "delete": {
+      "title": "Excluir conta",
+      "text": "Não é possível desfazer",
+      "open": "Excluir minha conta",
+      "confirm": "Excluir sua conta?",
+      "confirmText": "Seus arquivos, suas conversas e sua memória serão removidos para sempre.",
+      "password": "Sua senha",
+      "action": "Excluir conta"
+    }
+  },
+  "security": {
+    "on": "A verificação em duas etapas está ativada. Para entrar, também é preciso algo que só você tem.",
+    "offPassword": "A verificação em duas etapas está desativada. Basta sua senha para entrar.",
+    "offGoogle": "A verificação em duas etapas está desativada. Basta sua Conta do Google para entrar.",
+    "lost": "Você perdeu um dispositivo? Remova-o desta lista para que ninguém possa entrar com ele.",
+    "remove": "Remover",
+    "last": "É o seu único método, então a verificação em duas etapas será desativada e seus códigos de backup deixarão de funcionar.",
+    "passkeys": {
+      "title": "Chaves de acesso",
+      "text": "Entre com sua impressão digital, seu rosto ou o bloqueio de tela. Sem digitar código.",
+      "add": "Adicionar chave",
+      "addAnother": "Adicionar outra",
+      "unsupported": "Este navegador não cria chaves de acesso. Tente outro navegador ou seu celular.",
+      "list": "Suas chaves de acesso",
+      "used": "Adicionada em {added}. Último uso em {used}.",
+      "unused": "Adicionada em {added}. Ainda não usada.",
+      "options": "Opções de {name}",
+      "renameTitle": "Renomear chave de acesso",
+      "example": "PC do trabalho",
+      "removeTitle": "Remover {name}?",
+      "removeText": "Você não poderá mais entrar com ela. Seu dispositivo ainda pode oferecê-la até você a excluir lá também.",
+      "added": "Chave de acesso adicionada",
+      "renamed": "Chave de acesso renomeada",
+      "removed": "Chave de acesso removida"
+    },
+    "app": {
+      "title": "App autenticador",
+      "text": "Digite um código de seis dígitos do Google Authenticator ou de outro app.",
+      "textOn": "Adicionado em {date}. Ele mostra um novo código a cada 30 segundos.",
+      "setUp": "Configurar",
+      "broken": "Este servidor não consegue mais verificar os códigos do seu app. Remova o app aqui e configure-o de novo.",
+      "options": "Opções do app autenticador",
+      "move": "Mudar para outro celular",
+      "removeTitle": "Remover o app autenticador?",
+      "removeText": "Você não poderá mais entrar com os códigos dele. Exclua também o AskMyStuff no app.",
+      "added": "App autenticador adicionado",
+      "removed": "App autenticador removido"
+    },
+    "codes": {
+      "title": "Códigos de backup",
+      "text": "Códigos restantes: {count, number} de {total, number}. Um deles permite que você entre se perder seu dispositivo.",
+      "few": "Eles estão acabando. Crie novos códigos agora, ou você pode ficar sem acesso se perder seu dispositivo.",
+      "open": "Novos códigos",
+      "newTitle": "Criar novos códigos de backup?",
+      "newText": "Os códigos que você salvou antes deixam de funcionar.",
+      "newAction": "Criar novos códigos"
+    },
+    "off": {
+      "open": "Desativar verificação em duas etapas",
+      "title": "Desativar a verificação em duas etapas?",
+      "text": "Suas chaves de acesso, seu app autenticador e seus códigos de backup serão removidos. Depois disso, uma etapa basta para entrar.",
+      "action": "Desativar",
+      "done": "Verificação em duas etapas desativada"
+    },
+    "setup": {
+      "title": "Configurar um app autenticador",
+      "text": "Use o Google Authenticator, o Microsoft Authenticator, o 1Password ou qualquer app que mostre códigos de seis dígitos.",
+      "scan": "1. Escaneie isto com o app",
+      "qr": "Código QR para seu app autenticador",
+      "openHere": "Abrir em um app neste celular",
+      "noScan": "Não consegue escanear? Digite esta chave no app:",
+      "copy": "Copiar chave",
+      "copied": "Copiado",
+      "type": "2. Digite o código que ele mostra",
+      "action": "Ativar"
+    },
+    "save": {
+      "titleOn": "A verificação em duas etapas está ativada. Salve seus códigos de backup",
+      "titleNew": "Salve seus novos códigos de backup",
+      "list": "Códigos de backup",
+      "text": "Se você perder seu dispositivo, um destes códigos permite que você entre e escolha uma nova senha. Cada código funciona uma vez. Depois disto, você não poderá vê-los de novo.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyFailed": "Seu navegador não permitiu copiar. Baixe ou imprima os códigos.",
+      "download": "Baixar",
+      "print": "Imprimir",
+      "confirm": "Salvei os códigos em um lugar seguro, não só neste dispositivo",
+      "done": "Concluir",
+      "sheetTitle": "Códigos de backup do AskMyStuff para {email}",
+      "sheetMade": "Criados em {date}. Cada código funciona uma vez.",
+      "sheetHow": "Na página de login, digite um destes códigos no lugar da sua senha ou da segunda etapa."
+    },
+    "verifyFirst": {
+      "title": "Primeiro confirme seu e-mail",
+      "text": "Com a verificação em duas etapas, seu e-mail é a forma de voltar a entrar se algo der errado. Enviaremos um código de 6 dígitos para {email} para ter certeza de que ele é seu.",
+      "sending": "Enviando o código"
+    },
+    "prove": {
+      "title": "Confirme que é você",
+      "text": "Você entrou há algum tempo. As configurações de segurança só mudam para quem mostrar que ainda é você.",
+      "code": "Código do seu app",
+      "password": "Sua senha",
+      "action": "Confirmar",
+      "useCode": "Usar um código do app",
+      "usePassword": "Usar sua senha",
+      "googleTitle": "Entre com o Google de novo",
+      "googleText": "Você entrou há algum tempo. As configurações de segurança só mudam logo depois do login. Você voltará para esta página.",
+      "google": "Continuar com o Google"
+    }
+  },
+  "export": {
+    "files": "Seus arquivos, exatamente como você os enviou, em pastas para seus projetos",
+    "chats": "Suas conversas como texto que dá para ler, com as fontes",
+    "data": "Tudo como dados para outros programas: conversas, resumos, memória e uso",
+    "action": "Baixar meus dados",
+    "preparing": "Preparando seu download",
+    "small": "Um arquivo ZIP, com menos de 1 MB",
+    "size": "Um arquivo ZIP, com cerca de {size}",
+    "progress": "Download dos seus dados",
+    "soFar": "{size} até agora.",
+    "ofAbout": "{size} de cerca de {total}.",
+    "keepOpen": "Você pode continuar usando o app, mas mantenha esta aba aberta.",
+    "saved": "Seus dados estão salvos nos seus downloads"
+  },
+  "feedback": {
+    "title": "Avaliações",
+    "intro": "Como as pessoas avaliam as respostas. As perguntas, as respostas e os arquivos delas são privados, por isso não aparecem aqui.",
+    "goneTitle": "Esta página não está aqui",
+    "goneText": "Ela pode ter sido movida.",
+    "empty": "Ninguém avaliou uma resposta ainda.",
+    "byModel": "Por modelo",
+    "unfinished": "Respostas não concluídas",
+    "score": "{share, number, percent} boas de {count, number}, {time} em média",
+    "newest": "Avaliações recentes",
+    "good": "Boa resposta",
+    "bad": "Resposta ruim",
+    "noComment": "Sem comentário",
+    "sources": "{count, plural, one {# fonte} many {# de fontes} other {# fontes}}",
+    "steps": "{count, plural, one {# etapa} many {# de etapas} other {# etapas}}"
+  },
+  "errors": {
+    "unavailable": "Não foi possível acessar o servidor. Verifique se a API está em execução e tente de novo.",
+    "unauthorized": "Entre para continuar.",
+    "bad_origin": "Esta solicitação veio de um site desconhecido.",
+    "invalid_request": "{field, select, email {Este endereço de e-mail não parece correto. Veja se há erros de digitação.} password {Use uma senha com 8 a 200 caracteres.} name {Digite um nome com 1 a 80 caracteres.} other {Algo neste formulário não está certo. Confira e tente de novo.}}",
+    "not_found": "{what, select, file {Este arquivo não foi encontrado.} project {Este projeto não foi encontrado.} chat {Esta conversa não foi encontrada.} memory {Isto não foi encontrado na memória.} passage {Este trecho não foi encontrado.} passkey {Esta chave de acesso não foi encontrada.} message {Esta mensagem não foi encontrada.} other {Esta página não foi encontrada.}}",
+    "rate_limited": "{unit, select, minutes {{amount, plural, one {Solicitações demais. Tente de novo em # minuto.} many {Solicitações demais. Tente de novo em # de minutos.} other {Solicitações demais. Tente de novo em # minutos.}}} other {{amount, plural, one {Solicitações demais. Tente de novo em # segundo.} many {Solicitações demais. Tente de novo em # de segundos.} other {Solicitações demais. Tente de novo em # segundos.}}}}",
+    "email_taken": "Já existe uma conta com este e-mail. Entre com ela.",
+    "bad_credentials": "Este e-mail e esta senha não correspondem.",
+    "wrong_password": "Esta senha não está correta.",
+    "bad_link": "{kind, select, verify {Este link não funciona mais.} other {Este link de redefinição expirou. Peça um novo.}}",
+    "verify_email": "Confirme seu e-mail para continuar.",
+    "already_verified": "Seu e-mail já está confirmado.",
+    "wrong_code": "Este código não está correto. Confira o e-mail mais recente.",
+    "code_expired": "{reason, select, tries {Códigos errados demais. Envie um novo.} other {Este código expirou. Envie um novo.}}",
+    "email_on_its_way": "{seconds, plural, one {Um e-mail está a caminho. Você pode enviar outro em # segundo.} many {Um e-mail está a caminho. Você pode enviar outro em # de segundos.} other {Um e-mail está a caminho. Você pode enviar outro em # segundos.}}",
+    "sign_in_again": "{reason, select, tries {Códigos errados demais. Entre de novo.} other {Este login demorou demais. Entre de novo.}}",
+    "bad_code": "{kind, select, backup {Este código de backup não está correto.} setup {Este código não está correto. Verifique se o seu celular mostra a hora certa.} other {Este código não está correto. Os códigos mudam a cada 30 segundos, e cada um funciona uma vez.}}",
+    "last_backup_code": "Este é o seu último código de backup, então guarde-o. Redefina sua senha por e-mail, depois entre e use este código como segunda etapa.",
+    "notice_over": "Este link não funciona mais. Ele funciona uma vez, por 3 dias.",
+    "wrong_codes_today": "Códigos errados demais hoje. Use uma chave de acesso ou um código de backup, ou tente amanhã.",
+    "bad_passkey": "{kind, select, new {Não foi possível salvar a chave de acesso. Tente de novo.} other {Esta chave de acesso não funcionou. Tente de novo ou entre de outra forma.}}",
+    "passkey_not_used": "Nenhuma chave de acesso foi usada. Tente de novo quando quiser.",
+    "passkey_exists": "Este dispositivo já tem uma chave de acesso para sua conta.",
+    "passkey_no_place": "Este dispositivo não consegue guardar chaves de acesso. Configure primeiro um bloqueio de tela ou use seu celular.",
+    "passkey_address": "As chaves de acesso não funcionam neste endereço.",
+    "passkey_failed": "A chave de acesso não funcionou. Tente de novo ou use outra forma."
+  },
+  "appErrors": {
+    "proof_needed": "Primeiro confirme que é você.",
+    "bad_proof": "{kind, select, password {Esta senha não está correta.} passkey {Esta chave de acesso não funcionou. Tente de novo ou entre de outra forma.} other {Este código não está correto. Os códigos mudam a cada 30 segundos, e cada um funciona uma vez.}}",
+    "verify_first": "Primeiro confirme seu e-mail.",
+    "email_not_sent": "Não foi possível enviar o e-mail. Tente mais tarde.",
+    "nothing_changed": "Nada foi alterado.",
+    "setup_expired": "Isto demorou demais. Feche esta janela e tente de novo.",
+    "too_many_passkeys": "Primeiro remova uma chave de acesso que você não usa mais.",
+    "known_passkey": "Esta chave de acesso já está em uso.",
+    "two_step_off": "Primeiro ative a verificação em duas etapas.",
+    "export_running": "Seus dados já estão sendo baixados. Espere até terminar.",
+    "export_busy": "Muitas pessoas estão baixando seus dados. Tente de novo em alguns minutos.",
+    "cut_off": "O download foi interrompido. Verifique sua conexão e tente de novo.",
+    "connection_broke": "A conexão caiu enquanto o arquivo carregava.",
+    "share_too_early": "Espere a resposta terminar e depois compartilhe.",
+    "nothing_to_share": "Esta conversa ainda não tem uma resposta concluída para compartilhar.",
+    "daily_limit": "Você usou as perguntas gratuitas de hoje. Elas são renovadas à meia-noite UTC.",
+    "empty_chat_name": "Dê um nome à conversa.",
+    "empty_file_name": "Dê um nome ao arquivo.",
+    "empty_memory": "Escreva algo para lembrar.",
+    "empty_project_name": "Dê um nome ao projeto.",
+    "empty_question": "Primeiro digite uma pergunta.",
+    "too_many_projects": "Você pode ter {limit, number} projetos. Primeiro exclua um.",
+    "too_many_files": "Você pode ter {limit, number} arquivos. Primeiro exclua um.",
+    "bad_type": "Só funcionam arquivos PDF, DOCX, TXT e MD.",
+    "bad_content": "O conteúdo deste arquivo não é um {type} válido.",
+    "too_large": "Este arquivo passa do limite de {limit, number} MB.",
+    "too_large_unpacked": "Este arquivo fica grande demais depois de descompactado.",
+    "empty_file": "Este arquivo está vazio.",
+    "already_uploaded": "Este arquivo já foi enviado.",
+    "no_content": "O conteúdo do arquivo ainda não chegou.",
+    "duplicate": "Você já tem este arquivo, salvo como {name}.",
+    "busy": "Este arquivo já está sendo processado.",
+    "not_ready": "{name} ainda não está pronto.",
+    "no_pages": "{name} não tem texto nessas páginas.",
+    "out_of_scope": "Este arquivo não faz parte desta conversa.",
+    "scope_gone": "Os arquivos que você selecionou não existem mais. Escolha outros.",
+    "chat_running": "Espere a resposta atual desta conversa ou pare-a primeiro.",
+    "nothing_to_redo": "Não há pergunta para responder de novo.",
+    "memory_full": "A memória está cheia. Primeiro exclua algo.",
+    "memory_off": "A memória está desativada. Você pode ativá-la em Memória.",
+    "sensitive": "Senhas, chaves, números de cartão e números de documentos nunca são salvos.",
+    "web_not_address": "Isto não é um endereço da web.",
+    "web_no_scheme": "Use um endereço que comece com https:// ou http://.",
+    "web_not_public": "Só é possível adicionar páginas públicas da web.",
+    "web_no_site": "Não há nenhum site neste endereço. Veja se há erros de digitação.",
+    "web_no_answer": "Este site não respondeu. Tente de novo mais tarde.",
+    "web_moves": "Este endereço fica enviando os visitantes para outro lugar.",
+    "web_sign_in": "Esta página não deixa visitantes entrarem sem login.",
+    "web_status": "O site respondeu com o erro {status}.",
+    "web_too_large": "Esta página passa do limite de tamanho de um arquivo.",
+    "web_type": "A partir de um endereço, só é possível adicionar páginas da web e arquivos PDF, TXT e MD.",
+    "web_no_text": "Esta página quase não tem texto para ler. Salve-a como PDF no seu navegador e envie o arquivo."
+  },
+  "saved": {
+    "notFound": "Não encontrei isso nos seus arquivos.",
+    "offTopic": "Só posso ajudar com o que está nos seus arquivos. Pergunte algo sobre eles.",
+    "noFilesInProject": "Este projeto ainda não tem arquivos.",
+    "noFiles": "Você ainda não enviou nenhum arquivo.",
+    "stillProcessing": "Seus arquivos ainda estão sendo processados.",
+    "tookTooLong": "Esta resposta demorou demais. Tente de novo.",
+    "wentWrong": "Algo deu errado ao escrever esta resposta.",
+    "wentWrongRetry": "Algo deu errado ao escrever esta resposta. Tente de novo.",
+    "quotaUsed": "A cota gratuita de IA acabou por enquanto. Espere um minuto e tente de novo.",
+    "keyRejected": "O provedor de IA recusou a chave de API. Verifique GEMINI_API_KEY no seu arquivo .env.",
+    "providerSilent": "O provedor de IA não está respondendo. Tente de novo em um minuto.",
+    "stopped": "Esta resposta foi interrompida antes de começar.",
+    "cameBackEmpty": "Esta resposta voltou vazia. Tente de novo.",
+    "fileTookTooLong": "Este arquivo demorou demais para ser lido. Tente um menor.",
+    "fileNoText": "Não há texto neste arquivo.",
+    "fileFailed": "Não foi possível processar este arquivo após 3 tentativas. Tente de novo ou envie-o outra vez.",
+    "pdfLocked": "Este PDF está protegido por senha. Remova a senha e envie-o de novo.",
+    "pdfDamaged": "Este PDF está danificado e não pode ser aberto.",
+    "pdfTooLong": "Este PDF tem {pages, number} páginas. O limite é {limit, number}.",
+    "pdfScanned": "Este PDF é feito de imagens digitalizadas. Para ler digitalizações é preciso uma chave de API do Gemini.",
+    "wordDamaged": "Este arquivo do Word está danificado e não pode ser aberto.",
+    "pagesSkipped": "{count, plural, one {# página sem texto foi ignorada.} many {# de páginas sem texto foram ignoradas.} other {# páginas sem texto foram ignoradas.}}",
+    "scansUnread": "{count, plural, one {Não foi possível ler # página digitalizada.} many {Não foi possível ler # de páginas digitalizadas.} other {Não foi possível ler # páginas digitalizadas.}}",
+    "stepFiles": "{count, plural, one {# arquivo} many {# de arquivos} other {# arquivos}}",
+    "stepSections": "{count, plural, one {# seção principal} many {# de seções principais} other {# seções principais}}",
+    "stepPassages": "{count, plural, one {# trecho} many {# de trechos} other {# trechos}}",
+    "stepKeyPassages": "{count, plural, one {# trecho principal} many {# de trechos principais} other {# trechos principais}}",
+    "stepNoPassages": "Nenhum trecho",
+    "stepPassagesIn": "{passages, plural, one {# trecho} many {# de trechos} other {# trechos}} em {files, plural, one {# arquivo} many {# de arquivos} other {# arquivos}}",
+    "stepPassagesInBoth": "{count, plural, one {# trecho} many {# de trechos} other {# trechos}} em {first} e {second}",
+    "stepLimit": "Limite de ferramentas atingido",
+    "stepTimedOut": "Tempo esgotado",
+    "stepFailed": "Falhou"
+  }
+}

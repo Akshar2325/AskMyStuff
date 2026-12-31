@@ -36,8 +36,16 @@ the account got its five emails for this hour.
   account works right away and is never asked. So are accounts from before this existed. Google
   accounts count as verified.
 - Signing up with someone else's address does not block it. A new sign-up with the same address
-  replaces an account that still waits. When too many emails went to an address, a sign-up still works.
-  The account then waits without a code, and the page shows when one can be sent.
+  replaces an account that still waits. When too many emails went to an address, or too many others are
+  being sent at that moment, a sign-up still works. The account then waits without a code, and the page
+  shows when one can be sent. Only a mail server that fails lets someone in unchecked, not a long line.
+- **Known limit:** each sign-up with an address deletes the account that waits with it. So a stranger who
+  keeps signing up with someone's address can keep replacing the owner's account: the code the owner is
+  about to type belongs to an account that is gone, and the page leads to the sign-in. After 20 emails in an
+  hour no new code goes there either. Nothing is lost, because a waiting account has no files, and the
+  stranger never gets in. The way out is "Continue with Google", which proves the address at once, or
+  signing up again when the stranger has stopped. A real fix would let several accounts wait with one
+  address and keep the first that is verified.
 - If someone with a verified email later uses "Continue with Google", both ways to sign in work. If the
   email was never verified, the password and all sessions are removed first, because a stranger may have
   made the account.
@@ -47,7 +55,19 @@ The rules are in `app/api/email_check.py`, the endpoints in `app/api/verify_emai
 
 ## The emails
 
-Sending has two threads of its own and ten seconds, so a mail server that hangs holds up nothing else.
+Emails stand in three lines with threads of their own, so a mail server that hangs holds up nothing else,
+and nobody can hold up an important email by filling another line:
+
+| Line | Waits | If it fails |
+|---|---|---|
+| Codes, while a page waits | Ten seconds for its turn, ten for the server | Not tried again. The page can send a new one |
+| Reset links | As long as it takes | Four more tries within a quarter of an hour. A restart ends them |
+| Notices about changes | As long as it takes | Eight more tries within two days, also after a restart |
+
+A notice is a row in `security_notices`, written together with the change. The loop in
+`app/two_step/notices.py` sends what has no `sent_at` yet, when the API starts and from then on. Only the
+hash of a button is stored, so each try has a new one. A server without mail settings writes no rows.
+
 All emails share `app/core/mail_assets/layout.html` and the small parts in `app/core/mail_layout.py`, which
 write the HTML and the plain text together. The moving pictures are drawn by a script. After a change:
 
@@ -109,7 +129,8 @@ are removed with the old password. With a mail server such an account has none.
 ## "This wasn't me"
 
 Every change to two-step login, a used backup code and a new password send an email with this button. It
-works once, for 7 days. The page behind it asks for one more press, because mail scanners open links. Then
+works once, for 3 days after the email went out. The page behind it asks for one more press, because mail
+scanners open links. Then
 
 - every passkey and app that was added at the time of that change or later is removed,
 - all backup codes, sessions, reset links and begun sign-ins end, and the old password stops working at once,
@@ -117,7 +138,12 @@ works once, for 7 days. The page behind it asks for one more press, because mail
 
 Methods from before the change stay. The button only proves that someone reads the mailbox, and that must
 not be enough to remove a second step that was there before. So with several emails about changes that were
-not yours, the oldest one undoes the most. The emails say so.
+not yours, the oldest one undoes the most. The emails say so, and after a press the page says how many older
+changes still have a working button.
+
+**What this costs:** in the first three days a new method does not protect from someone who reads the
+mailbox. They can press the button in the email about it, choose a password and get in, unless an older
+method is there. Three days are a compromise: long enough to notice a thief, short enough for that gap.
 
 The links are in their own table, `security_notices`. A thief can empty `password_resets` by changing the
 password, but not this one. The rules are `take_back` in `app/two_step/service.py`.

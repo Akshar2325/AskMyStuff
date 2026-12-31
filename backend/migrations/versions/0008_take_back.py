@@ -14,21 +14,26 @@ depends_on = None
 
 
 def upgrade() -> None:
+    now = {"server_default": sa.text("now()"), "nullable": False}
     op.create_table(
         "security_notices",
-        sa.Column("token_hash", sa.Text(), nullable=False),
+        sa.Column("id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("user_id", postgresql.UUID(as_uuid=True), nullable=False),
-        sa.Column(
-            "changed_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False
-        ),
+        sa.Column("change", sa.Text(), nullable=False),
+        sa.Column("token_hash", sa.Text(), nullable=True),
+        sa.Column("changed_at", sa.DateTime(timezone=True), **now),
         sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("sent_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("tries", sa.Integer(), server_default="0", nullable=False),
+        sa.Column("next_try_at", sa.DateTime(timezone=True), **now),
         sa.ForeignKeyConstraint(
             ["user_id"],
             ["users.id"],
             name=op.f("fk_security_notices_user_id_users"),
             ondelete="CASCADE",
         ),
-        sa.PrimaryKeyConstraint("token_hash", name=op.f("pk_security_notices")),
+        sa.PrimaryKeyConstraint("id", name=op.f("pk_security_notices")),
+        sa.UniqueConstraint("token_hash", name=op.f("uq_security_notices_token_hash")),
     )
     op.create_index(op.f("ix_security_notices_user_id"), "security_notices", ["user_id"])
     op.execute("ALTER TABLE security_notices ENABLE ROW LEVEL SECURITY")

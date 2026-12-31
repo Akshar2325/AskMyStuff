@@ -56,6 +56,15 @@ test("a language has its own address, and English has one address only", async (
   expect((await request.get("/unknown.txt")).status()).toBe(404);
 });
 
+test("public pages are made ahead in every language, so they open fast", async ({ request }) => {
+  for (const path of ["/", "/privacy", "/sign-in", "/hi", "/ja/privacy", "/gu/sign-in"]) {
+    const page = await request.get(path);
+    expect(page.headers()["cache-control"], path).toContain("s-maxage");
+    // One language must never be served for another.
+    expect(await page.text()).toContain(`<html lang="${path.match(/^\/(hi|ja|gu)/)?.[1] ?? "en"}"`);
+  }
+});
+
 test("search engines and AI agents find every language", async ({ page, request }) => {
   for (const path of ["/", "/terms", "/sign-in"]) {
     await page.goto(path === "/" ? "/hi" : `/hi${path}`);

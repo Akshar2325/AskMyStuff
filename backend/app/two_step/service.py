@@ -14,10 +14,8 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.logging import event
-from app.core.mail import send_security_notice
 from app.core.ratelimit import check_rate
 from app.core.security import hash_password, hash_token, new_token
 from app.db.models import (
@@ -30,7 +28,7 @@ from app.db.models import (
     SecurityNotice,
     User,
 )
-from app.two_step import codes
+from app.two_step import codes, notices
 
 LIFE = dt.timedelta(minutes=10)
 MAX_TRIES = 5
@@ -41,79 +39,18 @@ MAX_PASSKEYS = 20
 # what the mail server allows for everybody. Removing is always allowed: it may be the owner, who
 # throws someone out.
 ADDITIONS_PER_HOUR = 30
-# How long the button in such an email works.
-TAKE_BACK = dt.timedelta(days=7)
 
 # What a challenge was made for. It is good for nothing else.
 Purpose = Literal["second-step", "use-passkey", "prove", "add-passkey"]
-Change = Literal[
-    "app_added",
-    "app_removed",
-    "passkey_added",
-    "passkey_removed",
-    "backup_codes_made",
-    "backup_code_used",
-    "turned_off",
-    "password_changed",
-]
 
 
-NOTICES: dict[Change, tuple[str, str]] = {
-    "app_added": (
-        "An authenticator app was added",
-        "Codes from an authenticator app now work as the second step when you sign in.",
-    ),
-    "app_removed": (
-        "Your authenticator app was removed",
-        "Codes from your authenticator app no longer work for signing in.",
-    ),
-    "passkey_added": ("A passkey was added", "A new passkey can now sign in to your account."),
-    "passkey_removed": (
-        "A passkey was removed",
-        "One of your passkeys no longer works for signing in.",
-    ),
-    "backup_codes_made": (
-        "New backup codes were made",
-        "Your new backup codes work from now on, and the old ones have stopped working.",
-    ),
-    "backup_code_used": (
-        "A backup code was used",
-        "Someone used one of your backup codes to get into your account or to change its password.",
-    ),
-    "turned_off": (
-        "Two-step login was turned off",
-        "Your account can now be opened with just your password or Google.",
-    ),
-    "password_changed": (
-        "Your password was changed",
-        "A new password was chosen for your account.",
-    ),
-}
-_sending: set[asyncio.Task] = set()
-
-
-async def save(db: AsyncSession, user: User, change: Change) -> None:
-    """Commits a change together with the button that takes it back, then sends the email. It goes
-    out while the answer is on its way: a slow mail server must not hold up a sign-in."""
-    token = new_token()
-    if get_settings().sends_email:
-        now = dt.datetime.now(dt.UTC)
-        await db.execute(
-            delete(SecurityNotice).where(
-                SecurityNotice.user_id == user.id, SecurityNotice.expires_at < now
-            )
-        )
-        db.add(
-            SecurityNotice(
-                token_hash=hash_token(token), user_id=user.id, expires_at=now + TAKE_BACK
-            )
-        )
+async def save(db: AsyncSession, user: User, change: notices.Change) -> None:
+    """Commits a change together with the notice about it, which goes out by itself: a slow mail
+    server must not hold up a sign-in."""
+    notices.write(db, user, change)
     await db.commit()
     event("security changed", change=change)
-    link = f"{get_settings().web_url}/not-me?token={token}"
-    task = asyncio.create_task(send_security_notice(user.email, *NOTICES[change], link))
-    _sending.add(task)
-    task.add_done_callback(_sending.discard)
+    notices.wake()
 
 
 async def take_back(db: AsyncSession, token: str) -> User | None:
@@ -149,10 +86,6 @@ async def take_back(db: AsyncSession, token: str) -> User | None:
         user.password_hash = hash_password(new_token())
     event("security change taken back")
     return user
-
-
-async def notices_sent() -> None:
-    await asyncio.gather(*set(_sending), return_exceptions=True)
 
 
 # --- what is set up ---
@@ -323,21 +256,25 @@ async def spend_backup_code(
 
 
 # --- changes in Settings ---
+# `session` is the hash of the session that asks for the change.
 
 
 def _locked(user_id: uuid.UUID) -> Select:
     return select(User.id).where(User.id == user_id).with_for_update(key_share=True)
 
 
-async def _lock(db: AsyncSession, user_id: uuid.UUID) -> Methods:
-    """One change at a time for each person, so "first" and "last" method are never wrong."""
+async def _lock(db: AsyncSession, user_id: uuid.UUID, session: str) -> Methods:
+    """One change at a time for each person, so "first" and "last" method are never wrong. The
+    session is looked up again: the owner may have signed everybody out while this one waited."""
     await db.execute(_locked(user_id))
+    if not await db.scalar(select(AuthSession.user_id).where(AuthSession.token_hash == session)):
+        raise AppError(401, "unauthorized", "Sign in to continue.")
     return await methods_of(db, user_id)
 
 
-async def _lock_to_add(db: AsyncSession, user_id: uuid.UUID) -> Methods:
+async def _lock_to_add(db: AsyncSession, user_id: uuid.UUID, session: str) -> Methods:
     check_rate(f"security:{user_id}", ADDITIONS_PER_HOUR, seconds=3600)
-    return await _lock(db, user_id)
+    return await _lock(db, user_id, session)
 
 
 async def _write_backup_codes(db: AsyncSession, user_id: uuid.UUID) -> list[str]:
@@ -353,9 +290,11 @@ async def _write_backup_codes(db: AsyncSession, user_id: uuid.UUID) -> list[str]
     return fresh
 
 
-async def add_app(db: AsyncSession, user: User, secret: str, step: int) -> list[str] | None:
+async def add_app(
+    db: AsyncSession, user: User, session: str, secret: str, step: int
+) -> list[str] | None:
     """Backup codes come back only with the first method. Nobody can read them again later."""
-    before = await _lock_to_add(db, user.id)
+    before = await _lock_to_add(db, user.id, session)
     values = {
         "secret": codes.encrypt(secret),
         "last_step": step,
@@ -372,8 +311,10 @@ async def add_app(db: AsyncSession, user: User, secret: str, step: int) -> list[
     return fresh
 
 
-async def add_passkey(db: AsyncSession, user: User, passkey: Passkey) -> list[str] | None:
-    before = await _lock_to_add(db, user.id)
+async def add_passkey(
+    db: AsyncSession, user: User, session: str, passkey: Passkey
+) -> list[str] | None:
+    before = await _lock_to_add(db, user.id, session)
     if len(before.passkeys) >= MAX_PASSKEYS:
         raise AppError(409, "too_many_passkeys", "Remove a passkey you no longer use first.")
     db.add(passkey)
@@ -387,36 +328,36 @@ async def add_passkey(db: AsyncSession, user: User, passkey: Passkey) -> list[st
     return fresh
 
 
-async def new_backup_codes(db: AsyncSession, user: User) -> list[str]:
-    if not (await _lock_to_add(db, user.id)).on:
+async def new_backup_codes(db: AsyncSession, user: User, session: str) -> list[str]:
+    if not (await _lock_to_add(db, user.id, session)).on:
         raise AppError(409, "two_step_off", "Turn on two-step login first.")
     fresh = await _write_backup_codes(db, user.id)
     await save(db, user, "backup_codes_made")
     return fresh
 
 
-async def _save_removal(db: AsyncSession, user: User, change: Change) -> None:
+async def _save_removal(db: AsyncSession, user: User, change: notices.Change) -> None:
     """Without a method two-step login is off, and then backup codes must not work either."""
     if not (await methods_of(db, user.id)).on:
         await db.execute(delete(BackupCode).where(BackupCode.user_id == user.id))
     await save(db, user, change)
 
 
-async def remove_app(db: AsyncSession, user: User) -> None:
-    if (await _lock(db, user.id)).app is None:
+async def remove_app(db: AsyncSession, user: User, session: str) -> None:
+    if (await _lock(db, user.id, session)).app is None:
         return
     await db.execute(delete(AuthenticatorApp).where(AuthenticatorApp.user_id == user.id))
     await _save_removal(db, user, "app_removed")
 
 
-async def remove_passkey(db: AsyncSession, user: User, passkey_id: uuid.UUID) -> None:
-    await _lock(db, user.id)
+async def remove_passkey(db: AsyncSession, user: User, session: str, passkey_id: uuid.UUID) -> None:
+    await _lock(db, user.id, session)
     await db.execute(delete(Passkey).where(Passkey.user_id == user.id, Passkey.id == passkey_id))
     await _save_removal(db, user, "passkey_removed")
 
 
-async def turn_off(db: AsyncSession, user: User) -> None:
-    if not (await _lock(db, user.id)).on:
+async def turn_off(db: AsyncSession, user: User, session: str) -> None:
+    if not (await _lock(db, user.id, session)).on:
         return
     await forget_methods(db, user.id)
     await save(db, user, "turned_off")

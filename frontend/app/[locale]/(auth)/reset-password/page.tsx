@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/misc";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { useSignInAnswer } from "@/lib/signed-in";
-import type { Account } from "@/lib/types";
+import type { Account, NewPasswordCheck } from "@/lib/types";
 
 /**
  * Reached from the link in an email, which has a token. After a backup code or "This wasn't me" there
@@ -63,7 +63,7 @@ function Allowed() {
   const follow = useSignInAnswer("/app/settings?lost=device#security");
   const { data: waiting, error } = useQuery({
     queryKey: ["new-password"],
-    queryFn: () => api<{ has_password: boolean; signs_in: boolean }>("/auth/new-password"),
+    queryFn: () => api<NewPasswordCheck>("/auth/new-password"),
     retry: false,
     gcTime: 0,
     refetchOnWindowFocus: false,
@@ -79,7 +79,7 @@ function Allowed() {
       </div>
     );
   }
-  const { has_password: again, signs_in: signsIn } = waiting;
+  const { has_password: again, signs_in: signsIn, older_changes: older } = waiting;
   return (
     <AuthForm
       title={t(again ? "title" : "titleFirst")}
@@ -95,6 +95,15 @@ function Allowed() {
               : "introFirstSignIn",
       )}
       action={t(signsIn ? "actionSignIn" : "action")}
+      before={
+        notMe &&
+        older > 0 && (
+          // Whoever made an older change may still have a way in.
+          <p role="status" className="mt-5 rounded-md bg-cream px-4 py-3 text-sm text-ink">
+            {t("olderChanges", { count: older })}
+          </p>
+        )
+      }
       onSubmit={async ({ password }) => {
         const { account } = await api<{ account: Account | null }>("/auth/new-password", {
           method: "POST",

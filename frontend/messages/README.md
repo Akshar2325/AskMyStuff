@@ -92,6 +92,7 @@ A straight `'` directly before a brace or a tag hides it. Use `’` in your text
 | `security.codes.text`                                   | "8 of 10 left"                                                                                           |
 | `security.on`                                           | "Something only you have" is a device                                                                    |
 | `auth.reset.introNew`, `introFirst`                     | After a backup code: someone with a password chooses a new one, someone who used only Google a first one |
+| `auth.reset.olderChanges`                               | Shown after "This wasn’t me": changes before the one that was just taken back. Each had its own email    |
 | `notMe.*`, `auth.reset.introNotMe`                      | Reached from an email that tells about a change to the account. The person did not make that change      |
 | `security.verifyFirst`                                  | Asked once, before the first passkey or authenticator app                                                |
 | `export.*`                                              | Everything the person has here, as one ZIP file                                                          |
