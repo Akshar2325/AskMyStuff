@@ -93,19 +93,19 @@ async def prove(body: Proof, current: CurrentUser, request: Request, db: Db) -> 
     if body.password is not None:
         # The same count as for signing in, so this is no second place to guess a password.
         check_rate(f"sign-in:{user.email}", get_settings().auth_per_minute)
-        wrong = "That password is not right."
+        kind, wrong = "password", "That password is not right."
         right = verify_password(body.password, user.password_hash)
     elif body.credential is not None:
-        wrong = WRONG_PASSKEY
+        kind, wrong = "passkey", WRONG_PASSKEY
         # The owner matters: someone could answer with a challenge and a passkey of their own.
         owner = await use_passkey(db, "prove", body.credential)
         right = owner is not None and owner.id == user.id
     else:
-        wrong = WRONG_CODE
+        kind, wrong = "app", WRONG_CODE
         code = codes.as_app_code(body.code or "")
         right = code is not None and await service.check_app_code(db, user.id, code)
     if not right:
-        raise AppError(403, "bad_proof", wrong)
+        raise AppError(403, "bad_proof", wrong, values={"kind": kind})
     await db.execute(
         update(AuthSession)
         .where(AuthSession.token_hash == current.token_hash)
@@ -151,7 +151,7 @@ async def confirm_app(body: AppCode, current: CurrentUser, request: Request, db:
     step = codes.matching_step(secret, code) if code else None
     if step is None:
         message = "That code is not right. Check that your phone shows the right time."
-        raise AppError(400, "bad_code", message)
+        raise AppError(400, "bad_code", message, values={"kind": "setup"})
     return {"backup_codes": await service.add_app(db, current.user, secret, step)}
 
 
@@ -179,7 +179,8 @@ async def add_passkey(body: NewPasskey, current: CurrentUser, db: Db) -> dict:
     mine = begun is not None and begun.user_id == current.user.id
     verified = passkeys.verify_new(body.credential, challenge) if mine else None
     if verified is None:
-        raise AppError(400, "bad_passkey", "The passkey could not be saved. Try again.")
+        message = "The passkey could not be saved. Try again."
+        raise AppError(400, "bad_passkey", message, values={"kind": "new"})
     passkey = Passkey(
         user_id=current.user.id,
         credential_id=verified.credential_id,

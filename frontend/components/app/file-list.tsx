@@ -1,7 +1,9 @@
 "use client";
 
 import { Folder } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { savedText } from "@/lib/api-text";
 import { fileSize } from "@/lib/files";
 import { useProjects } from "@/lib/queries";
 import type { Project, StoredFile } from "@/lib/types";
@@ -43,10 +45,9 @@ export function FileList({
 }
 
 function FileRow({ file, project }: { file: StoredFile; project?: Project }) {
-  const details = [
-    file.pages && `${file.pages} ${file.pages === 1 ? "page" : "pages"}`,
-    fileSize(file.size),
-  ].filter(Boolean);
+  const t = useTranslations("files");
+  const words = useTranslations();
+  const size = fileSize(t, file.size);
   return (
     <li className="relative flex min-h-16 items-center gap-4 py-3">
       <div className="min-w-0 flex-1">
@@ -58,9 +59,13 @@ function FileRow({ file, project }: { file: StoredFile; project?: Project }) {
         </Link>
         <p className="mt-0.5 text-sm text-quiet">
           {file.error ? (
-            <span className={file.status === "failed" ? "text-danger" : ""}>{file.error}</span>
+            <span className={file.status === "failed" ? "text-danger" : ""}>
+              {savedText(words, file.error)}
+            </span>
+          ) : file.pages ? (
+            t("details", { pages: t("pageCount", { count: file.pages }), size })
           ) : (
-            details.join(", ")
+            size
           )}
         </p>
       </div>

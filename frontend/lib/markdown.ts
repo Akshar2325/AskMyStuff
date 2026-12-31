@@ -1,57 +1,85 @@
+import { type Language, pathIn } from "@/i18n/languages";
+import { type AllWords, translatorOf } from "@/i18n/messages";
 import {
   type Article,
-  DESCRIPTION,
-  FEATURES,
+  features,
   MAKER,
   NAME,
-  QUESTIONS,
+  privacy,
+  questions,
   SITE_URL,
-  STEPS,
-  SUMMARY,
-  TAGLINE,
+  steps,
+  terms,
 } from "./content";
 
-const page = (title: string, path: string, body: string[]) =>
-  [`# ${title}`, `Web page: ${SITE_URL}${path}`, ...body].join("\n\n") + "\n";
+const MADE_BY = `[${MAKER.name}](${MAKER.url})`;
 
-export const homeMarkdown = () =>
-  page(`${NAME}: ${TAGLINE}`, "/", [
-    SUMMARY,
-    "## How it works",
-    STEPS.map((step, index) => `${index + 1}. **${step.title}.** ${step.text}`).join("\n"),
-    "## What’s inside",
-    ...FEATURES.map((item) => `### ${item.title}\n\n${item.text}`),
-    "## Questions",
-    ...QUESTIONS.map((item) => `### ${item.question}\n\n${item.answer}`),
-    "## Start",
-    `- [Create an account](${SITE_URL}/sign-up)\n- [Sign in](${SITE_URL}/sign-in)`,
-    `Made by [${MAKER.name}](${MAKER.url}).`,
+/** One text file per language. The language is part of the address, like for a page. */
+export const textFile =
+  (type: "markdown" | "plain", write: (t: AllWords, language: Language) => string) =>
+  async (_: Request, { params }: { params: Promise<{ locale: string }> }) => {
+    const language = (await params).locale as Language;
+    return new Response(write(await translatorOf(language), language), {
+      headers: { "Content-Type": `text/${type}; charset=utf-8` },
+    });
+  };
+
+const page = (t: AllWords, title: string, address: string, body: string[]) =>
+  [`# ${title}`, t("markdown.webPage", { address: SITE_URL + address }), ...body].join("\n\n") +
+  "\n";
+
+export function homeMarkdown(t: AllWords, language: Language) {
+  const link = (path: string) => SITE_URL + pathIn(language, path);
+  return page(t, `${NAME}: ${t("landing.title")}`, pathIn(language, "/"), [
+    t("landing.text"),
+    `## ${t("markdown.how")}`,
+    steps(t)
+      .map((step, index) => `${index + 1}. **${step.title}.** ${step.text}`)
+      .join("\n"),
+    `## ${t("markdown.inside")}`,
+    ...features(t).map((item) => `### ${item.title}\n\n${item.text}`),
+    `## ${t("markdown.questions")}`,
+    ...questions(t).map((item) => `### ${item.question}\n\n${item.answer}`),
+    `## ${t("markdown.start")}`,
+    `- [${t("markdown.createAccount")}](${link("/sign-up")})\n- [${t("markdown.signIn")}](${link("/sign-in")})`,
+    t("markdown.madeBy", { maker: MADE_BY }),
+  ]);
+}
+
+const article = (t: AllWords, { title, intro, sections }: Article, address: string) =>
+  page(t, title, address, [
+    intro,
+    ...sections.map((section) => `## ${section.title}\n\n${section.text.join("\n\n")}`),
   ]);
 
-export const articleMarkdown = (article: Article, path: string) =>
-  page(article.title, path, [
-    article.intro,
-    ...article.sections.map((section) => `## ${section.title}\n\n${section.text.join("\n\n")}`),
-  ]);
+export const privacyMarkdown = (t: AllWords, language: Language) =>
+  article(t, privacy(t), pathIn(language, "/privacy"));
+export const termsMarkdown = (t: AllWords, language: Language) =>
+  article(t, terms(t), pathIn(language, "/terms"));
+
+export const everythingMarkdown = (t: AllWords, language: Language) =>
+  [homeMarkdown, privacyMarkdown, termsMarkdown]
+    .map((write) => write(t, language))
+    .join("\n---\n\n");
 
 /** The index described at llmstxt.org. */
-export const llmsTxt = () => `# ${NAME}
+export function llmsTxt(t: AllWords, language: Language) {
+  const link = (path: string) => SITE_URL + pathIn(language, path);
+  return `# ${NAME}
 
-> ${DESCRIPTION}
+> ${t("meta.site.description")}
 
-${NAME} is a web app. It does not search the web, and it tells the user when their files do not cover a question. It reads PDF, DOCX, TXT and MD files up to 10 MB and 200 pages. Using it needs an account, and everything under ${SITE_URL}/app is private to that account. It was made by [${MAKER.name}](${MAKER.url}).
+${t("markdown.about", { address: `${SITE_URL}/app`, maker: MADE_BY })}
 
-## Pages
+## ${t("markdown.pages")}
 
-- [Home](${SITE_URL}/index.md): what it does, how it works and common questions
-- [Privacy](${SITE_URL}/privacy.md): what is stored, what goes to an AI provider and how to delete it
-- [Terms](${SITE_URL}/terms.md): rules for using the app
+- [${t("markdown.home")}](${link("/index.md")}): ${t("markdown.homeAbout")}
+- [${t("markdown.privacy")}](${link("/privacy.md")}): ${t("markdown.privacyAbout")}
+- [${t("markdown.terms")}](${link("/terms.md")}): ${t("markdown.termsAbout")}
 
-## Optional
+## ${t("markdown.optional")}
 
-- [All pages in one file](${SITE_URL}/llms-full.txt)
-- [Create an account](${SITE_URL}/sign-up)
+- [${t("markdown.allPages")}](${link("/llms-full.txt")})
+- [${t("markdown.createAccount")}](${link("/sign-up")})
 `;
-
-export const textResponse = (body: string, type: "markdown" | "plain") =>
-  new Response(body, { headers: { "Content-Type": `text/${type}; charset=utf-8` } });
+}

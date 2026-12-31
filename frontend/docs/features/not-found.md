@@ -25,7 +25,7 @@ runs.
 
 | File                                | Does                                                                |
 | ----------------------------------- | ------------------------------------------------------------------- |
-| `app/not-found.tsx`                 | The page. Loads the game separately, so other pages do not carry it |
+| `app/global-not-found.tsx`          | The page. Loads the game separately, so other pages do not carry it |
 | `components/not-found/run.ts`       | The rules: speed, jumping, points, what comes next. No drawing      |
 | `components/not-found/draw.ts`      | Draws the page, the desk and the flying scraps on a canvas          |
 | `components/not-found/page-run.tsx` | Keys and taps, the loop, the words and buttons                      |

@@ -3,16 +3,16 @@
 What people see after signing in. How each part works inside is described in
 [backend/docs](../../../backend/docs/README.md).
 
-| Page              | What it is for                                                                                                 |
-| ----------------- | -------------------------------------------------------------------------------------------------------------- |
-| `/app`            | Ask a new question                                                                                             |
-| `/app/chat/…`     | One chat. Drop files on it to add them                                                                         |
-| `/app/files`      | Upload, rename, move, process again, delete                                                                    |
-| `/app/files/…`    | One file: summary, outline and state                                                                           |
-| `/app/projects/…` | One project: its files, its chats, a new question                                                              |
-| `/app/memory`     | Read, add, edit, delete or switch off what is remembered                                                       |
-| `/app/feedback`   | Ratings of all answers, for the owner of the site only                                                         |
-| `/app/settings`   | Security, usage, theme, installing, which AI is used, shared links, downloading all data, deleting the account |
+| Page              | What it is for                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `/app`            | Ask a new question                                                                                                       |
+| `/app/chat/…`     | One chat. Drop files on it to add them                                                                                   |
+| `/app/files`      | Upload, rename, move, process again, delete                                                                              |
+| `/app/files/…`    | One file: summary, outline and state                                                                                     |
+| `/app/projects/…` | One project: its files, its chats, a new question                                                                        |
+| `/app/memory`     | Read, add, edit, delete or switch off what is remembered                                                                 |
+| `/app/feedback`   | Ratings of all answers, for the owner of the site only                                                                   |
+| `/app/settings`   | Security, usage, language, theme, installing, which AI is used, shared links, downloading all data, deleting the account |
 
 ## Chat
 
@@ -24,8 +24,8 @@ What people see after signing in. How each part works inside is described in
 - If the answer sums up a passage in other words, the whole passage is marked in a paler way with a bar beside
   it, and a sentence says so. A scan cannot be marked, because it has no text.
 - Under the newest answer are questions to ask next.
-- The microphone writes what you say into the question box. The browser does this, in the language set in
-  Settings. Firefox cannot, so the button is not there.
+- The microphone writes what you say into the question box. The browser does this, in the language of the
+  website or the one set in Settings. Firefox cannot, so the button is not there.
 - "Compare two files" on a new chat puts two files side by side.
 - The steps above an answer show what was searched and read, and how long it took.
 - An answer can be stopped, copied, asked again and rated.

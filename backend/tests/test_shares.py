@@ -177,7 +177,7 @@ async def test_empty_failed_and_running_chats_cannot_be_shared(client, monkeypat
     await client.ask(FEE, thread_id)
     monkeypatch.setitem(chat._active_turns, uuid.UUID(thread_id), None)
     running = await client.put(f"/threads/{thread_id}/share")
-    assert running.status_code == 409 and running.json()["error"]["code"] == "chat_running"
+    assert running.status_code == 409 and running.json()["error"]["code"] == "share_too_early"
 
 
 async def test_questions_without_a_finished_answer_are_left_out(client, anonymous):

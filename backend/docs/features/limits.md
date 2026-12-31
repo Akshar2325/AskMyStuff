@@ -18,4 +18,4 @@
 People see what they have used in Settings, and under the question box from 75% of the daily questions on.
 
 The website checks the size before uploading (`frontend/lib/files.ts`) and mentions the limits in its
-text (`frontend/lib/content.ts`). Change those too if you change a file limit.
+text (`frontend/messages/`). Change those too if you change a file limit.

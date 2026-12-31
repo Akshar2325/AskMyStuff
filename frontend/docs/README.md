@@ -20,6 +20,7 @@ Keys are read by the API, not by the website: [Connect your keys](../../backend/
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | [Landing page and website](features/website.md) | Intro, paper story, themes, loading bar, footer, installing, search engines and AI agents |
 | [404 page and its game](features/not-found.md)  | What an unknown address shows, and how the game works                                     |
+| [Languages](features/languages.md)              | Ten languages: how one is chosen, what is translated and what is not                      |
 | [The app](features/app.md)                      | Chat, files, projects, memory and accounts, as people see them                            |
 
 ## For AI coding agents

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUp, Check, ChevronDown, Paperclip, Square, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { DropdownMenu } from "radix-ui";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ export type ComposerProps = {
 
 export function Composer(props: ComposerProps) {
   const { text, onText, scope, onScope, added, onAdded, onSend, busy, onStop, projectId } = props;
+  const t = useTranslations("chat.box");
   const { data: account } = useAccount();
   const { data: usage } = useUsage();
   const { data: allFiles = [] } = useFiles();
@@ -77,8 +79,8 @@ export function Composer(props: ComposerProps) {
           rows={1}
           maxLength={4000}
           autoFocus
-          aria-label="Your question"
-          placeholder="Ask about your files"
+          aria-label={t("label")}
+          placeholder={t("placeholder")}
           className="block field-sizing-content max-h-52 min-h-14 w-full resize-none bg-transparent px-4 pt-4 text-base leading-relaxed text-ink placeholder:text-quiet focus-visible:outline-none"
         />
         <div className="flex items-center gap-1 p-2">
@@ -88,7 +90,7 @@ export function Composer(props: ComposerProps) {
             multiple
             hidden
             accept=".pdf,.docx,.txt,.md"
-            aria-label="Add files to this chat"
+            aria-label={t("addHere")}
             onChange={async (event) => {
               const chosen = [...(event.target.files ?? [])];
               event.target.value = "";
@@ -96,11 +98,11 @@ export function Composer(props: ComposerProps) {
               onAdded(done.map((file) => file.id));
             }}
           />
-          <Tip label="Add files">
+          <Tip label={t("add")}>
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Add files"
+              aria-label={t("add")}
               onClick={() => picker.current?.click()}
             >
               <Paperclip strokeWidth={1.5} />
@@ -110,19 +112,19 @@ export function Composer(props: ComposerProps) {
             files={files}
             scope={scope}
             onScope={onScope}
-            all={projectId ? "All files in this project" : "All files"}
+            all={t(projectId ? "allInProject" : "allFiles")}
           />
           <span className="flex-1" />
           <VoiceButton text={text} onText={onText} />
           {busy && onStop ? (
-            <Button size="icon" className="enter" aria-label="Stop" onClick={onStop}>
+            <Button size="icon" className="enter" aria-label={t("stop")} onClick={onStop}>
               <Square className="!size-3 fill-current" />
             </Button>
           ) : (
             <Button
               type="submit"
               size="icon"
-              aria-label="Send question"
+              aria-label={t("send")}
               disabled={!canSend}
               className={cn(
                 "group transition-[background-color,scale,opacity] duration-200 ease-out",
@@ -135,12 +137,10 @@ export function Composer(props: ComposerProps) {
         </div>
       </form>
       <p className="mt-2 text-center text-xs text-quiet">
-        {account?.ai_mode === "offline"
-          ? "Offline mode: answers are sentences quoted from your files"
-          : "Answers can be wrong. Open a source to check"}
+        {t(account?.ai_mode === "offline" ? "offline" : "check")}
         {usage && nearLimit(usage.questions) && (
           <span className="mt-1 block font-medium text-ink tabular-nums">
-            {usage.questions.used} of {usage.questions.limit} questions used today
+            {t("used", usage.questions)}
           </span>
         )}
       </p>
@@ -157,6 +157,7 @@ function AddedFile({
   status: StoredFile["status"] | "uploading";
   onHide?: () => void;
 }) {
+  const t = useTranslations("chat.box");
   return (
     <li className="enter flex max-w-full items-center gap-3 rounded-sm bg-surface-soft py-1 pr-1 pl-3 text-sm">
       <span className="truncate text-ink">{name}</span>
@@ -167,7 +168,7 @@ function AddedFile({
         className="size-7"
         disabled={!onHide}
         onClick={onHide}
-        aria-label={`Hide ${name}`}
+        aria-label={t("hide", { name })}
       >
         <X strokeWidth={1.5} />
       </Button>
@@ -186,11 +187,16 @@ function ScopePicker({
   scope: string[];
   onScope: (ids: string[]) => void;
 }) {
+  const t = useTranslations("chat.box");
   const ready = files.filter((file) => file.status === "ready");
   const chosen = ready.filter((file) => scope.includes(file.id));
   if (ready.length < 2 && !chosen.length) return null;
   const label =
-    chosen.length === 0 ? all : chosen.length === 1 ? chosen[0].name : `${chosen.length} files`;
+    chosen.length === 0
+      ? all
+      : chosen.length === 1
+        ? chosen[0].name
+        : t("someFiles", { count: chosen.length });
   const item =
     "flex min-h-9 cursor-pointer items-center gap-2 rounded-sm py-1.5 pr-3 pl-2 text-sm text-ink outline-none data-highlighted:bg-ink/5";
   return (
@@ -203,7 +209,7 @@ function ScopePicker({
       </MenuTrigger>
       <MenuContent align="start" className="max-h-80 w-72 overflow-y-auto">
         <DropdownMenu.Label className="px-2 py-1.5 text-xs text-quiet">
-          Search in
+          {t("searchIn")}
         </DropdownMenu.Label>
         <DropdownMenu.CheckboxItem
           className={item}

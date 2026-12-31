@@ -40,7 +40,7 @@ async def save(
     """Add a memory, or update the given one or one that says nearly the same thing."""
     text = " ".join(text.split())[:MAX_LENGTH]
     if not text:
-        raise AppError(422, "empty", "Write something to remember.")
+        raise AppError(422, "empty_memory", "Write something to remember.")
     if _SECRET.search(text):
         raise AppError(
             422, "sensitive", "Passwords, keys, card numbers and ID numbers are never saved."

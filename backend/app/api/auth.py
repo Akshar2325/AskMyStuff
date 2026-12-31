@@ -231,7 +231,12 @@ async def reset_password(
     limit_auth(request)
     reset = await db.get(PasswordReset, hash_token(body.token))
     if not reset or reset.expires_at < dt.datetime.now(dt.UTC):
-        raise AppError(400, "bad_link", "This reset link has expired. Ask for a new one.")
+        raise AppError(
+            400,
+            "bad_link",
+            "This reset link has expired. Ask for a new one.",
+            values={"kind": "reset"},
+        )
     user = await db.get(User, reset.user_id)
     await save_new_password(db, user, body.password)
     background.add_task(
@@ -269,7 +274,7 @@ async def delete_account(
 ) -> None:
     has_password = current.user.password_hash is not None
     if has_password and not verify_password(body.password, current.user.password_hash):
-        raise AppError(403, "bad_credentials", "That password is not right.")
+        raise AppError(403, "wrong_password", "That password is not right.")
     await _delete_files(db, current)
     await db.delete(current.user)  # everything else goes with it
     await db.commit()

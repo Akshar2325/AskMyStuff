@@ -1,18 +1,20 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { setTheme, type ThemeChoice, useTheme, useThemeChoice } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 export function ThemeToggle({ className }: { className?: string }) {
   const theme = useTheme();
+  const t = useTranslations("theme");
   return (
     <Button
       variant="ghost"
       size="icon"
       className={className}
-      aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"}
+      aria-label={t(theme === "dark" ? "useLight" : "useDark")}
       onClick={(event) => setTheme(theme === "dark" ? "light" : "dark", event.currentTarget)}
     >
       {/* Shown by CSS, so the right icon is there before React starts. */}
@@ -22,18 +24,15 @@ export function ThemeToggle({ className }: { className?: string }) {
   );
 }
 
-const CHOICES: { value: ThemeChoice; label: string }[] = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "system", label: "Match my device" },
-];
+const CHOICES: ThemeChoice[] = ["light", "dark", "system"];
 
 export function ThemePicker() {
   const choice = useThemeChoice();
+  const t = useTranslations("theme");
   return (
     <fieldset className="flex flex-wrap gap-2">
-      <legend className="sr-only">Theme</legend>
-      {CHOICES.map(({ value, label }) => (
+      <legend className="sr-only">{t("title")}</legend>
+      {CHOICES.map((value) => (
         <label
           key={value}
           className={cn(
@@ -48,7 +47,7 @@ export function ThemePicker() {
             checked={choice === value}
             onChange={(event) => setTheme(value, event.currentTarget.parentElement!)}
           />
-          {label}
+          {t(value)}
         </label>
       ))}
     </fieldset>

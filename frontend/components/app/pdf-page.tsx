@@ -2,9 +2,11 @@
 
 import { ChevronLeft, ChevronRight, Minus, MoveHorizontal, Plus } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
+import { useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tip } from "@/components/ui/misc";
+import { useErrorText } from "@/lib/api-text";
 import { drawPage, isDark, measureIn, openPdf, readPage } from "@/lib/pdf";
 import {
   findEvidence,
@@ -37,31 +39,29 @@ export default function PdfPage({
   share: number | null;
   onShowText: () => void;
 }) {
+  const t = useTranslations("pdf");
+  const common = useTranslations("common");
+  const errorText = useErrorText();
   const passage = usePassage(citation.document_id, citation.chunk_id);
   const { pdf, broken } = usePdf(file.data);
 
   if (file.error?.status === 404) {
-    return (
-      <Problem
-        text="This file was deleted, so its page cannot be shown."
-        quotes={citation.quotes}
-      />
-    );
+    return <Problem text={t("deleted")} quotes={citation.quotes} />;
   }
   if (file.error) {
     return (
-      <Problem text={file.error.message}>
+      <Problem text={errorText(file.error)}>
         <Button size="sm" onClick={() => file.refetch()}>
-          Try again
+          {common("tryAgain")}
         </Button>
       </Problem>
     );
   }
   if (broken) {
     return (
-      <Problem text="This PDF could not be drawn here. The text view shows what was read from it.">
+      <Problem text={t("fileNotDrawn")}>
         <Button size="sm" onClick={onShowText}>
-          Show the text
+          {t("showText")}
         </Button>
       </Problem>
     );
@@ -135,6 +135,7 @@ function Pages({
   passage: Passage | null;
   onShowText: () => void;
 }) {
+  const t = useTranslations("pdf");
   const evidence = useEvidence(pdf, citation, passage);
   const [turned, setTurned] = useState<number | null>(null);
   const small = useMedia("(max-width: 480px)");
@@ -148,36 +149,43 @@ function Pages({
   const step = ZOOMS.indexOf(zoom);
   return (
     <>
-      <div className="absolute top-0 right-3 flex h-12 items-center" role="group" aria-label="Page">
-        <Control label="Previous page" disabled={page <= 1} onClick={() => setTurned(page - 1)}>
+      <div
+        className="absolute top-0 right-3 flex h-12 items-center"
+        role="group"
+        aria-label={t("page")}
+      >
+        <Control label={t("previous")} disabled={page <= 1} onClick={() => setTurned(page - 1)}>
           <ChevronLeft strokeWidth={1.5} />
         </Control>
         <span aria-live="polite" className="min-w-12 text-center text-sm text-quiet tabular-nums">
-          <span className="sr-only">Page </span>
-          {page}
-          <span aria-hidden> / </span>
-          <span className="sr-only"> of </span>
-          {pdf.numPages}
+          <span className="sr-only">{t("position", { page, total: pdf.numPages })}</span>
+          <span aria-hidden>
+            {page} / {pdf.numPages}
+          </span>
         </span>
         <Control
-          label="Next page"
+          label={t("next")}
           disabled={page >= pdf.numPages}
           onClick={() => setTurned(page + 1)}
         >
           <ChevronRight strokeWidth={1.5} />
         </Control>
         <span aria-hidden className="mx-1.5 h-5 w-px bg-hairline" />
-        <Control label="Zoom out" disabled={step === 0} onClick={() => setZoom(ZOOMS[step - 1])}>
+        <Control
+          label={t("zoomOut")}
+          disabled={step === 0}
+          onClick={() => setZoom(ZOOMS[step - 1])}
+        >
           <Minus strokeWidth={1.5} />
         </Control>
         <Control
-          label="Zoom in"
+          label={t("zoomIn")}
           disabled={step === ZOOMS.length - 1}
           onClick={() => setZoom(ZOOMS[step + 1])}
         >
           <Plus strokeWidth={1.5} />
         </Control>
-        <Control label="Fit width" disabled={zoom === 1} onClick={() => setZoom(1)}>
+        <Control label={t("fit")} disabled={zoom === 1} onClick={() => setZoom(1)}>
           <MoveHorizontal strokeWidth={1.5} />
         </Control>
       </div>
@@ -191,9 +199,9 @@ function Pages({
         onTurn={setTurned}
       />
       {failed === page ? (
-        <Problem text="This page could not be drawn. The text view shows what was read from it.">
+        <Problem text={t("pageNotDrawn")}>
           <Button size="sm" onClick={onShowText}>
-            Show the text
+            {t("showText")}
           </Button>
         </Problem>
       ) : (
@@ -239,16 +247,15 @@ function Note({
   onShowText: () => void;
   onTurn: (page: number) => void;
 }) {
+  const t = useTranslations("pdf");
+  const source = useTranslations("chat.source");
   const scanned = texts.some(({ runs }) => !runs.some(({ str }) => str.trim()));
   let text: string | null = null;
-  if (kind === "passage")
-    text = quoted
-      ? "The exact line could not be placed on this page, so the whole passage is marked."
-      : "The answer sums up this passage, so the whole passage is marked.";
+  if (kind === "passage") text = quoted ? t("noExactLine") : source("whole");
   if (kind === "none") {
-    if (scanned) text = "This page is a scan, so the line cannot be marked on it.";
-    else if (gone) text = "The file was processed again since this answer, so nothing is marked.";
-    else text = "The line could not be found on this page.";
+    if (scanned) text = t("scan");
+    else if (gone) text = t("processedAgain");
+    else text = t("noLine");
   }
   const away = !pages.includes(page) && pages.length > 0;
   if (!text && elsewhere === undefined) return null;
@@ -261,12 +268,12 @@ function Note({
       )}
       {kind === "none" && !gone && (
         <button type="button" onClick={onShowText} className={link}>
-          Show the text
+          {t("showText")}
         </button>
       )}
       {elsewhere !== undefined && (
         <button type="button" onClick={() => onTurn(elsewhere)} className={link}>
-          {away ? `Back to the marked page ${elsewhere}` : `Also marked on page ${elsewhere}`}
+          {t(away ? "back" : "also", { page: elsewhere })}
         </button>
       )}
     </div>
@@ -295,6 +302,7 @@ function Sheet({
   marked: string | undefined;
   onFail: () => void;
 }) {
+  const t = useTranslations("pdf");
   const scroller = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const first = useRef<HTMLDivElement>(null);
@@ -365,13 +373,13 @@ function Sheet({
       ref={scroller}
       tabIndex={0}
       role="region"
-      aria-label={`Page ${page} of ${name}`}
+      aria-label={t("region", { page, name })}
       aria-busy={shown !== page}
       className="min-h-0 flex-1 overflow-auto bg-surface-strong/50 p-3 [scrollbar-gutter:stable_both-edges]"
     >
       {picture !== null && picture.marks.length > 0 && (
         <p className="sr-only">
-          Marked on page {picture.page}: <mark>{marked}</mark>
+          {t.rich("marked", { page: picture.page, mark: () => <mark>{marked}</mark> })}
         </p>
       )}
       <div
@@ -424,6 +432,7 @@ function Control({ label, ...props }: { label: string } & React.ComponentProps<t
 }
 
 function Loading({ share }: { share: number | null }) {
+  const t = useTranslations("pdf");
   return (
     <div className="grid min-h-0 flex-1 content-start justify-items-center gap-5 overflow-hidden bg-surface-strong/50 p-4">
       <div
@@ -431,11 +440,11 @@ function Loading({ share }: { share: number | null }) {
         className="grid aspect-[1/1.414] w-full content-center justify-items-center gap-3 bg-white shadow-md"
       >
         <p role="status" className="text-sm text-quiet">
-          Getting the page
+          {t("loading")}
         </p>
         {share !== null && (
           <progress
-            aria-label="Loaded"
+            aria-label={t("loaded")}
             value={share}
             className="h-1 w-40 appearance-none overflow-hidden rounded-full bg-hairline [&::-moz-progress-bar]:bg-ink [&::-webkit-progress-bar]:bg-hairline [&::-webkit-progress-value]:bg-ink"
           />
@@ -454,6 +463,7 @@ function Problem({
   quotes?: string[];
   children?: React.ReactNode;
 }) {
+  const t = useTranslations("pdf");
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-6 py-8">
       <p role="alert" className="text-base text-ink">
@@ -461,7 +471,7 @@ function Problem({
       </p>
       {quotes.length > 0 && (
         <>
-          <p className="mt-6 text-sm text-quiet">The answer was based on this line:</p>
+          <p className="mt-6 text-sm text-quiet">{t("basedOn")}</p>
           <blockquote className="mt-2 font-file text-[17px] leading-[1.65] text-ink">
             <mark className="highlight">{quotes.join(" ")}</mark>
           </blockquote>

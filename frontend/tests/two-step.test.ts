@@ -1,6 +1,9 @@
+import { createFormatter } from "next-intl";
 import { expect, it } from "vitest";
 import { backupCodesFile } from "@/lib/backup-codes";
 import { passkeyName, passkeyProblem } from "@/lib/passkeys";
+import english from "@/messages/en.json";
+import { sheet } from "./words";
 
 const made = (authenticatorAttachment: "platform" | "cross-platform", transports: string[]) => ({
   authenticatorAttachment,
@@ -22,14 +25,20 @@ it("names a passkey after the device that keeps it", () => {
 
 it("explains what the browser's window ended with", () => {
   const problem = (name: string) => passkeyProblem(Object.assign(new Error("technical"), { name }));
-  expect(problem("NotAllowedError")).toContain("No passkey was used");
-  expect(problem("InvalidStateError")).toContain("already has a passkey");
-  expect(problem("NotSupportedError")).toContain("can’t keep passkeys");
-  for (const name of ["SecurityError", "Error"]) expect(problem(name)).not.toContain("technical");
+  expect(problem("NotAllowedError")).toBe("passkey_not_used");
+  expect(problem("InvalidStateError")).toBe("passkey_exists");
+  expect(problem("NotSupportedError")).toBe("passkey_no_place");
+  for (const name of ["NotAllowedError", "InvalidStateError", "NotSupportedError", "Error"])
+    expect(english.errors).toHaveProperty(problem(name));
 });
 
 it("writes backup codes to a file that says whose they are", () => {
-  const file = backupCodesFile("ann@example.com", ["aaaa-bbbb-cccc", "dddd-eeee-ffff"], new Date());
+  const file = backupCodesFile(sheet, createFormatter({ locale: "en" }), {
+    email: "ann@example.com",
+    codes: ["aaaa-bbbb-cccc", "dddd-eeee-ffff"],
+    made: new Date(2026, 6, 1),
+  });
+  expect(file).toContain("Made on July 1, 2026.");
   expect(file).toContain("ann@example.com");
   expect(file).toContain("\r\naaaa-bbbb-cccc\r\ndddd-eeee-ffff\r\n");
 });

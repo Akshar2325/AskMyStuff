@@ -213,7 +213,8 @@ async def test_wrong_codes_are_counted_for_the_account_too(ann, clock, anonymous
         for key in [key for key in ratelimit._hits if not key.startswith("app-code")]:
             ratelimit.forget(key)
     await anonymous.post("/auth/sign-in", json=ACCOUNT)
-    assert (await second_step(anonymous, clock.next_code(secret))).status_code == 429
+    tomorrow = await second_step(anonymous, clock.next_code(secret))
+    assert (tomorrow.status_code, error(tomorrow)) == (429, "wrong_codes_today")
     # A backup code cannot be guessed, so it still works. A new password starts the count again.
     assert (await second_step(anonymous, backup_codes[0])).json() == {"new_password": True}
     assert (await new_password(anonymous)).status_code == 200

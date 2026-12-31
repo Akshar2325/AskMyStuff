@@ -108,7 +108,7 @@ async def share_thread(thread_id: uuid.UUID, current: CurrentUser, db: Db) -> di
     # The lock keeps a new question out, and makes two clicks at once end in one link.
     thread = await own_thread(db, current, thread_id, lock=True)
     if is_running(thread_id):
-        raise AppError(409, "chat_running", "Wait until the answer is finished, then share it.")
+        raise AppError(409, "share_too_early", "Wait until the answer is finished, then share it.")
     messages = await _copy(db, thread_id)
     if not messages:
         raise AppError(409, "nothing_to_share", "This chat has no finished answer to share yet.")

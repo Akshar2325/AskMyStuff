@@ -1,16 +1,17 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { STEPS, STEPS_TITLE, SUMMARY, TAGLINE } from "@/lib/content";
+import { Link } from "@/i18n/navigation";
+import { steps } from "@/lib/content";
 import { useTheme } from "@/lib/theme";
 import { useMedia } from "@/lib/use-media";
 import { cn } from "@/lib/utils";
 import { PaperSheet } from "./paper-sheet";
-import { PILE } from "./pile-content";
+import { PAGE_COUNT, type PilePage, pilePages } from "./pile-content";
 
 const PaperScene = dynamic(() => import("./paper-scene"), { ssr: false });
 
@@ -34,6 +35,9 @@ function canShow3d() {
  * of paper change shape with every chapter: pile, book, planes, spiral, ring.
  */
 export function Story() {
+  const words = useTranslations();
+  const t = useTranslations("landing");
+  const pages = pilePages(useTranslations("paper"));
   const [active, setActive] = useState(0);
   const [chapter, setChapter] = useState(0);
   const [load3d, setLoad3d] = useState(false);
@@ -67,8 +71,8 @@ export function Story() {
         // Scrolling through the question chapter turns to the next page, one after the other.
         if (next === QUESTIONS_AT && line >= from && to > from) {
           const page = Math.min(
-            PILE.length - 1,
-            Math.floor(((line - from) / (to - from)) * PILE.length),
+            PAGE_COUNT - 1,
+            Math.floor(((line - from) / (to - from)) * PAGE_COUNT),
           );
           if (page !== scrolledTo.current) setActive(page);
           scrolledTo.current = page;
@@ -99,7 +103,7 @@ export function Story() {
     return () => cancelIdleCallback(id);
   }, []);
 
-  const turn = (by: number) => setActive((page) => (page + by + PILE.length) % PILE.length);
+  const turn = (by: number) => setActive((page) => (page + by + PAGE_COUNT) % PAGE_COUNT);
   // Drag or swipe sideways over the paper to turn a page.
   const dragStart = useRef<number | null>(null);
   const readable = chapter !== 2 && chapter !== 3;
@@ -116,14 +120,14 @@ export function Story() {
         data-chapter-text
         className="intro-rise flex flex-col justify-center py-12 lg:col-start-1 lg:min-h-[calc(100dvh-64px)] lg:py-6"
       >
-        <h1 className="text-hero">{TAGLINE}</h1>
-        <p className="mt-6 max-w-[34rem] text-lg leading-relaxed">{SUMMARY}</p>
+        <h1 className="text-hero">{t("title")}</h1>
+        <p className="mt-6 max-w-[34rem] text-lg leading-relaxed">{t("text")}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild size="lg">
-            <Link href="/sign-up">Upload your first file</Link>
+            <Link href="/sign-up">{t("upload")}</Link>
           </Button>
           <Button asChild size="lg" variant="secondary">
-            <a href="#how-it-works">See how it works</a>
+            <a href="#how-it-works">{t("seeHow")}</a>
           </Button>
         </div>
       </section>
@@ -154,7 +158,7 @@ export function Story() {
               ready && "invisible opacity-0",
             )}
           >
-            <PaperSheet page={PILE[active]} />
+            <PaperSheet page={pages[active]} />
           </div>
           {load3d && (
             <div className="absolute inset-0">
@@ -173,13 +177,18 @@ export function Story() {
               !readable && "invisible opacity-0",
             )}
           >
-            <Button variant="ghost" size="icon" aria-label="Previous page" onClick={() => turn(-1)}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("ask.previous")}
+              onClick={() => turn(-1)}
+            >
               <ChevronLeft strokeWidth={1.5} />
             </Button>
             <span className="min-w-24 text-center tabular-nums" aria-live="polite">
-              Page {active + 1} of {PILE.length}
+              {t("ask.page", { page: active + 1, total: PAGE_COUNT })}
             </span>
-            <Button variant="ghost" size="icon" aria-label="Next page" onClick={() => turn(1)}>
+            <Button variant="ghost" size="icon" aria-label={t("ask.next")} onClick={() => turn(1)}>
               <ChevronRight strokeWidth={1.5} />
             </Button>
           </div>
@@ -192,13 +201,13 @@ export function Story() {
       >
         <div className="lg:sticky lg:top-16 lg:flex lg:h-[calc(100dvh-64px)] lg:flex-col lg:justify-center">
           <h2 data-fx="title" className="text-display-xl">
-            Ask, and it opens at the right page
+            {t("ask.title")}
           </h2>
-          <Picker active={active} onPick={setActive} />
+          <Picker pages={pages} active={active} onPick={setActive} />
         </div>
       </section>
 
-      {STEPS.map((step, index) => (
+      {steps(words).map((step, index) => (
         <section
           key={step.title}
           data-chapter-text
@@ -207,7 +216,7 @@ export function Story() {
         >
           {index === 0 && (
             <h2 data-fx="title" className="mb-12 text-display-xl lg:mb-20">
-              {STEPS_TITLE}
+              {t("steps.title")}
             </h2>
           )}
           <h3 className="flex items-baseline gap-4 text-display-lg">
@@ -225,12 +234,21 @@ export function Story() {
   );
 }
 
-function Picker({ active, onPick }: { active: number; onPick: (index: number) => void }) {
-  const page = PILE[active];
+function Picker({
+  pages,
+  active,
+  onPick,
+}: {
+  pages: PilePage[];
+  active: number;
+  onPick: (index: number) => void;
+}) {
+  const t = useTranslations("landing.ask");
+  const page = pages[active];
   return (
     <div className="mt-6 overflow-hidden rounded-lg border border-hairline lg:mt-10">
-      <div role="group" aria-label="Try a question" className="flex flex-col p-2">
-        {PILE.map((item, index) => (
+      <div role="group" aria-label={t("try")} className="flex flex-col p-2">
+        {pages.map((item, index) => (
           <button
             key={item.question}
             type="button"
@@ -255,7 +273,7 @@ function Picker({ active, onPick }: { active: number; onPick: (index: number) =>
           </span>
         </p>
         <p className="mt-2 text-sm text-quiet">
-          {page.file}, {page.place.charAt(0).toLowerCase() + page.place.slice(1)}
+          {t("source", { file: page.file, place: page.place })}
         </p>
       </div>
     </div>

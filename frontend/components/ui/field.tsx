@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Eye, EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +48,7 @@ export function PasswordField({
   onChange,
   ...props
 }: Omit<React.ComponentProps<typeof Field>, "type" | "hint">) {
+  const t = useTranslations("common");
   const [shown, setShown] = useState(false);
   const [length, setLength] = useState(0);
   const enough = minLength !== undefined && length >= minLength;
@@ -67,7 +69,7 @@ export function PasswordField({
         <button
           type="button"
           aria-pressed={shown}
-          aria-label="Show what I type"
+          aria-label={t("showPassword")}
           onClick={() => setShown(!shown)}
           className="absolute right-1 bottom-1 grid size-9 place-items-center rounded-sm text-quiet transition-colors duration-150 hover:text-ink"
         >
@@ -87,7 +89,7 @@ export function PasswordField({
           </span>
           <span className="flex items-center gap-1.5">
             {enough && <Check className="pop size-4 text-success" strokeWidth={2} aria-hidden />}
-            At least {minLength} characters
+            {t("atLeast", { count: minLength })}
           </span>
         </div>
       )}

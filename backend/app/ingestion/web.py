@@ -16,7 +16,7 @@ from urllib.parse import urljoin, urlsplit
 import httpx
 
 from app.core.config import get_settings
-from app.core.errors import AppError
+from app.core.errors import AppError, Values
 
 TIMEOUT = 25
 MAX_REDIRECTS = 4
@@ -32,8 +32,8 @@ class WebFile:
     data: bytes
 
 
-def _refuse(message: str) -> AppError:
-    return AppError(422, "bad_address", message)
+def _refuse(code: str, message: str, values: Values | None = None) -> AppError:
+    return AppError(422, code, message, values=values)
 
 
 async def _resolve(host: str, port: int) -> str:
@@ -43,10 +43,12 @@ async def _resolve(host: str, port: int) -> str:
             host, port, family=socket.AF_INET, type=socket.SOCK_STREAM
         )
     except OSError:
-        raise _refuse("There is no website at this address. Check it for typos.") from None
+        raise _refuse(
+            "web_no_site", "There is no website at this address. Check it for typos."
+        ) from None
     addresses = [ipaddress.ip_address(entry[4][0]) for entry in found]
     if not addresses or any(not a.is_global or a.is_multicast for a in addresses):
-        raise _refuse("Only public web pages can be added.")
+        raise _refuse("web_not_public", "Only public web pages can be added.")
     return str(addresses[0])
 
 
@@ -64,8 +66,8 @@ async def fetch(url: str) -> WebFile:
                     return result
                 url = result
     except (TimeoutError, httpx.HTTPError):
-        raise _refuse("This website did not answer. Try again later.") from None
-    raise _refuse("This address keeps sending visitors somewhere else.")
+        raise _refuse("web_no_answer", "This website did not answer. Try again later.") from None
+    raise _refuse("web_moves", "This address keeps sending visitors somewhere else.")
 
 
 async def _get(client: httpx.AsyncClient, url: str) -> WebFile | str:
@@ -74,11 +76,11 @@ async def _get(client: httpx.AsyncClient, url: str) -> WebFile | str:
         parts = urlsplit(url)
         host, port = parts.hostname, parts.port or PORTS.get(parts.scheme)
     except ValueError:
-        raise _refuse("This is not a web address.") from None
+        raise _refuse("web_not_address", "This is not a web address.") from None
     if parts.scheme not in PORTS or not host:
-        raise _refuse("Use an address that starts with https:// or http://.")
+        raise _refuse("web_no_scheme", "Use an address that starts with https:// or http://.")
     if parts.username or parts.password or port != PORTS[parts.scheme]:
-        raise _refuse("Only public web pages can be added.")
+        raise _refuse("web_not_public", "Only public web pages can be added.")
     host = host.encode("idna").decode() if not host.isascii() else host
     address = await _resolve(host, port)
     target = httpx.URL(
@@ -99,14 +101,16 @@ async def _get(client: httpx.AsyncClient, url: str) -> WebFile | str:
         if response.is_redirect:
             return urljoin(url, response.headers.get("location", ""))
         if response.status_code in (401, 403):
-            raise _refuse("This page does not let visitors in without signing in.")
+            raise _refuse("web_sign_in", "This page does not let visitors in without signing in.")
         if response.status_code != 200:
-            raise _refuse(f"The website answered with error {response.status_code}.")
+            status = response.status_code
+            message = f"The website answered with error {status}."
+            raise _refuse("web_status", message, {"status": status})
         data = bytearray()
         async for part in response.aiter_bytes():
             data += part
             if len(data) > get_settings().max_file_bytes:
-                raise AppError(413, "too_large", "This page is over the size limit for a file.")
+                raise AppError(413, "web_too_large", "This page is over the size limit for a file.")
         kind = response.headers.get("content-type", "").split(";")[0].strip().lower()
         charset = response.charset_encoding
     # A large page takes a while to read, and other people are waiting for their answers.
@@ -121,11 +125,14 @@ def _to_file(url: str, kind: str, data: bytes, charset: str | None) -> WebFile:
             data = _decode(data, charset).encode()
         return WebFile(_clean(stem) + TYPES[kind], data)
     if kind not in HTML:
-        raise _refuse("Only web pages, PDF, TXT and MD files can be added from an address.")
+        raise _refuse(
+            "web_type", "Only web pages, PDF, TXT and MD files can be added from an address."
+        )
     title, text = to_markdown(_decode(data, charset))
     if len(text) < MIN_TEXT:
         raise _refuse(
-            "This page has almost no text to read. Save it as a PDF in your browser and upload it."
+            "web_no_text",
+            "This page has almost no text to read. Save it as a PDF in your browser and upload it.",
         )
     title = title or path or urlsplit(url).hostname or "Web page"
     return WebFile(_clean(title) + ".md", f"# {title}\n\nSource: {url}\n\n{text}\n".encode())

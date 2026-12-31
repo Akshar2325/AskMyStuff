@@ -107,14 +107,15 @@ async def test_pages_that_cannot_be_used_say_why(client, site, monkeypatch):
     async def add() -> dict:
         answer = await client.post("/documents/from-url", json={"url": "https://example.org/x"})
         assert answer.status_code >= 400
-        return answer.json()["error"]["message"]
+        error = answer.json()["error"]
+        return f"{error['code']} {error.get('values')} {error['message']}"
 
     site(lambda _: httpx.Response(200, html="<div id=root></div>"))
-    assert "almost no text" in await add()
+    assert "web_no_text" in await add()
     site(lambda _: httpx.Response(404))
-    assert "404" in await add()
+    assert "web_status {'status': 404}" in await add()
     site(lambda _: httpx.Response(200, content=b"x", headers={"content-type": "image/png"}))
-    assert "Only web pages" in await add()
+    assert "web_type" in await add()
     monkeypatch.setattr(web.get_settings(), "max_file_mb", 0)
     site(html)
-    assert "size limit" in await add()
+    assert "web_too_large" in await add()

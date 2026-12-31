@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormError, textLink } from "@/components/auth-form";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { CodeField } from "@/components/ui/code-field";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { PasswordField } from "@/components/ui/field";
 import { api, ApiError } from "@/lib/api";
+import { useErrorText } from "@/lib/api-text";
 import { askForPasskey, usePasskeySupport } from "@/lib/passkeys";
 import type { Account, Security } from "@/lib/types";
 
@@ -35,7 +37,7 @@ export function useProof() {
       setWaiting(null);
     },
     onClose: () => {
-      waiting?.reject(new Error("Nothing was changed."));
+      waiting?.reject(new ApiError(0, "nothing_changed"));
       setWaiting(null);
     },
   };
@@ -51,6 +53,7 @@ export function ProveIt({
   security: Security;
   proof: ReturnType<typeof useProof>["proof"];
 }) {
+  const t = useTranslations("security.prove");
   const supported = usePasskeySupport();
   const passkey = supported && security.passkeys.length > 0;
   const app = Boolean(security.app?.works);
@@ -58,21 +61,17 @@ export function ProveIt({
   return (
     <Dialog open={proof.open} onOpenChange={proof.onClose}>
       {password || app || passkey ? (
-        <DialogContent
-          title="Confirm it’s you"
-          description="You signed in a while ago. Security settings only change for someone who can show it is still you."
-        >
+        <DialogContent title={t("title")} description={t("text")}>
           <Ways password={password} app={app} passkey={passkey} onProven={proof.onProven} />
         </DialogContent>
       ) : (
-        <DialogContent
-          title="Sign in with Google again"
-          description="You signed in a while ago. Security settings only change right after signing in. You’ll come back to this page."
-        >
+        <DialogContent title={t("googleTitle")} description={t("googleText")}>
           <div className="mt-6 flex justify-end">
             <Button asChild>
+              {/* A full page load: the API sends the browser on to Google. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a href={`/api/v1/auth/google?next=${encodeURIComponent("/app/settings#security")}`}>
-                Continue with Google
+                {t("google")}
               </a>
             </Button>
           </div>
@@ -93,6 +92,9 @@ function Ways({
   passkey: boolean;
   onProven: () => void;
 }) {
+  const t = useTranslations("security.prove");
+  const common = useTranslations("common");
+  const errorText = useErrorText();
   const [byCode, setByCode] = useState(!password);
   const { mutate, isPending, error } = useMutation({
     mutationFn: (body: () => Promise<object> | object) =>
@@ -113,10 +115,10 @@ function Ways({
           }}
         >
           {byCode ? (
-            <CodeField key="code" label="Code from your app" autoFocus />
+            <CodeField key="code" label={t("code")} autoFocus />
           ) : (
             <PasswordField
-              label="Your password"
+              label={t("password")}
               name="password"
               autoComplete="current-password"
               required
@@ -124,7 +126,7 @@ function Ways({
             />
           )}
           <Button type="submit" className="h-11" disabled={isPending}>
-            Confirm
+            {t("action")}
           </Button>
         </form>
       )}
@@ -139,17 +141,17 @@ function Ways({
             }))
           }
         >
-          Use a passkey
+          {common("usePasskey")}
         </Button>
       )}
-      {error && <FormError key={error.message}>{error.message}</FormError>}
+      {error && <FormError key={error.message}>{errorText(error)}</FormError>}
       {password && app && (
         <button
           type="button"
           className={`justify-self-start text-sm ${textLink}`}
           onClick={() => setByCode(!byCode)}
         >
-          {byCode ? "Use your password instead" : "Use a code from your app instead"}
+          {t(byCode ? "usePassword" : "useCode")}
         </button>
       )}
     </div>

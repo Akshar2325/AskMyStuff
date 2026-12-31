@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
+import { hasSpaces, pieces } from "./line-breaks";
+
+const WORD_END = "\u200c";
 
 /**
  * Scroll effects for the landing page, chosen in the markup with data-fx. GSAP loads after the
@@ -31,6 +34,13 @@ async function load() {
   ]);
   gsap.registerPlugin(ScrollTrigger, SplitText);
 
+  // Without spaces, an unseen character shows where a word ends.
+  const { lang } = document.documentElement;
+  const unspaced = !hasSpaces(lang) && {
+    wordDelimiter: WORD_END,
+    prepareText: (text: string) => pieces(text, lang).join(WORD_END),
+  };
+
   return () => {
     const all = (name: string) => gsap.utils.toArray<HTMLElement>(`[data-fx="${name}"]`);
     // On phones the paper panel covers the top half, so text is read lower on the screen.
@@ -42,9 +52,13 @@ async function load() {
           type: "lines",
           mask: "lines",
           autoSplit: true,
+          ...unspaced,
           onSplit: (split) => {
-            // Room for the tails of letters such as g and p.
-            gsap.set(split.masks, { paddingBottom: "0.2em", marginBottom: "-0.2em" });
+            // Room for the tails of letters such as g and p, and for the signs above Hindi ones.
+            gsap.set(split.masks, {
+              paddingBlock: "0.2em",
+              marginBlock: "-0.2em",
+            });
             return gsap.from(split.lines, {
               yPercent: 125,
               duration: 0.9,
@@ -60,6 +74,7 @@ async function load() {
         SplitText.create(element, {
           type: "words",
           autoSplit: true,
+          ...unspaced,
           onSplit: (split) =>
             gsap.from(split.words, {
               opacity: 0.2,

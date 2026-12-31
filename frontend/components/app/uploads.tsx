@@ -1,12 +1,13 @@
 "use client";
 
 import { Check, CircleAlert, Globe, Upload } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/misc";
-import { fetchSample, SAMPLES, STATUS_LABEL } from "@/lib/files";
+import { fetchSample, SAMPLES } from "@/lib/files";
 import { useAction, useFiles, useUpload, useWebPage } from "@/lib/queries";
 import type { FileStatus, StoredFile } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,7 @@ export function UploadZone({
   compact?: boolean;
   projectId?: string;
 }) {
+  const t = useTranslations("files");
   const upload = useUpload(projectId);
   // Types are checked by useUpload, which explains the problem. The dropzone would only refuse.
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
@@ -41,15 +43,13 @@ export function UploadZone({
         isDragActive && "scale-[1.01] border-solid border-ink bg-yellow/25",
       )}
     >
-      <input {...getInputProps({ accept: PICKER, "aria-label": "Choose files" })} />
-      <p className="text-title-sm text-ink">
-        {isDragActive ? "Drop to upload" : "Drop files here, or choose them"}
-      </p>
+      <input {...getInputProps({ accept: PICKER, "aria-label": t("choose") })} />
+      <p className="text-title-sm text-ink">{t(isDragActive ? "dropNow" : "drop")}</p>
       <Button onClick={open}>
         <Upload strokeWidth={1.5} />
-        Choose files
+        {t("choose")}
       </Button>
-      <p className="text-sm text-quiet">PDF, DOCX, TXT or MD, up to 10 MB and 200 pages each</p>
+      <p className="text-sm text-quiet">{t("limits")}</p>
       <WebPage projectId={projectId} onAdded={(file) => onUploaded?.([file])} />
     </div>
   );
@@ -62,6 +62,7 @@ function WebPage({
   projectId?: string;
   onAdded: (file: StoredFile) => void;
 }) {
+  const t = useTranslations();
   const [open, setOpen] = useState(false);
   const add = useWebPage(projectId, (file) => {
     setOpen(false);
@@ -71,7 +72,7 @@ function WebPage({
     return (
       <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
         <Globe strokeWidth={1.5} />
-        Add a web page
+        {t("files.webPage")}
       </Button>
     );
   }
@@ -86,7 +87,7 @@ function WebPage({
       <Input
         type="url"
         name="url"
-        aria-label="Address of the page"
+        aria-label={t("files.webAddress")}
         placeholder="https://"
         maxLength={2000}
         required
@@ -94,13 +95,14 @@ function WebPage({
       />
       <Button type="submit" className="h-11" disabled={add.isPending}>
         {add.isPending && <Spinner />}
-        Add
+        {t("common.add")}
       </Button>
     </form>
   );
 }
 
 export function SampleFiles({ projectId }: { projectId?: string }) {
+  const t = useTranslations("files.samples");
   const upload = useUpload(projectId);
   const { data: files } = useFiles();
   const add = useAction(async (name: string) => {
@@ -110,7 +112,7 @@ export function SampleFiles({ projectId }: { projectId?: string }) {
   if (!left.length) return null;
   return (
     <div>
-      <p className="text-sm text-quiet">No file at hand? Add a sample.</p>
+      <p className="text-sm text-quiet">{t("title")}</p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-3">
         {left.map((sample) => (
           <li key={sample.name}>
@@ -121,7 +123,7 @@ export function SampleFiles({ projectId }: { projectId?: string }) {
               className="h-full w-full rounded-md border border-hairline p-4 text-left transition-colors duration-150 hover:border-border-strong hover:bg-surface-soft disabled:opacity-50"
             >
               <span className="block text-sm font-medium break-words text-ink">{sample.name}</span>
-              <span className="mt-1 block text-sm text-quiet">{sample.about}</span>
+              <span className="mt-1 block text-sm text-quiet">{t(sample.about)}</span>
             </button>
           </li>
         ))}
@@ -131,7 +133,7 @@ export function SampleFiles({ projectId }: { projectId?: string }) {
 }
 
 export function StatusBadge({ status }: { status: FileStatus | "uploading" }) {
-  const label = status === "uploading" ? "Uploading" : STATUS_LABEL[status];
+  const t = useTranslations("files.status");
   return (
     <span
       className={cn(
@@ -147,7 +149,7 @@ export function StatusBadge({ status }: { status: FileStatus | "uploading" }) {
       ) : (
         <Spinner />
       )}
-      {label}
+      {t(status)}
     </span>
   );
 }

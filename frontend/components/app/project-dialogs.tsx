@@ -1,10 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { keys, useAction } from "@/lib/queries";
 import type { Project } from "@/lib/types";
@@ -16,6 +17,7 @@ export function NewProject({
   children: React.ReactNode;
   onCreated?: () => void;
 }) {
+  const t = useTranslations("projects");
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const create = useAction(
@@ -30,11 +32,8 @@ export function NewProject({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent
-        title="New project"
-        description="A folder with its own files. Its chats answer from those files and no others."
-      >
-        <NameForm action="Create project" busy={create.isPending} onSubmit={create.mutate} />
+      <DialogContent title={t("new")} description={t("newText")}>
+        <NameForm action={t("create")} busy={create.isPending} onSubmit={create.mutate} />
       </DialogContent>
     </Dialog>
   );
@@ -44,7 +43,7 @@ export function NameForm({
   name,
   action,
   busy,
-  placeholder = "Flat move",
+  placeholder,
   onSubmit,
 }: {
   name?: string;
@@ -53,6 +52,7 @@ export function NameForm({
   busy?: boolean;
   onSubmit: (name: string) => void;
 }) {
+  const t = useTranslations();
   return (
     <form
       className="mt-6 grid gap-6"
@@ -62,17 +62,17 @@ export function NameForm({
       }}
     >
       <Field
-        label="Name"
+        label={t("projects.name")}
         name="name"
         defaultValue={name}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("projects.example")}
         maxLength={80}
         required
         autoFocus
       />
       <div className="flex justify-end gap-2">
         <DialogClose asChild>
-          <Button variant="secondary">Cancel</Button>
+          <Button variant="secondary">{t("common.cancel")}</Button>
         </DialogClose>
         <Button type="submit" disabled={busy}>
           {action}

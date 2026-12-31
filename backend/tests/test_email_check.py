@@ -272,6 +272,7 @@ async def test_code_and_link_stop_after_15_minutes(make_client, inbox):
 async def test_a_new_code_needs_a_minute_and_ends_the_old_one(make_client, inbox):
     client = await make_client("ann@example.com")
     early = await client.post("/auth/verify-email/resend")
+    assert code_of(early) == "email_on_its_way"
     assert early.status_code == 429 and 0 < int(early.headers["retry-after"]) <= 60
     await older(seconds=61)
     assert (await client.get("/auth/verify-email")).json()["resend_in"] == 0
@@ -295,7 +296,7 @@ async def test_emails_are_limited_for_each_hour(make_client, inbox):
         assert (await client.post("/auth/verify-email/resend")).status_code == 200
     await older(seconds=61)
     sixth = await client.post("/auth/verify-email/resend")
-    assert sixth.status_code == 429 and "minutes" in sixth.json()["error"]["message"]
+    assert sixth.status_code == 429 and sixth.json()["error"]["values"]["unit"] == "minutes"
     # Another address does not help, and a refused change changes nothing.
     other = await client.post("/auth/verify-email/address", json={"email": "b@example.com"})
     assert other.status_code == 429

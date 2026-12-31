@@ -24,4 +24,7 @@ be taken back.
 **Search engines** are told not to list these pages, and the pages do not tell other sites their address.
 A link preview shows the title of the chat and our picture, never a question or an answer.
 
+The link has no language in it. Each visitor sees the page around the chat in their own language, and the
+chat as it was written.
+
 The token in the link has 256 random bits, so it cannot be guessed.

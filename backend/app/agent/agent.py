@@ -157,7 +157,8 @@ async def _document(db, deps: ChatDeps, document_id: str) -> Document:
     if deps.scope is not None and document.id not in deps.scope:
         raise AppError(403, "out_of_scope", "This file is not part of this chat.")
     if document.status != "ready":
-        raise AppError(409, "not_ready", f"{document.name} is not ready yet.")
+        message = f"{document.name} is not ready yet."
+        raise AppError(409, "not_ready", message, values={"name": document.name})
     return document
 
 
@@ -281,7 +282,8 @@ async def read_pages(
                     break
                 passages.append(_show(deps, passage))
         if not passages:
-            raise AppError(404, "no_pages", f"{document.name} has no text on those pages.")
+            message = f"{document.name} has no text on those pages."
+            raise AppError(404, "no_pages", message, values={"name": document.name})
         return {"passages": passages}, _count(len(passages), "passage")
 
     return await _run(ctx, {"document_id": document_id, "start": start, "end": end}, work)

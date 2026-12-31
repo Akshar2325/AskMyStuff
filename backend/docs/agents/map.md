@@ -41,7 +41,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/storage.py` | `save`, `load`, `delete` for file bytes: Supabase if its keys are set, else disk |
 | `app/seed.py` | Makes the demo account |
 | `app/core/config.py` | All settings, read from `.env`. `get_settings()` is cached |
-| `app/core/errors.py` | `AppError(status, code, message)`. The message is shown to users |
+| `app/core/errors.py` | `AppError(status, code, message)`. Users see the message, or its translation, which is found by the code |
 | `app/core/logging.py` | JSON logs, request ids, `event(...)` |
 | `app/core/mail.py` | The words of each email, and sending over SMTP. `False` if it was not handed over |
 | `app/core/mail_layout.py` | How emails look: `compose` and the parts `say`, `note`, `code`, `button` |
@@ -114,7 +114,7 @@ shuts out other ways in, such as Supabase's public API.
 
 ## API
 
-All under `/api/v1`. Errors look like `{"error": {"code", "message"}}`.
+All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`. `values` is only there when the message has some, such as a limit.
 
 | Method and path | Does |
 |---|---|

@@ -1,4 +1,5 @@
 import { CanvasTexture, SRGBColorSpace } from "three";
+import { hasSpaces, pieces } from "./line-breaks";
 import type { PilePage } from "./pile-content";
 
 const WIDTH = 1024;
@@ -14,7 +15,12 @@ export type PaperTexture = { texture: CanvasTexture; strokes: Stroke[] };
  * Draw a page of real text. Returns where the answer line landed, as fractions of the page, so
  * the highlighter can be animated over it.
  */
-export function drawPage(page: PilePage, serif: string, resolution = 1): PaperTexture {
+export function drawPage(
+  page: PilePage,
+  serif: string,
+  language: string,
+  resolution = 1,
+): PaperTexture {
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH * resolution;
   canvas.height = HEIGHT * resolution;
@@ -25,6 +31,7 @@ export function drawPage(page: PilePage, serif: string, resolution = 1): PaperTe
   context.textBaseline = "alphabetic";
 
   const strokes: Stroke[] = [];
+  const spaced = hasSpaces(language);
   let y = 160;
 
   function write(
@@ -34,10 +41,10 @@ export function drawPage(page: PilePage, serif: string, resolution = 1): PaperTe
     if (y > HEIGHT - 200) return; // no room left for a whole paragraph
     context.font = `${weight} ${size}px ${serif}`;
     context.fillStyle = color;
-    const space = context.measureText(" ").width;
+    const space = spaced ? context.measureText(" ").width : 0;
     let x = MARGIN;
     for (const { text, mark } of runs) {
-      for (const word of text.split(" ").filter(Boolean)) {
+      for (const word of pieces(text, language)) {
         const width = context.measureText(word).width;
         if (x + width > WIDTH - MARGIN) {
           x = MARGIN;

@@ -1,8 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useSignOut } from "@/components/app/sidebar";
@@ -11,7 +10,9 @@ import { CodeInput } from "@/components/code-input";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Skeleton, Spinner } from "@/components/ui/misc";
+import { Link, useRouter } from "@/i18n/navigation";
 import { api, ApiError } from "@/lib/api";
+import { useErrorText } from "@/lib/api-text";
 import { keys, useAccount, useAction, useEmailCheck, useWaitingAccount } from "@/lib/queries";
 import type { Account, EmailCheck } from "@/lib/types";
 
@@ -29,6 +30,8 @@ function useSecondsUntil(moment: number) {
 
 /** For someone who just signed up. It also moves on when the button in the email is pressed elsewhere. */
 export function EnterCode() {
+  const t = useTranslations("common");
+  const errorText = useErrorText();
   const { data: account, error, refetch } = useWaitingAccount();
   const router = useRouter();
   const signedOut = error instanceof ApiError && error.status === 401;
@@ -42,16 +45,16 @@ export function EnterCode() {
   if (error && !signedOut)
     return (
       <div role="alert">
-        <h1 className="text-display-md">The server isn’t answering</h1>
-        <p className="mt-3 leading-relaxed">{error.message}</p>
+        <h1 className="text-display-md">{t("serverDown")}</h1>
+        <p className="mt-3 leading-relaxed">{errorText(error)}</p>
         <Button className="mt-6" onClick={() => refetch()}>
-          Try again
+          {t("tryAgain")}
         </Button>
       </div>
     );
   return (
     <div role="status" className="grid gap-4">
-      <span className="sr-only">Loading</span>
+      <span className="sr-only">{t("loading")}</span>
       <Skeleton className="h-12 w-3/4" />
       <Skeleton className="h-5" />
       <Skeleton className="mt-6 h-14" />
@@ -61,6 +64,7 @@ export function EnterCode() {
 }
 
 function CodePage({ account }: { account: Account }) {
+  const t = useTranslations("verify");
   const [changing, setChanging] = useState(false);
   const [emails, setEmails] = useState(0);
   const client = useQueryClient();
@@ -68,7 +72,7 @@ function CodePage({ account }: { account: Account }) {
   const sent = async (check: EmailCheck) => {
     client.setQueryData(keys.emailCheck, check);
     await client.invalidateQueries({ queryKey: keys.account });
-    if (check.due) toast.success("A new code is on its way. Older ones stopped working.");
+    if (check.due) toast.success(t("resent"));
     setChanging(false);
     setEmails((count) => count + 1);
   };
@@ -94,6 +98,7 @@ function CodeForm({
   onSent: (check: EmailCheck) => Promise<void>;
   onChangeAddress: () => void;
 }) {
+  const t = useTranslations("verify");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const { data: check } = useEmailCheck();
@@ -103,13 +108,9 @@ function CodeForm({
   return (
     <>
       <AuthForm
-        title="Check your email"
-        intro={
-          check?.expired
-            ? `The code we sent to ${email} does not work anymore. Send a new one to go on.`
-            : `We sent a 6-digit code to ${email}. It works for 15 minutes.`
-        }
-        action="Verify my email"
+        title={t("title")}
+        intro={t(check?.expired ? "introExpired" : "intro", { email })}
+        action={t("action")}
         onSubmit={async (values) => {
           setBusy(true);
           try {
@@ -127,26 +128,33 @@ function CodeForm({
           }
         }}
       >
-        <CodeInput label="Your code" value={code} onChange={setCode} readOnly={busy} />
+        <CodeInput label={t("label")} value={code} onChange={setCode} readOnly={busy} />
       </AuthForm>
       <Resend onSent={onSent} />
       <p className="mt-4 text-sm">
-        Wrong address?{" "}
-        <button type="button" onClick={onChangeAddress} className={textLink}>
-          Change it
-        </button>
+        {t.rich("wrongAddress", {
+          change: (text) => (
+            <button type="button" onClick={onChangeAddress} className={textLink}>
+              {text}
+            </button>
+          ),
+        })}
       </p>
       <p className="mt-4 text-sm">
-        Not you?{" "}
-        <button type="button" onClick={signOut} className={textLink}>
-          Sign out
-        </button>
+        {t.rich("notYou", {
+          leave: (text) => (
+            <button type="button" onClick={signOut} className={textLink}>
+              {text}
+            </button>
+          ),
+        })}
       </p>
     </>
   );
 }
 
 function Resend({ onSent }: { onSent: (check: EmailCheck) => Promise<void> }) {
+  const t = useTranslations("verify");
   const { data: check, dataUpdatedAt } = useEmailCheck();
   const seconds = useSecondsUntil(dataUpdatedAt + (check?.resend_in ?? 0) * 1000);
   const { mutate, isPending } = useAction(
@@ -155,7 +163,7 @@ function Resend({ onSent }: { onSent: (check: EmailCheck) => Promise<void> }) {
   );
   return (
     <div className="mt-6 border-t border-hairline pt-6 text-sm">
-      <p>Nothing there? Look in the spam folder too.</p>
+      <p>{t("spam")}</p>
       <Button
         variant="secondary"
         className="mt-3 tabular-nums disabled:text-quiet disabled:opacity-100"
@@ -163,7 +171,7 @@ function Resend({ onSent }: { onSent: (check: EmailCheck) => Promise<void> }) {
         onClick={() => mutate()}
       >
         {isPending && <Spinner />}
-        {seconds > 0 ? `Send a new code in ${seconds} s` : "Send a new code"}
+        {seconds > 0 ? t("resendIn", { seconds }) : t("resend")}
       </Button>
     </div>
   );
@@ -178,11 +186,12 @@ function ChangeAddress({
   onSent: (check: EmailCheck) => Promise<void>;
   onBack: () => void;
 }) {
+  const t = useTranslations();
   return (
     <AuthForm
-      title="Change your email"
-      intro="We’ll send a new code to the address you enter here."
-      action="Send the code"
+      title={t("verify.change.title")}
+      intro={t("verify.change.intro")}
+      action={t("verify.change.action")}
       onSubmit={async (values) =>
         onSent(
           await api<EmailCheck>("/auth/verify-email/address", { method: "POST", body: values }),
@@ -190,12 +199,12 @@ function ChangeAddress({
       }
       footer={
         <button type="button" onClick={onBack} className={textLink}>
-          Back to the code
+          {t("verify.change.back")}
         </button>
       }
     >
       <Field
-        label="Email"
+        label={t("auth.email")}
         name="email"
         type="email"
         autoComplete="email"
@@ -213,6 +222,8 @@ function ChangeAddress({
  * to press the button.
  */
 export function OpenedLink({ token }: { token: string }) {
+  const t = useTranslations("verify");
+  const errorText = useErrorText();
   const { data: account, isPending: loading } = useAccount();
   const router = useRouter();
   const client = useQueryClient();
@@ -238,13 +249,11 @@ export function OpenedLink({ token }: { token: string }) {
   if (data)
     return (
       <div role="status">
-        <h1 className="text-display-xl">Your email is verified</h1>
-        <p className="mt-3 leading-relaxed">
-          Go back to where you signed up for {data.email}. That page has moved on by itself.
-        </p>
+        <h1 className="text-display-xl">{t("done.title")}</h1>
+        <p className="mt-3 leading-relaxed">{t("done.text", { email: data.email })}</p>
         {!mine && (
           <Button asChild variant="secondary" size="lg" className="mt-8">
-            <Link href="/sign-in">Sign in here instead</Link>
+            <Link href="/sign-in">{t("done.signIn")}</Link>
           </Button>
         )}
       </div>
@@ -253,18 +262,15 @@ export function OpenedLink({ token }: { token: string }) {
   if (error instanceof ApiError && error.code === "bad_link")
     return (
       <div role="alert">
-        <h1 className="text-display-xl">This link does not work anymore</h1>
-        <p className="mt-3 leading-relaxed">
-          It works once, for 15 minutes, and only in the newest email. If your email is verified
-          already, there is nothing left to do.
-        </p>
+        <h1 className="text-display-xl">{t("dead.title")}</h1>
+        <p className="mt-3 leading-relaxed">{t("dead.text")}</p>
         <Button asChild size="lg" className="mt-8">
           {waitsHere ? (
-            <Link href="/verify-email">Use a code instead</Link>
+            <Link href="/verify-email">{t("dead.useCode")}</Link>
           ) : account ? (
-            <Link href="/app">Open AskMyStuff</Link>
+            <Link href="/app">{t("dead.open")}</Link>
           ) : (
-            <Link href="/sign-in">Sign in</Link>
+            <Link href="/sign-in">{t("dead.signIn")}</Link>
           )}
         </Button>
       </div>
@@ -272,18 +278,15 @@ export function OpenedLink({ token }: { token: string }) {
 
   return (
     <>
-      <h1 className="text-display-xl">Verify your email</h1>
-      <p className="mt-3 leading-relaxed">
-        Did you just sign up for AskMyStuff? Then press the button to finish. If not, close this
-        page and nothing happens.
-      </p>
+      <h1 className="text-display-xl">{t("link.title")}</h1>
+      <p className="mt-3 leading-relaxed">{t("link.text")}</p>
       {error && (
         <p
           key={error.message}
           role="alert"
           className="shake mt-6 rounded-sm bg-danger/10 px-3 py-2.5 text-sm font-medium text-danger"
         >
-          {error.message}
+          {errorText(error)}
         </p>
       )}
       <Button
@@ -293,7 +296,7 @@ export function OpenedLink({ token }: { token: string }) {
         onClick={() => mutate()}
       >
         {(loading || isPending) && <Spinner />}
-        Verify my email
+        {t("action")}
       </Button>
     </>
   );

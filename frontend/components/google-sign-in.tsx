@@ -1,11 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 
 /** Shown only when the server has Google keys. */
 export function GoogleSignIn({ failed, next = "/app" }: { failed?: boolean; next?: string }) {
+  const t = useTranslations("auth.google");
   const { data } = useQuery({
     queryKey: ["auth-options"],
     queryFn: () => api<{ google: boolean }>("/auth/options"),
@@ -18,7 +20,7 @@ export function GoogleSignIn({ failed, next = "/app" }: { failed?: boolean; next
           role="alert"
           className="shake mt-6 rounded-sm bg-danger/10 px-3 py-2.5 text-sm font-medium text-danger"
         >
-          Google sign-in did not finish. Try again, or use your email and password.
+          {t("failed")}
         </p>
       )}
       {data?.google && (
@@ -27,11 +29,11 @@ export function GoogleSignIn({ failed, next = "/app" }: { failed?: boolean; next
             {/* A full page load: the API sends the browser on to Google. */}
             <a href={`/api/v1/auth/google?next=${encodeURIComponent(next)}`}>
               <GoogleMark />
-              Continue with Google
+              {t("action")}
             </a>
           </Button>
           <p className="mt-6 flex items-center gap-3 text-sm text-quiet before:h-px before:flex-1 before:bg-hairline after:h-px after:flex-1 after:bg-hairline">
-            or use your email
+            {t("or")}
           </p>
         </div>
       )}

@@ -114,13 +114,16 @@ async def test_an_upload_becomes_ready_with_an_outline(client):
 async def test_uploads_are_validated(client, monkeypatch):
     sample = (SAMPLES / LEASE).read_bytes()
     assert (await client.upload("a.exe", b"MZ")).json()["error"]["code"] == "bad_type"
-    assert (await client.upload("fake.pdf", b"not a pdf")).json()["error"]["code"] == "bad_type"
+    fake = (await client.upload("fake.pdf", b"not a pdf")).json()["error"]
+    assert (fake["code"], fake["values"]) == ("bad_content", {"type": "PDF"})
     assert (await client.upload("one.pdf", sample)).status_code == 202
     twin = await client.upload("two.pdf", sample)
     assert twin.status_code == 409 and "one.pdf" in twin.json()["error"]["message"]
+    assert twin.json()["error"]["values"] == {"name": "one.pdf"}
     monkeypatch.setattr(get_settings(), "max_file_mb", 1)
     big = await client.upload("big.txt", b"a" * (1024 * 1024 + 1))
     assert big.json()["error"]["code"] == "too_large"
+    assert big.json()["error"]["values"] == {"limit": 1}
     # A client that lies about the size is stopped while the bytes arrive.
     created = await client.post("/documents/upload-url", json={"name": "lie.txt", "size": 10})
     put = await client.put_content(created, b"a" * (1024 * 1024 + 1))
@@ -542,6 +545,26 @@ async def test_limits_have_clear_messages(client, monkeypatch):
     monkeypatch.setattr(get_settings(), "chat_per_minute", 2)
     fast = await client.post("/chat", json={"thread_id": thread_id, "text": "hello"})
     assert fast.json()["error"]["code"] == "rate_limited" and "retry-after" in fast.headers
+    wait = int(fast.headers["retry-after"])
+    assert fast.json()["error"]["values"] == {"amount": wait, "unit": "seconds"}
+
+
+async def test_each_error_code_has_one_meaning(client):
+    """The website finds its translation by the code, so an empty name is not an empty question."""
+    thread = await client.thread()
+    empty = {
+        "empty_chat_name": client.patch(f"/threads/{thread}", json={"title": " "}),
+        "empty_project_name": client.post("/projects", json={"name": " "}),
+        "empty_memory": client.post("/memories", json={"content": " "}),
+        "empty_question": client.post("/chat", json={"thread_id": thread, "text": " "}),
+        "wrong_password": client.request("DELETE", "/account", json={"password": "wrong"}),
+    }
+    for code, request in empty.items():
+        assert (await request).json()["error"]["code"] == code
+    missing = await client.get(f"/documents/{uuid.uuid4()}")
+    assert missing.json()["error"]["values"] == {"what": "file"}
+    invalid = await client.patch("/account", json={"name": " "})
+    assert invalid.json()["error"]["values"] == {"field": "name"}
 
 
 async def test_feedback_can_be_given_and_taken_back(client):

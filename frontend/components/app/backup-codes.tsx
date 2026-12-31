@@ -1,12 +1,13 @@
 "use client";
 
 import { Check, Copy, Download, Printer } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { backupCodesFile, backupCodesTitle } from "@/lib/backup-codes";
+import { backupCodesFile, backupCodesText } from "@/lib/backup-codes";
 
 /** Shows new backup codes, the only time they can be seen. It closes once they are saved. */
 export function BackupCodes({
@@ -21,6 +22,8 @@ export function BackupCodes({
   email: string;
   onDone: () => void;
 }) {
+  const t = useTranslations("security.save");
+  const format = useFormatter();
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   const [made] = useState(() => new Date());
@@ -31,12 +34,12 @@ export function BackupCodes({
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      toast.error("Your browser did not allow copying. Download or print the codes instead.");
+      toast.error(t("copyFailed"));
     }
   };
   const download = () => {
     const url = URL.createObjectURL(
-      new Blob([backupCodesFile(email, codes, made)], { type: "text/plain" }),
+      new Blob([backupCodesFile(t, format, { email, codes, made })], { type: "text/plain" }),
     );
     const link = document.createElement("a");
     link.href = url;
@@ -50,13 +53,11 @@ export function BackupCodes({
       <DialogContent
         locked
         className="top-[max(16px,8vh)] max-h-[88vh]"
-        title={
-          first ? "Two-step login is on. Save your backup codes" : "Save your new backup codes"
-        }
-        description="If you lose your device, one of these lets you in and you choose a new password. Each code works once. You can’t see them again after this."
+        title={t(first ? "titleOn" : "titleNew")}
+        description={t("text")}
       >
         <ul
-          aria-label="Backup codes"
+          aria-label={t("list")}
           className="mt-5 grid grid-cols-2 gap-x-3 gap-y-2 rounded-md border border-hairline bg-surface-soft px-3 py-4 text-center text-sm whitespace-nowrap text-ink tabular-nums sm:text-base sm:tracking-wide"
         >
           {codes.map((code) => (
@@ -70,15 +71,15 @@ export function BackupCodes({
             ) : (
               <Copy strokeWidth={1.5} />
             )}
-            {copied ? "Copied" : "Copy"}
+            {t(copied ? "copied" : "copy")}
           </Button>
           <Button variant="secondary" size="sm" onClick={download}>
             <Download strokeWidth={1.5} />
-            Download
+            {t("download")}
           </Button>
           <Button variant="secondary" size="sm" onClick={() => window.print()}>
             <Printer strokeWidth={1.5} />
-            Print
+            {t("print")}
           </Button>
         </div>
         <label className="mt-6 flex cursor-pointer items-center gap-3 text-sm text-ink">
@@ -88,10 +89,10 @@ export function BackupCodes({
             onChange={(event) => setSaved(event.target.checked)}
             className="size-5 shrink-0 accent-success"
           />
-          I have saved them somewhere safe, not only on this device
+          {t("confirm")}
         </label>
         <Button className="mt-5 h-11 w-full" disabled={!saved} onClick={onDone}>
-          Done
+          {t("done")}
         </Button>
       </DialogContent>
       {createPortal(<Sheet codes={codes} email={email} made={made} />, document.body)}
@@ -101,20 +102,18 @@ export function BackupCodes({
 
 /** What goes on paper. globals.css hides everything else while this is on the page. */
 function Sheet({ codes, email, made }: { codes: string[]; email: string; made: Date }) {
+  const t = useTranslations("security.save");
+  const words = backupCodesText(t, useFormatter(), { email, made });
   return (
     <div data-print-sheet data-theme="light" className="hidden bg-paper p-8 print:block">
-      <p className="text-title-lg text-ink">{backupCodesTitle(email)}</p>
-      <p className="mt-2">
-        Made on {made.toLocaleDateString(undefined, { dateStyle: "long" })}. Each code works once.
-      </p>
+      <p className="text-title-lg text-ink">{words.title}</p>
+      <p className="mt-2">{words.made}</p>
       <ul className="mt-6 grid w-fit grid-cols-2 gap-x-12 gap-y-3 text-lg text-ink tabular-nums">
         {codes.map((code) => (
           <li key={code}>{code}</li>
         ))}
       </ul>
-      <p className="mt-6">
-        On the sign-in page, type one of these instead of your password or your second step.
-      </p>
+      <p className="mt-6">{t("sheetHow")}</p>
     </div>
   );
 }

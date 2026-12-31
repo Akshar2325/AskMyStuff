@@ -1,12 +1,13 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { CodeInput } from "@/components/code-input";
 import { Field } from "./field";
 
 /** Six digits from an app. The form sends itself once they are all there. */
 export function CodeField({
-  label = "6-digit code",
+  label,
   autoFocus = false,
   ref,
 }: {
@@ -14,19 +15,30 @@ export function CodeField({
   autoFocus?: boolean;
   ref?: React.Ref<HTMLInputElement>;
 }) {
+  const t = useTranslations("common");
   const [code, setCode] = useState("");
   return (
-    <CodeInput ref={ref} label={label} value={code} onChange={setCode} autoFocus={autoFocus} />
+    <CodeInput
+      ref={ref}
+      label={label ?? t("sixDigits")}
+      value={code}
+      onChange={setCode}
+      autoFocus={autoFocus}
+    />
   );
 }
 
+/** What a backup code looks like. */
+const SHAPE = "xxxx-xxxx-xxxx";
+
 /** One of the codes someone printed or saved. */
 export function BackupCodeField(props: Partial<React.ComponentProps<typeof Field>>) {
+  const t = useTranslations("common");
   return (
     <Field
-      label="Backup code"
+      label={t("backupCode")}
       name="code"
-      placeholder="xxxx-xxxx-xxxx"
+      placeholder={SHAPE}
       autoComplete="off"
       autoCapitalize="none"
       autoCorrect="off"

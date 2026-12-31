@@ -1,10 +1,12 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { Mark } from "@/components/logo";
 import { Button } from "@/components/ui/button";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api";
+import { useErrorText } from "@/lib/api-text";
 import { useAccount } from "@/lib/queries";
 import type { Account } from "@/lib/types";
 
@@ -14,6 +16,8 @@ import type { Account } from "@/lib/types";
  */
 export function Gate({ children }: { children: (account: Account) => React.ReactNode }) {
   const { data: account, error, refetch } = useAccount();
+  const t = useTranslations();
+  const errorText = useErrorText();
   const router = useRouter();
   const path = usePathname();
   const signedOut = error instanceof ApiError && error.status === 401;
@@ -30,16 +34,16 @@ export function Gate({ children }: { children: (account: Account) => React.React
     <div className="grid min-h-dvh place-items-center p-6 text-center">
       {error && !signedOut ? (
         <div role="alert">
-          <p className="text-title-lg text-ink">The server isn’t answering</p>
-          <p className="mt-2">{error.message}</p>
+          <p className="text-title-lg text-ink">{t("common.serverDown")}</p>
+          <p className="mt-2">{errorText(error)}</p>
           <Button className="mt-6" onClick={() => refetch()}>
-            Try again
+            {t("common.tryAgain")}
           </Button>
         </div>
       ) : (
         <div role="status">
           <Mark className="mx-auto h-10 w-8 text-ink" />
-          <span className="sr-only">Loading</span>
+          <span className="sr-only">{t("common.loading")}</span>
         </div>
       )}
     </div>

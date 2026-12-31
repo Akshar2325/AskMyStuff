@@ -1,25 +1,33 @@
-/* eslint-disable @next/next/no-html-link-for-pages --
-   These pages send no referrer, and a browser then hides where a request comes from. The API refuses
-   such requests, so going from here into the app has to load a new page. */
+/* These pages send no referrer, and a browser then hides where a request comes from. The API refuses
+   such requests, so going from here into the app has to load a new page: the links here are <a>, never <Link>. */
 import { CircleDashed } from "lucide-react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { AnswerText, CHIP, QUESTION } from "@/components/answer-text";
+import { LanguageMenu } from "@/components/language-switcher";
 import { Mark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { pathIn } from "@/i18n/languages";
+import { answerText } from "@/lib/api-text";
 import { citationPlace } from "@/lib/citations";
+import { NAME } from "@/lib/content";
 import type { SharedChat, SharedMessage, SharedSource } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /** The frame of everything under /share. Drawn on the server, and readable without scripts. */
 export function SharedPage({ children }: { children: React.ReactNode }) {
+  const home = pathIn(useLocale(), "/");
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-5 sm:px-8">
       <header className="flex h-16 shrink-0 items-center justify-between print:hidden">
-        <a href="/" className="inline-flex items-center gap-2 text-base font-medium text-ink">
+        <a href={home} className="inline-flex items-center gap-2 text-base font-medium text-ink">
           <Mark />
-          AskMyStuff
+          {NAME}
         </a>
-        <ThemeToggle />
+        <div className="flex items-center gap-1">
+          <LanguageMenu />
+          <ThemeToggle />
+        </div>
       </header>
       {children}
     </div>
@@ -55,19 +63,22 @@ export function SharedNotice({
   );
 }
 
-const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
-
 export function SharedConversation({ chat }: { chat: SharedChat }) {
+  const t = useTranslations("sharedChat");
+  const format = useFormatter();
+  const home = pathIn(useLocale(), "/");
   return (
     <>
       <main className="pt-10 sm:pt-14">
         <h1 className="text-display-md break-words">{chat.title}</h1>
         <p className="mt-3 flex flex-wrap gap-x-2 text-sm text-quiet">
-          <span>A copy shared by someone using AskMyStuff</span>
+          <span>{t("by")}</span>
           <span aria-hidden className="hidden sm:inline">
             ·
           </span>
-          <time dateTime={chat.shared_at}>{day.format(new Date(chat.shared_at))}</time>
+          <time dateTime={chat.shared_at}>
+            {format.dateTime(new Date(chat.shared_at), { dateStyle: "long", timeZone: "UTC" })}
+          </time>
         </p>
         <div className="mt-8 grid grid-cols-1 gap-10 border-t border-hairline pt-10">
           {chat.messages.map((message, index) => (
@@ -78,32 +89,29 @@ export function SharedConversation({ chat }: { chat: SharedChat }) {
       <footer className="mt-16 border-t border-hairline pt-8 pb-16">
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5 print:hidden">
           <div className="max-w-sm">
-            <h2 className="text-title-sm">Ask your own files</h2>
-            <p className="mt-1 text-sm leading-relaxed">
-              Add a PDF or a note, ask in plain words, and see the sentence each answer comes from.
-            </p>
+            <h2 className="text-title-sm">{t("ownTitle")}</h2>
+            <p className="mt-1 text-sm leading-relaxed">{t("ownText")}</p>
           </div>
           <Button asChild variant="secondary">
-            <a href="/">See how it works</a>
+            <a href={home}>{t("seeHow")}</a>
           </Button>
         </div>
-        <p className="mt-8 text-sm leading-relaxed text-quiet print:mt-0">
-          Answers can be wrong. The numbers show the lines they rest on. The files themselves are
-          not shared, and neither is anything written after this copy was made.
-        </p>
+        <p className="mt-8 text-sm leading-relaxed text-quiet print:mt-0">{t("note")}</p>
       </footer>
     </>
   );
 }
 
 function Message({ message, turn }: { message: SharedMessage; turn: number }) {
+  const words = useTranslations();
+  const t = useTranslations("chat.source");
   if (message.role === "user") return <div className={QUESTION}>{message.text}</div>;
   const { sources } = message;
   const card = (source: SharedSource) => `source-${turn}-${source.number}`;
   return (
     <article>
       <AnswerText
-        text={message.text}
+        text={answerText(words, message.text)}
         citations={sources.map(({ number }) => ({ id: `S${number}`, number }))}
       >
         {(id, children) => {
@@ -113,7 +121,11 @@ function Message({ message, turn }: { message: SharedMessage; turn: number }) {
             <button
               type="button"
               popoverTarget={card(source)}
-              aria-label={`Source ${source.number}: ${source.document_name}, ${citationPlace(source)}`}
+              aria-label={t("open", {
+                number: source.number,
+                file: source.document_name,
+                place: citationPlace(t, source),
+              })}
               className={cn(CHIP, "hover:bg-on-yellow hover:text-yellow")}
             >
               {children}
@@ -122,7 +134,7 @@ function Message({ message, turn }: { message: SharedMessage; turn: number }) {
         }}
       </AnswerText>
       {sources.length > 0 && (
-        <ul className="mt-4 grid gap-1" aria-label="Sources">
+        <ul className="mt-4 grid gap-1" aria-label={t("list")}>
           {sources.map((source) => (
             <li key={source.number}>
               <button
@@ -133,7 +145,7 @@ function Message({ message, turn }: { message: SharedMessage; turn: number }) {
                 <span className="text-quiet tabular-nums">{source.number}</span>
                 <span className="min-w-0">
                   <span className="font-medium break-words text-ink">{source.document_name}</span>{" "}
-                  <span className="text-quiet">{citationPlace(source)}</span>
+                  <span className="text-quiet">{citationPlace(t, source)}</span>
                 </span>
               </button>
               <SourceCard id={card(source)} source={source} />
@@ -148,7 +160,7 @@ function Message({ message, turn }: { message: SharedMessage; turn: number }) {
             strokeWidth={1.5}
             aria-hidden
           />
-          This answer rests on one passage that matches only loosely.
+          {words("sharedChat.weak")}
         </p>
       )}
     </article>
@@ -157,24 +169,22 @@ function Message({ message, turn }: { message: SharedMessage; turn: number }) {
 
 /** The quoted line. The browser opens and closes it by itself, so it works without scripts. */
 function SourceCard({ id, source }: { id: string; source: SharedSource }) {
+  const t = useTranslations("chat.source");
+  const page = useTranslations("sharedChat");
   return (
     <div
       id={id}
       popover="auto"
       role="dialog"
-      aria-label={`Source ${source.number}`}
+      aria-label={t("number", { number: source.number })}
       className="source-card rounded-md border border-hairline bg-canvas p-5 text-body shadow-lg"
     >
       {/* On paper the card stands right under the same words. */}
       <p className="text-sm print:hidden">
         <span className="font-medium break-words text-ink">{source.document_name}</span>{" "}
-        <span className="text-quiet">{citationPlace(source)}</span>
+        <span className="text-quiet">{citationPlace(t, source)}</span>
       </p>
-      {source.quotes.length === 0 && (
-        <p className="mt-3 text-sm">
-          The answer sums up a passage of this file, so there is no single line to show.
-        </p>
-      )}
+      {source.quotes.length === 0 && <p className="mt-3 text-sm">{page("noLine")}</p>}
       {source.quotes.map((quote) => (
         <blockquote
           key={quote}

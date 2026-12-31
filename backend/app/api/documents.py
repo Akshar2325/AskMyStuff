@@ -65,7 +65,8 @@ async def own_document(db: AsyncSession, current: CurrentUser, document_id: uuid
 
 def _too_big() -> AppError:
     limit = get_settings().max_file_mb
-    return AppError(413, "too_large", f"This file is over the {limit} MB limit.")
+    message = f"This file is over the {limit} MB limit."
+    return AppError(413, "too_large", message, values={"limit": limit})
 
 
 @router.post("/upload-url", status_code=201)
@@ -124,7 +125,10 @@ async def _new_document(db: AsyncSession, current: CurrentUser, body: UploadRequ
     )
     if count >= settings.max_files:
         raise AppError(
-            409, "too_many_files", f"You can keep {settings.max_files} files. Delete one first."
+            409,
+            "too_many_files",
+            f"You can keep {settings.max_files} files. Delete one first.",
+            values={"limit": settings.max_files},
         )
     document_id = uuid.uuid4()
     document = Document(
@@ -183,12 +187,13 @@ async def _accept(db: AsyncSession, current: CurrentUser, document: Document, da
     )
     problem = None
     if twin:
-        problem = AppError(409, "duplicate", f"You already have this file, saved as {twin}.")
+        message = f"You already have this file, saved as {twin}."
+        problem = AppError(409, "duplicate", message, values={"name": twin})
     else:
         try:
             sniff_mime(data, PurePath(document.storage_path).suffix)
         except UnreadableFile as exc:
-            problem = AppError(415, "bad_type", str(exc))
+            problem = AppError(415, exc.code, str(exc), values=exc.values)
     if problem:
         await _remove(db, document)
         raise problem
@@ -259,7 +264,7 @@ async def change_document(
     if body.name is not None:
         name, extension = body.name.strip(), PurePath(document.storage_path).suffix
         if not name:
-            raise AppError(422, "empty", "Give the file a name.")
+            raise AppError(422, "empty_file_name", "Give the file a name.")
         document.name = name if name.lower().endswith(extension) else f"{name}{extension}"
     if "project_id" in body.model_fields_set:
         if body.project_id:

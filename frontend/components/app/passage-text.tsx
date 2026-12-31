@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { Skeleton } from "@/components/ui/misc";
 import { markQuotes } from "@/lib/citations";
@@ -8,6 +9,7 @@ import type { Citation } from "@/lib/types";
 
 /** The passage as it was read from the file, with a little of the text around it. */
 export function PassageText({ citation }: { citation: Citation }) {
+  const t = useTranslations("chat.source");
   const { data: passage, error } = usePassage(citation.document_id, citation.chunk_id);
   const mark = useRef<HTMLElement>(null);
   const pieces = passage ? markQuotes(passage.content, citation.quotes) : [];
@@ -21,14 +23,10 @@ export function PassageText({ citation }: { citation: Citation }) {
     <div
       tabIndex={0}
       role="region"
-      aria-label="Passage"
+      aria-label={t("passage")}
       className="min-h-0 flex-1 overflow-y-auto px-6 py-8 font-file text-[17px] leading-[1.65]"
     >
-      {error && (
-        <p className="font-sans text-base">
-          This passage is gone. The file was deleted or processed again since this answer.
-        </p>
-      )}
+      {error && <p className="font-sans text-base">{t("gone")}</p>}
       {!passage && !error && (
         <div className="grid gap-3">
           <Skeleton className="h-4" />
@@ -38,11 +36,7 @@ export function PassageText({ citation }: { citation: Citation }) {
       )}
       {passage && (
         <div key={passage.chunk_id}>
-          {first < 0 && (
-            <p className="mb-6 font-sans text-sm text-body">
-              The answer sums up this passage, so the whole passage is marked.
-            </p>
-          )}
+          {first < 0 && <p className="mb-6 font-sans text-sm text-body">{t("whole")}</p>}
           {passage.before && <Around text={`…${passage.before.slice(-280)}`} />}
           {passage.section && (
             <p className="mb-3 text-xl font-medium text-ink">
