@@ -7,6 +7,7 @@ import zipfile
 
 import docx
 import pytest
+from fpdf import FPDF
 from PIL import Image
 from sqlalchemy import func, select
 
@@ -80,6 +81,13 @@ def test_figures_of_a_pdf_without_logos_and_tables():
     assert diagram.around.startswith("Open valve Press start Wait")
     shape = Image.open(io.BytesIO(diagram.picture.data))
     assert shape.format == "WEBP" and shape.width > 3 * shape.height
+
+
+def test_a_scanned_page_is_no_figure():
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.image(io.BytesIO(as_bytes(picture((600, 800)))), x=20, y=20, w=170)
+    assert extract(bytes(pdf.output()), PDF) == []
 
 
 def test_figures_of_word_and_powerpoint():

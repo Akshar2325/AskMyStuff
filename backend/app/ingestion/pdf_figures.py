@@ -128,8 +128,9 @@ def _regions(page: pdfium.PdfPage, number: int) -> list[Region]:
         dense = inside > 250 and inside / _area(box) > MAX_DENSITY
         if inside > MAX_CHARS or (dense and not photo) or _is_table(group, inside):
             continue
-        if _area(box) > WHOLE_PAGE * width * height and not inside:
-            continue  # a scan in pieces, or words that were turned into shapes
+        # A scan, also one in pieces or with a border, or words that were turned into shapes.
+        if not inside and _area(box) > (WHOLE_PAGE if lines else 0.4) * width * height:
+            continue
         key = (
             tuple(round(side / 4) for side in box),
             len(group.shapes),

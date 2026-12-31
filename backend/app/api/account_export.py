@@ -49,7 +49,7 @@ from app.db.models import (
     User,
 )
 from app.db.session import SessionLocal
-from app.ingestion.parse import MD, TXT
+from app.ingestion.parse import CSV, HTML, MD, TSV, TXT
 from app.memory.notes import changes_of
 
 router = APIRouter(tags=["account"])
@@ -235,7 +235,7 @@ async def _write(contents: _Contents) -> AsyncIterator[bytes]:
                 yield part
         else:
             path = names.unique(folder, document.name, PurePath(document.storage_path).suffix)
-            text = document.mime in (TXT, MD)
+            text = document.mime in (TXT, MD, CSV, TSV, HTML)
             async for part in archive.add(path, _cut(data), document.created_at, squeeze=text):
                 yield part
         data = None  # or it would still be in memory while the next one is loaded

@@ -8,7 +8,7 @@ What people see after signing in. How each part works inside is described in
 | `/app`            | Ask a new question                                                                                                                        |
 | `/app/chat/…`     | One chat. Drop files on it to add them                                                                                                    |
 | `/app/files`      | Upload, rename, move, process again, delete                                                                                               |
-| `/app/files/…`    | One file: summary, outline or sheets, pictures                                                                           |
+| `/app/files/…`    | One file: summary, outline or sheets, pictures                                                                                            |
 | `/app/projects/…` | One project: its files, its chats, a new question                                                                                         |
 | `/app/memory`     | What is remembered: read, add, edit, delete, see who wrote it, and switch it or the AI's notes off                                        |
 | `/app/feedback`   | Ratings of all answers, for the owner of the site only                                                                                    |
