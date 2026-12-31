@@ -49,7 +49,8 @@ and your account.
 ## Accounts
 
 Sign-up, sign-in, forgotten password and, once its keys are set, "Continue with Google". On these pages
-the sheet of paper turns face down while a password is typed. New people see `/onboarding` once.
+the sheet of paper turns face down while a password is typed. If the API can send email, new people first
+enter the code from `/verify-email`. They see `/onboarding` once.
 
 ## Motion
 

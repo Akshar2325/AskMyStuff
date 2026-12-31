@@ -14,6 +14,7 @@ import { rejectReason } from "./files";
 import { rememberName } from "./known-name";
 import type {
   Account,
+  EmailCheck,
   FeedbackReport,
   FileDetail,
   FoundChat,
@@ -36,6 +37,7 @@ export const keys = {
   memories: ["memories"],
   projects: ["projects"],
   usage: ["usage"],
+  emailCheck: ["email-check"],
 };
 
 const isWorking = (file: StoredFile) => file.status !== "ready" && file.status !== "failed";
@@ -199,4 +201,19 @@ export const useOriginal = (id: string | null, onProgress: (share: number | null
     staleTime: Infinity,
     gcTime: 60_000,
     retry: false,
+  });
+
+/** The account while it waits for its email check, which may happen on another device. */
+export const useWaitingAccount = () =>
+  useQuery({
+    queryKey: keys.account,
+    queryFn: loadAccount,
+    retry: false,
+    refetchInterval: (query) => (query.state.data?.email_check_due ? 5000 : false),
+  });
+
+export const useEmailCheck = () =>
+  useQuery({
+    queryKey: keys.emailCheck,
+    queryFn: () => api<EmailCheck>("/auth/verify-email"),
   });

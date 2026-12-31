@@ -7,10 +7,11 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
 from app import storage
-from app.api.deps import COOKIE, Current, CurrentUser, Db, client_ip
+from app.api.deps import COOKIE, Current, CurrentUser, Db, SignedIn, client_ip
+from app.api.email_check import free_address, limit_emails, send_check
 from app.core.config import get_settings
 from app.core.errors import AppError
-from app.core.mail import send_reset_link
+from app.core.mail import send_reset_link, send_security_notice
 from app.core.ratelimit import check_rate
 from app.core.security import hash_password, hash_token, new_token, verify_password
 from app.db.models import AuthSession, Document, PasswordReset, User, Workspace
@@ -70,6 +71,7 @@ def account_out(user: User) -> dict:
         "has_password": user.password_hash is not None,
         "ai_mode": get_settings().ai_mode,
         "is_admin": get_settings().is_admin(user.email),
+        "email_check_due": user.email_check_due,
     }
 
 
@@ -98,24 +100,38 @@ def limit_auth(request: Request) -> None:
     check_rate(f"auth:{client_ip(request)}", get_settings().auth_per_minute)
 
 
+def email_taken() -> AppError:
+    return AppError(
+        409, "email_taken", "An account with this email already exists. Sign in instead."
+    )
+
+
 @router.post("/auth/sign-up", status_code=201)
 async def sign_up(body: SignUp, request: Request, response: Response, db: Db) -> dict:
     limit_auth(request)
-    taken = AppError(
-        409, "email_taken", "An account with this email already exists. Sign in instead."
-    )
-    # Nobody checks who owns an address here, so an owner's address cannot be claimed this way.
+    # The check of the address is skipped when no email can be sent, so an owner's address can never
+    # be claimed this way.
     if get_settings().is_admin(body.email):
-        raise taken
-    user = User(email=body.email, name=body.name, password_hash=hash_password(body.password))
+        raise email_taken()
+    await free_address(db, body.email)
+    user = User(
+        email=body.email,
+        name=body.name,
+        password_hash=hash_password(body.password),
+        email_check_due=get_settings().sends_email,
+    )
     db.add(user)
     try:
         await db.flush()
     except IntegrityError:
         await db.rollback()
-        raise taken from None
+        raise email_taken() from None
+    if user.email_check_due:
+        limit_emails(user, client_ip(request))
     db.add(Workspace(owner_id=user.id, name="Personal"))
     await start_session(db, user, response)
+    if user.email_check_due:
+        await send_check(db, user)
     return account_out(user)
 
 
@@ -137,7 +153,7 @@ async def sign_in(body: SignIn, request: Request, response: Response, db: Db) ->
 
 
 @router.post("/auth/sign-out", status_code=204)
-async def sign_out(current: CurrentUser, response: Response, db: Db) -> None:
+async def sign_out(current: SignedIn, response: Response, db: Db) -> None:
     await db.execute(delete(AuthSession).where(AuthSession.token_hash == current.token_hash))
     await db.commit()
     response.delete_cookie(COOKIE)
@@ -148,7 +164,8 @@ async def forgot_password(
     body: Forgot, request: Request, background: BackgroundTasks, db: Db
 ) -> dict:
     limit_auth(request)
-    user = await db.scalar(select(User).where(User.email == body.email))
+    # Locked, so the address cannot change between here and the email. See change_address.
+    user = await db.scalar(select(User).where(User.email == body.email).with_for_update())
     if user:
         token = new_token()
         expires = dt.datetime.now(dt.UTC) + dt.timedelta(hours=1)
@@ -161,7 +178,9 @@ async def forgot_password(
 
 
 @router.post("/auth/reset-password", status_code=204)
-async def reset_password(body: Reset, request: Request, db: Db) -> None:
+async def reset_password(
+    body: Reset, request: Request, background: BackgroundTasks, db: Db
+) -> None:
     limit_auth(request)
     reset = await db.get(PasswordReset, hash_token(body.token))
     if not reset or reset.expires_at < dt.datetime.now(dt.UTC):
@@ -172,10 +191,16 @@ async def reset_password(body: Reset, request: Request, db: Db) -> None:
     await db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
     await db.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
     await db.commit()
+    background.add_task(
+        send_security_notice,
+        user.email,
+        "Your password was changed",
+        "A reset link from an email was used to choose a new password for your account.",
+    )
 
 
 @router.get("/account")
-async def get_account(current: CurrentUser) -> dict:
+async def get_account(current: SignedIn) -> dict:
     return account_out(current.user)
 
 
@@ -197,7 +222,7 @@ async def _delete_files(db: Db, current: Current) -> None:
 
 @router.delete("/account", status_code=204)
 async def delete_account(
-    body: DeleteAccount, current: CurrentUser, response: Response, db: Db
+    body: DeleteAccount, current: SignedIn, response: Response, db: Db
 ) -> None:
     has_password = current.user.password_hash is not None
     if has_password and not verify_password(body.password, current.user.password_hash):

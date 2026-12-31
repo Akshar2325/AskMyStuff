@@ -17,13 +17,15 @@ export function Gate({ children }: { children: (account: Account) => React.React
   const router = useRouter();
   const path = usePathname();
   const signedOut = error instanceof ApiError && error.status === 401;
+  const waiting = !signedOut && account?.email_check_due;
 
   useEffect(() => {
     if (signedOut) router.replace(`/sign-in?next=${encodeURIComponent(path)}`);
-  }, [signedOut, path, router]);
+    else if (waiting) router.replace("/verify-email");
+  }, [signedOut, waiting, path, router]);
 
   // An expired session shows up as a 401 on refetch, while the old account is still cached.
-  if (account && !signedOut) return children(account);
+  if (account && !signedOut && !waiting) return children(account);
   return (
     <div className="grid min-h-dvh place-items-center p-6 text-center">
       {error && !signedOut ? (

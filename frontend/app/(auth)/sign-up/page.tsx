@@ -26,7 +26,7 @@ export default function SignUpPage() {
         client.clear();
         client.setQueryData(keys.account, account);
         rememberName(account.name);
-        router.push("/onboarding");
+        router.push(account.email_check_due ? "/verify-email" : "/onboarding");
       }}
       footer={
         <>

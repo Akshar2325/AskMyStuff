@@ -11,6 +11,8 @@
 | "The free AI quota is used up for now" | Wait a minute, or add `GROQ_API_KEY`. |
 | A file says "Failed" | Open the file to read why. Scanned PDFs need a Gemini key. |
 | No password reset email | Without SMTP settings, the link is printed in the API log. |
+| "email not sent" in the API log | The mail server refused the email or did not answer. The line names the kind of error. Render's free plan blocks the ports 25, 465 and 587: use another port your mail provider offers, or a paid plan. |
+| Nobody is asked to verify their email | Without SMTP settings, or when an email cannot be sent, new accounts work right away. |
 | "Google sign-in did not finish" | The redirect address in Google's console must match exactly. See [Connect your keys](connect-keys.md#google-sign-in). |
 
 The API log is one JSON object per line. All lines of one request share a request id. Problems with the

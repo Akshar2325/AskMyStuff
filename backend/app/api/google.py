@@ -1,6 +1,7 @@
 """Sign in with Google: the OAuth code flow with state and PKCE, offered when its keys are set."""
 
 import base64
+import datetime as dt
 import hashlib
 import logging
 import secrets
@@ -15,6 +16,7 @@ from sqlalchemy import delete, select
 
 from app.api.auth import limit_auth, start_session
 from app.api.deps import Db
+from app.api.email_check import confirm_address
 from app.core.config import get_settings
 from app.core.errors import not_found
 from app.core.security import new_token
@@ -94,19 +96,27 @@ async def _profile(code: str, verifier: str) -> Profile:
         return Profile.model_validate(answer.json())
 
 
+def _anyone_may_have_made_it(user: User) -> bool:
+    """Nobody has shown that this account's address is theirs, so a stranger may have made it."""
+    return user.email_verified_at is None
+
+
 async def _user_for(db: Db, profile: Profile) -> User:
     user = await db.scalar(select(User).where(User.google_id == profile.sub))
     if user:
         return user
-    user = await db.scalar(select(User).where(User.email == profile.email))
+    user = await db.scalar(select(User).where(User.email == profile.email).with_for_update())
     if user:
-        # Sign-up does not check who owns an email, so someone else may have made this account.
-        # Google says this person owns it: the old password and sessions stop working.
-        user.google_id, user.password_hash = profile.sub, None
-        await db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+        user.google_id = profile.sub
+        if _anyone_may_have_made_it(user):
+            # Google says this person owns the address: the old password and sessions stop working.
+            user.password_hash = None
+            await db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+        await confirm_address(db, user)
         return user
     name = " ".join(profile.name.split())[:80] or profile.email.partition("@")[0][:80]
-    user = User(email=profile.email, name=name, google_id=profile.sub)
+    now = dt.datetime.now(dt.UTC)
+    user = User(email=profile.email, name=name, google_id=profile.sub, email_verified_at=now)
     db.add(user)
     await db.flush()
     db.add(Workspace(owner_id=user.id, name="Personal"))
