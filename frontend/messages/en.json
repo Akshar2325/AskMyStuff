@@ -481,7 +481,7 @@
       "introNewSignIn": "That was one of your backup codes. Choose a new password, then sign in with it. Every device will be signed out.",
       "introFirst": "Your backup code worked. Until now you signed in with Google only. With a password you have a second way in. Every other device will be signed out.",
       "introFirstSignIn": "That was one of your backup codes. Until now you signed in with Google only. Choose a password, then sign in with it.",
-      "introNotMe": "Everyone is signed out, and what was added since then is gone. Now choose a password that nobody else knows, then sign in with it.",
+      "introNotMe": "Everyone is signed out, and sign-in methods added since then are gone. Now choose a password that nobody else knows, then sign in with it.",
       "label": "New password",
       "action": "Save password",
       "actionSignIn": "Save and sign in",
@@ -521,7 +521,7 @@
     },
     "elsewhere": {
       "title": "Type the code instead",
-      "text": "The button only works in the browser where you signed up. Go back there and type the code from the email. If you did not sign up, close this page and nothing happens."
+      "text": "The button in the email only works in the browser where you signed up. Go back there and type the code from the email. If you did not sign up, close this page and nothing happens."
     },
     "dead": {
       "title": "This link does not work anymore",

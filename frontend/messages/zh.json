@@ -1,1 +1,1266 @@
-{}
+{
+  "common": {
+    "add": "添加",
+    "atLeast": "至少 {count, number} 个字符",
+    "backupCode": "备用验证码",
+    "cancel": "取消",
+    "close": "关闭",
+    "delete": "删除",
+    "loading": "正在加载",
+    "menu": "菜单",
+    "notifications": "通知",
+    "openMenu": "打开菜单",
+    "rename": "重命名",
+    "save": "保存",
+    "serverDown": "服务器没有响应",
+    "showPassword": "显示输入的内容",
+    "sixDigits": "6 位验证码",
+    "tryAgain": "重试",
+    "usePasskey": "使用通行密钥"
+  },
+  "language": {
+    "title": "语言",
+    "change": "更改语言"
+  },
+  "theme": {
+    "title": "主题",
+    "useDark": "使用深色主题",
+    "useLight": "使用浅色主题",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "跟随系统"
+  },
+  "crash": {
+    "title": "这一页被揉皱了",
+    "text": "您的文件和对话都安然无恙。重新加载页面通常就能解决问题。",
+    "action": "重新加载"
+  },
+  "meta": {
+    "site": {
+      "title": "AskMyStuff：问您的文件，答案有原文为证",
+      "description": "上传 PDF、Word 文件和笔记，然后提问。每个答案都只来自您的文件，并链接到原文中的确切段落。"
+    },
+    "privacy": {
+      "title": "隐私声明",
+      "description": "AskMyStuff 存储什么、向 AI 服务商发送什么、谁能看到您的文件，以及如何删除文件。"
+    },
+    "terms": {
+      "title": "使用条款",
+      "description": "使用 AskMyStuff 的简明规则：您的文件、回答与合理使用。"
+    },
+    "signIn": {
+      "title": "登录",
+      "description": "登录 AskMyStuff，就您自己的文件提问。"
+    },
+    "signUp": {
+      "title": "注册账号",
+      "description": "注册 AskMyStuff 账号，添加一个文件，提出您的第一个问题。"
+    },
+    "verifyEmail": "验证邮箱",
+    "twoStep": "验证您的身份",
+    "notMe": "不是我操作的",
+    "forgotPassword": "重置密码",
+    "resetPassword": "设置新密码",
+    "onboarding": "开始使用",
+    "app": "我的文件",
+    "notFound": "页面不存在",
+    "shortcuts": {
+      "newChat": "新对话",
+      "files": "文件"
+    },
+    "facts": {
+      "requires": "需要启用 JavaScript",
+      "howTo": "如何就您的文件提问",
+      "onlyFiles": "只根据上传的文件回答",
+      "exactPassage": "每条结论都链接到确切的段落",
+      "saysNo": "文件没有涉及的问题，会如实告知",
+      "formats": "可读取 PDF、DOCX、TXT 和 MD 文件",
+      "projects": "用项目把不同主题的文件分开存放",
+      "sharing": "通过链接分享对话：只读、附带来源，直到您关闭链接",
+      "export": "将您的全部数据保存为一个 ZIP 文件"
+    }
+  },
+  "markdown": {
+    "webPage": "网页：{address}",
+    "how": "工作原理",
+    "inside": "功能介绍",
+    "questions": "常见问题",
+    "start": "开始使用",
+    "createAccount": "注册账号",
+    "signIn": "登录",
+    "madeBy": "由 {maker} 制作。",
+    "about": "AskMyStuff 是一款网页应用。它不会搜索网络；如果用户的文件没有涉及某个问题，它会如实告知。它可以读取 PDF、DOCX、TXT 和 MD 文件，每个文件最大 10 MB、最多 200 页。使用时需要账号，{address} 下的所有内容仅该账号可见。由 {maker} 制作。",
+    "pages": "页面",
+    "home": "首页",
+    "homeAbout": "它能做什么、工作原理和常见问题",
+    "privacy": "隐私声明",
+    "privacyAbout": "存储哪些内容、向 AI 服务商发送哪些内容，以及如何删除",
+    "terms": "使用条款",
+    "termsAbout": "使用本应用的规则",
+    "optional": "可选",
+    "allPages": "所有页面合为一个文件"
+  },
+  "offline": {
+    "pageTitle": "没有网络连接",
+    "title": "您已离线",
+    "text": "您的文件都安全地保存在服务器上。网络连接恢复后，本页会自动重新加载。",
+    "action": "重试"
+  },
+  "header": {
+    "label": "主导航",
+    "how": "工作原理",
+    "inside": "功能介绍",
+    "questions": "常见问题",
+    "signIn": "登录",
+    "createAccount": "注册账号"
+  },
+  "footer": {
+    "label": "页脚",
+    "madeBy": "由 <maker></maker> 用 <heart></heart> 制作",
+    "love": "爱",
+    "portfolio": "作品集",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "explore": "了解更多",
+    "how": "工作原理",
+    "inside": "功能介绍",
+    "questions": "常见问题",
+    "yourFiles": "我的文件",
+    "createAccount": "注册账号",
+    "signIn": "登录",
+    "finePrint": "条款说明",
+    "privacy": "隐私声明",
+    "terms": "使用条款"
+  },
+  "install": {
+    "action": "安装应用",
+    "title": "安装 AskMyStuff",
+    "text": "它会像其他应用一样，在独立的窗口中打开。不用去应用商店，也不用下载。",
+    "iphone": {
+      "where": "iPhone 或 iPad",
+      "how": "在 Safari 中轻点“共享”，然后轻点“添加到主屏幕”。"
+    },
+    "android": {
+      "where": "Android",
+      "how": "在 Chrome 中打开菜单，然后点按“安装应用”或“添加到主屏幕”。"
+    },
+    "computer": {
+      "where": "电脑",
+      "how": "在 Chrome 或 Edge 中，点击地址栏里的安装图标。"
+    },
+    "mac": {
+      "where": "Mac（Safari）",
+      "how": "打开“文件”菜单，然后选择“添加到程序坞”。"
+    }
+  },
+  "landing": {
+    "title": "问您的文件，每个答案都有原文为证。",
+    "text": "上传 PDF、Word 文件和笔记，用平常说话的方式提问。AskMyStuff 只根据您上传的内容回答，并带您直达原文中的那句话。",
+    "upload": "上传第一个文件",
+    "seeHow": "看看如何运作",
+    "ask": {
+      "title": "一提问，就翻到对的那一页",
+      "try": "试着问一个问题",
+      "source": "{file}，{place}",
+      "page": "第 {page, number} 页，共 {total, number} 页",
+      "previous": "上一页",
+      "next": "下一页"
+    },
+    "steps": {
+      "title": "从一直没读完的文件，到直截了当的答案",
+      "add": {
+        "title": "添加文件",
+        "text": "拖入 PDF、Word 文件、文本文件或 Markdown 笔记。之后随时可以继续添加，对话进行到一半也可以。"
+      },
+      "split": {
+        "title": "文件被拆分成段落",
+        "text": "文件会按照自身的标题拆分。每个段落都记得自己在哪一页、哪一节；长文件还会生成大纲，可以逐章阅读。"
+      },
+      "find": {
+        "title": "问题找到对应的段落",
+        "text": "搜索时会同时匹配字词和含义。答案根据找到的段落写成，每条结论都链接到其中一个段落。"
+      }
+    },
+    "refusal": {
+      "title": "文件里没有答案，它就直说没有",
+      "text": "多数聊天机器人会用猜测来填补空白。AskMyStuff 没有可以用来猜测的东西：如果您的文件里没有段落能支持某个答案，它会直接告诉您没有。",
+      "question": "这套公寓带停车位吗？",
+      "answer": "我没有在您的文件中找到答案。",
+      "detail": "租赁合同写到了租金、押金、宠物、维修和访客，但没有提到停车位。"
+    },
+    "activity": {
+      "title": "每一步都清楚地显示在屏幕上",
+      "text": "展开任意一个回答，就能看到它查看了哪些文件、搜索了什么、阅读了哪几页，以及每一步用了多长时间。",
+      "time": "{ms, number} 毫秒",
+      "files": {
+        "label": "查看了您的文件",
+        "result": "3 个文件"
+      },
+      "outline": {
+        "label": "阅读了大纲",
+        "result": "12 个一级章节"
+      },
+      "search": {
+        "label": "搜索了“逾期滞纳金”",
+        "result": "2 个文件中的 8 个段落"
+      },
+      "pages": {
+        "label": "阅读了第 14–16 页",
+        "result": "5 个段落"
+      }
+    },
+    "projects": {
+      "title": "用项目把不同主题分开",
+      "text": "把同一主题的文件放进一个项目。项目中的对话只根据该项目的文件回答，不会用到其他文件。",
+      "open": "打开一个项目",
+      "question": "最晚什么时候交？",
+      "flat": {
+        "name": "租房搬家",
+        "line": "租金须于每月 1 日支付。",
+        "source": "rental-agreement.pdf，第 1 页"
+      },
+      "biology": {
+        "name": "生物学 201",
+        "line": "实验报告须在周五下午 5 点前提交。",
+        "source": "biology-lecture-notes.docx"
+      }
+    },
+    "memory": {
+      "title": "它记住您喜欢怎样的回答，而不是该答什么",
+      "text": "偏好会沿用到每个对话，改变的是语气和格式。事实仍然来自您的文件。",
+      "label": "记忆",
+      "preference": "喜欢简短的回答",
+      "short": "提前 24 小时书面通知。",
+      "long": "房东进入公寓前，必须至少提前 24 小时书面通知，但火灾、水淹等紧急情况除外。"
+    },
+    "readers": {
+      "title": "专为不容读错的文档",
+      "leases": {
+        "who": "租约、保单和合同",
+        "question": "房租最多能涨多少？",
+        "line": "涨幅不得超过 4%，且须提前六十天书面通知",
+        "source": "rental-agreement.pdf，第 1 页"
+      },
+      "notes": {
+        "who": "课程讲义和论文",
+        "question": "最终电子受体是什么？",
+        "line": "氧是最终电子受体，与质子结合生成水。",
+        "source": "biology-lecture-notes.docx，电子传递链"
+      },
+      "manuals": {
+        "who": "手册和技术文档",
+        "question": "旧密钥还能用多久？",
+        "line": "轮换之后，旧密钥在 72 小时内仍然有效",
+        "source": "fernhill-api-handbook.md，身份验证"
+      }
+    }
+  },
+  "closing": {
+    "title": "把那份一直拖着没看的文档拿来吧",
+    "text": "手边没有文件？先从示例开始。"
+  },
+  "questions": {
+    "title": "上传之前，大家常问的问题",
+    "what": {
+      "question": "AskMyStuff 是什么？",
+      "answer": "一个只根据您上传的文件回答问题的聊天机器人。回答中的每条结论都链接到它所依据的句子，并在原页面上高亮显示。"
+    },
+    "files": {
+      "question": "可以上传哪些文件？",
+      "answer": "PDF、DOCX、TXT、MD，以及公开的网页。每个文件最大 10 MB、最多 200 页，最多可同时保存 20 个文件。服务器配置了 Gemini API 密钥时，也可以使用扫描版 PDF。"
+    },
+    "topics": {
+      "question": "可以把不同主题分开吗？",
+      "answer": "可以。新建一个项目，把文件放进去。该项目中的对话只使用项目里的文件；项目之外的对话可以使用所有文件。"
+    },
+    "wrong": {
+      "question": "它还会出错吗？",
+      "answer": "会。它可能误读某个段落，也可能漏掉某个段落。正因如此，每条结论都链接到来源：打开引用，就能看到那句话在 PDF 的真实页面上高亮显示。如果回答是换一种说法概括某个段落，则会标出整个段落。"
+    },
+    "who": {
+      "question": "谁能看到我的文件？",
+      "answer": "只有您的账号可以打开。如果您通过链接分享对话，拿到链接的人能看到其中引用的原文，但看不到文件。为了撰写回答，相关段落会发送给 AI 服务商。在 Google 的 Gemini 免费层级下，这些内容可能会被用于改进 Google 的产品，因此请不要上传私密文档或客户文档。"
+    },
+    "deleting": {
+      "question": "删除文件后会怎样？",
+      "answer": "文件及其段落、搜索索引和大纲都会被移除。回答从该文件中引用的原文会保留在相应对话以及您分享的副本中，直到您删除该对话。删除账号则会移除所有内容，包括对话和记忆。"
+    },
+    "sharing": {
+      "question": "可以把对话给别人看吗？",
+      "answer": "可以。点击对话上方的“分享”，就会生成一个链接，指向带来源的只读副本。对方能看到您的问题、回答、文件名和引用的原文，但绝不会看到您的姓名或文件本身。您可以随时关闭链接。"
+    },
+    "export": {
+      "question": "可以带走我的数据吗？",
+      "answer": "可以。在“设置”中只需点击一个按钮，就能把所有内容保存为一个 ZIP 文件：您上传的原始文件、您的对话及其来源，以及可供其他程序使用的同一份数据。"
+    },
+    "web": {
+      "question": "它会搜索网络吗？",
+      "answer": "不会。它只根据您上传的文件回答，不使用其他任何内容。"
+    },
+    "app": {
+      "question": "有手机或电脑应用吗？",
+      "answer": "有。本网站可以直接从浏览器安装为应用，手机、平板和电脑都支持。请使用网站上的“安装应用”按钮。"
+    }
+  },
+  "privacy": {
+    "title": "您的文件会如何处理",
+    "intro": "简单来说：您的文件用于回答您的问题，AI 服务商会看到其中所需的部分。",
+    "stored": {
+      "title": "存储哪些内容",
+      "account": "您的姓名、邮箱，以及打乱成无法辨认形式的密码。如果您使用 Google 登录，则存储您的 Google 账号编号，而不是密码。此外还有您上传的文件、由文件生成的段落、您的对话，以及保存到记忆中的所有内容。",
+      "twoStep": "如果您开启两步验证：每个通行密钥的公钥、以加密形式保存的身份验证器应用密钥，以及打乱成无法辨认形式的备用验证码。您的指纹和面容绝不会离开您的设备。",
+      "browser": "一个 Cookie 用于保持您的登录状态，另一个用于记住您的语言。浅色或深色主题保存在您的浏览器中。没有广告，也没有跟踪。"
+    },
+    "leaves": {
+      "title": "哪些内容会离开服务器",
+      "provider": "为了回答问题，该问题及其所需的段落会发送给 AI 服务商：Google Gemini，或者在 Gemini 不可用时发送给 Groq。为文件建立索引时，文件的文本也会发送给 Gemini。",
+      "freeTier": "在 Gemini 的免费层级下，Google 可以使用这些内容来改进其产品，Google 的工作人员也可能会阅读这些内容。在本应用使用免费层级期间，请不要上传私密文档、机密文档或客户文档。",
+      "microphone": "如果您使用麦克风按钮，您的浏览器会把语音转换为文字。为此，Chrome 和其他一些浏览器会把声音发送给浏览器的开发商。声音绝不会到达本服务器。",
+      "offline": "如果没有设置 AI 密钥，本应用会以离线模式运行，您的任何文件和问题都不会离开服务器。",
+      "mail": "我们给您发送邮件时，您的邮箱地址会发送给邮件服务：用于验证邮箱、重置密码，或通知您账号有变动。"
+    },
+    "who": {
+      "title": "谁能看到",
+      "others": "其他用户无法看到您的文件、对话或记忆。唯一的例外是您自己通过链接分享的对话。运行本服务器的人可以访问其数据库和存储空间。",
+      "ratings": "您给回答评分时，本网站的所有者会看到评分和您的评论，但看不到您的姓名、您的问题、回答内容或您的文件。"
+    },
+    "sharing": {
+      "title": "通过链接分享的对话",
+      "copy": "点击对话上方的“分享”会生成一份副本，任何拥有链接的人无需账号即可阅读。副本包含标题、您的问题、回答，以及每个来源的文件名、页码、章节和引用的句子。副本不包含您的姓名、您的邮箱、文件本身、段落的其余部分，也不包含您之后写的任何内容。",
+      "link": "链接无法被猜到，我们也会告知搜索引擎不要收录该页面。但任何拥有链接的人都可以把它转发给别人。",
+      "off": "您可以在对话上方或“设置”中关闭链接，页面会立即消失。删除该对话、其所属项目或您的账号，效果相同。别人已经保存或复制的内容无法收回。"
+    },
+    "memory": {
+      "title": "记忆",
+      "text": "本应用可以记住长期的偏好，例如喜欢简短的回答。您可以随时查看、编辑、删除或关闭记忆。密码、密钥和卡号绝不会保存到记忆中。"
+    },
+    "deleting": {
+      "title": "删除",
+      "file": "删除文件会移除该文件及其段落、索引和大纲。旧对话以及您分享的副本中的引文会保留，直到您删除相应对话。",
+      "account": "在“设置”中删除账号会立即移除所有内容。此操作无法撤销。"
+    },
+    "export": {
+      "title": "带走您的数据",
+      "text": "“设置”中的“下载我的数据”会把存储的所有与您有关的内容保存为一个 ZIP 文件：您上传的原始文件、您的对话、您分享的链接、您的项目、记忆中的内容以及您的用量。其中不包含您的密码和搜索索引。"
+    }
+  },
+  "terms": {
+    "title": "使用条款",
+    "intro": "使用这个小项目的简明规则。",
+    "what": {
+      "title": "这是什么",
+      "text": "AskMyStuff 是一个个人的非商业项目。它按现状提供，不承诺始终可用。"
+    },
+    "files": {
+      "title": "您的文件",
+      "text": "您的文件始终归您所有。请只上传您有权使用的文件，不要上传任何违法或有害的内容。只有当您可以向他人展示对话中引用的原文时，才能通过链接分享该对话。"
+    },
+    "answers": {
+      "title": "回答",
+      "text": "回答可能有误或不完整。在依据回答行事之前，请打开引用并阅读相应段落，尤其是涉及法律、医疗或财务决定时。"
+    },
+    "fair": {
+      "title": "合理使用",
+      "text": "本应用依靠免费服务运行，这些服务的额度由大家共用，因此每个账号都有每日上限。请不要试图绕过上限，也不要试图获取他人的数据。"
+    }
+  },
+  "paper": {
+    "faceDown": "您输入密码时，纸面朝下",
+    "deposit": {
+      "question": "押金什么时候退？",
+      "answer": "租约结束后 21 天内退还；如有扣款，会附上书面明细。",
+      "place": "第 1 页，押金",
+      "title": "房屋租赁合同",
+      "before1": "租金为每月 1,450 元，须于每月 1 日通过银行转账支付。",
+      "before2": "付款逾期超过五天的，须支付滞纳金 35 元。",
+      "heading": "4. 押金",
+      "lead": "押金存放于单独的受保护账户。",
+      "line": "出租人须在租约结束后 21 天内退还押金，",
+      "rest": "如有扣款，须附上书面明细。",
+      "after1": "出租人仅可因拖欠租金、超出正常磨损的损坏，或将公寓恢复原状所需的清洁，扣留部分押金。",
+      "after2": "租金包含水费和楼宇维护费。电费、燃气费和网络费由承租人承担。"
+    },
+    "glycolysis": {
+      "question": "糖酵解在哪里进行？",
+      "answer": "在细胞质中进行，不需要氧气。",
+      "place": "糖酵解",
+      "title": "生物学 201 讲义",
+      "before1": "细胞呼吸是从葡萄糖中释放能量，并将能量储存在 ATP 中的过程。",
+      "before2": "它在每个活细胞中时刻都在进行。",
+      "heading": "糖酵解",
+      "line": "糖酵解在细胞质中进行，不需要氧气。",
+      "rest": "一分子葡萄糖分解为两分子丙酮酸。",
+      "after1": "每分子葡萄糖经糖酵解净得两个 ATP 和两个 NADH。过程中共生成四个 ATP，但最初几步消耗了两个。",
+      "after2": "丙酮酸进入线粒体基质，在那里以二氧化碳的形式失去一个碳原子。"
+    },
+    "webhooks": {
+      "question": "Webhook 失败后会怎样？",
+      "answer": "Fernhill 会在 24 小时内最多重试 8 次。",
+      "place": "Webhook",
+      "title": "Fernhill API 手册",
+      "before1": "错误使用标准的 HTTP 状态码。状态码 409 表示该预订与另一个预订时间重叠。",
+      "before2": "每个错误响应都带有请求 ID。联系支持团队时，请附上该 ID。",
+      "heading": "Webhook",
+      "lead": "您的端点必须在 10 秒内返回状态码 200。",
+      "line": "否则，Fernhill 会在 24 小时内最多重试 8 次，",
+      "rest": "等待时间会逐次延长。",
+      "after1": "每个 Webhook 都使用 HMAC-SHA256 签名，签名位于 signature 标头中。",
+      "after2": "每个版本在下一版本发布后，仍会继续支持 18 个月。"
+    },
+    "pets": {
+      "question": "我可以养狗吗？",
+      "answer": "可以。经书面许可可以养一只小型犬，并须支付宠物押金 300 元。",
+      "place": "第 2 页，宠物",
+      "title": "住户守则",
+      "before1": "租金包含水费和楼宇维护费。",
+      "before2": "每年 11 月至次年 3 月，承租人须将室内供暖保持在 12 度或以上。",
+      "heading": "6. 宠物",
+      "line": "经书面许可，承租人可以饲养一只猫或一只小型犬。",
+      "rest": "须支付宠物押金 300 元。",
+      "after1": "楼内不得饲养爬行动物和鸟类。",
+      "after2": "承租人发现漏水、电气故障或门锁损坏后，须在 24 小时内报告。"
+    },
+    "rubisco": {
+      "question": "Rubisco 有什么作用？",
+      "answer": "它是在卡尔文循环中固定二氧化碳的酶。",
+      "place": "光合作用",
+      "title": "光合作用",
+      "before1": "光合作用在叶绿体中进行。",
+      "before2": "叶绿素对红光和蓝光的吸收最强，并反射绿光。",
+      "heading": "卡尔文循环",
+      "line": "Rubisco 是在卡尔文循环中固定二氧化碳的酶。",
+      "rest": "它的催化速度很慢，有时还会转而结合氧气，造成能量浪费。",
+      "after1": "光反应在类囊体膜上进行，卡尔文循环在叶绿体基质中进行。",
+      "after2": "实验报告须在周五下午 5 点前提交。"
+    }
+  },
+  "notFound": {
+    "title": "第 404 页跑掉了",
+    "text": "这个地址上什么都没有。可能是地址输错了，也可能是页面已被删除。",
+    "home": "返回首页",
+    "game": "小游戏：一张纸在书桌上奔跑，跳过铅笔、橡皮和书本。",
+    "readyTitle": "帮它跑回家",
+    "readyText": "点按屏幕、空格键或 ↑ 即可跳跃。连按两次跳得更高。",
+    "arrived": "第 404 页到家了。它还能跑多远？",
+    "won": "它到家了，还一路跑到了 {score, number}",
+    "lost": "在 {score, number} 处被揉皱了",
+    "best": "您的最好成绩是 {score, number}",
+    "play": "开始",
+    "again": "再跑一次"
+  },
+  "auth": {
+    "name": "姓名",
+    "email": "邮箱",
+    "password": "密码",
+    "backToSignIn": "返回登录",
+    "signIn": {
+      "title": "欢迎回来",
+      "intro": "您的文件和对话都还在原来的地方。",
+      "action": "登录",
+      "forgot": "忘记密码？",
+      "footer": "第一次使用？<link>注册账号</link>"
+    },
+    "signUp": {
+      "title": "注册账号",
+      "intro": "然后添加一个文件，向它提问。大约只需一分钟。",
+      "action": "注册账号",
+      "footer": "已有账号？<signin>登录</signin>。想了解您的文件会如何处理，请阅读<privacy>隐私声明</privacy>。"
+    },
+    "forgot": {
+      "title": "重置密码",
+      "intro": "请输入您的邮箱，我们会发送一个用于设置新密码的链接。",
+      "action": "发送重置链接",
+      "sentTitle": "请查收邮件",
+      "sentText": "如果 {email} 已注册账号，用于设置新密码的链接正在发送途中。链接有效期为一小时。"
+    },
+    "reset": {
+      "title": "设置新密码",
+      "titleFirst": "设置密码",
+      "intro": "您将在所有设备上退出登录。",
+      "introNew": "备用验证码已通过。以防有东西丢失或被盗，请设置新密码。其他所有设备都将退出登录。",
+      "introNewSignIn": "您使用的是一个备用验证码。请设置新密码，然后用新密码登录。所有设备都将退出登录。",
+      "introFirst": "备用验证码已通过。此前您只用 Google 登录。设置密码后，您就多了一种登录方式。其他所有设备都将退出登录。",
+      "introFirstSignIn": "您使用的是一个备用验证码。此前您只用 Google 登录。请设置密码，然后用它登录。",
+      "introNotMe": "所有设备都已退出登录，此后添加的登录方式也已移除。现在请设置一个别人都不知道的密码，然后用它登录。",
+      "label": "新密码",
+      "action": "保存密码",
+      "actionSignIn": "保存并登录",
+      "saved": "密码已保存。请使用新密码登录。",
+      "savedSignedIn": "密码已保存",
+      "brokenTitle": "此链接不完整",
+      "brokenText": "请重新打开邮件中的链接，或<link>获取新链接</link>。如果您使用的是备用验证码，请重新登录。"
+    },
+    "google": {
+      "action": "使用 Google 账号继续",
+      "or": "或使用邮箱",
+      "failed": "Google 登录未完成。请重试，或使用邮箱和密码登录。"
+    }
+  },
+  "verify": {
+    "title": "请查收邮件",
+    "intro": "我们已向 {email} 发送 6 位验证码，15 分钟内有效。",
+    "introExpired": "我们发送到 {email} 的验证码已失效。请发送新的验证码以继续。",
+    "introNotSent": "这次没有向 {email} 发送验证码，因为过去一小时内向该邮箱发送的次数过多。下方按钮会显示何时可以再次发送。",
+    "label": "验证码",
+    "action": "验证邮箱",
+    "wrongAddress": "邮箱写错了？<change>更改邮箱</change>",
+    "notYou": "不是您？<leave>退出登录</leave>",
+    "spam": "没有收到？请也查看一下垃圾邮件文件夹。",
+    "resend": "发送新验证码",
+    "resendIn": "{seconds, number} 秒后可发送新验证码",
+    "resendInMinutes": "{minutes, plural, other {# 分钟后可发送新验证码}}",
+    "resent": "新验证码正在发送途中。旧验证码已失效。",
+    "change": {
+      "title": "更改邮箱",
+      "intro": "我们会向您在此输入的邮箱发送新验证码。",
+      "action": "发送验证码",
+      "back": "返回输入验证码"
+    },
+    "link": {
+      "title": "验证邮箱"
+    },
+    "elsewhere": {
+      "title": "请改为输入验证码",
+      "text": "邮件中的按钮只能在您注册时使用的浏览器中生效。请回到那个浏览器，输入邮件中的验证码。如果您没有注册过，请关闭此页面，不会发生任何事情。"
+    },
+    "dead": {
+      "title": "此链接已失效",
+      "text": "链接在 15 分钟内有效，只能使用一次，而且必须来自最新的邮件，并由申请验证的账号打开。如果您的邮箱已经验证，则无需再做任何操作。",
+      "useCode": "改用验证码",
+      "open": "打开 AskMyStuff",
+      "signIn": "登录"
+    }
+  },
+  "twoStep": {
+    "again": "重新开始",
+    "proceed": "继续",
+    "passkey": {
+      "title": "验证您的身份",
+      "intro": "请使用指纹、面容或屏幕锁定。也可以使用附近的手机或安全密钥。",
+      "instead": "改用通行密钥"
+    },
+    "app": {
+      "title": "输入验证码",
+      "intro": "打开身份验证器应用，输入其中为 AskMyStuff 显示的六位数字。",
+      "instead": "改用应用中的验证码"
+    },
+    "backup": {
+      "title": "使用备用验证码",
+      "intro": "每个备用验证码只能使用一次。接下来您需要设置新密码，以防您丢失的东西落入他人手中。",
+      "instead": "使用备用验证码"
+    }
+  },
+  "notMe": {
+    "title": "不是您操作的？",
+    "text": "如果邮件中提到的更改不是您做的，请点击下方按钮。所有设备都会退出登录，此后添加的通行密钥和身份验证器应用会被移除，所有备用验证码都会失效。接下来，您需要设置新密码。",
+    "action": "不是我操作的",
+    "itWasMe": "是您本人操作的？那就无需做任何事。<link>打开 AskMyStuff</link>",
+    "dead": {
+      "title": "此链接已失效",
+      "text": "链接只能使用一次，7 天内有效。如果仍有不对劲的地方，请设置新密码，然后查看“设置”中的“安全”部分。",
+      "action": "设置新密码"
+    }
+  },
+  "sharedChat": {
+    "previewTitle": "分享的对话",
+    "previewText": "一份对话副本，由一位 AskMyStuff 用户分享。每个回答都会显示它所依据的原文。",
+    "by": "由一位 AskMyStuff 用户分享的副本",
+    "weak": "这个回答只依据一个段落，而且匹配度不高。",
+    "noLine": "这个回答概括了该文件中的一个段落，因此没有单独的一句原文可以显示。",
+    "ownTitle": "向您自己的文件提问",
+    "ownText": "添加一份 PDF 或笔记，用平常说话的方式提问，就能看到每个回答出自哪句话。",
+    "seeHow": "看看如何运作",
+    "note": "回答可能有误。数字标出了回答所依据的原文。文件本身没有分享，生成此副本之后写的内容也没有分享。",
+    "busy": {
+      "title": "同时访问的人太多了",
+      "text": "请等一分钟，然后重新打开对话。"
+    },
+    "waking": {
+      "title": "正在唤醒服务器",
+      "text": "没有人访问时，服务器会休眠。对话会自动打开，最多需要一分钟。"
+    },
+    "broken": {
+      "title": "此对话未能打开",
+      "text": "我们这边出了问题。请过几分钟再试。"
+    },
+    "off": {
+      "title": "这里没有分享的对话",
+      "text": "对话的所有者关闭了链接，或者地址不完整。请向把链接发给您的人索取新链接。",
+      "action": "AskMyStuff 是什么？"
+    }
+  },
+  "onboarding": {
+    "skip": "跳过",
+    "title": "开始之前，先了解三件事",
+    "onlyFiles": {
+      "title": "回答只来自您的文件",
+      "text": "如果文件没有涉及某个问题，您会得到明确的说明，而不是猜测。"
+    },
+    "source": {
+      "title": "每条结论都有来源",
+      "text": "选择黄色数字，即可看到确切的句子，并在原页面上高亮显示。"
+    },
+    "where": {
+      "title": "了解您的文本会发送到哪里",
+      "offline": "本服务器没有 AI 密钥，因此任何内容都不会离开服务器。回答直接引用您文件中的原文。",
+      "gemini": "段落会发送给 Google Gemini。在其免费层级下，Google 可以使用这些内容来改进其产品，因此请不要上传私密文档或客户文档。"
+    },
+    "next": "添加第一个文件",
+    "addTitle": "添加第一个文件",
+    "addText": "您可以随时添加更多文件。",
+    "start": "开始提问",
+    "preparing": "正在准备您的文件"
+  },
+  "shell": {
+    "skip": "跳到正文",
+    "openSidebar": "打开边栏",
+    "closeSidebar": "关闭边栏",
+    "withKeys": "{label}（{keys}）",
+    "resize": "调整边栏宽度",
+    "label": "应用",
+    "newChat": "新对话",
+    "files": "文件",
+    "memory": "记忆",
+    "projects": "项目",
+    "recentChats": "最近的对话",
+    "noProjects": "把同一主题的文件和对话放在一起",
+    "chatsIn": "“{project}”中的对话",
+    "pinned": "已置顶",
+    "shared": "已通过链接分享",
+    "today": "今天",
+    "yesterday": "昨天",
+    "week": "过去 7 天",
+    "older": "更早",
+    "options": "“{name}”的选项",
+    "pin": "置顶",
+    "unpin": "取消置顶",
+    "export": "导出为 Markdown",
+    "deleteChat": "删除对话",
+    "chatDeleted": "对话已删除",
+    "renameChat": "重命名对话",
+    "chatExample": "关于租房的问题",
+    "account": "{name} 的账号",
+    "settings": "设置",
+    "feedback": "反馈",
+    "signOut": "退出登录",
+    "search": {
+      "title": "搜索对话",
+      "label": "要查找的字词",
+      "placeholder": "标题、问题或回答中的字词",
+      "recent": "最近",
+      "searching": "正在搜索",
+      "none": "没有对话包含这些字词",
+      "found": "{count, plural, other {# 个对话}}"
+    }
+  },
+  "chat": {
+    "newTitle": "您想找什么？",
+    "emptyTitle": "先添加一个文件，再提问",
+    "emptyText": "回答只来自您的文件，所以现在还没有可以问的内容。",
+    "goneTitle": "这里没有这个对话",
+    "goneText": "它可能已被删除。",
+    "startNew": "开始新对话",
+    "notReady": "您的文件尚未就绪。请在<link>文件</link>中查看进度。",
+    "drop": "松开即可添加到此对话",
+    "project": "项目",
+    "export": "导出",
+    "print": "另存为 PDF 或打印",
+    "markdown": "Markdown 文件",
+    "reading": "正在阅读您的文件",
+    "askNext": "接着问",
+    "box": {
+      "label": "您的问题",
+      "placeholder": "就您的文件提问",
+      "addHere": "向此对话添加文件",
+      "add": "添加文件",
+      "hide": "隐藏 {name}",
+      "searchIn": "搜索范围",
+      "allFiles": "所有文件",
+      "allInProject": "此项目中的所有文件",
+      "someFiles": "{count, plural, other {# 个文件}}",
+      "send": "发送问题",
+      "stop": "停止",
+      "offline": "离线模式：回答直接引用您文件中的句子",
+      "check": "回答可能有误。请打开来源核对",
+      "used": "今天已提问 {used, number} 次，上限为 {limit, number} 次"
+    },
+    "voice": {
+      "start": "使用麦克风",
+      "stop": "停用麦克风",
+      "blocked": "请在浏览器中允许本网站使用麦克风，然后重试。",
+      "failed": "您的浏览器无法收听。请重试。"
+    },
+    "compare": {
+      "title": "对比两个文件",
+      "text": "并排列出两个文件各自的说法，并附上双方的来源。",
+      "first": "第一个文件",
+      "second": "第二个文件",
+      "topic": "主题",
+      "topicExample": "通知期限",
+      "topicHint": "留空则对比要点",
+      "same": "请选择两个不同的文件。",
+      "action": "对比",
+      "question": "请对比 {first} 和 {second}",
+      "questionOn": "请就“{topic}”对比 {first} 和 {second}"
+    },
+    "answer": {
+      "copy": "复制回答",
+      "copied": "已复制",
+      "again": "重新回答",
+      "good": "回答得好",
+      "bad": "回答得不好",
+      "why": "哪里有问题？",
+      "whyHint": "本网站的所有者会看到这条评论，但看不到您的问题或文件。",
+      "send": "发送",
+      "noThanks": "不用了",
+      "thanks": "谢谢"
+    },
+    "source": {
+      "title": "来源",
+      "list": "来源",
+      "number": "来源 {number, number}",
+      "open": "来源 {number, number}：{file}，{place}",
+      "page": "第 {page, number} 页",
+      "pages": "第 {from, number}–{to, number} 页",
+      "pageAndSection": "{page}，{section}",
+      "passage": "段落",
+      "close": "关闭来源",
+      "gone": "这个段落已不存在。自生成此回答以来，文件已被删除或重新处理。",
+      "whole": "回答概括了这个段落，因此标出了整个段落。",
+      "position": "第 {number, number} 个来源，共 {total, number} 个",
+      "previous": "上一个来源",
+      "next": "下一个来源"
+    },
+    "suggest": {
+      "summary": "请总结 {name}",
+      "deposit": "房东必须在多少天内退还押金？",
+      "dog": "我可以在公寓里养狗吗？",
+      "glycolysis": "糖酵解在哪里进行？",
+      "atp": "糖酵解净得多少 ATP？",
+      "limit": "这个 API 每分钟允许多少次请求？",
+      "webhooks": "Webhook 是如何签名的？"
+    },
+    "weak": "这个回答只依据一个段落，而且匹配度不高。<open>打开核对</open>"
+  },
+  "pdf": {
+    "view": "来源的显示方式",
+    "page": "页面",
+    "text": "文本",
+    "showText": "显示文本",
+    "position": "第 {page, number} 页，共 {total, number} 页",
+    "previous": "上一页",
+    "next": "下一页",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "fit": "适合宽度",
+    "region": "{name} 的第 {page, number} 页",
+    "marked": "在第 {page, number} 页标出：<mark></mark>",
+    "back": "回到标出原文的第 {page, number} 页",
+    "also": "第 {page, number} 页也有标出的内容",
+    "loading": "正在获取页面",
+    "loaded": "已加载",
+    "basedOn": "回答依据的是这句原文：",
+    "deleted": "此文件已被删除，因此无法显示页面。",
+    "fileNotDrawn": "此 PDF 无法在这里显示。文本视图会显示从中读取的内容。",
+    "pageNotDrawn": "此页面无法显示。文本视图会显示从中读取的内容。",
+    "noExactLine": "无法在此页面上确定原文的准确位置，因此标出了整个段落。",
+    "scan": "此页面是扫描件，因此无法在上面标出原文。",
+    "processedAgain": "自生成此回答以来，文件已重新处理，因此没有标出任何内容。",
+    "noLine": "在此页面上找不到这句原文。"
+  },
+  "share": {
+    "action": "分享",
+    "title": "分享此对话",
+    "text": "任何拥有链接的人都可以阅读此对话当前内容的副本，无需账号。",
+    "visible": "对方能看到标题、您的问题和回答，还能看到以下文件的名称以及从中引用的原文：",
+    "visibleNoFiles": "对方能看到标题、您的问题和回答。其中没有引用任何文件。",
+    "hidden": "您的姓名、您的邮箱、文件本身以及您之后写的所有内容都不会公开。您可以随时关闭链接。",
+    "create": "创建链接",
+    "on": "任何拥有此链接的人都可以阅读您于 {date} 生成的副本。",
+    "label": "所分享对话的链接",
+    "outdated": "此后对话有了变化。在您更新链接之前，链接显示的仍是旧副本。",
+    "current": "您从现在起写的内容不会包含在内，除非您在这里更新链接。",
+    "update": "更新链接",
+    "updated": "链接现在显示的是对话的最新内容",
+    "turnOff": "关闭链接",
+    "isOff": "链接已关闭",
+    "send": "发送",
+    "open": "打开",
+    "copy": "复制链接",
+    "copied": "已复制",
+    "linkCopied": "链接已复制",
+    "copyFailed": "您的浏览器不允许复制。请打开链接，然后复制其地址。",
+    "list": {
+      "empty": "没有已开启的链接。点击对话上方的“分享”即可生成链接。",
+      "copyOf": "{date} 的副本",
+      "open": "打开“{title}”",
+      "turnOff": "关闭",
+      "turnOffThis": "关闭“{title}”的链接",
+      "turnOffAll": "全部关闭",
+      "allTitle": "要关闭所有链接吗？",
+      "allText": "之后任何人都无法再打开这些页面。您的对话保持不变。",
+      "allOff": "所有链接均已关闭"
+    }
+  },
+  "steps": {
+    "count": "{count, plural, other {# 个步骤}}",
+    "ms": "{value, number} 毫秒",
+    "seconds": "{value, number, ::.0} 秒",
+    "list": {
+      "running": "正在查看您的文件",
+      "done": "查看了您的文件"
+    },
+    "search": {
+      "running": "正在搜索",
+      "done": "搜索完毕",
+      "runningFor": "正在搜索“{query}”",
+      "doneFor": "搜索了“{query}”"
+    },
+    "outline": {
+      "running": "正在阅读大纲",
+      "done": "阅读了大纲"
+    },
+    "read": {
+      "running": "正在阅读页面",
+      "done": "阅读了页面",
+      "runningPage": "正在阅读第 {page, number} 页",
+      "donePage": "阅读了第 {page, number} 页",
+      "runningPages": "正在阅读第 {start, number}–{end, number} 页",
+      "donePages": "阅读了第 {start, number}–{end, number} 页"
+    },
+    "compare": {
+      "running": "正在对比",
+      "done": "对比完毕",
+      "runningOn": "正在对比“{topic}”",
+      "doneOn": "对比了“{topic}”"
+    },
+    "summary": {
+      "running": "正在挑选关键段落",
+      "done": "挑选了关键段落"
+    },
+    "remember": {
+      "running": "正在保存到记忆",
+      "done": "已保存到记忆"
+    },
+    "forget": {
+      "running": "正在从记忆中移除",
+      "done": "已从记忆中移除"
+    }
+  },
+  "files": {
+    "title": "文件",
+    "intro": "已有 {count, number} 个文件，最多 {limit, number} 个。回答只来自这些文件。",
+    "introUnknown": "回答只来自这些文件。",
+    "introEmpty": "回答只来自您在这里添加的文件。",
+    "choose": "选择文件",
+    "drop": "将文件拖放到这里，或选择文件",
+    "dropNow": "松开即可上传",
+    "limits": "PDF、DOCX、TXT 或 MD，每个文件最大 10 MB、最多 200 页",
+    "webPage": "添加网页",
+    "webAddress": "网页地址",
+    "webAdded": "网页已添加",
+    "status": {
+      "uploading": "上传中",
+      "uploaded": "等待中",
+      "parsing": "读取中",
+      "indexing": "建立索引中",
+      "ready": "已就绪",
+      "failed": "失败"
+    },
+    "samples": {
+      "title": "手边没有文件？添加一个示例。",
+      "lease": "一份两页的公寓租约",
+      "notes": "关于细胞呼吸的讲义",
+      "handbook": "一份 API 开发者文档"
+    },
+    "pageCount": "{count, plural, other {# 页}}",
+    "details": "{pages}，{size}",
+    "bytes": "{value, number} B",
+    "kilobytes": "{value, number} KB",
+    "megabytes": "{value, number, ::.0} MB",
+    "options": "“{name}”的选项",
+    "ask": "就此文件提问",
+    "again": "重新处理",
+    "move": "移至项目",
+    "moveTitle": "移动文件",
+    "moveText": "项目中的对话只使用该项目的文件。",
+    "noProject": "无项目",
+    "hereNow": "目前在这里",
+    "moved": "文件已移动",
+    "name": "名称",
+    "renameTitle": "重命名文件",
+    "renamed": "文件已重命名",
+    "deleteTitle": "要删除此文件吗？",
+    "deleteText": "{name} 及其段落和索引都将被移除。之后的回答无法再使用它。",
+    "deleteQuoted": "{count, plural, other {有 # 个分享的链接引用了此文件。在您到“设置”中关闭链接之前，引用的原文会一直显示。}}",
+    "deleteAction": "删除文件",
+    "deleted": "文件已删除",
+    "open": "打开原文件",
+    "openAt": "打开原文件的第 {page, number} 页",
+    "download": "下载原文件",
+    "goneTitle": "这里没有这个文件",
+    "goneText": "它可能已被删除。",
+    "all": "查看所有文件",
+    "size": "大小",
+    "pages": "页数",
+    "passages": "段落",
+    "added": "添加时间",
+    "summary": "摘要",
+    "outline": "大纲",
+    "noOutline": "此文件没有标题，因此没有大纲。",
+    "page": "第 {page, number} 页"
+  },
+  "projects": {
+    "new": "新建项目",
+    "newText": "一个拥有自己文件的文件夹。其中的对话只根据这些文件回答，不使用其他文件。",
+    "create": "创建项目",
+    "name": "名称",
+    "example": "租房搬家",
+    "goneTitle": "这里没有这个项目",
+    "goneText": "它可能已被删除。",
+    "intro": "这里的对话只根据此项目的文件回答。",
+    "introEmpty": "请先添加文件。此项目中的对话将只根据这些文件回答。",
+    "files": "文件",
+    "moveHere": "将文件移到这里",
+    "moveHereText": "一个文件同一时间只能属于一个项目，因此它会离开当前所在的项目。",
+    "noProject": "无项目",
+    "move": "移动",
+    "moveFile": "移动 {name}",
+    "movedHere": "文件已移到这里",
+    "options": "项目选项",
+    "renameTitle": "重命名项目",
+    "renamed": "项目已重命名",
+    "deleteTitle": "要删除此项目吗？",
+    "deleteText": "其中的对话将被删除。其中的文件会保留在“文件”中，不再属于任何项目。",
+    "deleteAction": "删除项目",
+    "deleted": "项目已删除"
+  },
+  "memory": {
+    "title": "记忆",
+    "intro": "沿用到每个对话的偏好。它们影响回答的写法，绝不会影响事实内容。",
+    "use": "在对话中使用记忆",
+    "on": "您提到的新偏好会保存在这里",
+    "off": "关闭期间，不会保存或使用任何内容",
+    "label": "要记住的内容",
+    "example": "我喜欢简短的回答",
+    "empty": "尚未保存任何内容。您可以在上方添加，或在对话中说“请记住……”。",
+    "edit": "编辑记忆",
+    "editThis": "编辑：{text}",
+    "deleteThis": "删除：{text}",
+    "deleteAll": "全部删除",
+    "deleteAllTitle": "要删除记忆中的所有内容吗？",
+    "deleteAllText": "所有已保存的偏好都将被移除。您的文件和对话会保留。",
+    "cleared": "记忆已清空"
+  },
+  "settings": {
+    "title": "设置",
+    "profile": {
+      "title": "个人资料",
+      "text": "当前登录账号：{email}",
+      "name": "姓名",
+      "saved": "姓名已保存"
+    },
+    "signOut": "退出登录",
+    "security": {
+      "title": "安全",
+      "text": "即使别人知道您的密码，两步验证也能将其挡在门外"
+    },
+    "usage": {
+      "title": "用量",
+      "text": "距离达到上限还剩多少",
+      "questions": "今日提问",
+      "tokens": "今日 AI Token",
+      "files": "文件",
+      "value": "{used, number} / {limit, number}",
+      "resets": "提问次数和 Token 用量将在您当地时间 {time} 重新计算。"
+    },
+    "language": {
+      "title": "语言",
+      "text": "本网站的显示语言。回答使用您提问时所用的语言。"
+    },
+    "theme": {
+      "title": "主题",
+      "text": "保存在此浏览器中"
+    },
+    "speaking": {
+      "title": "语音输入",
+      "text": "麦克风按钮使用的语言。回答使用您提问时所用的语言。",
+      "label": "您说的语言",
+      "same": "与本网站相同"
+    },
+    "app": {
+      "title": "应用",
+      "text": "从主屏幕或程序坞打开 AskMyStuff"
+    },
+    "ai": {
+      "title": "AI 服务商",
+      "text": "您的问题和段落会发送到哪里",
+      "offline": "离线模式。没有设置 API 密钥，因此任何内容都不会离开本服务器，回答直接引用您文件中的句子。如需获得撰写的回答，请将 <code>GEMINI_API_KEY</code> 添加到 <code>.env</code> 文件并重启 API，然后对您的文件使用“重新处理”。",
+      "gemini": "Google Gemini。在其免费层级下，Google 可以使用您发送的内容来改进其产品，因此请不要上传私密文档和客户文档。<link>阅读隐私声明</link>"
+    },
+    "shares": {
+      "title": "分享的链接",
+      "text": "任何拥有链接的人都可以阅读的对话副本"
+    },
+    "data": {
+      "title": "您的数据",
+      "text": "用一个文件带走所有内容"
+    },
+    "delete": {
+      "title": "删除账号",
+      "text": "此操作无法撤销",
+      "open": "删除我的账号",
+      "confirm": "要删除您的账号吗？",
+      "confirmText": "您的文件、对话和记忆都将被永久移除。",
+      "password": "您的密码",
+      "action": "删除账号"
+    }
+  },
+  "security": {
+    "on": "两步验证已开启。登录时还需要只有您才拥有的设备。",
+    "offPassword": "两步验证已关闭。只需您的密码即可登录。",
+    "offGoogle": "两步验证已关闭。只需您的 Google 账号即可登录。",
+    "lost": "丢失了设备？请将其从此列表中移除，这样就没有人能用它登录。",
+    "remove": "移除",
+    "last": "这是您唯一的验证方式，移除后两步验证将关闭，备用验证码也会失效。",
+    "passkeys": {
+      "title": "通行密钥",
+      "text": "使用指纹、面容或屏幕锁定登录，无需输入验证码。",
+      "add": "添加通行密钥",
+      "addAnother": "再添加一个",
+      "unsupported": "此浏览器无法创建通行密钥。请换一个浏览器，或使用手机。",
+      "list": "您的通行密钥",
+      "used": "添加于 {added}。上次使用：{used}。",
+      "unused": "添加于 {added}。尚未使用。",
+      "options": "“{name}”的选项",
+      "renameTitle": "重命名通行密钥",
+      "example": "工作用笔记本电脑",
+      "removeTitle": "要移除“{name}”吗？",
+      "removeText": "之后您无法再用它登录。在您从设备上也将其删除之前，设备可能仍会显示它。",
+      "added": "通行密钥已添加",
+      "renamed": "通行密钥已重命名",
+      "removed": "通行密钥已移除"
+    },
+    "app": {
+      "title": "身份验证器应用",
+      "text": "输入 Google Authenticator 或其他应用中的六位验证码。",
+      "textOn": "添加于 {date}。它每 30 秒显示一个新的验证码。",
+      "setUp": "设置",
+      "broken": "本服务器已无法再核对您应用中的验证码。请在此处移除该应用，然后重新设置。",
+      "options": "身份验证器应用的选项",
+      "move": "转移到另一部手机",
+      "removeTitle": "要移除身份验证器应用吗？",
+      "removeText": "之后您无法再用其中的验证码登录。请在该应用中也删除 AskMyStuff。",
+      "added": "身份验证器应用已添加",
+      "removed": "身份验证器应用已移除"
+    },
+    "codes": {
+      "title": "备用验证码",
+      "text": "剩余 {count, number} 个，共 {total, number} 个。如果设备丢失，您可以用其中一个登录。",
+      "few": "备用验证码快用完了。请立即生成新的，否则一旦设备丢失，您可能会无法登录。",
+      "open": "生成新的",
+      "newTitle": "要生成新的备用验证码吗？",
+      "newText": "您之前保存的备用验证码将失效。",
+      "newAction": "生成新验证码"
+    },
+    "off": {
+      "open": "关闭两步验证",
+      "title": "要关闭两步验证吗？",
+      "text": "您的通行密钥、身份验证器应用和备用验证码都将被移除。之后只需一步即可登录。",
+      "action": "关闭",
+      "done": "两步验证已关闭"
+    },
+    "setup": {
+      "title": "设置身份验证器应用",
+      "text": "使用 Google Authenticator、Microsoft Authenticator、1Password，或任何能显示六位验证码的应用。",
+      "scan": "1. 用该应用扫描此二维码",
+      "qr": "用于身份验证器应用的二维码",
+      "openHere": "在此手机上的应用中打开",
+      "noScan": "无法扫描？请在应用中输入此密钥：",
+      "copy": "复制密钥",
+      "copied": "已复制",
+      "type": "2. 输入应用显示的验证码",
+      "action": "开启"
+    },
+    "save": {
+      "titleOn": "两步验证已开启。请保存您的备用验证码",
+      "titleNew": "请保存您的新备用验证码",
+      "list": "备用验证码",
+      "text": "如果设备丢失，您可以用其中一个验证码登录，然后设置新密码。每个验证码只能使用一次。关闭后，您将无法再次查看。",
+      "copy": "复制",
+      "copied": "已复制",
+      "copyFailed": "您的浏览器不允许复制。请改为下载或打印验证码。",
+      "download": "下载",
+      "print": "打印",
+      "confirm": "我已将它们保存在安全的地方，而不只是在这台设备上",
+      "done": "完成",
+      "sheetTitle": "{email} 的 AskMyStuff 备用验证码",
+      "sheetMade": "生成于 {date}。每个验证码只能使用一次。",
+      "sheetHow": "在登录页面上，输入其中一个验证码，代替您的密码或第二步验证。"
+    },
+    "verifyFirst": {
+      "title": "请先验证您的邮箱",
+      "text": "开启两步验证后，万一出现问题，您需要通过邮箱来恢复登录。我们会向 {email} 发送 6 位验证码，以确认这个邮箱是您的。",
+      "sending": "正在发送验证码"
+    },
+    "prove": {
+      "title": "验证您的身份",
+      "text": "您登录已有一段时间。只有能证明仍是您本人时，才能更改安全设置。",
+      "code": "应用中的验证码",
+      "password": "您的密码",
+      "action": "确认",
+      "useCode": "改用应用中的验证码",
+      "usePassword": "改用密码",
+      "googleTitle": "请重新使用 Google 登录",
+      "googleText": "您登录已有一段时间。只有在刚刚登录后，才能更改安全设置。登录后您会回到此页面。",
+      "google": "使用 Google 账号继续"
+    }
+  },
+  "export": {
+    "files": "您上传的原始文件，按项目分文件夹存放",
+    "chats": "您的对话，以可直接阅读的文本形式保存，并附带来源",
+    "data": "可供其他程序使用的全部数据：对话、摘要、记忆和用量",
+    "action": "下载我的数据",
+    "preparing": "正在准备下载",
+    "small": "一个 ZIP 文件，小于 1 MB",
+    "size": "一个 ZIP 文件，约 {size}",
+    "progress": "您的数据的下载进度",
+    "soFar": "已下载 {size}。",
+    "ofAbout": "已下载 {size}，共约 {total}。",
+    "keepOpen": "您可以继续使用本应用，但请不要关闭此标签页。",
+    "saved": "您的数据已保存到下载文件夹"
+  },
+  "feedback": {
+    "title": "反馈",
+    "intro": "用户对回答的评分。他们的问题、回答和文件属于隐私，因此不会在此显示。",
+    "goneTitle": "这里没有这个页面",
+    "goneText": "它可能已被移走。",
+    "empty": "还没有人给回答评分。",
+    "byModel": "按模型",
+    "unfinished": "未完成的回答",
+    "score": "{count, number} 次评分，{share, number, percent} 为好评，平均用时 {time}",
+    "newest": "最新评分",
+    "good": "回答得好",
+    "bad": "回答得不好",
+    "noComment": "没有评论",
+    "sources": "{count, plural, other {# 个来源}}",
+    "steps": "{count, plural, other {# 个步骤}}"
+  },
+  "errors": {
+    "unavailable": "无法连接到服务器。请检查 API 是否正在运行，然后重试。",
+    "unauthorized": "请登录以继续。",
+    "bad_origin": "此请求来自未知网站。",
+    "invalid_request": "{field, select, email {这个邮箱地址似乎不正确。请检查是否输错。} password {请使用 8 到 200 个字符的密码。} name {请输入 1 到 80 个字符的名称。} other {此表单中有内容不正确。请检查后重试。}}",
+    "not_found": "{what, select, file {找不到此文件。} project {找不到此项目。} chat {找不到此对话。} memory {找不到此记忆。} passage {找不到此段落。} passkey {找不到此通行密钥。} message {找不到此消息。} other {找不到此页面。}}",
+    "rate_limited": "{unit, select, minutes {{amount, plural, other {请求过于频繁。请在 # 分钟后重试。}}} other {{amount, plural, other {请求过于频繁。请在 # 秒后重试。}}}}",
+    "email_taken": "使用此邮箱的账号已存在。请直接登录。",
+    "bad_credentials": "邮箱和密码不匹配。",
+    "wrong_password": "密码不正确。",
+    "bad_link": "{kind, select, verify {此链接已失效。} other {此重置链接已过期。请重新获取。}}",
+    "verify_email": "请验证您的邮箱以继续。",
+    "already_verified": "您的邮箱已经验证过了。",
+    "wrong_code": "验证码不正确。请查看最新的邮件。",
+    "code_expired": "{reason, select, tries {输错验证码的次数过多。请发送新验证码。} other {此验证码已过期。请发送新验证码。}}",
+    "email_on_its_way": "{seconds, plural, other {邮件正在发送途中。# 秒后可再次发送。}}",
+    "sign_in_again": "{reason, select, tries {输错验证码的次数过多。请重新登录。} other {此次登录用时过长。请重新登录。}}",
+    "bad_code": "{kind, select, backup {备用验证码不正确。} setup {验证码不正确。请检查手机上的时间是否准确。} other {验证码不正确。验证码每 30 秒更换一次，且每个只能使用一次。}}",
+    "last_backup_code": "这是您的最后一个备用验证码，请留着它。请通过邮件重置密码，然后登录，并在第二步使用此验证码。",
+    "notice_over": "此链接已失效。链接只能使用一次，7 天内有效。",
+    "wrong_codes_today": "今天输错验证码的次数过多。请使用通行密钥或备用验证码，或明天再试。",
+    "bad_passkey": "{kind, select, new {无法保存通行密钥。请重试。} other {该通行密钥无效。请重试，或使用其他方式登录。}}",
+    "passkey_not_used": "没有使用通行密钥。准备好后请重试。",
+    "passkey_exists": "此设备已有用于您账号的通行密钥。",
+    "passkey_no_place": "此设备无法保存通行密钥。请先设置屏幕锁定，或使用手机。",
+    "passkey_address": "通行密钥无法在此网址使用。",
+    "passkey_failed": "通行密钥未能生效。请重试，或使用其他方式。"
+  },
+  "appErrors": {
+    "proof_needed": "请先验证您的身份。",
+    "bad_proof": "{kind, select, password {密码不正确。} passkey {该通行密钥无效。请重试，或使用其他方式登录。} other {验证码不正确。验证码每 30 秒更换一次，且每个只能使用一次。}}",
+    "verify_first": "请先验证您的邮箱。",
+    "email_not_sent": "邮件未能发送。请稍后重试。",
+    "nothing_changed": "未做任何更改。",
+    "setup_expired": "操作用时过长。请关闭此窗口，然后重试。",
+    "too_many_passkeys": "请先移除一个您不再使用的通行密钥。",
+    "known_passkey": "此通行密钥已在使用中。",
+    "two_step_off": "请先开启两步验证。",
+    "export_running": "您的数据正在下载。请等待下载完成。",
+    "export_busy": "当前有许多人在下载数据。请过几分钟再试。",
+    "cut_off": "下载中断。请检查网络连接，然后重试。",
+    "connection_broke": "加载文件时连接中断。",
+    "share_too_early": "请等回答完成后再分享。",
+    "nothing_to_share": "此对话还没有可以分享的完整回答。",
+    "daily_limit": "您今天的免费提问次数已用完。次数将在 UTC 时间午夜 0 点重置。",
+    "empty_chat_name": "请为对话命名。",
+    "empty_file_name": "请为文件命名。",
+    "empty_memory": "请写下要记住的内容。",
+    "empty_project_name": "请为项目命名。",
+    "empty_question": "请先输入问题。",
+    "too_many_projects": "最多可保留 {limit, number} 个项目。请先删除一个。",
+    "too_many_files": "最多可保留 {limit, number} 个文件。请先删除一个。",
+    "bad_type": "只支持 PDF、DOCX、TXT 和 MD 文件。",
+    "bad_content": "此文件的内容不是有效的 {type}。",
+    "too_large": "此文件超过了 {limit, number} MB 的上限。",
+    "too_large_unpacked": "此文件解压后过大。",
+    "empty_file": "此文件是空的。",
+    "already_uploaded": "此文件已经上传过了。",
+    "no_content": "尚未收到文件内容。",
+    "duplicate": "您已有此文件，保存的名称为 {name}。",
+    "busy": "此文件正在处理中。",
+    "not_ready": "{name} 尚未就绪。",
+    "no_pages": "{name} 的这些页面上没有文字。",
+    "out_of_scope": "此文件不属于此对话。",
+    "scope_gone": "您选择的文件已不存在。请选择其他文件。",
+    "chat_running": "请等待此对话当前的回答完成，或先将其停止。",
+    "nothing_to_redo": "没有可以重新回答的问题。",
+    "memory_full": "记忆已满。请先删除一些内容。",
+    "memory_off": "记忆已关闭。您可以在“记忆”中将其开启。",
+    "sensitive": "密码、密钥、卡号和证件号码绝不会被保存。",
+    "web_not_address": "这不是网页地址。",
+    "web_no_scheme": "请使用以 https:// 或 http:// 开头的地址。",
+    "web_not_public": "只能添加公开的网页。",
+    "web_no_site": "此地址没有对应的网站。请检查是否输错。",
+    "web_no_answer": "此网站没有响应。请稍后重试。",
+    "web_moves": "此地址一直将访问者转到别处。",
+    "web_sign_in": "此页面需要登录才能访问。",
+    "web_status": "该网站返回了错误 {status}。",
+    "web_too_large": "此页面超过了文件大小上限。",
+    "web_type": "通过地址只能添加网页、PDF、TXT 和 MD 文件。",
+    "web_no_text": "此页面几乎没有可读取的文字。请在浏览器中将其另存为 PDF，然后上传。"
+  },
+  "saved": {
+    "notFound": "我没有在您的文件中找到答案。",
+    "offTopic": "我只能就您文件中的内容提供帮助。请问我与文件有关的问题。",
+    "noFilesInProject": "此项目还没有文件。",
+    "noFiles": "您还没有上传任何文件。",
+    "stillProcessing": "您的文件仍在处理中。",
+    "tookTooLong": "此回答用时过长。请重试。",
+    "wentWrong": "撰写此回答时出了问题。",
+    "wentWrongRetry": "撰写此回答时出了问题。请重试。",
+    "quotaUsed": "免费 AI 额度暂时已用完。请等一分钟后重试。",
+    "keyRejected": "AI 服务商拒绝了该 API 密钥。请检查 .env 文件中的 GEMINI_API_KEY。",
+    "providerSilent": "AI 服务商没有响应。请一分钟后重试。",
+    "stopped": "此回答在开始之前就被停止了。",
+    "cameBackEmpty": "此回答为空。请重试。",
+    "fileTookTooLong": "读取此文件用时过长。请换一个较小的文件。",
+    "fileNoText": "此文件中没有文字。",
+    "fileFailed": "尝试 3 次后仍无法处理此文件。请重试，或重新上传。",
+    "pdfLocked": "此 PDF 受密码保护。请移除密码后重新上传。",
+    "pdfDamaged": "此 PDF 已损坏，无法打开。",
+    "pdfTooLong": "此 PDF 有 {pages, number} 页。上限为 {limit, number} 页。",
+    "pdfScanned": "此 PDF 由扫描图像组成。读取扫描件需要 Gemini API 密钥。",
+    "wordDamaged": "此 Word 文件已损坏，无法打开。",
+    "pagesSkipped": "{count, plural, other {已跳过 # 个没有文字的页面。}}",
+    "scansUnread": "{count, plural, other {有 # 个扫描页面无法读取。}}",
+    "stepFiles": "{count, plural, other {# 个文件}}",
+    "stepSections": "{count, plural, other {# 个一级章节}}",
+    "stepPassages": "{count, plural, other {# 个段落}}",
+    "stepKeyPassages": "{count, plural, other {# 个关键段落}}",
+    "stepNoPassages": "没有段落",
+    "stepPassagesIn": "{files, plural, other {# 个文件}}中的 {passages, plural, other {# 个段落}}",
+    "stepPassagesInBoth": "{first} 和 {second} 中的 {count, plural, other {# 个段落}}",
+    "stepLimit": "已达到工具使用上限",
+    "stepTimedOut": "已超时",
+    "stepFailed": "失败"
+  }
+}
