@@ -52,6 +52,14 @@
       "title": "Terms",
       "description": "Plain rules for using AskMyStuff: your files, answers and fair use."
     },
+    "guides": {
+      "title": "Guides",
+      "description": "Step-by-step guides for AskMyStuff: connect Claude, ChatGPT, Cursor and other apps to your files."
+    },
+    "mcp": {
+      "title": "MCP server: your files in Claude, ChatGPT and Cursor",
+      "description": "Connect AskMyStuff to Claude, ChatGPT, Cursor, VS Code or any MCP app. It searches and reads your files, read-only, and names the page behind each fact."
+    },
     "ownDomain": {
       "title": "Use your own domain for shared chats",
       "description": "Connect a subdomain or domain you own with one DNS record, and share chats at your own address, with your name and logo."
@@ -70,6 +78,7 @@
     "forgotPassword": "Reset your password",
     "resetPassword": "Choose a new password",
     "onboarding": "Get started",
+    "connect": "Connect an app",
     "app": "Your files",
     "notFound": "Page not found",
     "shortcuts": {
@@ -85,7 +94,8 @@
       "formats": "Reads PDF, Word, Excel, CSV, PowerPoint, text, Markdown and HTML files, and PNG, JPG and WebP photos",
       "projects": "Projects that keep the files of one topic apart",
       "sharing": "Shares a chat by link, read-only and with its sources, until you turn the link off",
-      "export": "Saves all your data as one ZIP file"
+      "export": "Saves all your data as one ZIP file",
+      "apps": "Works as a read-only MCP server for Claude, ChatGPT, Cursor and other AI apps"
     }
   },
   "markdown": {
@@ -107,6 +117,9 @@
     "privacyAbout": "what is stored, what goes to an AI provider and how to delete it",
     "terms": "Terms",
     "termsAbout": "rules for using the app",
+    "guides": "Guides",
+    "mcp": "MCP server",
+    "mcpAbout": "how to connect Claude, ChatGPT, Cursor, VS Code and other apps to your files, and what they can do",
     "ownDomain": "Your own domain",
     "ownDomainAbout": "how to share chats at an address of your own",
     "optional": "Optional",
@@ -138,6 +151,7 @@
     "inside": "What’s inside",
     "tour": "Tour",
     "questions": "Questions",
+    "guides": "Guides",
     "yourFiles": "Your files",
     "createAccount": "Create account",
     "signIn": "Sign in",
@@ -372,6 +386,10 @@
       "question": "Can I take my data with me?",
       "answer": "Yes. One button in Settings saves everything as a ZIP file: your files as you uploaded them, your chats with their sources, and all of it again as data for other programs."
     },
+    "apps": {
+      "question": "Can Claude, ChatGPT or Cursor use my files?",
+      "answer": "Yes, if you connect them yourself. AskMyStuff is also an MCP server, so these apps can search and read your files and name the page behind each fact. They can only read. You choose if they may see your chats, and you can disconnect them at any time. “Guides” at the end of this page shows how."
+    },
     "make": {
       "question": "Can it do sums, draw diagrams and make files?",
       "answer": "Yes, from what your files say. It adds up numbers exactly and shows where each one stands. It draws diagrams of a process or a structure. And it makes a PDF, Word, Markdown, text, CSV or Excel file, or a ZIP of several, with the sources at the end."
@@ -405,7 +423,7 @@
     },
     "who": {
       "title": "Who can see it",
-      "others": "Other users cannot see your files, chats or memory. The one exception is a chat that you share by link yourself. Whoever runs this server can reach its database and storage.",
+      "others": "Other users cannot see your files, chats or memory. The one exception is a chat that you share by link yourself. Apps that you connect see what you allow them to read. Whoever runs this server can reach its database and storage.",
       "ratings": "When you rate an answer, the owner of this site sees the rating and your comment, without your name, your question, the answer or your files."
     },
     "sharing": {
@@ -414,6 +432,12 @@
       "link": "The link cannot be guessed, and search engines are told not to list the page. But whoever has the link can pass it on.",
       "ownDomain": "If you connect your own domain, its name goes to Vercel, which hosts this website and makes the certificate for it. Chats you share on that domain also show the name, the logo and the preview picture that you chose for them. All of this ends when you remove them in Settings or delete your account.",
       "off": "You can turn a link off above the chat or in Settings, and the page is gone at once. Deleting the chat, its project or your account does the same. What someone has already saved or copied cannot be taken back."
+    },
+    "apps": {
+      "title": "Apps you connect",
+      "what": "You can connect an AI app, such as Claude or ChatGPT, or make a key for one. It can then read your files, and your chats if you allow that. It cannot change or delete anything, and it does not get your password, your email or your memory.",
+      "where": "What an app reads goes to the company behind that app, and its rules apply there. Connect only apps that you trust with your files.",
+      "stored": "We store the name of the app, what you allowed, and when it was added and last used. Keys and tokens are stored in scrambled form only. You can disconnect an app in Settings, and it loses access at once. What it has already read cannot be taken back."
     },
     "memory": {
       "title": "Memory",
@@ -1471,6 +1495,213 @@
       "google": "Continue with Google"
     }
   },
+  "connect": {
+    "title": "Let {name} read your files?",
+    "signedIn": "You are signed in as {email}.",
+    "other": "Use another account",
+    "may": "What it may do",
+    "files": {
+      "title": "Files",
+      "text": "See your files and projects, search them and read their text"
+    },
+    "chats": {
+      "title": "Chats",
+      "text": "See your chats, search them and read the answers"
+    },
+    "ask": {
+      "title": "Questions",
+      "text": "Let AskMyStuff answer from your files. Each one counts as one of your questions for the day"
+    },
+    "always": "Always on",
+    "never": "It cannot change or delete anything. It does not see your password, your email or your memory.",
+    "goes": "What it reads goes to the company behind the app, and its rules apply there.",
+    "back": "You then go back to",
+    "thisComputer": "{place}, on this computer",
+    "named": "The app chose the name “{name}” itself. We did not check it.",
+    "namedFrom": "The name “{name}” comes from {website}. We did not check it.",
+    "local": "Go on only if you started this yourself just now. Another program on your computer could use the same name.",
+    "allow": "Allow",
+    "later": "You can disconnect it at any time in Settings, under “Connected apps”.",
+    "done": "Go back to {name}",
+    "doneText": "You can close this page now.",
+    "doneAgain": "Nothing happened? Open {name}",
+    "problem": "{name} cannot be connected",
+    "problemText": "The app asked for access in a way that is not safe, or that does not work here. Update the app and try again.",
+    "problemBack": "Go back to {place}",
+    "empty": "There is nothing to allow",
+    "emptyText": "An app opens this page when you connect it. The guide shows how.",
+    "guide": "Read the guide",
+    "failed": "This did not work"
+  },
+  "connections": {
+    "title": "Connected apps",
+    "text": "AI apps and keys that can read your files, such as Claude or ChatGPT",
+    "address": "Address for your app",
+    "copy": "Copy address",
+    "copied": "Copied",
+    "copyFailed": "Your browser did not allow copying. Select the text and copy it.",
+    "guide": "How to connect Claude, ChatGPT, Cursor and others",
+    "empty": "No app is connected yet.",
+    "list": "Connected apps and keys",
+    "app": "App",
+    "key": "Key",
+    "ending": "Key ending in {hint}",
+    "files": "Files",
+    "chats": "Chats",
+    "ask": "Questions",
+    "used": "Added {added}. Last used {used}.",
+    "unused": "Added {added}. Not used yet.",
+    "until": "Works until {date}.",
+    "over": "Stopped working on {date}.",
+    "disconnect": "Disconnect",
+    "disconnectThis": "Disconnect {name}",
+    "confirm": "Disconnect {name}?",
+    "confirmText": "It loses access at once. What it has already read stays with it.",
+    "done": "Disconnected",
+    "all": "Disconnect all",
+    "allConfirm": "Disconnect all apps and keys?",
+    "allText": "All of them lose access at once. To use one again, you have to connect it again.",
+    "make": "Make a key",
+    "makeText": "For apps that cannot sign in and for your own scripts. Whoever has the key can read what you allow here.",
+    "name": "Name",
+    "example": "My script",
+    "life": "Works for",
+    "days": "{days, number} days",
+    "forever": "Until I disconnect it",
+    "may": "What it may do",
+    "ready": "Copy your key now",
+    "once": "You cannot see it again after this. Keep it safe, like a password.",
+    "yourKey": "Your key",
+    "copyKey": "Copy key",
+    "finish": "Done"
+  },
+  "docs": {
+    "title": "Guides",
+    "intro": "Step by step, how to get more out of AskMyStuff.",
+    "ownDomain": "Connect a domain that you own, and share chats at an address with your own name and logo.",
+    "jump": "On this page",
+    "copy": "Copy",
+    "copied": "Copied",
+    "mcp": {
+      "title": "Your files in Claude, ChatGPT and other apps",
+      "intro": "AskMyStuff is also an MCP server. Add one address to your AI app, and it can search and read your files and name the page behind each fact. It only reads.",
+      "card": "Connect Claude, ChatGPT, Cursor, VS Code or any other MCP app, so it can search and read your files.",
+      "address": "The address to add",
+      "does": {
+        "title": "What it is good for",
+        "text": "MCP is an open standard that lets AI apps use other services. With it, the app you already work in can look things up in the files you keep here. You could ask it:",
+        "first": "“Find the notice period in my rental agreement and give me the page.”",
+        "second": "“Compare my two insurance offers point by point.”",
+        "third": "“Write tests for this function from the rules in my API handbook.”"
+      },
+      "start": {
+        "title": "Before you start",
+        "account": "You need an AskMyStuff account with at least one file.",
+        "allow": "When you connect an app, it opens a page on {host}. Sign in there, check what the app may read and press “Allow”. Never type your password on a page with another address."
+      },
+      "claude": {
+        "title": "Claude on the web, desktop and phone",
+        "open": "In Claude, open “Customize”, then “Connectors”.",
+        "add": "Press “Add”, then “Add custom connector”.",
+        "enter": "Enter the address and continue. Keep the settings that Claude detects, and press “Add”.",
+        "connect": "Press “Connect” and allow it on the page that opens.",
+        "use": "In a chat, press “+” and turn AskMyStuff on under “Connectors”.",
+        "team": "On a Team or Enterprise plan, an owner adds the address in the organization settings first. Then each person connects their own account."
+      },
+      "claudeCode": {
+        "title": "Claude Code",
+        "run": "Run this once in a terminal:",
+        "signIn": "Then start Claude Code, type /mcp, choose askmystuff and sign in."
+      },
+      "chatgpt": {
+        "title": "ChatGPT",
+        "open": "Open chatgpt.com/plugins on a computer.",
+        "add": "Press the plus button and choose “Add custom MCP server”.",
+        "enter": "Enter a name, such as AskMyStuff, and the address. Sign in with OAuth.",
+        "create": "Read the warning, confirm it and choose “Create as a plugin”.",
+        "allow": "Allow it on the page that opens.",
+        "plans": "OpenAI decides which plans can add their own server. If you do not see the button, your plan or your workspace does not have it. ChatGPT does not accept keys."
+      },
+      "cursor": {
+        "title": "Cursor",
+        "file": "Put this in the file ~/.cursor/mcp.json, or in .cursor/mcp.json inside one project:",
+        "signIn": "Cursor then shows askmystuff in its MCP settings and asks you to sign in."
+      },
+      "vscode": {
+        "title": "VS Code",
+        "run": "Open the Command Palette, run “MCP: Add Server”, choose HTTP and enter the address. VS Code opens the page to sign in.",
+        "file": "To share the setting with your team, put this in a file named .mcp.json in the top folder of the project. Each person signs in with their own account:"
+      },
+      "key": {
+        "title": "Any other app, or a script",
+        "text": "Apps that support MCP over HTTP need only the address. If an app cannot sign in, give it a key.",
+        "make": "In AskMyStuff, open Settings, go to “Connected apps” and press “Make a key”.",
+        "choose": "Choose what it may read and when it ends. Copy the key, because it is shown only once.",
+        "header": "Add the key to the app as a header. In many apps the setting looks like this:",
+        "test": "You can try a key in a terminal. This lists what the server can do:",
+        "safe": "A key is like a password. Do not put it in a file that others can see, and disconnect it when you no longer need it."
+      },
+      "tools": {
+        "title": "What an app can do",
+        "text": "The app chooses the right step by itself. These are all of them, and each one only reads.",
+        "list_files": "Lists your files with their project and whether they are ready.",
+        "list_projects": "Lists your projects.",
+        "search_files": "Finds the best passages for a question, with file, page, section and a link.",
+        "get_outline": "Shows the headings of a file and where each section starts.",
+        "read_pages": "Reads a file from one page to another.",
+        "summarize_file": "Gives a short summary and passages to cite.",
+        "compare_files": "Finds what two files say about the same topic.",
+        "ask": "Lets AskMyStuff answer from your files, with each source checked. Nothing is saved in your chats.",
+        "list_chats": "Lists your chats.",
+        "search_chats": "Finds chats that contain certain words.",
+        "read_chat": "Reads the questions, answers and sources of a chat.",
+        "search": "Search in the form that ChatGPT expects.",
+        "fetch": "The text for a search result, in the form that ChatGPT expects."
+      },
+      "sees": {
+        "title": "What an app can and cannot see",
+        "files": "It can see the names and the text of all your files, also of those in projects.",
+        "chats": "It can see your chats only if you leave “Chats” on.",
+        "never": "It cannot see your password, your email, your memory or your shared links. It cannot upload, change or delete anything.",
+        "goes": "What an app reads goes to the company behind that app, and its rules apply there. Connect only apps that you trust with your files."
+      },
+      "off": {
+        "title": "Disconnecting an app",
+        "text": "Settings lists each app and key under “Connected apps”, with what it may read and when it was last used. “Disconnect” works at once.",
+        "password": "A new password disconnects all apps and keys, so connect them again after that."
+      },
+      "limits": {
+        "title": "Limits",
+        "calls": "{calls, number} steps a minute, and {searches, number} searches among them",
+        "ask": "{asks, number} questions a minute with ask, and each one counts as one of your questions for the day",
+        "connections": "{apps, number} connected apps and {keys, number} keys",
+        "unused": "An app that is not used for {days, number} days is disconnected"
+      },
+      "trouble": {
+        "title": "If something does not work",
+        "slow": {
+          "question": "Connecting fails or takes very long",
+          "answer": "The server sleeps when nobody uses it and needs up to a minute to wake up. Wait a moment and try again."
+        },
+        "again": {
+          "question": "The app asks you to sign in again",
+          "answer": "The connection has ended. It was disconnected, your password changed, or it was not used for {days, number} days. Connect it again."
+        },
+        "missing": {
+          "question": "It does not find something in a file",
+          "answer": "Check under Files that the file is ready. Then ask with the words that the file uses, in its language."
+        },
+        "chats": {
+          "question": "It cannot read your chats or ask questions",
+          "answer": "That was turned off when you connected it. Disconnect the app in Settings and connect it again."
+        },
+        "header": {
+          "question": "The app says 401 or “unauthorized” with a key",
+          "answer": "The header needs the word Bearer, a space and then the whole key. Also check in Settings that the key has not ended."
+        }
+      }
+    }
+  },
   "export": {
     "files": "Your files, exactly as you uploaded them, in folders for your projects",
     "chats": "Your chats as text you can read, with their sources",
@@ -1506,7 +1737,7 @@
     "unauthorized": "Sign in to continue.",
     "bad_origin": "This request came from an unknown site.",
     "invalid_request": "{field, select, email {This email address does not look right. Check it for typos.} password {Use a password with 8 to 200 characters.} name {Enter a name with 1 to 80 characters.} other {Something in this form is not right. Check it, then try again.}}",
-    "not_found": "{what, select, file {This file was not found.} project {This project was not found.} chat {This chat was not found.} memory {This memory was not found.} passage {This passage was not found.} passkey {This passkey was not found.} message {This message was not found.} other {This page was not found.}}",
+    "not_found": "{what, select, file {This file was not found.} project {This project was not found.} chat {This chat was not found.} memory {This memory was not found.} passage {This passage was not found.} passkey {This passkey was not found.} message {This message was not found.} connection {This connection was not found.} other {This page was not found.}}",
     "rate_limited": "{unit, select, minutes {{amount, plural, one {Too many requests. Try again in # minute.} other {Too many requests. Try again in # minutes.}}} other {{amount, plural, one {Too many requests. Try again in # second.} other {Too many requests. Try again in # seconds.}}}}",
     "email_taken": "An account with this email already exists. Sign in instead.",
     "bad_credentials": "That email and password do not match.",
@@ -1527,7 +1758,10 @@
     "passkey_exists": "This device already has a passkey for your account.",
     "passkey_no_place": "This device can’t keep passkeys. Set up a screen lock first, or use your phone.",
     "passkey_address": "Passkeys don’t work at this address.",
-    "passkey_failed": "The passkey didn’t work. Try again, or use another way."
+    "passkey_failed": "The passkey didn’t work. Try again, or use another way.",
+    "connect_unknown_app": "This app is not known here. Remove AskMyStuff in the app and add it again.",
+    "connect_bad_return": "This app wants to send you to an address that it did not register. Nothing was connected.",
+    "connect_lookup": "This app could not be looked up. Try again in a minute."
   },
   "appErrors": {
     "proof_needed": "Confirm that it is you first.",
@@ -1591,6 +1825,8 @@
     "web_too_large": "This page is over the size limit for a file.",
     "web_type": "Only web pages, PDF, TXT and MD files can be added from an address.",
     "web_no_text": "This page has almost no text to read. Save it as a PDF in your browser and upload it.",
+    "connect_too_many": "You can connect {limit, number} apps. Disconnect one in Settings first.",
+    "too_many_keys": "You can have {limit, number} keys. Delete one first.",
     "file_locked": "This file is password protected. Remove the password and upload it again.",
     "photo_damaged": "This picture is damaged and cannot be opened.",
     "no_operation": "Use one of these: {names}.",

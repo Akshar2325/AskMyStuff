@@ -76,6 +76,19 @@ depends on the running API process.
 The token is stored as it is, unlike the others, because its owner has to see the link again. It is left
 out of the log.
 
+## An app over MCP
+
+1. `POST /mcp` arrives at `Endpoint` in `app/mcp_server/endpoint.py`, before the MCP library. It checks the
+   Origin, looks the token up with `open_access`, applies the limits and puts who is asking into the context
+   variable `access`. Without a token the answer is 401 with `WWW-Authenticate`. A browser goes to `/docs/mcp`.
+2. The library (`mcp`, stateless) reads the message and calls a function in `app/mcp_server/server.py`. `tool`
+   around each of them checks the permission and the limits, and turns errors into words for the model.
+3. The functions use `hybrid_search`, `passages_query` and the `own_*` helpers with `me.current`.
+
+Connecting: `/connect` on the website calls `GET` and `POST /connect/request` with what the app put into the
+address. The answer is where to send the browser. The app then calls `POST /connect/token`, and only that makes
+the row in `mcp_connections`. [Features](../features/mcp.md) has the rules.
+
 ## Sign-in
 
 - Password: `sign_in` checks the hash and calls `first_step_done`.

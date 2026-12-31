@@ -19,6 +19,15 @@ Pages, public text and colors: [website recipes](../../../frontend/docs/agents/r
 3. Mention it in RULES if the agent should know when to use it.
 4. Teach `decide` in `offline.py` when to call it. Otherwise tests and offline mode never do.
 5. Add its label in `frontend/lib/chat.ts`.
+6. Put its name into `READS` or `CHANGES` in `app/mcp_server/ask.py`. Other apps get an answer only with those
+   in `READS`.
+
+## Add a tool to the MCP server
+
+1. Add a function with `@tool(permission, title)` in `app/mcp_server/server.py`. It only reads. Check every id with
+   an `own_*` helper, and return a model with a description for each field that is not obvious.
+2. Add its name to `MCP_TOOLS` in `frontend/lib/docs.ts` and what it does to `docs.mcp.tools` in every language.
+3. Add the case of another user to `test_nobody_reaches_the_files_or_chats_of_another`.
 
 ## Add a table or column
 

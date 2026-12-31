@@ -25,6 +25,8 @@ import { rejection } from "./files";
 import { rememberName } from "./known-name";
 import type {
   Account,
+  Connections,
+  ConnectWish,
   EmailCheck,
   FeedbackReport,
   FileDetail,
@@ -437,3 +439,33 @@ export const useUndoMemory = (messageId: string) =>
     },
     { refresh: [keys.memories] },
   );
+export const CONNECTIONS = ["connections"];
+
+/** Apps and keys that may read this account over MCP. */
+export const useConnections = () =>
+  useQuery({ queryKey: CONNECTIONS, queryFn: () => api<Connections>("/connections") });
+
+export function useDisconnect() {
+  const t = useTranslations("connections");
+  return useAction((id: string) => api(`/connections/${id}`, { method: "DELETE" }), {
+    refresh: [CONNECTIONS],
+    done: t("done"),
+  });
+}
+
+export function useDisconnectAll() {
+  const t = useTranslations("connections");
+  return useAction(() => api("/connections", { method: "DELETE" }), {
+    refresh: [CONNECTIONS],
+    done: t("done"),
+  });
+}
+
+/** What an app asks for. `wish` is the query that the app put into the address of /connect. */
+export const useConnectWish = (wish: string) =>
+  useQuery({
+    queryKey: ["connect", wish],
+    queryFn: () => api<ConnectWish>(`/connect/request?${wish}`),
+    enabled: wish !== "",
+    staleTime: Infinity,
+  });

@@ -17,6 +17,7 @@ dependencies = [
     "markdown-it-py>=4.4.0",
     "merman>=0.14.0",
     "openpyxl>=3.1.5",
+    "mcp>=2.4.1",
     "pgvector>=0.5.1",
     "pillow>=13.0.0",
     "publicsuffixlist>=1.1.2.20261224",

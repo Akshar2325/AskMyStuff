@@ -28,17 +28,11 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agent import calculator
 from app.agent.agent import agent
 from app.agent.deps import ChatDeps
-from app.agent.grounding import (
-    REFUSAL,
-    check_citations,
-    drop_unknown_links,
-    is_ungrounded,
-    strip_markers,
-)
+from app.agent.grounding import strip_markers
 from app.agent.models import ask_utility, chat_model, explain_failure
+from app.agent.settle import settle
 from app.api.deps import CurrentUser, Db
 from app.api.threads import answer_data, chat_scope, own_document_ids, own_thread
 from app.core.config import get_settings
@@ -119,7 +113,7 @@ async def stop_active_turns() -> None:
     await asyncio.gather(*tasks, return_exceptions=True)
 
 
-async def _check_daily_limit(db: AsyncSession, user_id: uuid.UUID) -> None:
+async def check_daily_limit(db: AsyncSession, user_id: uuid.UUID) -> None:
     settings = get_settings()
     used = await db.get(UsageDaily, (user_id, dt.datetime.now(dt.UTC).date()))
     if used and (
@@ -130,7 +124,7 @@ async def _check_daily_limit(db: AsyncSession, user_id: uuid.UUID) -> None:
         )
 
 
-async def _count_usage(db: AsyncSession, user_id: uuid.UUID, requests: int, tokens: int) -> None:
+async def count_usage(db: AsyncSession, user_id: uuid.UUID, requests: int, tokens: int) -> None:
     today = dt.datetime.now(dt.UTC).date()
     row = insert(UsageDaily).values(user_id=user_id, date=today, requests=requests, tokens=tokens)
     await db.execute(
@@ -210,7 +204,7 @@ async def chat(body: ChatRequest, request: Request, current: CurrentUser, db: Db
     settings = get_settings()
     user = current.user
     check_rate(f"chat:{user.id}", settings.chat_per_minute)
-    await _check_daily_limit(db, user.id)
+    await check_daily_limit(db, user.id)
     thread = await own_thread(db, current, body.thread_id, lock=True)
     if thread.id in _active_turns:
         raise AppError(409, "chat_running", "Wait for this chat's current answer or stop it first.")
@@ -221,7 +215,7 @@ async def chat(body: ChatRequest, request: Request, current: CurrentUser, db: Db
         raise AppError(409, "scope_gone", "The files you selected are gone. Pick others.")
     question = await _question(db, thread, body)
     thread.updated_at = func.now()
-    await _count_usage(db, user.id, requests=1, tokens=0)
+    await count_usage(db, user.id, requests=1, tokens=0)
     scope = await chat_scope(db, thread)
     await db.flush()
     text = message_text(question)
@@ -434,19 +428,9 @@ class _Turn:
     async def save(
         self, model: str | None, tokens_in: int | None, tokens_out: int | None
     ) -> Message:
-        written = "\n".join([self.deps.question, *(p.content for p in self.deps.sources.values())])
-        # An answer that broke off keeps its diagrams too. They were checked when they were drawn.
-        parts = [drop_unknown_links(self.text, written), *self.deps.diagrams]
-        text, citations = check_citations(
-            "\n\n".join(part for part in parts if part),
-            self.deps.sources,
-            used=calculator.sources_used(self.deps.runs),
-            worked_out=calculator.results(self.deps.runs),
-        )
-        known = "\n".join([self.deps.account, *(m.text for m in self.deps.memories.values())])
-        if is_ungrounded(text, citations, {run.name for run in self.deps.runs}, known):
+        text, citations, replaced = settle(self.text, self.deps)
+        if replaced:
             event("ungrounded answer replaced", model=model)
-            text = REFUSAL
         failure = self.failure or (None if text else "This answer came back empty. Try again.")
         ending = [{"type": "text", "text": text}] if text else []
         ending += [{"type": "data-file", "data": file} for file in self.deps.files]
@@ -502,7 +486,7 @@ class _Turn:
                     )
                     for run in self.deps.runs
                 )
-                await _count_usage(
+                await count_usage(
                     db, self.deps.user_id, requests=0, tokens=(tokens_in or 0) + (tokens_out or 0)
                 )
                 await db.commit()

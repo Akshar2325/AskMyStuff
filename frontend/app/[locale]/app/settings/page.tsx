@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { ConnectedApps } from "@/components/app/connections";
 import { DownloadData } from "@/components/app/download-data";
 import { DomainLook } from "@/components/app/domain-look";
 import { OwnDomainSetup } from "@/components/app/own-domain";
@@ -27,6 +28,7 @@ import type { Account } from "@/lib/types";
 export default function SettingsPage() {
   const t = useTranslations("settings");
   const common = useTranslations("common");
+  const connections = useTranslations("connections");
   const { data: account } = useAccount();
   const client = useQueryClient();
   const signOut = useSignOut();
@@ -132,6 +134,10 @@ export default function SettingsPage() {
         {account.chat_models.length > 1 && (
           <p className="mt-3 leading-relaxed">{t("ai.deepseek")}</p>
         )}
+      </Section>
+
+      <Section title={connections("title")} text={connections("text")}>
+        <ConnectedApps account={account} />
       </Section>
 
       <Section title={t("shares.title")} text={t("shares.text")}>

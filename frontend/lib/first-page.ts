@@ -19,7 +19,8 @@ export function takeFirstPage(): string {
   try {
     const path = safeNext(sessionStorage.getItem(KEY));
     sessionStorage.removeItem(KEY);
-    return /^\/app\/[a-z]+$/.test(path) ? path : "/app";
+    // An app that waits for a yes is still there after signing up.
+    return /^\/(app\/[a-z]+$|connect\?)/.test(path) ? path : "/app";
   } catch {
     return "/app";
   }

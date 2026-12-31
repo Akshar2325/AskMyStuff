@@ -41,6 +41,8 @@ After the website is online too:
 - Make a project and check that its chat does not see files outside it.
 - Share a chat, open the link in a private window, turn the link off and load the page again. It is gone.
 - Download your data in Settings and open the ZIP.
+- Add `https://<website>/mcp` to Claude or another app, allow it, ask it about a file, then disconnect it in
+  Settings.
 - Delete the test account.
 
 ## Deploy a new version

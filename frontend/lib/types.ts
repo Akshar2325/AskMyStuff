@@ -307,3 +307,37 @@ export type PassageTable = {
   header: string[] | null;
   rows: { number: number; cells: string[] }[];
 };
+
+/** What an app or a key may do over MCP. */
+export type McpScope = "files:read" | "chats:read" | "ask";
+
+export type Connection = {
+  id: string;
+  kind: "app" | "key";
+  name: string;
+  /** Where an app was sent back to, such as claude.ai. Empty for a key. */
+  place: string | null;
+  scopes: McpScope[];
+  /** The last characters of a key. */
+  hint: string | null;
+  created_at: string;
+  last_used_at: string | null;
+  /** Only for a key. An app stays connected as long as it is used. */
+  expires_at: string | null;
+};
+
+export type Connections = { url: string; max_keys: number; connections: Connection[] };
+
+/** An app that asks for access. */
+export type ConnectWish = {
+  /** What the app calls itself. */
+  name: string;
+  /** The site its description comes from, or null if it only told us. */
+  website: string | null;
+  place: string;
+  on_this_computer: boolean;
+  scopes: McpScope[];
+  /** Set when the app asked in a way that is refused. `back` then leads to it with the reason. */
+  problem: string | null;
+  back: string | null;
+};

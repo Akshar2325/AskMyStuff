@@ -52,6 +52,14 @@
       "title": "Nutzungsbedingungen",
       "description": "Einfache Regeln für die Nutzung von AskMyStuff: Ihre Dateien, die Antworten und faire Nutzung."
     },
+    "guides": {
+      "title": "Anleitungen",
+      "description": "Schritt-für-Schritt-Anleitungen für AskMyStuff: Claude, ChatGPT, Cursor und andere Apps mit Ihren Dateien verbinden."
+    },
+    "mcp": {
+      "title": "MCP-Server: Ihre Dateien in Claude, ChatGPT und Cursor",
+      "description": "Verbinden Sie AskMyStuff mit Claude, ChatGPT, Cursor, VS Code oder jeder anderen MCP-App. Sie durchsucht und liest Ihre Dateien, ändert nichts und nennt zu jeder Angabe die Seite."
+    },
     "ownDomain": {
       "title": "Eigene Domain für geteilte Chats",
       "description": "Verbinden Sie Ihre Subdomain oder Domain mit einem DNS-Eintrag und teilen Sie Chats unter Ihrer Adresse, mit Ihrem Namen und Logo."
@@ -70,6 +78,7 @@
     "forgotPassword": "Passwort zurücksetzen",
     "resetPassword": "Neues Passwort wählen",
     "onboarding": "Erste Schritte",
+    "connect": "App verbinden",
     "app": "Ihre Dateien",
     "notFound": "Seite nicht gefunden",
     "shortcuts": {
@@ -85,7 +94,8 @@
       "formats": "Liest PDF-, Word-, Excel-, CSV-, PowerPoint-, Text-, Markdown- und HTML-Dateien sowie PNG-, JPG- und WebP-Fotos",
       "projects": "Projekte, in denen die Dateien zu einem Thema unter sich bleiben",
       "sharing": "Teilt einen Chat per Link, nur zum Lesen und mit seinen Quellen, bis Sie den Link deaktivieren",
-      "export": "Speichert alle Ihre Daten als eine ZIP-Datei"
+      "export": "Speichert alle Ihre Daten als eine ZIP-Datei",
+      "apps": "Dient Claude, ChatGPT, Cursor und anderen KI-Apps als MCP-Server, der nur lesen lässt"
     }
   },
   "markdown": {
@@ -107,6 +117,9 @@
     "privacyAbout": "was gespeichert wird, was an einen KI-Anbieter geht und wie Sie es löschen",
     "terms": "Nutzungsbedingungen",
     "termsAbout": "Regeln für die Nutzung der App",
+    "guides": "Anleitungen",
+    "mcp": "MCP-Server",
+    "mcpAbout": "wie Sie Claude, ChatGPT, Cursor, VS Code und andere Apps mit Ihren Dateien verbinden und was diese Apps dann können",
     "ownDomain": "Ihre eigene Domain",
     "ownDomainAbout": "wie Sie Chats unter einer eigenen Adresse teilen",
     "optional": "Optional",
@@ -138,6 +151,7 @@
     "inside": "Das steckt drin",
     "tour": "Rundgang",
     "questions": "Fragen",
+    "guides": "Anleitungen",
     "yourFiles": "Ihre Dateien",
     "createAccount": "Konto erstellen",
     "signIn": "Anmelden",
@@ -372,6 +386,10 @@
       "question": "Kann ich meine Daten mitnehmen?",
       "answer": "Ja. Eine Schaltfläche in den Einstellungen speichert alles als ZIP-Datei: Ihre Dateien, wie Sie sie hochgeladen haben, Ihre Chats mit ihren Quellen und das Ganze noch einmal als Daten für andere Programme."
     },
+    "apps": {
+      "question": "Können Claude, ChatGPT oder Cursor meine Dateien nutzen?",
+      "answer": "Ja, wenn Sie sie selbst verbinden. AskMyStuff ist auch ein MCP-Server. Diese Apps können Ihre Dateien also durchsuchen und lesen und zu jeder Angabe die Seite nennen. Sie können nur lesen. Sie entscheiden, ob sie Ihre Chats sehen dürfen, und können sie jederzeit trennen. Wie das geht, steht unter „Anleitungen“ am Ende dieser Seite."
+    },
     "make": {
       "question": "Kann es rechnen, Diagramme zeichnen und Dateien erstellen?",
       "answer": "Ja, aus dem, was in Ihren Dateien steht. Es rechnet Zahlen genau zusammen und zeigt, wo jede steht. Es zeichnet Diagramme eines Ablaufs oder eines Aufbaus. Und es erstellt eine PDF-, Word-, Markdown-, Text-, CSV- oder Excel-Datei oder ein ZIP mit mehreren, mit den Quellen am Ende."
@@ -405,7 +423,7 @@
     },
     "who": {
       "title": "Wer es sehen kann",
-      "others": "Andere Nutzer können Ihre Dateien, Ihre Chats und das, was im Gedächtnis gespeichert ist, nicht sehen. Die einzige Ausnahme ist ein Chat, den Sie selbst per Link teilen. Wer diesen Server betreibt, hat Zugriff auf dessen Datenbank und Speicher.",
+      "others": "Andere Nutzer können Ihre Dateien, Ihre Chats und das, was im Gedächtnis gespeichert ist, nicht sehen. Die einzige Ausnahme ist ein Chat, den Sie selbst per Link teilen. Apps, die Sie verbinden, sehen das, was Sie ihnen zu lesen erlauben. Wer diesen Server betreibt, hat Zugriff auf dessen Datenbank und Speicher.",
       "ratings": "Wenn Sie eine Antwort bewerten, sieht der Inhaber dieser Website die Bewertung und Ihren Kommentar, ohne Ihren Namen, Ihre Frage, die Antwort oder Ihre Dateien."
     },
     "sharing": {
@@ -414,6 +432,12 @@
       "link": "Der Link lässt sich nicht erraten, und Suchmaschinen werden angewiesen, die Seite nicht aufzunehmen. Aber wer den Link hat, kann ihn weitergeben.",
       "ownDomain": "Wenn Sie eine eigene Domain verbinden, geht ihr Name an Vercel. Dort liegt diese Website, und dort wird das Zertifikat für die Domain erstellt. Chats, die Sie auf dieser Domain teilen, zeigen auch den Namen, das Logo und das Vorschaubild, die Sie dafür gewählt haben. All das endet, wenn Sie sie in den Einstellungen entfernen oder Ihr Konto löschen.",
       "off": "Sie können einen Link oben im Chat oder in den Einstellungen deaktivieren, dann ist die Seite sofort weg. Dasselbe gilt, wenn Sie den Chat, sein Projekt oder Ihr Konto löschen. Was jemand bereits gespeichert oder kopiert hat, lässt sich nicht zurückholen."
+    },
+    "apps": {
+      "title": "Apps, die Sie verbinden",
+      "what": "Sie können eine KI-App wie Claude oder ChatGPT verbinden oder einen Schlüssel für sie erstellen. Sie kann dann Ihre Dateien lesen und, wenn Sie das erlauben, auch Ihre Chats. Sie kann nichts ändern oder löschen und erhält weder Ihr Passwort noch Ihre E-Mail-Adresse noch das Gedächtnis.",
+      "where": "Was eine App liest, geht an das Unternehmen hinter dieser App, und dort gelten dessen Regeln. Verbinden Sie nur Apps, denen Sie Ihre Dateien anvertrauen.",
+      "stored": "Wir speichern den Namen der App, was Sie erlaubt haben, wann sie hinzugefügt und wann sie zuletzt verwendet wurde. Schlüssel und Tokens werden nur in unkenntlicher Form gespeichert. In den Einstellungen können Sie eine App trennen. Sie verliert den Zugriff dann sofort. Was sie schon gelesen hat, lässt sich nicht zurückholen."
     },
     "memory": {
       "title": "Gedächtnis",
@@ -1471,6 +1495,213 @@
       "google": "Weiter mit Google"
     }
   },
+  "connect": {
+    "title": "Darf {name} Ihre Dateien lesen?",
+    "signedIn": "Sie sind als {email} angemeldet.",
+    "other": "Anderes Konto verwenden",
+    "may": "Was die App darf",
+    "files": {
+      "title": "Dateien",
+      "text": "Ihre Dateien und Projekte sehen, durchsuchen und den Text lesen"
+    },
+    "chats": {
+      "title": "Chats",
+      "text": "Ihre Chats sehen, durchsuchen und die Antworten lesen"
+    },
+    "ask": {
+      "title": "Fragen",
+      "text": "AskMyStuff aus Ihren Dateien antworten lassen. Jede Frage zählt zu Ihren Fragen für den Tag"
+    },
+    "always": "Immer an",
+    "never": "Die App kann nichts ändern oder löschen. Ihr Passwort, Ihre E-Mail-Adresse und das Gedächtnis sieht sie nicht.",
+    "goes": "Was sie liest, geht an das Unternehmen hinter der App, und dort gelten dessen Regeln.",
+    "back": "Danach geht es zurück zu",
+    "thisComputer": "{place}, auf diesem Computer",
+    "named": "Den Namen „{name}“ hat sich die App selbst gegeben. Wir haben ihn nicht geprüft.",
+    "namedFrom": "Der Name „{name}“ stammt von {website}. Wir haben ihn nicht geprüft.",
+    "local": "Fahren Sie nur fort, wenn Sie das gerade selbst gestartet haben. Ein anderes Programm auf Ihrem Computer könnte denselben Namen verwenden.",
+    "allow": "Erlauben",
+    "later": "Sie können die App jederzeit in den Einstellungen unter „Verbundene Apps“ trennen.",
+    "done": "Zurück zu {name}",
+    "doneText": "Sie können diese Seite jetzt schließen.",
+    "doneAgain": "Nichts passiert? {name} öffnen",
+    "problem": "{name} kann nicht verbunden werden",
+    "problemText": "Die App hat den Zugriff auf eine Art angefragt, die nicht sicher ist oder hier nicht funktioniert. Aktualisieren Sie die App und versuchen Sie es noch einmal.",
+    "problemBack": "Zurück zu {place}",
+    "empty": "Hier gibt es nichts zu erlauben",
+    "emptyText": "Eine App öffnet diese Seite, wenn Sie sie verbinden. Die Anleitung zeigt, wie das geht.",
+    "guide": "Anleitung lesen",
+    "failed": "Das hat nicht geklappt"
+  },
+  "connections": {
+    "title": "Verbundene Apps",
+    "text": "KI-Apps und Schlüssel, die Ihre Dateien lesen können, zum Beispiel Claude oder ChatGPT",
+    "address": "Adresse für Ihre App",
+    "copy": "Adresse kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Ihr Browser hat das Kopieren nicht erlaubt. Markieren Sie den Text und kopieren Sie ihn.",
+    "guide": "So verbinden Sie Claude, ChatGPT, Cursor und andere",
+    "empty": "Noch ist keine App verbunden.",
+    "list": "Verbundene Apps und Schlüssel",
+    "app": "App",
+    "key": "Schlüssel",
+    "ending": "Schlüssel mit der Endung {hint}",
+    "files": "Dateien",
+    "chats": "Chats",
+    "ask": "Fragen",
+    "used": "Hinzugefügt am {added}. Zuletzt verwendet am {used}.",
+    "unused": "Hinzugefügt am {added}. Noch nicht verwendet.",
+    "until": "Gültig bis {date}.",
+    "over": "Abgelaufen am {date}.",
+    "disconnect": "Trennen",
+    "disconnectThis": "{name} trennen",
+    "confirm": "{name} trennen?",
+    "confirmText": "Der Zugriff endet sofort. Was schon gelesen wurde, bleibt dort.",
+    "done": "Getrennt",
+    "all": "Alle trennen",
+    "allConfirm": "Alle Apps und Schlüssel trennen?",
+    "allText": "Alle verlieren sofort den Zugriff. Um etwas davon wieder zu nutzen, müssen Sie es neu verbinden.",
+    "make": "Schlüssel erstellen",
+    "makeText": "Für Apps, die sich nicht anmelden können, und für eigene Skripte. Wer den Schlüssel hat, kann lesen, was Sie hier erlauben.",
+    "name": "Name",
+    "example": "Mein Skript",
+    "life": "Gültig für",
+    "days": "{days, number} Tage",
+    "forever": "Bis ich ihn trenne",
+    "may": "Was er darf",
+    "ready": "Kopieren Sie jetzt Ihren Schlüssel",
+    "once": "Danach können Sie ihn nicht mehr sehen. Bewahren Sie ihn so sicher auf wie ein Passwort.",
+    "yourKey": "Ihr Schlüssel",
+    "copyKey": "Schlüssel kopieren",
+    "finish": "Fertig"
+  },
+  "docs": {
+    "title": "Anleitungen",
+    "intro": "Schritt für Schritt mehr aus AskMyStuff herausholen.",
+    "ownDomain": "Verbinden Sie eine eigene Domain und teilen Sie Chats unter einer Adresse mit Ihrem Namen und Logo.",
+    "jump": "Auf dieser Seite",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "mcp": {
+      "title": "Ihre Dateien in Claude, ChatGPT und anderen Apps",
+      "intro": "AskMyStuff ist auch ein MCP-Server. Tragen Sie in Ihrer KI-App eine Adresse ein, und sie kann Ihre Dateien durchsuchen und lesen und zu jeder Angabe die Seite nennen. Sie liest nur.",
+      "card": "Verbinden Sie Claude, ChatGPT, Cursor, VS Code oder eine andere MCP-App, damit sie Ihre Dateien durchsuchen und lesen kann.",
+      "address": "Diese Adresse eintragen",
+      "does": {
+        "title": "Wofür das gut ist",
+        "text": "MCP ist ein offener Standard, mit dem KI-Apps andere Dienste nutzen. So kann die App, mit der Sie ohnehin arbeiten, in den Dateien nachsehen, die Sie hier aufbewahren. Sie könnten sie zum Beispiel bitten:",
+        "first": "„Such die Kündigungsfrist in meinem Mietvertrag und nenn mir die Seite.“",
+        "second": "„Vergleich meine beiden Versicherungsangebote Punkt für Punkt.“",
+        "third": "„Schreib Tests für diese Funktion nach den Regeln in meinem API-Handbuch.“"
+      },
+      "start": {
+        "title": "Bevor Sie anfangen",
+        "account": "Sie brauchen ein AskMyStuff-Konto mit mindestens einer Datei.",
+        "allow": "Wenn Sie eine App verbinden, öffnet sie eine Seite auf {host}. Melden Sie sich dort an, prüfen Sie, was die App lesen darf, und klicken Sie auf „Erlauben“. Geben Sie Ihr Passwort nie auf einer Seite mit einer anderen Adresse ein."
+      },
+      "claude": {
+        "title": "Claude im Web, auf dem Computer und dem Handy",
+        "open": "Öffnen Sie in Claude „Customize“ und dann „Connectors“.",
+        "add": "Klicken Sie auf „Add“ und dann auf „Add custom connector“.",
+        "enter": "Tragen Sie die Adresse ein und gehen Sie weiter. Lassen Sie die Einstellungen, die Claude erkennt, und klicken Sie auf „Add“.",
+        "connect": "Klicken Sie auf „Connect“ und erlauben Sie den Zugriff auf der Seite, die sich öffnet.",
+        "use": "Klicken Sie in einem Chat auf „+“ und schalten Sie AskMyStuff unter „Connectors“ ein.",
+        "team": "Bei einem Team- oder Enterprise-Tarif fügt zuerst ein Owner die Adresse in den Einstellungen der Organisation hinzu. Danach verbindet jede Person ihr eigenes Konto."
+      },
+      "claudeCode": {
+        "title": "Claude Code",
+        "run": "Führen Sie das einmal in einem Terminal aus:",
+        "signIn": "Starten Sie dann Claude Code, geben Sie /mcp ein, wählen Sie askmystuff und melden Sie sich an."
+      },
+      "chatgpt": {
+        "title": "ChatGPT",
+        "open": "Öffnen Sie chatgpt.com/plugins auf einem Computer.",
+        "add": "Klicken Sie auf das Plus und wählen Sie „Add custom MCP server“.",
+        "enter": "Geben Sie einen Namen ein, zum Beispiel AskMyStuff, und die Adresse. Melden Sie sich mit OAuth an.",
+        "create": "Lesen Sie die Warnung, bestätigen Sie sie und wählen Sie „Create as a plugin“.",
+        "allow": "Erlauben Sie den Zugriff auf der Seite, die sich öffnet.",
+        "plans": "OpenAI entscheidet, mit welchen Tarifen man eigene Server hinzufügen kann. Wenn Sie den Knopf nicht sehen, fehlt die Funktion in Ihrem Tarif oder Arbeitsbereich. Schlüssel nimmt ChatGPT nicht an."
+      },
+      "cursor": {
+        "title": "Cursor",
+        "file": "Schreiben Sie das in die Datei ~/.cursor/mcp.json oder in .cursor/mcp.json innerhalb eines Projekts:",
+        "signIn": "Cursor zeigt askmystuff dann in den MCP-Einstellungen und bittet Sie, sich anzumelden."
+      },
+      "vscode": {
+        "title": "VS Code",
+        "run": "Öffnen Sie die Befehlspalette, führen Sie „MCP: Add Server“ aus, wählen Sie HTTP und tragen Sie die Adresse ein. VS Code öffnet die Seite zum Anmelden.",
+        "file": "Um die Einstellung mit Ihrem Team zu teilen, schreiben Sie das in eine Datei namens .mcp.json im obersten Ordner des Projekts. Jede Person meldet sich mit ihrem eigenen Konto an:"
+      },
+      "key": {
+        "title": "Jede andere App oder ein Skript",
+        "text": "Apps, die MCP über HTTP unterstützen, brauchen nur die Adresse. Kann sich eine App nicht anmelden, geben Sie ihr einen Schlüssel.",
+        "make": "Öffnen Sie in AskMyStuff die Einstellungen, gehen Sie zu „Verbundene Apps“ und klicken Sie auf „Schlüssel erstellen“.",
+        "choose": "Wählen Sie, was der Schlüssel lesen darf und wann er endet. Kopieren Sie ihn, denn er wird nur einmal angezeigt.",
+        "header": "Tragen Sie den Schlüssel in der App als Header ein. In vielen Apps sieht die Einstellung so aus:",
+        "test": "Sie können einen Schlüssel im Terminal ausprobieren. Dieser Befehl zeigt, was der Server kann:",
+        "safe": "Ein Schlüssel ist wie ein Passwort. Speichern Sie ihn nicht in einer Datei, die andere sehen können, und trennen Sie ihn, wenn Sie ihn nicht mehr brauchen."
+      },
+      "tools": {
+        "title": "Was eine App tun kann",
+        "text": "Die App wählt den passenden Schritt selbst. Das sind alle, und jeder liest nur.",
+        "list_files": "Listet Ihre Dateien auf, mit Projekt und der Angabe, ob sie bereit sind.",
+        "list_projects": "Listet Ihre Projekte auf.",
+        "search_files": "Findet die besten Textstellen zu einer Frage, mit Datei, Seite, Abschnitt und Link.",
+        "get_outline": "Zeigt die Überschriften einer Datei und wo jeder Abschnitt beginnt.",
+        "read_pages": "Liest eine Datei von einer Seite bis zu einer anderen.",
+        "summarize_file": "Gibt eine kurze Zusammenfassung und Textstellen zum Zitieren.",
+        "compare_files": "Findet, was zwei Dateien zum selben Thema sagen.",
+        "ask": "Lässt AskMyStuff aus Ihren Dateien antworten und prüft jede Quelle. In Ihren Chats wird nichts gespeichert.",
+        "list_chats": "Listet Ihre Chats auf.",
+        "search_chats": "Findet Chats, die bestimmte Wörter enthalten.",
+        "read_chat": "Liest die Fragen, Antworten und Quellen eines Chats.",
+        "search": "Suche in der Form, die ChatGPT erwartet.",
+        "fetch": "Der Text zu einem Suchergebnis, in der Form, die ChatGPT erwartet."
+      },
+      "sees": {
+        "title": "Was eine App sehen kann und was nicht",
+        "files": "Sie sieht die Namen und den Text aller Ihrer Dateien, auch derer in Projekten.",
+        "chats": "Ihre Chats sieht sie nur, wenn Sie „Chats“ eingeschaltet lassen.",
+        "never": "Ihr Passwort, Ihre E-Mail-Adresse, das Gedächtnis und Ihre geteilten Links sieht sie nicht. Sie kann nichts hochladen, ändern oder löschen.",
+        "goes": "Was eine App liest, geht an das Unternehmen hinter dieser App, und dort gelten dessen Regeln. Verbinden Sie nur Apps, denen Sie Ihre Dateien anvertrauen."
+      },
+      "off": {
+        "title": "Eine App trennen",
+        "text": "In den Einstellungen steht unter „Verbundene Apps“ jede App und jeder Schlüssel, mit dem, was sie lesen dürfen, und wann sie zuletzt verwendet wurden. „Trennen“ wirkt sofort.",
+        "password": "Ein neues Passwort trennt alle Apps und Schlüssel. Verbinden Sie sie danach neu."
+      },
+      "limits": {
+        "title": "Grenzen",
+        "calls": "{calls, number} Schritte pro Minute, davon {searches, number} Suchen",
+        "ask": "{asks, number} Fragen pro Minute mit ask, und jede zählt zu Ihren Fragen für den Tag",
+        "connections": "{apps, number} verbundene Apps und {keys, number} Schlüssel",
+        "unused": "Eine App, die {days, number} Tage nicht verwendet wird, wird getrennt"
+      },
+      "trouble": {
+        "title": "Wenn etwas nicht funktioniert",
+        "slow": {
+          "question": "Das Verbinden schlägt fehl oder dauert sehr lange",
+          "answer": "Der Server schläft, wenn ihn niemand nutzt, und braucht bis zu einer Minute zum Aufwachen. Warten Sie einen Moment und versuchen Sie es noch einmal."
+        },
+        "again": {
+          "question": "Die App bittet Sie, sich neu anzumelden",
+          "answer": "Die Verbindung ist zu Ende. Sie wurde getrennt, Ihr Passwort wurde geändert oder sie wurde {days, number} Tage nicht verwendet. Verbinden Sie die App neu."
+        },
+        "missing": {
+          "question": "Sie findet etwas in einer Datei nicht",
+          "answer": "Prüfen Sie unter Dateien, ob die Datei bereit ist. Fragen Sie dann mit den Wörtern, die in der Datei stehen, und in ihrer Sprache."
+        },
+        "chats": {
+          "question": "Sie kann Ihre Chats nicht lesen oder keine Fragen stellen",
+          "answer": "Das war beim Verbinden ausgeschaltet. Trennen Sie die App in den Einstellungen und verbinden Sie sie neu."
+        },
+        "header": {
+          "question": "Die App meldet mit einem Schlüssel 401 oder „unauthorized“",
+          "answer": "Im Header stehen das Wort Bearer, ein Leerzeichen und dann der ganze Schlüssel. Prüfen Sie auch in den Einstellungen, ob der Schlüssel abgelaufen ist."
+        }
+      }
+    }
+  },
   "export": {
     "files": "Ihre Dateien, genau wie Sie sie hochgeladen haben, in Ordnern für Ihre Projekte",
     "chats": "Ihre Chats als lesbarer Text, mit ihren Quellen",
@@ -1506,7 +1737,7 @@
     "unauthorized": "Melden Sie sich an, um fortzufahren.",
     "bad_origin": "Diese Anfrage kam von einer unbekannten Website.",
     "invalid_request": "{field, select, email {Diese E-Mail-Adresse sieht nicht richtig aus. Prüfen Sie sie auf Tippfehler.} password {Verwenden Sie ein Passwort mit 8 bis 200 Zeichen.} name {Geben Sie einen Namen mit 1 bis 80 Zeichen ein.} other {Etwas in diesem Formular stimmt nicht. Prüfen Sie Ihre Angaben und versuchen Sie es dann noch einmal.}}",
-    "not_found": "{what, select, file {Diese Datei wurde nicht gefunden.} project {Dieses Projekt wurde nicht gefunden.} chat {Dieser Chat wurde nicht gefunden.} memory {Dieser Eintrag im Gedächtnis wurde nicht gefunden.} passage {Diese Textstelle wurde nicht gefunden.} passkey {Dieser Passkey wurde nicht gefunden.} message {Diese Nachricht wurde nicht gefunden.} other {Diese Seite wurde nicht gefunden.}}",
+    "not_found": "{what, select, file {Diese Datei wurde nicht gefunden.} project {Dieses Projekt wurde nicht gefunden.} chat {Dieser Chat wurde nicht gefunden.} memory {Dieser Eintrag im Gedächtnis wurde nicht gefunden.} passage {Diese Textstelle wurde nicht gefunden.} passkey {Dieser Passkey wurde nicht gefunden.} message {Diese Nachricht wurde nicht gefunden.} connection {Diese Verbindung wurde nicht gefunden.} other {Diese Seite wurde nicht gefunden.}}",
     "rate_limited": "{unit, select, minutes {{amount, plural, one {Zu viele Anfragen. Versuchen Sie es in # Minute noch einmal.} other {Zu viele Anfragen. Versuchen Sie es in # Minuten noch einmal.}}} other {{amount, plural, one {Zu viele Anfragen. Versuchen Sie es in # Sekunde noch einmal.} other {Zu viele Anfragen. Versuchen Sie es in # Sekunden noch einmal.}}}}",
     "email_taken": "Zu dieser E-Mail-Adresse gibt es schon ein Konto. Melden Sie sich stattdessen an.",
     "bad_credentials": "Diese E-Mail-Adresse und dieses Passwort passen nicht zusammen.",
@@ -1527,7 +1758,10 @@
     "passkey_exists": "Dieses Gerät hat schon einen Passkey für Ihr Konto.",
     "passkey_no_place": "Dieses Gerät kann keine Passkeys speichern. Richten Sie zuerst eine Displaysperre ein oder verwenden Sie Ihr Smartphone.",
     "passkey_address": "Unter dieser Adresse funktionieren Passkeys nicht.",
-    "passkey_failed": "Der Passkey hat nicht funktioniert. Versuchen Sie es noch einmal oder auf andere Weise."
+    "passkey_failed": "Der Passkey hat nicht funktioniert. Versuchen Sie es noch einmal oder auf andere Weise.",
+    "connect_unknown_app": "Diese App ist hier nicht bekannt. Entfernen Sie AskMyStuff in der App und fügen Sie es neu hinzu.",
+    "connect_bad_return": "Diese App will Sie zu einer Adresse schicken, die sie nicht angemeldet hat. Es wurde nichts verbunden.",
+    "connect_lookup": "Diese App konnte nicht geprüft werden. Versuchen Sie es in einer Minute noch einmal."
   },
   "appErrors": {
     "proof_needed": "Bestätigen Sie zuerst, dass Sie es sind.",
@@ -1591,6 +1825,8 @@
     "web_too_large": "Diese Seite ist größer, als eine Datei sein darf.",
     "web_type": "Über eine Adresse können nur Webseiten sowie PDF-, TXT- und MD-Dateien hinzugefügt werden.",
     "web_no_text": "Diese Seite enthält fast keinen lesbaren Text. Speichern Sie sie in Ihrem Browser als PDF und laden Sie sie hoch.",
+    "connect_too_many": "Sie können {limit, number} Apps verbinden. Trennen Sie zuerst eine in den Einstellungen.",
+    "too_many_keys": "Sie können {limit, number} Schlüssel haben. Löschen Sie zuerst einen.",
     "file_locked": "Diese Datei ist mit einem Passwort geschützt. Entfernen Sie das Passwort und laden Sie sie erneut hoch.",
     "photo_damaged": "Dieses Bild ist beschädigt und lässt sich nicht öffnen.",
     "no_operation": "Nehmen Sie eines davon: {names}.",

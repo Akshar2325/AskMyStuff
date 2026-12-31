@@ -283,7 +283,7 @@ test("search engines find what they need", async ({ page, request }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Sitemap:");
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap.match(/<loc>/g)).toHaveLength(7);
+  expect(sitemap.match(/<loc>/g)).toHaveLength(9);
   await page.goto("/forgot-password");
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
 });

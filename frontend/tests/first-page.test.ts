@@ -16,6 +16,11 @@ test("a new account starts once where someone wanted to go", () => {
   expect(takeFirstPage()).toBe("/app");
 });
 
+test("an app that waits for a yes is not forgotten during sign-up", () => {
+  rememberFirstPage("/connect?client_id=x&state=y");
+  expect(takeFirstPage()).toBe("/connect?client_id=x&state=y");
+});
+
 test.each([
   "/app/chat/1f3c",
   "/app/files/1f3c",

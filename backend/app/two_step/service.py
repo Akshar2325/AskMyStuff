@@ -23,6 +23,8 @@ from app.db.models import (
     AuthenticatorApp,
     AuthSession,
     BackupCode,
+    McpCode,
+    McpConnection,
     Passkey,
     PasswordReset,
     SecurityNotice,
@@ -55,9 +57,9 @@ async def save(db: AsyncSession, user: User, change: notices.Change) -> None:
 
 async def take_back(db: AsyncSession, token: str) -> User | None:
     """The owner says that a change was not theirs. Whoever made it is thrown out: everything that
-    was added for signing in since then, all backup codes, sessions and begun steps, and the
-    password. Older methods stay, because all this proves is that someone reads the mailbox.
-    Does not commit."""
+    was added for signing in since then, all backup codes, sessions, begun steps, connected apps and
+    keys, and the password. Older methods stay, because all this proves is that someone reads the
+    mailbox. Does not commit."""
     valid = (
         SecurityNotice.token_hash == hash_token(token),
         SecurityNotice.expires_at > dt.datetime.now(dt.UTC),
@@ -73,7 +75,8 @@ async def take_back(db: AsyncSession, token: str) -> User | None:
         await db.execute(
             delete(method).where(method.user_id == user.id, method.created_at >= since)
         )
-    for table in (BackupCode, AuthChallenge, AuthSession, PasswordReset):
+    ended = (BackupCode, AuthChallenge, AuthSession, PasswordReset, McpConnection, McpCode)
+    for table in ended:
         await db.execute(delete(table).where(table.user_id == user.id))
     # Later emails are about changes that are gone now.
     await db.execute(

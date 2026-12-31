@@ -5,15 +5,18 @@ from collections.abc import AsyncIterator
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
+from starlette.routing import Route
 
 from app.api import (
     account_export,
     auth,
     chat,
+    connections,
     documents,
     file_parts,
     google,
     made_files,
+    mcp_auth,
     memories,
     own_domain,
     projects,
@@ -31,6 +34,7 @@ from app.core.logging import event, install_request_logging, setup_logging
 from app.db.session import engine
 from app.domains import service as own_domains
 from app.ingestion import worker
+from app.mcp_server import endpoint
 from app.two_step import notices
 
 
@@ -40,7 +44,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     event("starting", ai_mode=get_settings().ai_mode)
     forever = (worker.run_forever, notices.send_forever, own_domains.tend_forever)
     loops = [asyncio.create_task(run()) for run in forever]
-    yield
+    async with endpoint.running():
+        yield
     for loop in loops:
         loop.cancel()
         with contextlib.suppress(asyncio.CancelledError):
@@ -88,6 +93,10 @@ for module in (
     made_files,
     memories,
     usage,
+    mcp_auth,
+    connections,
 ):
     v1.include_router(module.router)
 app.include_router(v1)
+app.include_router(mcp_auth.metadata)
+app.router.routes.append(Route("/mcp", endpoint.Endpoint()))

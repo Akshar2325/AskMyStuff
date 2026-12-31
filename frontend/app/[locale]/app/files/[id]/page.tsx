@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { askAbout, FileActions } from "@/components/app/file-actions";
 import { FileFigures } from "@/components/app/figures";
 import { Page } from "@/components/app/shell";
@@ -21,6 +21,8 @@ export default function FilePage() {
   const t = useTranslations("files");
   const words = useTranslations();
   const format = useFormatter();
+  // Links from connected apps name the page that they mean.
+  const page = Number(useSearchParams().get("page"));
 
   if (error) {
     return (
@@ -40,7 +42,7 @@ export default function FilePage() {
     );
   }
 
-  const original = originalFile(t, file);
+  const original = originalFile(t, file, page > 0 && page <= (file.pages ?? 0) ? page : null);
   const facts = [
     [t("size"), fileSize(t, file.size)],
     [

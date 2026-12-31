@@ -5,10 +5,18 @@ import { allPictures } from "@/lib/pictures";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pictures = allPictures(await translatorOf("en"));
-  return ["/", "/tour", "/docs/own-domain", "/sign-up", "/sign-in", "/privacy", "/terms"].map(
-    (path) => ({
-      url: `${SITE_URL}${path}`,
-      ...(path === "/tour" && { images: pictures.map((picture) => SITE_URL + picture.src) }),
-    }),
-  );
+  return [
+    "/",
+    "/tour",
+    "/docs",
+    "/docs/mcp",
+    "/docs/own-domain",
+    "/sign-up",
+    "/sign-in",
+    "/privacy",
+    "/terms",
+  ].map((path) => ({
+    url: `${SITE_URL}${path}`,
+    ...(path === "/tour" && { images: pictures.map((picture) => SITE_URL + picture.src) }),
+  }));
 }

@@ -52,6 +52,14 @@
       "title": "Conditions",
       "description": "Des règles simples pour utiliser AskMyStuff : vos fichiers, les réponses et l’usage raisonnable."
     },
+    "guides": {
+      "title": "Guides",
+      "description": "Guides pas à pas pour AskMyStuff : connectez Claude, ChatGPT, Cursor et d’autres applications à vos fichiers."
+    },
+    "mcp": {
+      "title": "Serveur MCP : vos fichiers dans Claude, ChatGPT et Cursor",
+      "description": "Connectez AskMyStuff à Claude, ChatGPT, Cursor, VS Code ou toute application MCP. Elle cherche et lit dans vos fichiers, sans rien modifier, et indique la page de chaque fait."
+    },
     "ownDomain": {
       "title": "Votre propre domaine pour les chats partagés",
       "description": "Reliez un sous-domaine ou un domaine à vous avec un enregistrement DNS, et partagez des chats à votre adresse, avec votre nom et votre logo."
@@ -70,6 +78,7 @@
     "forgotPassword": "Réinitialisez votre mot de passe",
     "resetPassword": "Choisissez un nouveau mot de passe",
     "onboarding": "Premiers pas",
+    "connect": "Connecter une application",
     "app": "Vos fichiers",
     "notFound": "Page introuvable",
     "shortcuts": {
@@ -85,7 +94,8 @@
       "formats": "Lit les fichiers PDF, Word, Excel, CSV, PowerPoint, texte, Markdown et HTML, et les photos PNG, JPG et WebP",
       "projects": "Des projets qui gardent à part les fichiers de chaque sujet",
       "sharing": "Partage une discussion par lien, en lecture seule et avec ses sources, jusqu’à ce que vous désactiviez le lien",
-      "export": "Enregistre toutes vos données dans un seul fichier ZIP"
+      "export": "Enregistre toutes vos données dans un seul fichier ZIP",
+      "apps": "Sert de serveur MCP en lecture seule à Claude, ChatGPT, Cursor et d’autres applications d’IA"
     }
   },
   "markdown": {
@@ -107,6 +117,9 @@
     "privacyAbout": "ce qui est conservé, ce qui est envoyé à un fournisseur d’IA et comment le supprimer",
     "terms": "Conditions",
     "termsAbout": "les règles d’utilisation de l’application",
+    "guides": "Guides",
+    "mcp": "Serveur MCP",
+    "mcpAbout": "comment connecter Claude, ChatGPT, Cursor, VS Code et d’autres applications à vos fichiers, et ce qu’elles peuvent faire",
     "ownDomain": "Votre propre domaine",
     "ownDomainAbout": "comment partager des chats à une adresse à vous",
     "optional": "Facultatif",
@@ -138,6 +151,7 @@
     "inside": "Fonctionnalités",
     "tour": "Visite guidée",
     "questions": "Questions",
+    "guides": "Guides",
     "yourFiles": "Vos fichiers",
     "createAccount": "Créer un compte",
     "signIn": "Se connecter",
@@ -372,6 +386,10 @@
       "question": "Puis-je emporter mes données ?",
       "answer": "Oui. Un bouton dans les paramètres enregistre tout dans un fichier ZIP : vos fichiers tels que vous les avez importés, vos discussions avec leurs sources, et le tout une seconde fois sous forme de données pour d’autres programmes."
     },
+    "apps": {
+      "question": "Claude, ChatGPT ou Cursor peuvent-ils utiliser mes fichiers ?",
+      "answer": "Oui, si vous les connectez vous-même. AskMyStuff est aussi un serveur MCP : ces applications peuvent chercher et lire dans vos fichiers et indiquer la page de chaque fait. Elles peuvent seulement lire. Vous choisissez si elles peuvent voir vos discussions, et vous pouvez les déconnecter à tout moment. « Guides », en bas de cette page, explique comment faire."
+    },
     "make": {
       "question": "Peut-il calculer, dessiner des schémas et créer des fichiers ?",
       "answer": "Oui, à partir de ce que disent vos fichiers. Il additionne les nombres exactement et montre où se trouve chacun. Il dessine le schéma d’un processus ou d’une structure. Et il crée un fichier PDF, Word, Markdown, texte, CSV ou Excel, ou un ZIP de plusieurs fichiers, avec les sources à la fin."
@@ -405,7 +423,7 @@
     },
     "who": {
       "title": "Qui peut le voir",
-      "others": "Les autres utilisateurs ne peuvent pas voir vos fichiers, vos discussions ni votre mémoire. La seule exception est une discussion que vous partagez vous-même par lien. La personne qui exploite ce serveur a accès à sa base de données et à son stockage.",
+      "others": "Les autres utilisateurs ne peuvent pas voir vos fichiers, vos discussions ni votre mémoire. La seule exception est une discussion que vous partagez vous-même par lien. Les applications que vous connectez voient ce que vous leur permettez de lire. La personne qui exploite ce serveur a accès à sa base de données et à son stockage.",
       "ratings": "Quand vous notez une réponse, le propriétaire de ce site voit la note et votre commentaire, sans votre nom, votre question, la réponse ni vos fichiers."
     },
     "sharing": {
@@ -414,6 +432,12 @@
       "link": "Le lien ne peut pas être deviné, et les moteurs de recherche ont pour consigne de ne pas afficher la page. Mais toute personne qui a le lien peut le transmettre.",
       "ownDomain": "Si vous reliez votre propre domaine, son nom est transmis à Vercel, qui héberge ce site et crée le certificat du domaine. Les chats que vous partagez sur ce domaine affichent aussi le nom, le logo et l’image d’aperçu que vous avez choisis pour eux. Tout cela prend fin quand vous les retirez dans les Paramètres ou que vous supprimez votre compte.",
       "off": "Vous pouvez désactiver un lien au-dessus de la discussion ou dans les paramètres, et la page disparaît aussitôt. Supprimer la discussion, son projet ou votre compte a le même effet. Ce que quelqu’un a déjà enregistré ou copié ne peut pas être repris."
+    },
+    "apps": {
+      "title": "Les applications que vous connectez",
+      "what": "Vous pouvez connecter une application d’IA, comme Claude ou ChatGPT, ou créer une clé pour elle. Elle peut alors lire vos fichiers et, si vous l’autorisez, vos discussions. Elle ne peut rien modifier ni supprimer, et ne reçoit ni votre mot de passe, ni votre adresse e-mail, ni votre mémoire.",
+      "where": "Ce qu’une application lit est transmis à l’entreprise qui l’édite, et ce sont les règles de cette entreprise qui s’appliquent. Ne connectez que des applications à qui vous confieriez vos fichiers.",
+      "stored": "Nous conservons le nom de l’application, ce que vous avez autorisé, la date d’ajout et la dernière utilisation. Les clés et les jetons ne sont conservés que sous forme brouillée. Vous pouvez déconnecter une application dans les Paramètres : elle perd aussitôt l’accès. Ce qu’elle a déjà lu ne peut pas être repris."
     },
     "memory": {
       "title": "Mémoire",
@@ -1471,6 +1495,213 @@
       "google": "Continuer avec Google"
     }
   },
+  "connect": {
+    "title": "Autoriser {name} à lire vos fichiers ?",
+    "signedIn": "Vous êtes connecté avec {email}.",
+    "other": "Utiliser un autre compte",
+    "may": "Ce qu’elle pourra faire",
+    "files": {
+      "title": "Fichiers",
+      "text": "Voir vos fichiers et vos projets, y faire des recherches et lire leur texte"
+    },
+    "chats": {
+      "title": "Discussions",
+      "text": "Voir vos discussions, y faire des recherches et lire les réponses"
+    },
+    "ask": {
+      "title": "Questions",
+      "text": "Demander à AskMyStuff de répondre à partir de vos fichiers. Chacune compte dans vos questions du jour"
+    },
+    "always": "Toujours activé",
+    "never": "Elle ne peut rien modifier ni supprimer. Elle ne voit ni votre mot de passe, ni votre adresse e-mail, ni votre mémoire.",
+    "goes": "Ce qu’elle lit est transmis à l’entreprise qui édite l’application, et ce sont ses règles qui s’appliquent.",
+    "back": "Vous retournerez ensuite vers",
+    "thisComputer": "{place}, sur cet ordinateur",
+    "named": "L’application a choisi elle-même le nom « {name} ». Nous ne l’avons pas vérifié.",
+    "namedFrom": "Le nom « {name} » vient de {website}. Nous ne l’avons pas vérifié.",
+    "local": "Continuez seulement si vous venez de lancer cette demande vous-même. Un autre programme de votre ordinateur pourrait utiliser le même nom.",
+    "allow": "Autoriser",
+    "later": "Vous pouvez la déconnecter à tout moment dans les Paramètres, sous « Applications connectées ».",
+    "done": "Retournez dans {name}",
+    "doneText": "Vous pouvez fermer cette page.",
+    "doneAgain": "Rien ne se passe ? Ouvrir {name}",
+    "problem": "Impossible de connecter {name}",
+    "problemText": "L’application a demandé l’accès d’une façon qui n’est pas sûre ou qui ne fonctionne pas ici. Mettez-la à jour, puis réessayez.",
+    "problemBack": "Retourner vers {place}",
+    "empty": "Il n’y a rien à autoriser",
+    "emptyText": "Une application ouvre cette page quand vous la connectez. Le guide explique comment faire.",
+    "guide": "Lire le guide",
+    "failed": "Cela n’a pas fonctionné"
+  },
+  "connections": {
+    "title": "Applications connectées",
+    "text": "Applications d’IA et clés qui peuvent lire vos fichiers, comme Claude ou ChatGPT",
+    "address": "Adresse pour votre application",
+    "copy": "Copier l’adresse",
+    "copied": "Copié",
+    "copyFailed": "Votre navigateur n’a pas autorisé la copie. Sélectionnez le texte et copiez-le.",
+    "guide": "Comment connecter Claude, ChatGPT, Cursor et d’autres",
+    "empty": "Aucune application n’est encore connectée.",
+    "list": "Applications et clés connectées",
+    "app": "Application",
+    "key": "Clé",
+    "ending": "Clé se terminant par {hint}",
+    "files": "Fichiers",
+    "chats": "Discussions",
+    "ask": "Questions",
+    "used": "Ajoutée le {added}. Dernière utilisation : {used}.",
+    "unused": "Ajoutée le {added}. Pas encore utilisée.",
+    "until": "Valable jusqu’au {date}.",
+    "over": "Expirée le {date}.",
+    "disconnect": "Déconnecter",
+    "disconnectThis": "Déconnecter {name}",
+    "confirm": "Déconnecter {name} ?",
+    "confirmText": "L’accès s’arrête aussitôt. Ce qui a déjà été lu reste là-bas.",
+    "done": "Déconnectée",
+    "all": "Tout déconnecter",
+    "allConfirm": "Déconnecter toutes les applications et les clés ?",
+    "allText": "Toutes perdent l’accès aussitôt. Pour en réutiliser une, vous devrez la connecter de nouveau.",
+    "make": "Créer une clé",
+    "makeText": "Pour les applications qui ne peuvent pas se connecter et pour vos propres scripts. Toute personne qui a la clé peut lire ce que vous autorisez ici.",
+    "name": "Nom",
+    "example": "Mon script",
+    "life": "Valable pendant",
+    "days": "{days, number} jours",
+    "forever": "Jusqu’à ce que je la déconnecte",
+    "may": "Ce qu’elle pourra faire",
+    "ready": "Copiez votre clé maintenant",
+    "once": "Vous ne pourrez plus la voir ensuite. Gardez-la en lieu sûr, comme un mot de passe.",
+    "yourKey": "Votre clé",
+    "copyKey": "Copier la clé",
+    "finish": "Terminé"
+  },
+  "docs": {
+    "title": "Guides",
+    "intro": "Pas à pas, comment tirer davantage d’AskMyStuff.",
+    "ownDomain": "Connectez un domaine qui vous appartient et partagez vos chats à une adresse avec votre nom et votre logo.",
+    "jump": "Sur cette page",
+    "copy": "Copier",
+    "copied": "Copié",
+    "mcp": {
+      "title": "Vos fichiers dans Claude, ChatGPT et d’autres applications",
+      "intro": "AskMyStuff est aussi un serveur MCP. Ajoutez une adresse à votre application d’IA : elle pourra chercher et lire dans vos fichiers et indiquer la page de chaque fait. Elle ne fait que lire.",
+      "card": "Connectez Claude, ChatGPT, Cursor, VS Code ou toute autre application MCP, pour qu’elle cherche et lise dans vos fichiers.",
+      "address": "L’adresse à ajouter",
+      "does": {
+        "title": "À quoi cela sert",
+        "text": "MCP est un standard ouvert qui permet aux applications d’IA d’utiliser d’autres services. L’application dans laquelle vous travaillez déjà peut ainsi consulter les fichiers que vous gardez ici. Vous pourriez lui demander :",
+        "first": "« Trouve le délai de préavis dans mon bail et donne-moi la page. »",
+        "second": "« Compare mes deux offres d’assurance point par point. »",
+        "third": "« Écris des tests pour cette fonction d’après les règles de mon manuel d’API. »"
+      },
+      "start": {
+        "title": "Avant de commencer",
+        "account": "Il vous faut un compte AskMyStuff avec au moins un fichier.",
+        "allow": "Quand vous connectez une application, elle ouvre une page sur {host}. Connectez-vous à cet endroit, vérifiez ce que l’application pourra lire et cliquez sur « Autoriser ». Ne saisissez jamais votre mot de passe sur une page qui a une autre adresse."
+      },
+      "claude": {
+        "title": "Claude sur le web, l’ordinateur et le téléphone",
+        "open": "Dans Claude, ouvrez « Customize », puis « Connectors ».",
+        "add": "Cliquez sur « Add », puis sur « Add custom connector ».",
+        "enter": "Saisissez l’adresse et continuez. Gardez les réglages que Claude détecte et cliquez sur « Add ».",
+        "connect": "Cliquez sur « Connect » et donnez l’autorisation sur la page qui s’ouvre.",
+        "use": "Dans une discussion, cliquez sur « + » et activez AskMyStuff sous « Connectors ».",
+        "team": "Avec une offre Team ou Enterprise, un propriétaire ajoute d’abord l’adresse dans les réglages de l’organisation. Chaque personne connecte ensuite son propre compte."
+      },
+      "claudeCode": {
+        "title": "Claude Code",
+        "run": "Exécutez ceci une fois dans un terminal :",
+        "signIn": "Lancez ensuite Claude Code, tapez /mcp, choisissez askmystuff et connectez-vous."
+      },
+      "chatgpt": {
+        "title": "ChatGPT",
+        "open": "Ouvrez chatgpt.com/plugins sur un ordinateur.",
+        "add": "Cliquez sur le bouton plus et choisissez « Add custom MCP server ».",
+        "enter": "Saisissez un nom, par exemple AskMyStuff, et l’adresse. Connectez-vous avec OAuth.",
+        "create": "Lisez l’avertissement, confirmez-le et choisissez « Create as a plugin ».",
+        "allow": "Donnez l’autorisation sur la page qui s’ouvre.",
+        "plans": "OpenAI décide quelles offres permettent d’ajouter son propre serveur. Si vous ne voyez pas le bouton, votre offre ou votre espace de travail ne l’a pas. ChatGPT n’accepte pas les clés."
+      },
+      "cursor": {
+        "title": "Cursor",
+        "file": "Mettez ceci dans le fichier ~/.cursor/mcp.json, ou dans .cursor/mcp.json à l’intérieur d’un projet :",
+        "signIn": "Cursor affiche alors askmystuff dans ses réglages MCP et vous demande de vous connecter."
+      },
+      "vscode": {
+        "title": "VS Code",
+        "run": "Ouvrez la palette de commandes, lancez « MCP: Add Server », choisissez HTTP et saisissez l’adresse. VS Code ouvre la page de connexion.",
+        "file": "Pour partager le réglage avec votre équipe, mettez ceci dans un fichier nommé .mcp.json à la racine du projet. Chaque personne se connecte avec son propre compte :"
+      },
+      "key": {
+        "title": "Toute autre application, ou un script",
+        "text": "Les applications qui prennent en charge MCP par HTTP n’ont besoin que de l’adresse. Si une application ne peut pas se connecter, donnez-lui une clé.",
+        "make": "Dans AskMyStuff, ouvrez les Paramètres, allez à « Applications connectées » et cliquez sur « Créer une clé ».",
+        "choose": "Choisissez ce qu’elle pourra lire et quand elle expire. Copiez la clé, car elle n’est affichée qu’une fois.",
+        "header": "Ajoutez la clé à l’application sous forme d’en-tête. Dans beaucoup d’applications, le réglage ressemble à ceci :",
+        "test": "Vous pouvez essayer une clé dans un terminal. Ceci affiche ce que le serveur sait faire :",
+        "safe": "Une clé est comme un mot de passe. Ne la mettez pas dans un fichier que d’autres peuvent voir, et déconnectez-la quand vous n’en avez plus besoin."
+      },
+      "tools": {
+        "title": "Ce qu’une application peut faire",
+        "text": "L’application choisit elle-même la bonne étape. Les voici toutes, et chacune ne fait que lire.",
+        "list_files": "Liste vos fichiers avec leur projet et indique s’ils sont prêts.",
+        "list_projects": "Liste vos projets.",
+        "search_files": "Trouve les meilleurs passages pour une question, avec le fichier, la page, la section et un lien.",
+        "get_outline": "Montre les titres d’un fichier et l’endroit où commence chaque section.",
+        "read_pages": "Lit un fichier d’une page à une autre.",
+        "summarize_file": "Donne un court résumé et des passages à citer.",
+        "compare_files": "Trouve ce que deux fichiers disent du même sujet.",
+        "ask": "Fait répondre AskMyStuff à partir de vos fichiers et vérifie chaque source. Rien n’est enregistré dans vos discussions.",
+        "list_chats": "Liste vos discussions.",
+        "search_chats": "Trouve les discussions qui contiennent certains mots.",
+        "read_chat": "Lit les questions, les réponses et les sources d’une discussion.",
+        "search": "Recherche sous la forme attendue par ChatGPT.",
+        "fetch": "Le texte d’un résultat de recherche, sous la forme attendue par ChatGPT."
+      },
+      "sees": {
+        "title": "Ce qu’une application peut voir ou non",
+        "files": "Elle peut voir les noms et le texte de tous vos fichiers, y compris ceux des projets.",
+        "chats": "Elle ne peut voir vos discussions que si vous laissez « Discussions » activé.",
+        "never": "Elle ne peut voir ni votre mot de passe, ni votre adresse e-mail, ni votre mémoire, ni vos liens partagés. Elle ne peut rien importer, modifier ni supprimer.",
+        "goes": "Ce qu’une application lit est transmis à l’entreprise qui l’édite, et ce sont les règles de cette entreprise qui s’appliquent. Ne connectez que des applications à qui vous confieriez vos fichiers."
+      },
+      "off": {
+        "title": "Déconnecter une application",
+        "text": "Les Paramètres listent chaque application et chaque clé sous « Applications connectées », avec ce qu’elle peut lire et sa dernière utilisation. « Déconnecter » agit aussitôt.",
+        "password": "Un nouveau mot de passe déconnecte toutes les applications et les clés. Connectez-les ensuite de nouveau."
+      },
+      "limits": {
+        "title": "Limites",
+        "calls": "{calls, number} étapes par minute, dont {searches, number} recherches",
+        "ask": "{asks, number} questions par minute avec ask, et chacune compte dans vos questions du jour",
+        "connections": "{apps, number} applications connectées et {keys, number} clés",
+        "unused": "Une application inutilisée pendant {days, number} jours est déconnectée"
+      },
+      "trouble": {
+        "title": "Si quelque chose ne fonctionne pas",
+        "slow": {
+          "question": "La connexion échoue ou prend très longtemps",
+          "answer": "Le serveur dort quand personne ne l’utilise et met jusqu’à une minute à se réveiller. Attendez un instant, puis réessayez."
+        },
+        "again": {
+          "question": "L’application vous demande de vous reconnecter",
+          "answer": "La connexion a pris fin. Elle a été déconnectée, votre mot de passe a changé ou elle n’a pas servi pendant {days, number} jours. Connectez-la de nouveau."
+        },
+        "missing": {
+          "question": "Elle ne trouve pas quelque chose dans un fichier",
+          "answer": "Vérifiez dans Fichiers que le fichier est prêt. Posez ensuite la question avec les mots du fichier, dans sa langue."
+        },
+        "chats": {
+          "question": "Elle ne peut pas lire vos discussions ou poser des questions",
+          "answer": "C’était désactivé lors de la connexion. Déconnectez l’application dans les Paramètres, puis connectez-la de nouveau."
+        },
+        "header": {
+          "question": "L’application affiche 401 ou « unauthorized » avec une clé",
+          "answer": "L’en-tête contient le mot Bearer, une espace, puis la clé entière. Vérifiez aussi dans les Paramètres que la clé n’a pas expiré."
+        }
+      }
+    }
+  },
   "export": {
     "files": "Vos fichiers, exactement tels que vous les avez importés, dans des dossiers selon vos projets",
     "chats": "Vos discussions sous forme de texte lisible, avec leurs sources",
@@ -1506,7 +1737,7 @@
     "unauthorized": "Connectez-vous pour continuer.",
     "bad_origin": "Cette requête vient d’un site inconnu.",
     "invalid_request": "{field, select, email {Cette adresse e-mail ne semble pas correcte. Vérifiez qu’il n’y a pas de faute de frappe.} password {Utilisez un mot de passe de 8 à 200 caractères.} name {Saisissez un nom de 1 à 80 caractères.} other {Quelque chose ne va pas dans ce formulaire. Vérifiez-le, puis réessayez.}}",
-    "not_found": "{what, select, file {Ce fichier est introuvable.} project {Ce projet est introuvable.} chat {Cette discussion est introuvable.} memory {Cet élément est introuvable dans la mémoire.} passage {Ce passage est introuvable.} passkey {Cette clé d’accès est introuvable.} message {Ce message est introuvable.} other {Cette page est introuvable.}}",
+    "not_found": "{what, select, file {Ce fichier est introuvable.} project {Ce projet est introuvable.} chat {Cette discussion est introuvable.} memory {Cet élément est introuvable dans la mémoire.} passage {Ce passage est introuvable.} passkey {Cette clé d’accès est introuvable.} message {Ce message est introuvable.} connection {Cette connexion est introuvable.} other {Cette page est introuvable.}}",
     "rate_limited": "{unit, select, minutes {{amount, plural, one {Trop de requêtes. Réessayez dans # minute.} many {Trop de requêtes. Réessayez dans # de minutes.} other {Trop de requêtes. Réessayez dans # minutes.}}} other {{amount, plural, one {Trop de requêtes. Réessayez dans # seconde.} many {Trop de requêtes. Réessayez dans # de secondes.} other {Trop de requêtes. Réessayez dans # secondes.}}}}",
     "email_taken": "Un compte existe déjà avec cette adresse e-mail. Connectez-vous plutôt.",
     "bad_credentials": "Cette adresse e-mail et ce mot de passe ne correspondent pas.",
@@ -1527,7 +1758,10 @@
     "passkey_exists": "Cet appareil a déjà une clé d’accès pour votre compte.",
     "passkey_no_place": "Cet appareil ne peut pas conserver de clés d’accès. Configurez d’abord un verrouillage de l’écran, ou utilisez votre téléphone.",
     "passkey_address": "Les clés d’accès ne fonctionnent pas à cette adresse.",
-    "passkey_failed": "La clé d’accès n’a pas fonctionné. Réessayez, ou utilisez un autre moyen."
+    "passkey_failed": "La clé d’accès n’a pas fonctionné. Réessayez, ou utilisez un autre moyen.",
+    "connect_unknown_app": "Cette application est inconnue ici. Retirez AskMyStuff dans l’application, puis ajoutez-le de nouveau.",
+    "connect_bad_return": "Cette application veut vous envoyer vers une adresse qu’elle n’a pas déclarée. Rien n’a été connecté.",
+    "connect_lookup": "Impossible de vérifier cette application. Réessayez dans une minute."
   },
   "appErrors": {
     "proof_needed": "Confirmez d’abord votre identité.",
@@ -1591,6 +1825,8 @@
     "web_too_large": "Cette page dépasse la taille limite d’un fichier.",
     "web_type": "Seules les pages web et les fichiers PDF, TXT et MD peuvent être ajoutés à partir d’une adresse.",
     "web_no_text": "Cette page n’a presque pas de texte à lire. Enregistrez-la en PDF dans votre navigateur et importez-la.",
+    "connect_too_many": "Vous pouvez connecter {limit, number} applications. Déconnectez-en d’abord une dans les Paramètres.",
+    "too_many_keys": "Vous pouvez avoir {limit, number} clés. Supprimez-en d’abord une.",
     "file_locked": "Ce fichier est protégé par un mot de passe. Retirez le mot de passe et importez-le à nouveau.",
     "photo_damaged": "Cette image est endommagée et ne peut pas être ouverte.",
     "no_operation": "Utilisez l’une de ces opérations : {names}.",

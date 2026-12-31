@@ -36,6 +36,7 @@ from app.db.models import (
     Feedback,
     Figure,
     MadeFile,
+    McpConnection,
     Memory,
     Message,
     OwnDomain,
@@ -77,8 +78,8 @@ chats/      Your chats, with their sources, as text you can read. They are Markd
 look/       The logo and the preview picture of your shared chats, if you added them.
 data.json   Everything again, for programs: your account, projects, files with their summaries and
             what was seen in their pictures, chats with sources, ratings, shared links and the text
-            of files made in them, your own domain, what is remembered about you, and how much you
-            used each day.
+            of files made in them, your own domain, what is remembered about you, how much you used
+            each day, and which apps and keys may read your files.
 
 What is not in here: your password, because only a scrambled form of it is stored. And the search
 index, which is made from your files and is of no use without the app.
@@ -104,6 +105,7 @@ class _Contents:
     own_domain: dict | None
     look: ShareLook | None
     pictures: dict[uuid.UUID, list[dict]]  # the words about them. They lie in the files themselves.
+    connections: list[dict]
     made_at: dt.datetime = field(default_factory=lambda: dt.datetime.now(dt.UTC))
 
 
@@ -148,6 +150,7 @@ async def export_account(current: CurrentUser, db: Db) -> StreamingResponse:
         own_domain=await _own_domain(db, user_id),
         look=await db.get(ShareLook, user_id),
         pictures=await _pictures(db, workspace_id),
+        connections=await _connections(db, user_id),
         usage=[{"date": u.date, "questions": u.requests, "tokens": u.tokens} for u in usage],
         thread_ids=list(
             await db.scalars(
@@ -311,6 +314,17 @@ async def _pictures(db: Db, workspace_id: uuid.UUID) -> dict[uuid.UUID, list[dic
     return found
 
 
+async def _connections(db: Db, user_id: uuid.UUID) -> list[dict]:
+    """What may read this account over MCP, without a key or a token."""
+    c = McpConnection
+    rows = await db.execute(
+        select(c.kind, c.name, c.scopes, c.created_at, c.last_used_at, c.expires_at)
+        .where(c.user_id == user_id)
+        .order_by(c.created_at)
+    )
+    return [dict(row._mapping) for row in rows]
+
+
 async def _load(key: str) -> bytes | None:
     try:
         async with asyncio.timeout(FILE_SECONDS):
@@ -374,6 +388,7 @@ async def _json(
             "signs_in_with_google": user.google_id is not None,
             "email_verified_at": user.email_verified_at,
             "two_step_login": contents.two_step,
+            "connected_apps_and_keys": contents.connections,
             "memory_enabled": user.memory_enabled,
             "memory_auto": user.memory_auto,
         },
