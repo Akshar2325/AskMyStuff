@@ -6,10 +6,11 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuTrigger } from "@/components/ui/menu";
 import { Tip } from "@/components/ui/misc";
-import { useAccount, useFiles, useUpload, useUploading } from "@/lib/queries";
+import { useAccount, useFiles, useUpload, useUploading, useUsage } from "@/lib/queries";
 import type { StoredFile } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { StatusBadge } from "./uploads";
+import { nearLimit } from "./usage";
 
 export type ComposerProps = {
   text: string;
@@ -29,6 +30,7 @@ export type ComposerProps = {
 export function Composer(props: ComposerProps) {
   const { text, onText, scope, onScope, added, onAdded, onSend, busy, onStop, projectId } = props;
   const { data: account } = useAccount();
+  const { data: usage } = useUsage();
   const { data: allFiles = [] } = useFiles();
   const files = projectId ? allFiles.filter((file) => file.project_id === projectId) : allFiles;
   const uploading = useUploading(projectId);
@@ -134,6 +136,11 @@ export function Composer(props: ComposerProps) {
         {account?.ai_mode === "offline"
           ? "Offline mode: answers are sentences quoted from your files"
           : "Answers can be wrong. Open a source to check"}
+        {usage && nearLimit(usage.questions) && (
+          <span className="mt-1 block font-medium text-ink tabular-nums">
+            {usage.questions.used} of {usage.questions.limit} questions used today
+          </span>
+        )}
       </p>
     </div>
   );

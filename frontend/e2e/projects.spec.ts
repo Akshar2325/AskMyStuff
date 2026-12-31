@@ -95,7 +95,7 @@ test("every page of the app is accessible in dark", async ({ page }) => {
   await page.goto("/app/settings");
   await page.getByText("Dark", { exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  for (const path of ["/app/settings", "/app", "/app/files", "/app/memory"]) {
+  for (const path of ["/app/settings", "/app", "/app/files", "/app/memory", "/app/feedback"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expectAccessible(page);

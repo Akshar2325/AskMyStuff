@@ -9,6 +9,8 @@ export type Account = {
   /** False for people who only sign in with Google. */
   has_password: boolean;
   ai_mode: "gemini" | "offline";
+  /** Listed in ADMIN_EMAILS. Only decides if the link to Feedback shows. */
+  is_admin: boolean;
 };
 
 export type FileStatus = "uploaded" | "parsing" | "indexing" | "ready" | "failed";
@@ -110,6 +112,22 @@ export type Project = {
   created_at: string;
   files: number;
   chats: number;
+};
+
+export type Used = { used: number; limit: number };
+export type Usage = { questions: Used; tokens: Used; files: Used; resets_at: string };
+
+export type FeedbackReport = {
+  models: { model: string | null; up: number; down: number; latency_ms: number }[];
+  ratings: {
+    rating: "up" | "down";
+    note: string | null;
+    model: string | null;
+    latency_ms: number | null;
+    created_at: string;
+    sources: number;
+    steps: number;
+  }[];
 };
 
 export type Memory = { id: string; content: string; updated_at: string };

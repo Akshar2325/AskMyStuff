@@ -38,3 +38,6 @@ The steps are listed above each answer, with how long each took.
 quotes sentences that share words with the question, so it misses questions in other words and can pick
 a wrong sentence. For example, "Who discovered the Krebs cycle?" gets an unrelated sentence from the
 biology sample instead of a refusal.
+
+**Ratings:** a thumb down can carry a comment. People whose email is in `ADMIN_EMAILS` get a Feedback page
+with ratings, comments, model and speed. It never shows who asked, the question, the answer or a file.

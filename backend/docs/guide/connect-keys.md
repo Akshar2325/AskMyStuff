@@ -72,3 +72,8 @@ password stops working. Sign-up does not check who owns an email, so this keeps 
 Any SMTP service works. Set `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASSWORD` and
 `SMTP_FROM`. Check with "Forgot it?" on the sign-in page. The reset email includes HTML and plain-text
 versions. Its paper mark is an inline GIF. The reset link works with images turned off.
+
+## Your Feedback page
+
+Make your account first, then set `ADMIN_EMAILS` to its email and restart the API. "Feedback" shows up in
+your account menu. After that nobody can sign up with that address and a password.

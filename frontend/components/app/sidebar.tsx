@@ -17,6 +17,7 @@ import {
   Search,
   Settings,
   SquarePen,
+  ThumbsUp,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
@@ -429,6 +430,12 @@ function AccountMenu({ account, small }: { account: Account; small?: boolean }) 
             <Settings strokeWidth={1.5} />
             Settings
           </MenuItem>
+          {account.is_admin && (
+            <MenuItem onSelect={() => router.push("/app/feedback")}>
+              <ThumbsUp strokeWidth={1.5} />
+              Feedback
+            </MenuItem>
+          )}
           <MenuItem onSelect={signOut}>
             <LogOut strokeWidth={1.5} />
             Sign out

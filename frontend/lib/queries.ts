@@ -14,6 +14,7 @@ import { rejectReason } from "./files";
 import { rememberName } from "./known-name";
 import type {
   Account,
+  FeedbackReport,
   FileDetail,
   FoundChat,
   Memory,
@@ -22,6 +23,7 @@ import type {
   StoredFile,
   Thread,
   ThreadSummary,
+  Usage,
 } from "./types";
 
 export const keys = {
@@ -33,6 +35,7 @@ export const keys = {
   thread: (id: string) => ["thread", id],
   memories: ["memories"],
   projects: ["projects"],
+  usage: ["usage"],
 };
 
 const isWorking = (file: StoredFile) => file.status !== "ready" && file.status !== "failed";
@@ -107,6 +110,12 @@ export const useFollowUps = (threadId: string, messageId: string) =>
 export const useProjects = () =>
   useQuery({ queryKey: keys.projects, queryFn: () => api<Project[]>("/projects") });
 
+export const useUsage = () =>
+  useQuery({ queryKey: keys.usage, queryFn: () => api<Usage>("/usage") });
+
+export const useFeedback = () =>
+  useQuery({ queryKey: ["feedback"], queryFn: () => api<FeedbackReport>("/admin/feedback") });
+
 export const useMemories = () =>
   useQuery({ queryKey: keys.memories, queryFn: () => api<Memory[]>("/memories") });
 
@@ -140,6 +149,7 @@ export function useUpload(projectId: string | null = null) {
       Promise.all([
         client.invalidateQueries({ queryKey: keys.files }),
         client.invalidateQueries({ queryKey: keys.projects }),
+        client.invalidateQueries({ queryKey: keys.usage }),
       ]),
   });
   /** Uploads each file by itself, so one bad file does not stop the others. */

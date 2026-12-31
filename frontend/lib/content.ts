@@ -134,6 +134,7 @@ export const PRIVACY: Article = {
       title: "Who can see it",
       text: [
         "Other users cannot see your files, chats or memory. Whoever runs this server can reach its database and storage.",
+        "When you rate an answer, the owner of this site sees the rating and your comment, without your name, your question, the answer or your files.",
       ],
     },
     {

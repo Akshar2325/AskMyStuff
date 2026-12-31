@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { Page } from "@/components/app/shell";
 import { useSignOut } from "@/components/app/sidebar";
+import { UsageBars } from "@/components/app/usage";
 import { textLink } from "@/components/auth-form";
 import { InstallButton } from "@/components/install-button";
 import { ThemePicker } from "@/components/theme-toggle";
@@ -56,6 +57,10 @@ export default function SettingsPage() {
         <Button variant="secondary" className="mt-6" onClick={signOut}>
           Sign out
         </Button>
+      </Section>
+
+      <Section title="Usage" text="What is left before you reach a limit">
+        <UsageBars />
       </Section>
 
       <Section title="Theme" text="Kept in this browser">

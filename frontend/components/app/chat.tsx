@@ -74,6 +74,7 @@ export function Chat({ thread }: { thread: Thread }) {
     transport,
     onFinish: ({ message, isAbort, isDisconnect, isError }) => {
       void client.invalidateQueries({ queryKey: keys.threads });
+      void client.invalidateQueries({ queryKey: keys.usage });
       // Every full answer ends with its checked version. Without it, the connection was cut.
       if (isDisconnect || (!isAbort && !isError && !answerOf(message))) {
         setStored(true);

@@ -3,15 +3,16 @@
 What people see after signing in. How each part works inside is described in
 [backend/docs](../../../backend/docs/README.md).
 
-| Page              | What it is for                                            |
-| ----------------- | --------------------------------------------------------- |
-| `/app`            | Ask a new question                                        |
-| `/app/chat/…`     | One chat. Drop files on it to add them                    |
-| `/app/files`      | Upload, rename, move, process again, delete               |
-| `/app/files/…`    | One file: summary, outline and state                      |
-| `/app/projects/…` | One project: its files, its chats, a new question         |
-| `/app/memory`     | Read, add, edit, delete or switch off what is remembered  |
-| `/app/settings`   | Theme, installing, which AI is used, deleting the account |
+| Page              | What it is for                                                   |
+| ----------------- | ---------------------------------------------------------------- |
+| `/app`            | Ask a new question                                               |
+| `/app/chat/…`     | One chat. Drop files on it to add them                           |
+| `/app/files`      | Upload, rename, move, process again, delete                      |
+| `/app/files/…`    | One file: summary, outline and state                             |
+| `/app/projects/…` | One project: its files, its chats, a new question                |
+| `/app/memory`     | Read, add, edit, delete or switch off what is remembered         |
+| `/app/feedback`   | Ratings of all answers, for the owner of the site only           |
+| `/app/settings`   | Usage, theme, installing, which AI is used, deleting the account |
 
 ## Chat
 
