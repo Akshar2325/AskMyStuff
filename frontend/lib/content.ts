@@ -72,6 +72,7 @@ export const privacy = (t: AllWords): Article => ({
       title: t("privacy.leaves.title"),
       text: [
         t("privacy.leaves.provider"),
+        t("privacy.leaves.deepseek"),
         t("privacy.leaves.freeTier"),
         t("privacy.leaves.microphone"),
         t("privacy.leaves.offline"),

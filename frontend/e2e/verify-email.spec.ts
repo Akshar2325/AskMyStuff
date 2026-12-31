@@ -25,6 +25,7 @@ async function waitingAccount(page: Page, { signedIn = true, resendIn = 60 } = {
     onboarded: state.onboarded,
     has_password: true,
     ai_mode: "offline",
+    chat_models: [],
     is_admin: false,
     email_check_due: state.due,
   });

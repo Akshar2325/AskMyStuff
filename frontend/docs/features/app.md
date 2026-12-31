@@ -17,6 +17,10 @@ What people see after signing in. How each part works inside is described in
 ## Chat
 
 - The files button in the question box limits a chat to some files.
+- With two AI models on the server, the question box has a menu to choose one. It counts from the next question on
+  and stays chosen in this browser. Under each answer stands the model that wrote it.
+- When the AI is too busy, three small pages in a queue and a sentence say that it takes longer.
+- In a long chat, a line shows which older messages the AI only knows as a summary.
 - Each yellow number opens the source next to the chat. For a PDF it shows the real page with the line
   marked, and "Text" shows the passage as it was read. Other files only have the text.
 - "Based on one passage that matches only loosely" under an answer asks you to open its only source and check.

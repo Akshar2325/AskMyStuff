@@ -10,6 +10,7 @@ import { Tip } from "@/components/ui/misc";
 import { useAccount, useFiles, useUpload, useUploading, useUsage } from "@/lib/queries";
 import type { StoredFile } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { ModelPicker } from "./model-picker";
 import { StatusBadge } from "./uploads";
 import { nearLimit } from "./usage";
 import { VoiceButton } from "./voice-button";
@@ -50,7 +51,7 @@ export function Composer(props: ComposerProps) {
           event.preventDefault();
           send();
         }}
-        className="rounded-lg border border-border-strong bg-canvas transition-colors duration-150 focus-within:border-ink"
+        className="@container rounded-lg border border-border-strong bg-canvas transition-colors duration-150 focus-within:border-ink"
       >
         {(shown.length > 0 || uploading.length > 0) && (
           <ul className="flex flex-wrap gap-2 border-b border-hairline p-3">
@@ -115,6 +116,7 @@ export function Composer(props: ComposerProps) {
             all={t(projectId ? "allInProject" : "allFiles")}
           />
           <span className="flex-1" />
+          <ModelPicker />
           <VoiceButton text={text} onText={onText} />
           {busy && onStop ? (
             <Button size="icon" className="enter" aria-label={t("stop")} onClick={onStop}>
@@ -239,7 +241,7 @@ function ScopePicker({
   );
 }
 
-function Tick() {
+export function Tick() {
   return (
     <span className="size-4 shrink-0">
       <DropdownMenu.ItemIndicator>

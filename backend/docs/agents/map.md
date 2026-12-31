@@ -8,7 +8,7 @@ Python 3.13, uv, FastAPI, SQLAlchemy async, Pydantic AI. Paths start at `backend
 browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ── Postgres + pgvector :5433
                                                     │  └─ worker (same process) reads new files
                                                     ├─ file storage: local disk or Supabase
-                                                    └─ AI: Gemini, then Groq, or the offline model
+                                                    └─ AI: Gemini or DeepSeek, then Groq, or the offline model
 ```
 
 - The browser only talks to the website's address, so the session cookie is first-party.
@@ -74,6 +74,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/agent/deps.py` | `ChatDeps`: everything one turn may touch, and the passages it found |
 | `app/agent/grounding.py` | `REFUSAL`, `OFF_TOPIC`, `check_citations`, `saved_citations`, `is_ungrounded` |
 | `app/agent/models.py` | Which AI to use, fallbacks, `ask_utility` for small jobs, error texts |
+| `app/agent/queue.py` | The queue for MegaSeek: 10 requests in a minute, 3 at once, for all users together |
 | `app/agent/offline.py` | The rule-based stand-in for an AI |
 | `app/rag/embed.py` | Vectors: Gemini or local word hashing, both 768 long |
 | `app/rag/search.py` | `hybrid_search`: vectors and full text, merged by rank |
