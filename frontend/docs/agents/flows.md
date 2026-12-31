@@ -67,9 +67,12 @@ menu. The browser remembers the width and whether it is closed.
 ## Verifying an email
 
 `/verify-email` shows the code page while `account.email_check_due` is true. It asks for the account every
-five seconds, so it also moves on when the button in the email is pressed on a phone. With `?token=` it is
-the page behind that button. Opening it changes nothing, because mail scanners open links. It sends the
-token by itself only in the browser where the account waits, and after a press everywhere else.
+five seconds, so it also moves on when the check is done in another tab or browser. With `?token=` it is
+the page behind the button in the email. It sends the token only where the waiting account is signed in, and
+there by itself. Everywhere else it changes nothing and says to type the code, because the account may
+belong to a stranger who used this address.
+
+`gate.tsx` keeps the page a signed-out person asked for (`lib/first-page.ts`), and onboarding ends there.
 
 ## A shared chat
 

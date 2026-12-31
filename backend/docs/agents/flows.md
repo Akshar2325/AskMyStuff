@@ -85,9 +85,9 @@ out of the log.
 - Passkeys: every challenge is a row in `auth_challenges` with a purpose. The answer names its challenge,
   and `finish` deletes the row, so it works once and for that purpose only.
 - Sign-up, if there is a mail server: the account is made with `email_check_due`. After the session is
-  saved, `send_check` stores hashes of a code and a link token and sends the email. If the mail server
-  does not take it, the flag is cleared again. `verify_code` or `verify_link` ends the wait through
-  `confirm_address`. Each change locks the user's row first.
+  saved, `start_check` looks at the limits, and `send_check` stores hashes of a code and a link token and
+  sends the email. If the mail server does not take it, the flag is cleared again. `verify_code` or
+  `verify_link` ends the wait through `confirm_address`. Each change locks the user's row first.
 - Security settings: `ProvenUser` answers 403 `proof_needed` when `proved_at` of the session is older than
   ten minutes. `POST /security/proof` renews it.
 - Each request: `get_signed_in` finds the session, and `get_current` refuses an account that waits with

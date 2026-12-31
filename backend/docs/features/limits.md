@@ -12,8 +12,12 @@
 | Making or updating shared links | 20 a minute for each person | in `app/api/shares.py` |
 | Opening shared chats | 60 a minute for each address | in `app/api/shares.py` |
 | Sign-in attempts | 20 a minute for each address and each account | `AUTH_PER_MINUTE` |
-| Emails to verify an address | One a minute, five an hour | in `app/api/email_check.py` |
+| Emails to verify an address | One a minute, five an hour for each account and each visitor, 20 an hour to one address | in `app/api/email_check.py` |
+| Password reset emails | Five an hour for each account | in `app/api/auth.py` |
 | Second step | 5 tries for one sign-in, 20 wrong app codes a day for each account | in `app/two_step/service.py` |
+
+"Each address" is the visitor's, as Vercel passes it on. Someone who calls the API directly can invent
+it, so those limits also count what Cloudflare saw (`CF-Connecting-IP`), with ten times as much room.
 
 People see what they have used in Settings, and under the question box from 75% of the daily questions on.
 

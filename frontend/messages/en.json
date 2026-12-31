@@ -498,6 +498,7 @@
     "title": "Check your email",
     "intro": "We sent a 6-digit code to {email}. It works for 15 minutes.",
     "introExpired": "The code we sent to {email} does not work anymore. Send a new one to go on.",
+    "introNotSent": "No code went to {email} this time, because too many were sent there in the last hour. The button below shows when you can send one.",
     "label": "Your code",
     "action": "Verify my email",
     "wrongAddress": "Wrong address? <change>Change it</change>",
@@ -505,6 +506,7 @@
     "spam": "Nothing there? Look in the spam folder too.",
     "resend": "Send a new code",
     "resendIn": "Send a new code in {seconds, number} s",
+    "resendInMinutes": "{minutes, plural, one {Send a new code in # minute} other {Send a new code in # minutes}}",
     "resent": "A new code is on its way. Older ones stopped working.",
     "change": {
       "title": "Change your email",
@@ -513,17 +515,15 @@
       "back": "Back to the code"
     },
     "link": {
-      "title": "Verify your email",
-      "text": "Did you just sign up for AskMyStuff? Then press the button to finish. If not, close this page and nothing happens."
+      "title": "Verify your email"
     },
-    "done": {
-      "title": "Your email is verified",
-      "text": "Go back to where you signed up for {email}. That page has moved on by itself.",
-      "signIn": "Sign in here instead"
+    "elsewhere": {
+      "title": "Type the code instead",
+      "text": "The button only works in the browser where you signed up. Go back there and type the code from the email. If you did not sign up, close this page and nothing happens."
     },
     "dead": {
       "title": "This link does not work anymore",
-      "text": "It works once, for 15 minutes, and only in the newest email. If your email is verified already, there is nothing left to do.",
+      "text": "It works once, for 15 minutes, only in the newest email and only for the account that asked for it. If your email is verified already, there is nothing left to do.",
       "useCode": "Use a code instead",
       "open": "Open AskMyStuff",
       "signIn": "Sign in"

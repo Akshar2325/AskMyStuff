@@ -7,12 +7,20 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
 from app import storage
-from app.api.deps import COOKIE, Current, CurrentUser, Db, SignedIn, client_ip
-from app.api.email_check import free_address, limit_emails, send_check
+from app.api.deps import (
+    COOKIE,
+    Current,
+    CurrentUser,
+    Db,
+    SignedIn,
+    client_ip,
+    limit_visitor,
+)
+from app.api.email_check import free_address, start_check
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.mail import send_reset_link, send_security_notice
-from app.core.ratelimit import check_rate
+from app.core.ratelimit import check_rate, seconds_left
 from app.core.security import hash_password, hash_token, new_token, verify_password
 from app.db.models import AuthSession, Document, PasswordReset, User, Workspace
 from app.two_step import service as two_step
@@ -23,6 +31,8 @@ router = APIRouter(tags=["auth"])
 # permission to choose a new password after a backup code.
 SECOND_STEP = "ams_second_step"
 NEW_PASSWORD = "ams_new_password"  # noqa: S105 (the name of a cookie)
+
+RESET_EMAILS_PER_HOUR = 5
 
 
 def _filled(value: str) -> str:
@@ -146,7 +156,7 @@ async def save_new_password(db: Db, user: User, password: str) -> None:
 
 
 def limit_auth(request: Request) -> None:
-    check_rate(f"auth:{client_ip(request)}", get_settings().auth_per_minute)
+    limit_visitor(request, "auth", get_settings().auth_per_minute)
 
 
 def email_taken() -> AppError:
@@ -175,12 +185,10 @@ async def sign_up(body: SignUp, request: Request, response: Response, db: Db) ->
     except IntegrityError:
         await db.rollback()
         raise email_taken() from None
-    if user.email_check_due:
-        limit_emails(user, client_ip(request))
     db.add(Workspace(owner_id=user.id, name="Personal"))
     await start_session(db, user, response)
     if user.email_check_due:
-        await send_check(db, user)
+        await start_check(db, user, client_ip(request))
     return account_out(user)
 
 
@@ -213,14 +221,17 @@ async def forgot_password(
     limit_auth(request)
     # Locked, so the address cannot change between here and the email. See change_address.
     user = await db.scalar(select(User).where(User.email == body.email).with_for_update())
-    if user:
+    limit = (f"reset:{body.email}", RESET_EMAILS_PER_HOUR, 3600)
+    if user and not seconds_left(*limit):
+        check_rate(*limit)
         token = new_token()
         expires = dt.datetime.now(dt.UTC) + dt.timedelta(hours=1)
         db.add(PasswordReset(token_hash=hash_token(token), user_id=user.id, expires_at=expires))
         await db.commit()
         link = f"{get_settings().web_url}/reset-password?token={token}"
         background.add_task(send_reset_link, user.email, link)
-    # The same answer either way, so nobody can test which emails have accounts.
+    # The same answer either way, so nobody can test which emails have accounts. After five emails
+    # in an hour as well: their links still work.
     return {"message": "If that email has an account, a reset link is on its way."}
 
 

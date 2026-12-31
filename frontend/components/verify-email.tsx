@@ -28,10 +28,23 @@ function useSecondsUntil(moment: number) {
   return Math.max(0, Math.ceil((moment - now) / 1000));
 }
 
-/** For someone who just signed up. It also moves on when the button in the email is pressed elsewhere. */
-export function EnterCode() {
+function NotAnswering({ error, onRetry }: { error: Error; onRetry: () => void }) {
   const t = useTranslations("common");
   const errorText = useErrorText();
+  return (
+    <div role="alert">
+      <h1 className="text-display-md">{t("serverDown")}</h1>
+      <p className="mt-3 leading-relaxed">{errorText(error)}</p>
+      <Button className="mt-6" onClick={onRetry}>
+        {t("tryAgain")}
+      </Button>
+    </div>
+  );
+}
+
+/** For someone who just signed up. It also moves on when the check is done in another tab or browser. */
+export function EnterCode() {
+  const t = useTranslations("common");
   const { data: account, error, refetch } = useWaitingAccount();
   const router = useRouter();
   const signedOut = error instanceof ApiError && error.status === 401;
@@ -42,16 +55,7 @@ export function EnterCode() {
   }, [signedOut, account, router]);
 
   if (account?.email_check_due && !signedOut) return <CodePage account={account} />;
-  if (error && !signedOut)
-    return (
-      <div role="alert">
-        <h1 className="text-display-md">{t("serverDown")}</h1>
-        <p className="mt-3 leading-relaxed">{errorText(error)}</p>
-        <Button className="mt-6" onClick={() => refetch()}>
-          {t("tryAgain")}
-        </Button>
-      </div>
-    );
+  if (error && !signedOut) return <NotAnswering error={error} onRetry={() => refetch()} />;
   return (
     <div role="status" className="grid gap-4">
       <span className="sr-only">{t("loading")}</span>
@@ -72,7 +76,7 @@ function CodePage({ account }: { account: Account }) {
   const sent = async (check: EmailCheck) => {
     client.setQueryData(keys.emailCheck, check);
     await client.invalidateQueries({ queryKey: keys.account });
-    if (check.due) toast.success(t("resent"));
+    if (check.due && check.sent) toast.success(t("resent"));
     setChanging(false);
     setEmails((count) => count + 1);
   };
@@ -104,12 +108,13 @@ function CodeForm({
   const { data: check } = useEmailCheck();
   const client = useQueryClient();
   const signOut = useSignOut();
+  const intro = check?.sent === false ? "introNotSent" : check?.expired ? "introExpired" : "intro";
 
   return (
     <>
       <AuthForm
         title={t("title")}
-        intro={t(check?.expired ? "introExpired" : "intro", { email })}
+        intro={t(intro, { email })}
         action={t("action")}
         onSubmit={async (values) => {
           setBusy(true);
@@ -163,7 +168,7 @@ function Resend({ onSent }: { onSent: (check: EmailCheck) => Promise<void> }) {
   );
   return (
     <div className="mt-6 border-t border-hairline pt-6 text-sm">
-      <p>{t("spam")}</p>
+      {check?.sent !== false && <p>{t("spam")}</p>}
       <Button
         variant="secondary"
         className="mt-3 tabular-nums disabled:text-quiet disabled:opacity-100"
@@ -171,7 +176,11 @@ function Resend({ onSent }: { onSent: (check: EmailCheck) => Promise<void> }) {
         onClick={() => mutate()}
       >
         {isPending && <Spinner />}
-        {seconds > 0 ? t("resendIn", { seconds }) : t("resend")}
+        {seconds > 120
+          ? t("resendInMinutes", { minutes: Math.ceil(seconds / 60) })
+          : seconds > 0
+            ? t("resendIn", { seconds })
+            : t("resend")}
       </Button>
     </div>
   );
@@ -217,24 +226,24 @@ function ChangeAddress({
 }
 
 /**
- * The button in the email leads here. Mail scanners open links too, so opening the page changes
- * nothing. In the browser that waits for the code it goes on by itself, everywhere else a person has
- * to press the button.
+ * The button in the email leads here. It only works in a browser that is signed in to the waiting
+ * account, and there it goes on by itself. Anyone can sign up with someone else's address, so for the
+ * owner of the address, who presses the button somewhere else, nothing may happen.
  */
 export function OpenedLink({ token }: { token: string }) {
   const t = useTranslations("verify");
   const errorText = useErrorText();
-  const { data: account, isPending: loading } = useAccount();
+  const { data: account, error: noAccount, refetch } = useAccount();
   const router = useRouter();
   const client = useQueryClient();
   const started = useRef(false);
-  const { mutate, isPending, error, data } = useMutation({
-    mutationFn: () =>
-      api<{ email: string }>("/auth/verify-email/link", { method: "POST", body: { token } }),
+  const { mutate, isPending, isSuccess, error } = useMutation({
+    mutationFn: () => api("/auth/verify-email/link", { method: "POST", body: { token } }),
     onSettled: () => client.invalidateQueries({ queryKey: keys.account }),
   });
-  const waitsHere = account?.email_check_due;
-  const mine = data && account?.email === data.email && !waitsHere;
+  const signedOut = noAccount instanceof ApiError && noAccount.status === 401;
+  const waitsHere = !signedOut && account?.email_check_due;
+  const dead = error instanceof ApiError && error.code === "bad_link";
 
   useEffect(() => {
     if (!waitsHere || started.current) return;
@@ -243,23 +252,24 @@ export function OpenedLink({ token }: { token: string }) {
   }, [waitsHere, mutate]);
 
   useEffect(() => {
-    if (mine) router.replace(appStart(account));
-  }, [mine, account, router]);
+    if (isSuccess && account) router.replace(appStart(account));
+  }, [isSuccess, account, router]);
 
-  if (data)
+  if (signedOut)
     return (
-      <div role="status">
-        <h1 className="text-display-xl">{t("done.title")}</h1>
-        <p className="mt-3 leading-relaxed">{t("done.text", { email: data.email })}</p>
-        {!mine && (
-          <Button asChild variant="secondary" size="lg" className="mt-8">
-            <Link href="/sign-in">{t("done.signIn")}</Link>
-          </Button>
-        )}
-      </div>
+      <>
+        <h1 className="text-display-xl">{t("elsewhere.title")}</h1>
+        <p className="mt-3 leading-relaxed">{t("elsewhere.text")}</p>
+        {/* For someone who was signed out since: it leads to the code. */}
+        <Button asChild variant="secondary" size="lg" className="mt-8">
+          <Link href="/sign-in">{t("dead.signIn")}</Link>
+        </Button>
+      </>
     );
 
-  if (error instanceof ApiError && error.code === "bad_link")
+  if (noAccount && !account) return <NotAnswering error={noAccount} onRetry={() => refetch()} />;
+
+  if (dead || (account && !waitsHere && !isPending && !isSuccess))
     return (
       <div role="alert">
         <h1 className="text-display-xl">{t("dead.title")}</h1>
@@ -267,10 +277,8 @@ export function OpenedLink({ token }: { token: string }) {
         <Button asChild size="lg" className="mt-8">
           {waitsHere ? (
             <Link href="/verify-email">{t("dead.useCode")}</Link>
-          ) : account ? (
-            <Link href="/app">{t("dead.open")}</Link>
           ) : (
-            <Link href="/sign-in">{t("dead.signIn")}</Link>
+            <Link href="/app">{t("dead.open")}</Link>
           )}
         </Button>
       </div>
@@ -279,7 +287,6 @@ export function OpenedLink({ token }: { token: string }) {
   return (
     <>
       <h1 className="text-display-xl">{t("link.title")}</h1>
-      <p className="mt-3 leading-relaxed">{t("link.text")}</p>
       {error && (
         <p
           key={error.message}
@@ -289,13 +296,8 @@ export function OpenedLink({ token }: { token: string }) {
           {errorText(error)}
         </p>
       )}
-      <Button
-        size="lg"
-        className="mt-8"
-        disabled={loading || isPending || (waitsHere && !error)}
-        onClick={() => mutate()}
-      >
-        {(loading || isPending) && <Spinner />}
+      <Button size="lg" className="mt-8" disabled={!error || isPending} onClick={() => mutate()}>
+        {(!error || isPending) && <Spinner />}
         {t("action")}
       </Button>
     </>

@@ -18,21 +18,24 @@ nothing touches its disk. PDF and DOCX are not compressed again. A file that doe
 seconds is left out, and a note at the top of the ZIP names it. One person can run one download at a
 time, and the server runs at most five.
 
-The forgot-password page gives the same reply whether or not an email has an account.
+The forgot-password page gives the same reply whether or not an email has an account, and also when
+the account got its five emails for this hour.
 
 ## Verifying an email
 
 - The code and the button work once, for 15 minutes. After five wrong codes only a new one helps. A new
   email ends the old one. It can be sent after a minute, five times an hour.
-- The code goes on the page where you signed up. The button works on any device. In the browser where
-  you signed up it finishes by itself. Elsewhere it asks for one more press, because mail scanners open
-  links too, and it signs nobody in there.
+- The code goes on the page where you signed up. The button works only in a browser that is signed in to
+  the account that waits, and there it finishes by itself. Anywhere else it changes nothing and says to
+  type the code. **Why:** anyone can sign up with someone else's address. If the owner of the address
+  could verify that account by pressing the button, the stranger would keep its password.
 - Until then the account can only be verified, given another address, signed out or deleted.
 - **Nobody is locked out by the mail setup.** Without a mail server, or if it refuses the email, the
   account works right away and is never asked. So are accounts from before this existed. Google
   accounts count as verified.
 - Signing up with someone else's address does not block it. A new sign-up with the same address
-  replaces an account that still waits.
+  replaces an account that still waits. When too many emails went to an address, a sign-up still works.
+  The account then waits without a code, and the page shows when one can be sent.
 - If someone with a verified email later uses "Continue with Google", both ways to sign in work. If the
   email was never verified, the password and all sessions are removed first, because a stranger may have
   made the account.
@@ -42,6 +45,7 @@ The rules are in `app/api/email_check.py`, the endpoints in `app/api/verify_emai
 
 ## The emails
 
+Sending has two threads of its own and ten seconds, so a mail server that hangs holds up nothing else.
 All emails share `app/core/mail_assets/layout.html` and the small parts in `app/core/mail_layout.py`, which
 write the HTML and the plain text together. The moving pictures are drawn by a script. After a change:
 

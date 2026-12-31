@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.errors import AppError
+from app.core.ratelimit import check_rate
 from app.core.security import hash_token
 from app.db.models import AuthSession, User, Workspace
 from app.db.session import get_db
@@ -74,4 +75,14 @@ CurrentUser = Annotated[Current, Depends(get_current)]
 
 
 def client_ip(request: Request) -> str:
+    """The visitor's address: the first entry of X-Forwarded-For, which Vercel writes. Someone who
+    calls the API directly can write anything there, so limits use `limit_visitor`."""
     return request.client.host if request.client else "unknown"
+
+
+def limit_visitor(request: Request, what: str, per_minute: int) -> None:
+    """Per visitor, and per address that Cloudflare saw. That one cannot be invented, but many
+    visitors share the addresses of Vercel, so it allows ten times as much."""
+    check_rate(f"{what}:{client_ip(request)}", per_minute)
+    if seen := request.headers.get("cf-connecting-ip"):
+        check_rate(f"{what}-via:{seen}", 10 * per_minute)

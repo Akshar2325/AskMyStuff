@@ -93,6 +93,7 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | `lib/api.ts`                                                                               | `api()`, `uploadFile()`, `downloadData()`, `ApiError`                                    |
 | `lib/queries.ts`                                                                           | Every query, plus `useAction` for changes and `useUpload`                                |
 | `lib/known-name.ts`                                                                        | The name shown in the public header before the API answers                               |
+| `lib/first-page.ts`                                                                        | The page someone asked for before they had an account                                    |
 | `lib/types.ts`                                                                             | Types of API answers                                                                     |
 | `lib/chat.ts`, `citations.ts`, `files.ts`                                                  | Pure helpers, tested in `tests/`                                                         |
 | `lib/pdf-marks.ts`                                                                         | Finds a quote on the pages of a PDF and says where to draw. Pure, tested in `tests/`     |

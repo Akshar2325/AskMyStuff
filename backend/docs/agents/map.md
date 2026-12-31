@@ -46,7 +46,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/core/mail.py` | The words of each email, and sending over SMTP. `False` if it was not handed over |
 | `app/core/mail_layout.py` | How emails look: `compose` and the parts `say`, `note`, `code`, `button` |
 | `app/core/mail_assets/` | The HTML layout, the pictures, and `make_images.py`, which draws them |
-| `app/core/ratelimit.py` | `check_rate(key, limit, seconds)` and `forget(key)`, in memory |
+| `app/core/ratelimit.py` | `check_rate(key, limit, seconds)` and `forget(key)`, in memory. For a limit per visitor use `limit_visitor` in `app/api/deps.py` |
 | `app/core/security.py` | Password hashes, random tokens |
 | `app/db/models.py` | Every table |
 | `app/db/session.py` | Engine, `SessionLocal`, `get_db` |
@@ -123,7 +123,7 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 | `POST /auth/sign-up`, `/auth/sign-in`, `/auth/sign-out` | Sessions |
 | `POST /auth/forgot-password`, `/auth/reset-password` | Reset |
 | `GET`, `POST /auth/verify-email` | Is a check due, and enter the code |
-| `POST /auth/verify-email/link`, `/resend`, `/address` | The button in the email (no session), a new email, another address |
+| `POST /auth/verify-email/link`, `/resend`, `/address` | The button in the email (only for the account that is signed in), a new email, another address |
 | `GET /auth/options`, `/auth/google`, `/auth/google/callback` | Google sign-in |
 | `GET`, `POST /auth/second-step`, `POST /auth/second-step/passkey-options` | The second step |
 | `POST /auth/passkey-options`, `/auth/passkey` | Sign in with a passkey |
@@ -156,7 +156,8 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 |---|---|
 | `test_api.py` | Accounts, files, chat, memory, limits |
 | `test_email_check.py` | Verifying an email, and what an account may do until then |
-| `test_mail.py` | The emails, and a mail server that fails |
+| `test_mail.py` | The emails, and a mail server that fails or hangs |
+| `test_visitor_limits.py` | Limits per visitor with invented addresses, and reset emails per account |
 | `test_account_export.py` | The ZIP with everything: contents, names, missing files, one at a time |
 | `test_shares.py` | Sharing: who may, what the copy leaves out, updates, off means off |
 | `test_isolation.py` | One user can never reach another's data |

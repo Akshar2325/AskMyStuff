@@ -17,7 +17,7 @@ from sqlalchemy.orm import defer
 
 from app.agent.grounding import MARKER, saved_citations
 from app.api.chat import is_running, message_text
-from app.api.deps import CurrentUser, Db, client_ip
+from app.api.deps import CurrentUser, Db, limit_visitor
 from app.api.threads import own_thread
 from app.core.config import get_settings
 from app.core.errors import AppError, not_found
@@ -154,7 +154,7 @@ async def turn_off_all_shares(current: CurrentUser, db: Db) -> None:
 @router.get("/shares/{token}")
 async def read_share(token: str, request: Request, response: Response, db: Db) -> dict:
     """No session is needed. A link that never was and one that was turned off look the same."""
-    check_rate(f"shared:{client_ip(request)}", VISITS_PER_MINUTE)
+    limit_visitor(request, "shared", VISITS_PER_MINUTE)
     share = None
     if TOKEN.fullmatch(token):
         share = await db.scalar(select(Share).where(Share.token == token))

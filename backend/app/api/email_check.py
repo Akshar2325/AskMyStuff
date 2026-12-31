@@ -1,8 +1,9 @@
 """Does this address belong to the person who signed up? The rules, without the endpoints.
 
-An account waits for its check only while `users.email_check_due` is true, and it has one row in
-`email_checks` during that time. It is set only if an email can be sent, and taken back if the mail
-server refuses it, so a broken mail setup keeps nobody out.
+An account waits for its check only while `users.email_check_due` is true. It is set only if an
+email can be sent, and taken back if the mail server refuses it, so a broken mail setup keeps nobody
+out. `email_checks` holds the one code that is valid now. An account can also wait without a code:
+see `start_check`.
 
 Every change locks the user's row first. So a code for an old address can never verify a new one,
 and many tries at once are counted one by one.
@@ -17,22 +18,37 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.mail import send_verification
-from app.core.ratelimit import check_rate
+from app.core.ratelimit import check_rate, seconds_left
 from app.core.security import hash_password, hash_token, new_token
 from app.db.models import EmailCheck, User
 
 VALID = dt.timedelta(minutes=15)
 RESEND_AFTER = dt.timedelta(seconds=60)
 MAX_WRONG_TRIES = 5
+HOUR = 3600
 EMAILS_PER_HOUR = 5
+EMAILS_PER_HOUR_FROM_ALL = 20  # to one address, from all visitors together
+
+
+def _limits(user: User, ip: str) -> list[tuple[str, int]]:
+    return [
+        (f"verify:{user.id}", EMAILS_PER_HOUR),
+        (f"verify:{user.email}:{ip}", EMAILS_PER_HOUR),
+        (f"verify:{user.email}", EMAILS_PER_HOUR_FROM_ALL),
+    ]
+
+
+def next_email_in(user: User, ip: str) -> int:
+    """Seconds until the limits allow another email. 0 is now."""
+    return max(seconds_left(key, limit, HOUR) for key, limit in _limits(user, ip))
 
 
 def limit_emails(user: User, ip: str) -> None:
-    """So nobody can fill a stranger's inbox or guess code after code. One address allows twice as
-    many from all visitors together, so one of them cannot keep its owner from signing up."""
-    check_rate(f"verify:{user.id}", EMAILS_PER_HOUR, seconds=3600)
-    check_rate(f"verify:{user.email}:{ip}", EMAILS_PER_HOUR, seconds=3600)
-    check_rate(f"verify:{user.email}", 2 * EMAILS_PER_HOUR, seconds=3600)
+    """So nobody can fill a stranger's inbox or guess code after code."""
+    # The longest wait first, so an email that is refused counts for none of them.
+    fullest = sorted(_limits(user, ip), key=lambda each: -seconds_left(*each, HOUR))
+    for key, limit in fullest:
+        check_rate(key, limit, HOUR)
 
 
 async def lock_user(db: AsyncSession, user_id: uuid.UUID) -> User | None:
@@ -50,6 +66,19 @@ async def confirm_address(db: AsyncSession, user: User) -> None:
     user.email_verified_at = user.email_verified_at or dt.datetime.now(dt.UTC)
     user.email_check_due = False
     await db.execute(delete(EmailCheck).where(EmailCheck.user_id == user.id))
+
+
+async def start_check(db: AsyncSession, user: User, ip: str) -> None:
+    """For a new account or a new address. Commits. When too many emails went there, the account
+    waits without a code. A refusal would let a stranger use up the limit and so keep the owner of
+    the address out, and skipping the check would let everyone around it."""
+    if next_email_in(user, ip):
+        # A code for the address before this one must not verify it.
+        await db.execute(delete(EmailCheck).where(EmailCheck.user_id == user.id))
+        await db.commit()
+        return
+    limit_emails(user, ip)
+    await send_check(db, user)
 
 
 async def send_check(db: AsyncSession, user: User) -> None:

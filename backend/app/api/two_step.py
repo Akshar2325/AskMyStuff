@@ -20,10 +20,9 @@ from app.api.auth import (
     save_new_password,
     start_session,
 )
-from app.api.deps import Db, check_origin, client_ip
+from app.api.deps import Db, check_origin, limit_visitor
 from app.core.config import get_settings
 from app.core.errors import AppError
-from app.core.ratelimit import check_rate
 from app.core.security import hash_token
 from app.db.models import Passkey, PasswordReset, User
 from app.two_step import codes, passkeys, service
@@ -108,7 +107,7 @@ async def second_step_passkey(request: Request, db: Db) -> dict:
 @router.post("/passkey-options")
 async def passkey_options(request: Request, db: Db) -> dict:
     """The sign-in page asks for these when it opens, so they do not count as an attempt."""
-    check_rate(f"passkey:{client_ip(request)}", 3 * get_settings().auth_per_minute)
+    limit_visitor(request, "passkey", 3 * get_settings().auth_per_minute)
     challenge, options = passkeys.options_to_use()
     await service.begin(db, "use-passkey", challenge)
     return options

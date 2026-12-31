@@ -52,7 +52,7 @@ and your account.
 
 Sign-up, sign-in, forgotten password and, once its keys are set, "Continue with Google". On these pages
 the sheet of paper turns face down while a password is typed. If the API can send email, new people first
-enter the code from `/verify-email`. They see `/onboarding` once.
+enter the code from `/verify-email`. They see `/onboarding` once, and then the page they first asked for.
 
 "Use a passkey" signs in without a password. Browsers that can also offer passkeys in the email field.
 With two-step login on, `/sign-in/two-step` asks for a passkey or a code. A backup code works there and in

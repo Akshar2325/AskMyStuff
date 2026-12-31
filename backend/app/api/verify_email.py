@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, StringConstraints
-from sqlalchemy import delete, select
+from sqlalchemy import delete
 from sqlalchemy.exc import IntegrityError
 
 from app.api.auth import Email, email_taken, limit_auth
@@ -18,7 +18,9 @@ from app.api.email_check import (
     free_address,
     limit_emails,
     lock_user,
+    next_email_in,
     send_check,
+    start_check,
 )
 from app.core.config import get_settings
 from app.core.errors import AppError
@@ -44,21 +46,22 @@ def _expired(check: EmailCheck) -> bool:
     return dt.datetime.now(dt.UTC) > check.sent_at + VALID
 
 
-async def _state(db: Db, user: User) -> dict:
+async def _state(db: Db, user: User, ip: str) -> dict:
     """What the page shows: does the account still wait, and when can it ask for the next email?"""
     check = await db.get(EmailCheck, user.id, populate_existing=True)
     wait = check.sent_at + RESEND_AFTER - dt.datetime.now(dt.UTC) if check else dt.timedelta()
     return {
         "due": user.email_check_due,
         "email": user.email,
-        "resend_in": max(0, round(wait.total_seconds())),
+        "resend_in": max(0, round(wait.total_seconds()), next_email_in(user, ip)),
+        "sent": check is not None,
         "expired": check is None or _expired(check) or check.wrong_tries >= MAX_WRONG_TRIES,
     }
 
 
 @router.get("")
-async def state(current: SignedIn, db: Db) -> dict:
-    return await _state(db, current.user)
+async def state(current: SignedIn, request: Request, db: Db) -> dict:
+    return await _state(db, current.user, client_ip(request))
 
 
 @router.post("", status_code=204)
@@ -84,22 +87,21 @@ async def verify_code(body: Code, current: SignedIn, request: Request, db: Db) -
     await db.commit()
 
 
-@router.post("/link")
-async def verify_link(body: Token, request: Request, db: Db) -> dict:
-    """The button in the email. It may be opened on another device, so nobody has to be signed in.
-    It also signs nobody in: the account may have been made by someone else, with this address."""
+@router.post("/link", status_code=204)
+async def verify_link(body: Token, current: SignedIn, request: Request, db: Db) -> None:
+    """The button in the email. It verifies only the account that is signed in where it is pressed.
+    Anyone can sign up with someone else's address, and the owner of the address may well press the
+    button: that must not open the stranger's account."""
     limit_auth(request)
-    dead = AppError(400, "bad_link", "This link does not work anymore.", values={"kind": "verify"})
-    token_hash = hash_token(body.token)
-    user_id = await db.scalar(select(EmailCheck.user_id).where(EmailCheck.token_hash == token_hash))
-    user = await lock_user(db, user_id) if user_id else None
-    # Read after the lock: the account may have asked for a new email a moment ago.
-    check = await db.get(EmailCheck, user.id) if user else None
-    if not user or not check or check.token_hash != token_hash or _expired(check):
-        raise dead
+    user = await lock_user(db, current.user.id)
+    if not user or not user.email_check_due:
+        return  # done already, for example with the code
+    check = await db.get(EmailCheck, user.id)
+    if not check or check.token_hash != hash_token(body.token) or _expired(check):
+        message = "This link does not work anymore."
+        raise AppError(400, "bad_link", message, values={"kind": "verify"})
     await confirm_address(db, user)
     await db.commit()
-    return {"email": user.email}
 
 
 async def _waiting(db: Db, current: Current) -> User:
@@ -123,7 +125,7 @@ async def _again(db: Db, user: User, ip: str) -> dict:
         )
     limit_emails(user, ip)
     await send_check(db, user)
-    return await _state(db, user)
+    return await _state(db, user, ip)
 
 
 @router.post("/resend")
@@ -150,6 +152,5 @@ async def change_address(body: NewAddress, current: SignedIn, request: Request, 
         raise email_taken() from None
     # A reset link in the old inbox must not open the account at its new address.
     await db.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
-    limit_emails(user, client_ip(request))
-    await send_check(db, user)
-    return await _state(db, user)
+    await start_check(db, user, client_ip(request))
+    return await _state(db, user, client_ip(request))
