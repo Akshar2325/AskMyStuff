@@ -790,6 +790,9 @@
     "source": {
       "title": "Bron",
       "list": "Bronnen",
+      "all": "Alle {count, number} bronnen tonen",
+      "allTitle": "Alle bronnen",
+      "resize": "Breedte van de bron aanpassen",
       "number": "Bron {number, number}",
       "open": "Bron {number, number}: {file}, {place}",
       "page": "Pagina {page, number}",

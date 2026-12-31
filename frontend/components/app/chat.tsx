@@ -15,11 +15,12 @@ import { api, ApiError, errorFrom } from "@/lib/api";
 import { useErrorText } from "@/lib/api-text";
 import { useChatModel } from "@/lib/chat-model";
 import { answerOf, RECENT_MESSAGES, takeFirstQuestion, textOf } from "@/lib/chat";
+import { flyBack, flyToPanel } from "@/lib/paper-plane";
 import { keys, useProjects, useThreads, useUpload } from "@/lib/queries";
 import type { ChatMessage, Citation, Thread } from "@/lib/types";
 import { Composer } from "./composer";
 import { AssistantMessage, Failed, FollowUps, Reading, Summarized, UserMessage } from "./message";
-import { PassagePanel, type OpenPassage } from "./passage-panel";
+import { PassagePanel, sourcePanel, type OpenPassage } from "./passage-panel";
 import { ShareChat } from "./share-chat";
 
 /** The API explains a refused request (limits, deleted chat) in a JSON body. */
@@ -43,6 +44,8 @@ export function Chat({ thread }: { thread: Thread }) {
   const [scope, setScope] = useState(thread.document_ids);
   const [added, setAdded] = useState<string[]>([]);
   const [open, setOpen] = useState<OpenPassage | null>(null);
+  const [closing, setClosing] = useState(false);
+  const pressed = useRef<HTMLElement | null>(null);
   const [reconnecting, setReconnecting] = useState(() => thread.messages.at(-1)?.role === "user");
   const [stopping, setStopping] = useState(false);
   /** The server has the question that is being answered. */
@@ -192,8 +195,20 @@ export function Chat({ thread }: { thread: Thread }) {
     },
   });
 
-  const openCitation = useCallback((citations: Citation[], id: string) => {
+  const openCitation = useCallback((citations: Citation[], id: string, from: HTMLElement) => {
+    pressed.current = from;
+    flyToPanel(from, sourcePanel);
+    setClosing(false);
     setOpen({ citations, index: citations.findIndex((citation) => citation.id === id) });
+  }, []);
+  const closeSource = () => {
+    if (!open || closing) return;
+    flyBack(sourcePanel()!, open.citations[open.index].chunk_id, pressed.current);
+    setClosing(true);
+  };
+  const sourceClosed = useCallback(() => {
+    setClosing(false);
+    setOpen(null);
   }, []);
   const again = useCallback(() => {
     clearError();
@@ -210,7 +225,7 @@ export function Chat({ thread }: { thread: Thread }) {
   const title = threads?.find((item) => item.id === thread.id)?.title ?? thread.title;
 
   return (
-    <div className="flex h-full print:block print:h-auto print:[print-color-adjust:exact]">
+    <div className="relative flex h-full overflow-hidden print:block print:overflow-visible print:h-auto print:[print-color-adjust:exact]">
       <div {...getRootProps()} className="relative flex min-w-0 flex-1 flex-col">
         {isDragActive && (
           <div className="absolute inset-3 z-20 grid place-items-center rounded-lg border border-ink bg-yellow text-title-lg text-on-yellow">
@@ -232,7 +247,7 @@ export function Chat({ thread }: { thread: Thread }) {
                   <AssistantMessage
                     message={message}
                     live={busy && message === last}
-                    openChunk={open ? open.citations[open.index].chunk_id : null}
+                    openChunk={open && !closing ? open.citations[open.index].chunk_id : null}
                     onOpen={openCitation}
                     onRegenerate={message === last && !busy ? again : undefined}
                   />
@@ -276,8 +291,10 @@ export function Chat({ thread }: { thread: Thread }) {
       {open && (
         <PassagePanel
           open={open}
+          closing={closing}
           onMove={(index) => setOpen({ ...open, index })}
-          onClose={() => setOpen(null)}
+          onClose={closeSource}
+          onClosed={sourceClosed}
         />
       )}
     </div>

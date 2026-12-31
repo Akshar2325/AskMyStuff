@@ -790,6 +790,9 @@
     "source": {
       "title": "Fonte",
       "list": "Fontes",
+      "all": "Ver todas as {count, number} fontes",
+      "allTitle": "Todas as fontes",
+      "resize": "Redimensionar a fonte",
       "number": "Fonte {number, number}",
       "open": "Fonte {number, number}: {file}, {place}",
       "page": "Página {page, number}",

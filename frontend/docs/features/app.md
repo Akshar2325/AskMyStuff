@@ -21,6 +21,12 @@ What people see after signing in. How each part works inside is described in
   and stays chosen in this browser. Under each answer stands the model that wrote it.
 - When the AI is too busy, three small pages in a queue and a sentence say that it takes longer.
 - In a long chat, a line shows which older messages the AI only knows as a summary.
+- Drag the left edge of the source to make it wider or narrower, or use the arrow keys on it. The width stays in
+  this browser, and the chat always keeps its room.
+- A paper plane flies from the number to the source, and back when you close it. Not for people who ask for less
+  motion.
+- Under an answer stand the first three sources. "Show all" opens a box with all of them, by file. On paper and in
+  an export none is left out.
 - Each yellow number opens the source next to the chat. For a PDF it shows the real page with the line
   marked, and "Text" shows the passage as it was read. Other files only have the text.
 - "Based on one passage that matches only loosely" under an answer asks you to open its only source and check.

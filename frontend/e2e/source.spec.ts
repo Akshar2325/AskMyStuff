@@ -211,3 +211,128 @@ test("an answer with a good source has no label", async ({ page }) => {
   await expect(page.getByRole("article")).toContainText("21 days");
   await expect(page.getByText("matches only loosely")).toHaveCount(0);
 });
+
+test("the panel is made wider and narrower, and the chat keeps its room", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 850 });
+  const { open, panel } = await openSource(page, deposit);
+  await open();
+  const edge = page.getByRole("separator", { name: "Resize the source" });
+  const width = async () => (await panel.boundingBox())!.width;
+  const chat = async () => (await page.getByRole("log").locator("..").boundingBox())!.width;
+  await page.waitForTimeout(400); // it has slid in
+  const before = await width();
+  await edge.press("ArrowLeft");
+  await expect.poll(width).toBeCloseTo(before + 16, 0);
+  await edge.press("ArrowRight");
+  await expect.poll(width).toBeCloseTo(before, 0);
+
+  const drag = async (to: number) => {
+    const box = (await edge.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, 400);
+    await page.mouse.down();
+    await page.mouse.move(to, 400, { steps: 6 });
+    await page.mouse.up();
+  };
+  await drag(10); // as far as it goes, which is not over the chat
+  await expect.poll(chat).toBeCloseTo(26 * 16, 0);
+  await expect(panel.locator("[data-mark=line]").first()).toBeVisible();
+  await expectAccessible(page);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/panel-wide.png` });
+  await drag(1430);
+  await expect.poll(width).toBeCloseTo(22 * 16, 0);
+  await drag(800);
+  const chosen = await width();
+  expect(chosen).toBeCloseTo(640, -1);
+
+  // Kept for the next source, also after a reload. In a smaller window the chat still has its room.
+  await page.reload();
+  await open();
+  await expect.poll(width).toBeCloseTo(chosen, 0);
+  await page.setViewportSize({ width: 1120, height: 800 });
+  await expect.poll(chat).toBeCloseTo(26 * 16, 0);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+for (const [device, size] of [
+  ["a computer", { width: 1440, height: 850 }],
+  ["a phone", { width: 390, height: 800 }],
+] as const)
+  test.describe(`on ${device}`, () => {
+    test.use({ viewport: size, reducedMotion: "no-preference" });
+    test("a paper plane brings the source and takes it back", async ({ page }) => {
+      const { open, panel } = await openSource(page, deposit);
+      const flights = await page.evaluateHandle(() => {
+        const seen: string[] = [];
+        new MutationObserver((changes) => {
+          for (const node of changes.flatMap((change) => [...change.addedNodes]))
+            if (node instanceof HTMLElement && node.dataset.plane !== undefined)
+              seen.push(node.style.offsetPath);
+        }).observe(document.body, { childList: true });
+        return seen;
+      });
+      const count = () => flights.evaluate((seen) => seen.length);
+      await open();
+      await expect.poll(count).toBe(1);
+      if (process.env.SHOT) {
+        await page.waitForTimeout(150);
+        await page.screenshot({ path: `${process.env.SHOT}/panel-plane-${size.width}.png` });
+      }
+      await expect(panel.locator("[data-mark=line]").first()).toBeInViewport();
+      await expect(page.locator("[data-plane]")).toHaveCount(0); // it is gone when it has landed
+      const shown = page.locator("#source-panel");
+      await expect(shown).toHaveCSS("animation-name", "panel-in");
+
+      await panel.getByRole("button", { name: "Close source" }).click();
+      await expect.poll(count).toBe(2);
+      await expect(shown).toHaveCount(0);
+      await expect(page.locator("[data-plane]")).toHaveCount(0);
+      if (size.width < 1000) return; // there the source covers the chat
+      // The first flight goes to the right and the second one back to the left.
+      const ways = await flights.evaluate((seen) =>
+        seen.map((path) => {
+          const numbers = path.match(/-?[\d.]+/g)!.map(Number);
+          return Math.sign(numbers.at(-2)! - numbers[0]);
+        }),
+      );
+      expect(ways).toEqual([1, -1]);
+    });
+  });
+
+test("of many sources the first three are shown, and the rest in a box", async ({ page }) => {
+  const { panel } = await openSource(page, deposit);
+  // The offline answer has one source, so it is repeated here.
+  await page.route(/\/api\/v1\/threads\/[^/]+$/, async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    for (const { data } of json.messages.at(-1).parts) {
+      if (!data?.citations) continue;
+      const [first] = data.citations;
+      data.citations = Array.from({ length: 12 }, (_, index) => ({
+        ...first,
+        id: `S${index + 1}`,
+        number: index + 1,
+        document_id: index < 8 ? first.document_id : first.document_id.replace(/.$/, "x"),
+        document_name: index < 8 ? "lease.pdf" : "house-rules.pdf",
+      }));
+    }
+    await route.fulfill({ response, json });
+  });
+  await page.reload();
+  const list = page.getByRole("list", { name: "Sources" });
+  await expect(list.getByRole("listitem")).toHaveCount(3);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/panel-few.png` });
+  await page.emulateMedia({ media: "print" });
+  await expect(list.getByRole("listitem")).toHaveCount(12); // the numbers in the text need them all
+  await page.emulateMedia({ media: "screen" });
+
+  await page.getByRole("button", { name: "Show all 12 sources" }).click();
+  const box = page.getByRole("dialog", { name: "All sources" });
+  await expect(box.getByRole("listitem")).toHaveCount(12);
+  await expect(box.getByRole("heading", { level: 3 })).toHaveText(["lease.pdf", "house-rules.pdf"]);
+  await expectAccessible(page);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/panel-all.png` });
+  await box.getByRole("listitem").nth(4).getByRole("button").click();
+  await expect(box).toHaveCount(0);
+  await expect(panel.getByText("Source 5 of 12")).toBeVisible();
+});
