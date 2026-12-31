@@ -1,3 +1,4 @@
+import datetime as dt
 import hashlib
 import uuid
 from pathlib import PurePath
@@ -18,6 +19,9 @@ from app.ingestion.parse import EXTENSIONS, UnreadableFile, sniff_mime
 from app.rag.search import passages_query
 
 router = APIRouter(prefix="/documents", tags=["documents"])
+
+# An upload that has not finished by now never will.
+ABANDONED = dt.timedelta(hours=1)
 
 
 class UploadRequest(BaseModel):
@@ -73,6 +77,16 @@ async def create_upload(body: UploadRequest, current: CurrentUser, db: Db) -> di
     await db.execute(
         select(Workspace.id).where(Workspace.id == current.workspace_id).with_for_update()
     )
+    abandoned = await db.scalars(
+        select(Document).where(
+            Document.workspace_id == current.workspace_id,
+            Document.sha256.is_(None),
+            Document.created_at < dt.datetime.now(dt.UTC) - ABANDONED,
+        )
+    )
+    # They are not in the list of files, so nobody could delete them to make room.
+    left_over = [document.storage_path for document in abandoned]
+    await db.execute(delete(Document).where(Document.storage_path.in_(left_over)))
     count = await db.scalar(
         select(func.count())
         .select_from(Document)
@@ -95,6 +109,8 @@ async def create_upload(body: UploadRequest, current: CurrentUser, db: Db) -> di
     db.add(document)
     await db.commit()
     await db.refresh(document)
+    for path in left_over:
+        await storage.delete(path)
     return {
         "document": document_out(document),
         "upload_url": f"/api/v1/documents/{document_id}/content",

@@ -15,5 +15,7 @@ them on it. Rename, move to a project, process again, ask about one file, or del
 **Scanned PDFs** have no text. With a Gemini key those pages are read by the AI. Without one, the file
 fails and says why.
 
+**An upload that breaks off** counts toward the limit for an hour, then it is cleared at the next upload.
+
 **Deleting** a file removes its bytes, passages, vectors and outline. Quotes in old chats stay until
 the chat is deleted.

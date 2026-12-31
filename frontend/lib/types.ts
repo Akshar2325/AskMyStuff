@@ -82,7 +82,13 @@ export type ToolData = {
   durationMs: number;
 };
 
-export type ChatMessage = UIMessage<unknown, { answer: AnswerData; tool: ToolData }>;
+/** Why an answer is missing or incomplete, in words for the reader. */
+export type FailedData = { message: string };
+
+export type ChatMessage = UIMessage<
+  unknown,
+  { answer: AnswerData; tool: ToolData; failed: FailedData }
+>;
 
 export type ThreadSummary = {
   id: string;

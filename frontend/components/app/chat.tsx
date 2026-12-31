@@ -14,7 +14,7 @@ import { answerOf, takeFirstQuestion, textOf } from "@/lib/chat";
 import { keys, useProjects, useUpload } from "@/lib/queries";
 import type { ChatMessage, Citation, Thread } from "@/lib/types";
 import { Composer } from "./composer";
-import { AssistantMessage, Reading, UserMessage } from "./message";
+import { AssistantMessage, Failed, Reading, UserMessage } from "./message";
 import { PassagePanel, type OpenPassage } from "./passage-panel";
 
 /** The API explains a refused request (limits, deleted chat) in a JSON body. */
@@ -228,17 +228,7 @@ export function Chat({ thread }: { thread: Thread }) {
               </Button>
             )}
             {error && !reconnecting && (
-              <div
-                role="alert"
-                className="flex items-center gap-4 rounded-md bg-cream p-4 text-ink"
-              >
-                <p className="flex-1">{error.message}</p>
-                {!refused && (
-                  <Button variant="secondary" size="sm" onClick={again}>
-                    Try again
-                  </Button>
-                )}
-              </div>
+              <Failed text={error.message} onRetry={refused ? undefined : again} />
             )}
           </div>
         </div>

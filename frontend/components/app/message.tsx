@@ -71,6 +71,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   const answer = answerOf(message);
   const text = textOf(message);
   const citations = answer?.citations ?? (live ? null : []);
+  const failed = message.parts.find((part) => part.type === "data-failed")?.data;
 
   return (
     <article aria-busy={live}>
@@ -89,10 +90,24 @@ export const AssistantMessage = memo(function AssistantMessage({
       {answer && answer.citations.length > 0 && (
         <Sources citations={answer.citations} openChunk={openChunk} onOpen={onOpen} />
       )}
+      {failed && !live && <Failed text={failed.message} onRetry={onRegenerate} />}
       {!live && text && <Actions answer={answer} text={text} onRegenerate={onRegenerate} />}
     </article>
   );
 });
+
+export function Failed({ text, onRetry }: { text: string; onRetry?: () => void }) {
+  return (
+    <div role="alert" className="my-3 flex items-center gap-4 rounded-md bg-cream p-4 text-ink">
+      <p className="flex-1">{text}</p>
+      {onRetry && (
+        <Button variant="secondary" size="sm" onClick={onRetry}>
+          Try again
+        </Button>
+      )}
+    </div>
+  );
+}
 
 function Answer({
   text,
