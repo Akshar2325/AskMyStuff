@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useImperativeHandle, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 const LENGTH = 6;
@@ -14,14 +14,19 @@ export function CodeInput({
   value,
   onChange,
   readOnly,
+  autoFocus = true,
+  ref,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   readOnly?: boolean;
+  autoFocus?: boolean;
+  ref?: React.Ref<HTMLInputElement>;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => input.current!);
 
   useEffect(() => {
     if (value.length === LENGTH) input.current?.form?.requestSubmit();
@@ -49,7 +54,7 @@ export function CodeInput({
           autoComplete="one-time-code"
           pattern="[0-9]{6}"
           required
-          autoFocus
+          autoFocus={autoFocus}
           className="absolute inset-0 z-10 size-full cursor-text text-base opacity-0"
         />
         <div aria-hidden className="grid grid-cols-6 gap-2">

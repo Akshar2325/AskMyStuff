@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     google_client_id: str = ""
     google_client_secret: str = ""
 
+    # Encrypts the keys of authenticator apps. Without it, two-step login offers passkeys only.
+    secret_key: str = ""
+
     session_days: int = 30
     admin_emails: str = ""  # who may open the Feedback page, separated by commas
 

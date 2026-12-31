@@ -119,6 +119,7 @@ export const PRIVACY: Article = {
       title: "What is stored",
       text: [
         "Your name, your email and a scrambled form of your password. If you sign in with Google, your Google account number instead of a password. The files you upload, the passages made from them, your chats, and anything saved to memory.",
+        "If you turn on two-step login: the public half of each passkey, the key of your authenticator app in encrypted form, and your backup codes in scrambled form. Your fingerprint and your face never leave your device.",
         "One cookie keeps you signed in. Your light or dark theme is remembered in your browser. There is no advertising and no tracking.",
       ],
     },

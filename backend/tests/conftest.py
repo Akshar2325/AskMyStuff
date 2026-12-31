@@ -38,6 +38,7 @@ async def clean(tmp_path, monkeypatch):
     settings = get_settings()
     monkeypatch.setattr(settings, "storage_dir", tmp_path)
     monkeypatch.setattr(settings, "gemini_api_key", "")
+    monkeypatch.setattr(settings, "secret_key", "only for tests")
     ratelimit.reset()
     await chat.background_done()  # work left from the last test would still read these tables
     async with engine.begin() as db:

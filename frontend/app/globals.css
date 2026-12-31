@@ -351,6 +351,13 @@ body:has(.page-progress[data-state="loading"]) .scroll-line {
   }
 }
 
+/* While a page has a sheet for printing, only the sheet goes on paper. */
+@media print {
+  body:has(> [data-print-sheet]) > :not([data-print-sheet]) {
+    display: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

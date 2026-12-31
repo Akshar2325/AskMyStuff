@@ -3,16 +3,16 @@
 What people see after signing in. How each part works inside is described in
 [backend/docs](../../../backend/docs/README.md).
 
-| Page              | What it is for                                                   |
-| ----------------- | ---------------------------------------------------------------- |
-| `/app`            | Ask a new question                                               |
-| `/app/chat/…`     | One chat. Drop files on it to add them                           |
-| `/app/files`      | Upload, rename, move, process again, delete                      |
-| `/app/files/…`    | One file: summary, outline and state                             |
-| `/app/projects/…` | One project: its files, its chats, a new question                |
-| `/app/memory`     | Read, add, edit, delete or switch off what is remembered         |
-| `/app/feedback`   | Ratings of all answers, for the owner of the site only           |
-| `/app/settings`   | Usage, theme, installing, which AI is used, deleting the account |
+| Page              | What it is for                                                             |
+| ----------------- | -------------------------------------------------------------------------- |
+| `/app`            | Ask a new question                                                         |
+| `/app/chat/…`     | One chat. Drop files on it to add them                                     |
+| `/app/files`      | Upload, rename, move, process again, delete                                |
+| `/app/files/…`    | One file: summary, outline and state                                       |
+| `/app/projects/…` | One project: its files, its chats, a new question                          |
+| `/app/memory`     | Read, add, edit, delete or switch off what is remembered                   |
+| `/app/feedback`   | Ratings of all answers, for the owner of the site only                     |
+| `/app/settings`   | Security, usage, theme, installing, which AI is used, deleting the account |
 
 ## Chat
 
@@ -51,6 +51,14 @@ and your account.
 Sign-up, sign-in, forgotten password and, once its keys are set, "Continue with Google". On these pages
 the sheet of paper turns face down while a password is typed. If the API can send email, new people first
 enter the code from `/verify-email`. They see `/onboarding` once.
+
+"Use a passkey" signs in without a password. Browsers that can also offer passkeys in the email field.
+With two-step login on, `/sign-in/two-step` asks for a passkey or a code. A backup code works there and in
+the password field, and leads to `/reset-password`.
+
+Settings, Security turns two-step login on and off. A change there asks "Confirm it's you" if the sign-in is
+older than ten minutes. New backup codes can be copied, downloaded and printed, and the window closes only
+after "I have saved them". What it all does: [Accounts](../../../backend/docs/features/accounts.md#two-step-login).
 
 ## Motion
 

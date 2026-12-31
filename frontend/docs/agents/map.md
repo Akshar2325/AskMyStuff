@@ -10,6 +10,7 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | `/`, `/privacy`, `/terms`                                              | `app/(site)/`                                |
 | `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`          | `app/(auth)/`                                |
 | `/verify-email`                                                        | `app/(auth)/verify-email/page.tsx`           |
+| `/sign-in/two-step`                                                    | `app/(auth)/sign-in/two-step/page.tsx`       |
 | `/onboarding`                                                          | `app/onboarding/page.tsx`                    |
 | `/app` (new chat)                                                      | `app/app/page.tsx`                           |
 | `/app/chat/[id]`, `/app/files`, `/app/files/[id]`                      | `app/app/…`                                  |
@@ -40,6 +41,9 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | `passage-text.tsx`                                 | The passage as text, with its sentence highlighted                                   |
 | `uploads.tsx`, `file-list.tsx`, `file-actions.tsx` | Upload zone, file rows, file menu                                                    |
 | `project-dialogs.tsx`                              | New project and rename                                                               |
+| `security.tsx`                                     | Security in Settings: passkeys, app, backup codes, turning it off                    |
+| `authenticator-setup.tsx`, `backup-codes.tsx`      | The QR code window, and the window with new backup codes and its printed sheet       |
+| `prove-it.tsx`                                     | `useProof`: makes a request again after "Confirm it's you"                           |
 
 ## Landing page: `components/marketing/`
 
@@ -76,6 +80,8 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | `components/verify-email.tsx`, `code-input.tsx`                                            | Entering the code from the email, the page behind its button, and the six boxes          |
 | `components/theme-toggle.tsx`, `install-button.tsx`, `service-worker.tsx`, `providers.tsx` | Theme, install, offline page, query client                                               |
 | `components/page-progress.tsx`, `instrumentation-client.ts`                                | The bar at the top while a page loads, and the event that starts it                      |
+| `components/passkey-sign-in.tsx`, `lib/passkeys.ts`                                        | "Use a passkey", passkeys in the email field, and errors of the browser in plain words   |
+| `lib/signed-in.ts`                                                                         | Where the answer to a sign-in leads: app, second step or new password                    |
 | `lib/api.ts`                                                                               | `api()`, `uploadFile()`, `ApiError`                                                      |
 | `lib/queries.ts`                                                                           | Every query, plus `useAction` for changes and `useUpload`                                |
 | `lib/known-name.ts`                                                                        | The name shown in the public header before the API answers                               |
@@ -114,4 +120,5 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 (themes, story, intro, footer, loading bar, 404 game, SEO, agents, install, offline), `journey.spec.ts` (upload to sign out, memory),
 `verify-email.spec.ts` (codes and links, with a stand-in for the API),
 `projects.spec.ts` (project scope, dark pages), `source.spec.ts` (the marked line on a PDF page, scans, broken
-and deleted files), `chat.spec.ts` (a cut connection, closing the sidebar).
+and deleted files), `chat.spec.ts` (a cut connection, closing the sidebar),
+`two-step.spec.ts` (passkeys with Chrome's test device, app codes, backup codes).

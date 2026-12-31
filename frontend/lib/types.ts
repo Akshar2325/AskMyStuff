@@ -139,3 +139,27 @@ export type Memory = { id: string; content: string; updated_at: string };
 
 /** An account that waits for its email check, and when it may ask for the next email. */
 export type EmailCheck = { due: boolean; email: string; resend_in: number; expired: boolean };
+
+/** What the second step of a sign-in can ask for. A backup code always works too. */
+export type SecondStep = { passkey: boolean; app: boolean };
+
+/** What a password can lead to: signed in, one more step, or a new password after a backup code. */
+export type SignInAnswer = Account | { second_step: SecondStep } | { new_password: true };
+
+export type Passkey = {
+  id: string;
+  name: string;
+  created_at: string;
+  last_used_at: string | null;
+};
+
+export type Security = {
+  /** Two-step login is on as soon as there is one method. */
+  on: boolean;
+  /** False when the server has no SECRET_KEY. */
+  app_offered: boolean;
+  /** `works` is false when the server lost the key that its secret was encrypted with. */
+  app: { created_at: string; works: boolean } | null;
+  passkeys: Passkey[];
+  backup_codes_left: number;
+};

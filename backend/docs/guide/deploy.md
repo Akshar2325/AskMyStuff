@@ -18,6 +18,7 @@ project URL and the secret key at hand.
    - `DATABASE_URL`: the session pooler address
    - `WEB_URL`: the address the website will have, like `https://askmystuff.vercel.app`
    - `SUPABASE_URL` and `SUPABASE_SECRET_KEY`: needed, because Render wipes its disk on every restart
+   - `SECRET_KEY` is made for you. Copy it somewhere safe: authenticator apps stop working without it.
    - the others if you have them. Leave the rest empty.
 4. Check: `https://<your-api>.onrender.com/api/v1/health` says `"status":"ok"`. Tables are created
    when the API starts.

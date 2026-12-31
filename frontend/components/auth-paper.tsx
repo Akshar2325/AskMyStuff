@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Mark } from "@/components/logo";
 import { PILE } from "@/components/marketing/pile-content";
@@ -11,18 +12,21 @@ const PAGE_FOR: Record<string, number> = { name: 3, email: 0 };
 /** A pile of paper that follows the form: another page for each field, face down for passwords. */
 export function AuthPaper() {
   const [page, setPage] = useState(0);
-  const [turned, setTurned] = useState(false);
+  // Kept with its page, so the paper turns back when the next page has no password field.
+  const path = usePathname();
+  const [turnedOn, setTurnedOn] = useState<string | null>(null);
+  const turned = turnedOn === path;
 
   useEffect(() => {
     const follow = (event: FocusEvent) => {
       if (!(event.target instanceof HTMLInputElement)) return;
-      setTurned(event.target.name === "password");
+      setTurnedOn(event.target.name === "password" ? path : null);
       const next = PAGE_FOR[event.target.name];
       if (next !== undefined) setPage(next);
     };
     document.addEventListener("focusin", follow);
     return () => document.removeEventListener("focusin", follow);
-  }, []);
+  }, [path]);
 
   const { question, title, before, heading, lead, line, rest, answer } = PILE[page];
   return (

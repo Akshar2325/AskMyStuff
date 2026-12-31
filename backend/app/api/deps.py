@@ -25,6 +25,17 @@ class Current:
     token_hash: str
 
 
+def check_origin(request: Request) -> None:
+    """Browsers send cookies by themselves, so check who is asking before changing anything."""
+    origin = request.headers.get("origin")
+    if (
+        request.method not in ("GET", "HEAD")
+        and origin
+        and origin.rstrip("/") not in get_settings().origins
+    ):
+        raise AppError(403, "bad_origin", "This request came from an unknown site.")
+
+
 async def get_signed_in(request: Request, db: Db) -> Current:
     """Who is signed in, even while the account waits for its email check. Only the few endpoints
     that person needs may use this. Everything else takes `CurrentUser`."""
@@ -32,14 +43,7 @@ async def get_signed_in(request: Request, db: Db) -> Current:
     token = header.removeprefix("Bearer ") if header.startswith("Bearer ") else None
     if token is None:
         token = request.cookies.get(COOKIE)
-        origin = request.headers.get("origin")
-        # Browsers send cookies by themselves, so check who is asking before changing anything.
-        if (
-            request.method not in ("GET", "HEAD")
-            and origin
-            and origin.rstrip("/") not in get_settings().origins
-        ):
-            raise AppError(403, "bad_origin", "This request came from an unknown site.")
+        check_origin(request)
     if token:
         row = (
             await db.execute(

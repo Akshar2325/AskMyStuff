@@ -13,7 +13,9 @@ from app.api import (
     google,
     memories,
     projects,
+    security,
     threads,
+    two_step,
     usage,
     verify_email,
 )
@@ -23,6 +25,7 @@ from app.core.errors import install_error_handlers
 from app.core.logging import event, install_request_logging, setup_logging
 from app.db.session import engine
 from app.ingestion import worker
+from app.two_step.service import notices_sent
 
 
 @contextlib.asynccontextmanager
@@ -36,6 +39,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         await jobs
     await chat.stop_active_turns()
     await chat.background_done()
+    await notices_sent()
     await engine.dispose()
 
 
@@ -59,6 +63,18 @@ async def health(db: Db) -> dict:
     return {"status": "ok", "ai_mode": get_settings().ai_mode}
 
 
-for module in (auth, verify_email, google, documents, projects, threads, chat, memories, usage):
+for module in (
+    auth,
+    verify_email,
+    google,
+    two_step,
+    security,
+    documents,
+    projects,
+    threads,
+    chat,
+    memories,
+    usage,
+):
     v1.include_router(module.router)
 app.include_router(v1)

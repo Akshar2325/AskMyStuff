@@ -14,6 +14,10 @@
 | "email not sent" in the API log | The mail server refused the email or did not answer. The line names the kind of error. Render's free plan blocks the ports 25, 465 and 587: use another port your mail provider offers, or a paid plan. |
 | Nobody is asked to verify their email | Without SMTP settings, or when an email cannot be sent, new accounts work right away. |
 | "Google sign-in did not finish" | The redirect address in Google's console must match exactly. See [Connect your keys](connect-keys.md#google-sign-in). |
+| Settings shows no "Authenticator app" | Set `SECRET_KEY`. See [Connect your keys](connect-keys.md#secret-key). |
+| "This server can no longer check codes from your app" | `SECRET_KEY` is not the one the app was set up with. Put the old one back, or remove the app in Settings and set it up again. |
+| Correct app codes are refused | The clock of the phone or of the server is more than 30 seconds off. |
+| "Passkeys don’t work at this address" | Open the site at the address in `WEB_URL`, with https or on localhost. |
 
 The API log is one JSON object per line. All lines of one request share a request id. Problems with the
 website itself: [frontend troubleshooting](../../../frontend/docs/guide/troubleshooting.md).

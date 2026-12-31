@@ -21,6 +21,8 @@ import type {
   Memory,
   Passage,
   Project,
+  SecondStep,
+  Security,
   StoredFile,
   Thread,
   ThreadSummary,
@@ -38,6 +40,8 @@ export const keys = {
   projects: ["projects"],
   usage: ["usage"],
   emailCheck: ["email-check"],
+  security: ["security"],
+  secondStep: ["second-step"],
 };
 
 const isWorking = (file: StoredFile) => file.status !== "ready" && file.status !== "failed";
@@ -216,4 +220,16 @@ export const useEmailCheck = () =>
   useQuery({
     queryKey: keys.emailCheck,
     queryFn: () => api<EmailCheck>("/auth/verify-email"),
+  });
+
+export const useSecurity = () =>
+  useQuery({ queryKey: keys.security, queryFn: () => api<Security>("/security") });
+
+/** The sign-in this browser is in the middle of. The sign-in page fills it in after a password. */
+export const useSecondStep = () =>
+  useQuery({
+    queryKey: keys.secondStep,
+    queryFn: async () => (await api<{ second_step: SecondStep }>("/auth/second-step")).second_step,
+    staleTime: Infinity,
+    retry: false,
   });

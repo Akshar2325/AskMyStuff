@@ -7,7 +7,7 @@ from app.core.errors import AppError
 _hits: dict[str, deque[float]] = defaultdict(deque)
 
 
-def check_rate(key: str, limit: int, seconds: int = 60) -> None:
+def check_rate(key: str, limit: int, seconds: int = 60, message: str | None = None) -> None:
     """Sliding window, one minute by default, kept in memory because the API runs as one process."""
     now = time.monotonic()
     hits = _hits[key]
@@ -19,10 +19,15 @@ def check_rate(key: str, limit: int, seconds: int = 60) -> None:
         raise AppError(
             429,
             "rate_limited",
-            f"Too many requests. Try again in {when}.",
+            message or f"Too many requests. Try again in {when}.",
             {"Retry-After": str(wait)},
         )
     hits.append(now)
+
+
+def forget(key: str) -> None:
+    """For limits on wrong tries: a right one starts the count again."""
+    _hits.pop(key, None)
 
 
 def reset() -> None:

@@ -4,9 +4,10 @@ import base64
 import datetime as dt
 import hashlib
 import logging
+import re
 import secrets
 from typing import Annotated
-from urllib.parse import urlencode
+from urllib.parse import quote, unquote, urlencode
 
 import httpx
 from fastapi import APIRouter, Request
@@ -14,13 +15,14 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, StringConstraints, ValidationError
 from sqlalchemy import delete, select
 
-from app.api.auth import limit_auth, start_session
+from app.api.auth import first_step_done, limit_auth
 from app.api.deps import Db
 from app.api.email_check import confirm_address
 from app.core.config import get_settings
 from app.core.errors import not_found
 from app.core.security import new_token
-from app.db.models import AuthSession, User, Workspace
+from app.db.models import AuthSession, PasswordReset, User, Workspace
+from app.two_step import service as two_step
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 log = logging.getLogger(__name__)
@@ -38,6 +40,11 @@ class Profile(BaseModel):
     name: str = ""
 
 
+def _safe_next(path: str) -> str:
+    """Only our own pages, by the same rule as `frontend/lib/safe-next.ts`."""
+    return path if re.match(r"/app(?![^/?#])", path) and "\\" not in path else "/app"
+
+
 def _callback() -> str:
     # Through the website, so the cookies belong to the website.
     return f"{get_settings().web_url}/api/v1/auth/google/callback"
@@ -50,7 +57,7 @@ async def options() -> dict:
 
 
 @router.get("/google")
-async def start(request: Request) -> RedirectResponse:
+async def start(request: Request, next: str = "") -> RedirectResponse:
     settings = get_settings()
     if not settings.google_sign_in:
         raise not_found("Google sign-in")
@@ -70,7 +77,7 @@ async def start(request: Request) -> RedirectResponse:
     response = RedirectResponse(f"{AUTHORIZE}?{urlencode(query)}", 302)
     response.set_cookie(
         COOKIE,
-        f"{state}.{verifier}",
+        f"{state}.{verifier}.{quote(_safe_next(next), safe='')}",
         max_age=600,
         httponly=True,
         samesite="lax",
@@ -111,7 +118,10 @@ async def _user_for(db: Db, profile: Profile) -> User:
         if _anyone_may_have_made_it(user):
             # Google says this person owns the address: the old password and sessions stop working.
             user.password_hash = None
-            await db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+            for table in (AuthSession, PasswordReset):
+                await db.execute(delete(table).where(table.user_id == user.id))
+            # Their second step too, or a stranger could lock the owner out of this address.
+            await two_step.forget_methods(db, user.id)
         await confirm_address(db, user)
         return user
     name = " ".join(profile.name.split())[:80] or profile.email.partition("@")[0][:80]
@@ -126,7 +136,7 @@ async def _user_for(db: Db, profile: Profile) -> User:
 @router.get("/google/callback")
 async def callback(request: Request, db: Db, code: str = "", state: str = "") -> RedirectResponse:
     web = get_settings().web_url
-    expected, _, verifier = request.cookies.get(COOKIE, "").partition(".")
+    expected, verifier, after = [*request.cookies.get(COOKIE, "").split(".", 2), "", ""][:3]
     failed = RedirectResponse(f"{web}/sign-in?error=google", 302)
     failed.delete_cookie(COOKIE)
     if not get_settings().google_sign_in or not code or not verifier:
@@ -141,7 +151,9 @@ async def callback(request: Request, db: Db, code: str = "", state: str = "") ->
     if not profile.email_verified:
         return failed
     user = await _user_for(db, profile)
-    response = RedirectResponse(f"{web}/app", 302)
+    after = _safe_next(unquote(after))
+    response = RedirectResponse(f"{web}{after}", 302)
     response.delete_cookie(COOKIE)
-    await start_session(db, user, response)
+    if "second_step" in await first_step_done(db, user, response):
+        response.headers["location"] = f"{web}/sign-in/two-step?{urlencode({'next': after})}"
     return response

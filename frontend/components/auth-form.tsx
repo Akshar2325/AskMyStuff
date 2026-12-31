@@ -13,15 +13,18 @@ export function AuthForm({
   onSubmit,
   children,
   before,
+  after,
   footer,
 }: {
   title: string;
   intro?: string;
   action: string;
   onSubmit: (values: Record<string, string>) => Promise<void>;
-  children: React.ReactNode;
+  children?: React.ReactNode;
   /** Other ways to sign in, above the fields. */
   before?: React.ReactNode;
+  /** And below the button. */
+  after?: React.ReactNode;
   footer?: React.ReactNode;
 }) {
   const { mutate, isPending, isSuccess, error } = useMutation({ mutationFn: onSubmit });
@@ -38,23 +41,27 @@ export function AuthForm({
         }}
       >
         {children}
-        {error && (
-          <p
-            key={error.message}
-            role="alert"
-            className="shake rounded-sm bg-danger/10 px-3 py-2.5 text-sm font-medium text-danger"
-          >
-            {error.message}
-          </p>
-        )}
+        {error && <FormError key={error.message}>{error.message}</FormError>}
         <Button type="submit" size="lg" disabled={isPending || isSuccess}>
           {isPending && <Spinner />}
           {isSuccess && <Check className="pop" strokeWidth={2} />}
           {action}
         </Button>
       </form>
+      {after}
       {footer && <p className="mt-6 text-sm">{footer}</p>}
     </>
+  );
+}
+
+export function FormError({ children }: { children: string }) {
+  return (
+    <p
+      role="alert"
+      className="shake rounded-sm bg-danger/10 px-3 py-2.5 text-sm font-medium text-danger"
+    >
+      {children}
+    </p>
   );
 }
 
