@@ -8,6 +8,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   addWebPage,
@@ -18,7 +19,8 @@ import {
   uploadFile,
   type Upload,
 } from "./api";
-import { rejectReason } from "./files";
+import { useErrorText } from "./api-text";
+import { rejection } from "./files";
 import { rememberName } from "./known-name";
 import type {
   Account,
@@ -141,12 +143,13 @@ export function useAction<Input = void, Output = void>(
   { refresh = [], done }: { refresh?: string[][]; done?: string } = {},
 ) {
   const client = useQueryClient();
+  const errorText = useErrorText();
   return useMutation({
     mutationFn: (input: Input) => run(input, client),
     onSuccess: () => {
       if (done) toast.success(done);
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error) => toast.error(errorText(error)),
     onSettled: () => Promise.all(refresh.map((queryKey) => client.invalidateQueries({ queryKey }))),
   });
 }
@@ -156,6 +159,7 @@ const UPLOAD = ["upload"];
 /** Uploads go into the project, if one is given. */
 export function useUpload(projectId: string | null = null) {
   const client = useQueryClient();
+  const errorText = useErrorText();
   const { mutateAsync } = useMutation({
     mutationKey: UPLOAD,
     // One after another. Many files at once are too much for a small server.
@@ -173,11 +177,11 @@ export function useUpload(projectId: string | null = null) {
     const results = await Promise.all(
       files.map(async (file) => {
         try {
-          const reason = rejectReason(file);
-          if (reason) throw new Error(reason);
+          const problem = rejection(file);
+          if (problem) throw problem;
           return await mutateAsync({ file, projectId });
         } catch (error) {
-          toast.error(file.name, { description: (error as Error).message });
+          toast.error(file.name, { description: errorText(error as Error) });
           return null;
         }
       }),
@@ -188,9 +192,10 @@ export function useUpload(projectId: string | null = null) {
 
 /** Adds a public web page as a file. */
 export function useWebPage(projectId: string | null = null, onDone?: (file: StoredFile) => void) {
+  const t = useTranslations("files");
   return useAction(async (url: string) => onDone?.(await addWebPage(url, projectId)), {
     refresh: [keys.files, keys.projects, keys.usage],
-    done: "Page added",
+    done: t("webAdded"),
   });
 }
 
@@ -249,14 +254,16 @@ const EXPORT = ["export"];
 /** The download of everything. It goes on when someone leaves the page, and so does its progress. */
 export function useDownloadData() {
   const client = useQueryClient();
+  const t = useTranslations("export");
+  const errorText = useErrorText();
   const { mutate } = useMutation({
     mutationKey: EXPORT,
     mutationFn: () => {
       client.setQueryData(EXPORT, 0);
       return downloadData((bytes) => client.setQueryData(EXPORT, bytes));
     },
-    onSuccess: () => toast.success("Your data is saved in your downloads"),
-    onError: (error) => toast.error(error.message),
+    onSuccess: () => toast.success(t("saved")),
+    onError: (error) => toast.error(errorText(error)),
   });
   const { data: received = 0 } = useQuery<number>({ queryKey: EXPORT, enabled: false });
   const running = useMutationState({ filters: { mutationKey: EXPORT, status: "pending" } }).length;
@@ -287,17 +294,21 @@ export const useShareChat = (threadId: string, done?: string) =>
     { refresh: [SHARES], done },
   );
 
-export const useTurnOffShare = (threadId: string) =>
-  useAction(
+export function useTurnOffShare(threadId: string) {
+  const t = useTranslations("share");
+  return useAction(
     async (_: void, client) => {
       await api(`/threads/${threadId}/share`, { method: "DELETE" });
       client.setQueryData([...SHARES, threadId], null);
     },
-    { refresh: [SHARES], done: "The link is off" },
+    { refresh: [SHARES], done: t("isOff") },
   );
+}
 
-export const useTurnOffAllShares = () =>
-  useAction(() => api("/shares", { method: "DELETE" }), {
+export function useTurnOffAllShares() {
+  const t = useTranslations("share.list");
+  return useAction(() => api("/shares", { method: "DELETE" }), {
     refresh: [SHARES],
-    done: "All links are off",
+    done: t("allOff"),
   });
+}

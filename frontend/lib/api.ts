@@ -3,22 +3,24 @@ import type { StoredFile } from "./types";
 export class ApiError extends Error {
   constructor(
     readonly status: number,
+    /** Says which text of "errors" in messages/ to show. See lib/api-text.ts. */
     readonly code: string,
-    message: string,
+    /** In English, for a code that has no text. */
+    message = code,
+    /** What the text needs, such as a limit. */
+    readonly values: Record<string, string | number> = {},
   ) {
     super(message);
   }
 }
 
-const OFFLINE = "Can't reach the server. Check that the API is running, then try again.";
-
 export function errorFrom(status: number, text: string): ApiError {
   try {
     const { error } = JSON.parse(text);
-    return new ApiError(status, error.code, error.message);
+    return new ApiError(status, error.code, error.message, error.values);
   } catch {
     // The Next.js proxy answers with plain text when the API is down.
-    return new ApiError(status, "unavailable", OFFLINE);
+    return new ApiError(status, "unavailable");
   }
 }
 
@@ -28,7 +30,7 @@ async function send(url: string, init: RequestInit): Promise<Response> {
     response = await fetch(url, init);
   } catch (error) {
     if (init.signal?.aborted) throw error;
-    throw new ApiError(0, "unavailable", OFFLINE);
+    throw new ApiError(0, "unavailable");
   }
   if (!response.ok) throw errorFrom(response.status, await response.text());
   return response;
@@ -84,7 +86,7 @@ export async function downloadFile(
     }
   } catch (error) {
     if (signal.aborted) throw error;
-    throw new ApiError(0, "unavailable", "The connection broke while the file was loading.");
+    throw new ApiError(0, "connection_broke");
   }
   const bytes = new Uint8Array(arrived);
   let position = 0;
@@ -114,11 +116,7 @@ export async function downloadData(onProgress: (bytes: number) => void) {
   // The browser may keep a blob on disk, so 200 MB do not have to fit in this page's memory.
   const zip = await new Response(response.body!.pipeThrough(count)).blob().catch(() => null);
   if ((await zip?.slice(-22).text())?.startsWith(ZIP_END) !== true) {
-    throw new ApiError(
-      0,
-      "cut_off",
-      "The download was cut off. Check your connection, then retry.",
-    );
+    throw new ApiError(0, "cut_off");
   }
   const link = document.createElement("a");
   link.href = URL.createObjectURL(zip!);

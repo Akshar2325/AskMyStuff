@@ -7,7 +7,7 @@ import {
   type RegistrationResponseJSON,
 } from "@simplewebauthn/browser";
 import { useSyncExternalStore } from "react";
-import { api } from "./api";
+import { api, ApiError } from "./api";
 import type { Account } from "./types";
 
 const never = () => () => {};
@@ -16,21 +16,21 @@ const never = () => () => {};
 export const usePasskeySupport = () =>
   useSyncExternalStore(never, browserSupportsWebAuthn, () => false);
 
-/** What went wrong at the browser's own window, in words for the reader. */
+/** What went wrong at the browser's own window, as a key of "errors" in messages/. */
 export function passkeyProblem(error: unknown): string {
   switch ((error as Error).name) {
     case "NotAllowedError": // closed, refused or too slow: browsers do not say which
     case "AbortError":
-      return "No passkey was used. Try again when you’re ready.";
+      return "passkey_not_used";
     case "InvalidStateError":
-      return "This device already has a passkey for your account.";
+      return "passkey_exists";
     case "ConstraintError":
     case "NotSupportedError":
-      return "This device can’t keep passkeys. Set up a screen lock first, or use your phone.";
+      return "passkey_no_place";
     case "SecurityError":
-      return "Passkeys don’t work at this address.";
+      return "passkey_address";
     default:
-      return "The passkey didn’t work. Try again, or use another way.";
+      return "passkey_failed";
   }
 }
 
@@ -38,7 +38,7 @@ async function ask<T>(window: () => Promise<T>): Promise<T> {
   try {
     return await window();
   } catch (error) {
-    throw new Error(passkeyProblem(error), { cause: error });
+    throw new ApiError(0, passkeyProblem(error));
   }
 }
 

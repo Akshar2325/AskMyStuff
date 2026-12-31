@@ -1,3 +1,4 @@
+import type { WordsOf } from "@/i18n/messages";
 import type { AnswerData, ChatMessage, ToolData } from "./types";
 
 export type ToolStep = {
@@ -44,38 +45,35 @@ export function toolSteps(message: ChatMessage): ToolStep[] {
   return steps;
 }
 
-const TOOL_LABEL: Record<string, [running: string, done: string]> = {
-  list_documents: ["Checking your files", "Checked your files"],
-  search_documents: ["Searching", "Searched"],
-  get_outline: ["Reading the outline", "Read the outline"],
-  read_pages: ["Reading pages", "Read pages"],
-  compare_documents: ["Comparing", "Compared"],
-  summarize_document: ["Picking key passages", "Picked key passages"],
-  save_memory: ["Saving to memory", "Saved to memory"],
-  forget_memory: ["Removing from memory", "Removed from memory"],
-};
+/** The names the API uses, and the part of "steps" in messages/ with their words. */
+const TOOLS = {
+  list_documents: "list",
+  search_documents: "search",
+  get_outline: "outline",
+  read_pages: "read",
+  compare_documents: "compare",
+  summarize_document: "summary",
+  save_memory: "remember",
+  forget_memory: "forget",
+} as const;
 
-export function toolLabel(step: ToolStep): string {
-  const [running, done] = TOOL_LABEL[step.name] ?? [step.name, step.name];
-  const label = step.status === "running" ? running : done;
-  if (step.name === "search_documents" && step.input.query) {
-    return `${label} for “${step.input.query}”`;
-  }
-  if (step.name === "compare_documents" && step.input.topic) {
-    return `${label} “${step.input.topic}”`;
-  }
-  if (step.name === "read_pages" && step.input.start) {
-    const { start, end } = step.input;
+export function toolLabel(t: WordsOf<"steps">, { name, input, status }: ToolStep): string {
+  const tool = TOOLS[name as keyof typeof TOOLS];
+  if (!tool) return name;
+  const now = status === "running" ? "running" : "done";
+  if (tool === "search" && input.query) return t(`search.${now}For`, { query: `${input.query}` });
+  if (tool === "compare" && input.topic) return t(`compare.${now}On`, { topic: `${input.topic}` });
+  if (tool === "read" && input.start) {
+    const [start, end] = [Number(input.start), Number(input.end)];
     return start === end
-      ? `${label.replace("pages", "page")} ${start}`
-      : `${label} ${start} to ${end}`;
+      ? t(`read.${now}Page`, { page: start })
+      : t(`read.${now}Pages`, { start, end });
   }
-  return label;
+  return t(`${tool}.${now}`);
 }
 
-export function duration(ms: number): string {
-  return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`;
-}
+export const duration = (t: WordsOf<"steps">, ms: number): string =>
+  ms < 1000 ? t("ms", { value: ms }) : t("seconds", { value: ms / 1000 });
 
 /** The first question of a new chat waits here while its page opens. */
 const firstQuestions = new Map<string, string>();
@@ -87,17 +85,15 @@ export function takeFirstQuestion(threadId: string): string | undefined {
   return text;
 }
 
-export function groupByDay<T extends { updated_at: string }>(
-  items: T[],
-  now = new Date(),
-): { label: string; items: T[] }[] {
+/** The names of the days are in "shell" in messages/. */
+export function groupByDay<T extends { updated_at: string }>(items: T[], now = new Date()) {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const day = 24 * 60 * 60 * 1000;
   const groups = [
-    { label: "Today", from: today },
-    { label: "Yesterday", from: today - day },
-    { label: "Last 7 days", from: today - 7 * day },
-    { label: "Older", from: -Infinity },
+    { label: "today" as const, from: today },
+    { label: "yesterday" as const, from: today - day },
+    { label: "week" as const, from: today - 7 * day },
+    { label: "older" as const, from: -Infinity },
   ].map((group) => ({ ...group, items: [] as T[] }));
   for (const item of items) {
     const time = new Date(item.updated_at).getTime();

@@ -1,14 +1,15 @@
 /** Speech to text by the browser itself. Chrome, Edge and Safari have it, Firefox does not. */
 
+import { type Language, LANGUAGES } from "@/i18n/languages";
+
 const KEY = "askmystuff.voice";
 
-export const VOICES = [
-  { value: "", label: "Same as my browser" },
-  { value: "en-IN", label: "English" },
-  { value: "hi-IN", label: "हिन्दी" },
-  { value: "gu-IN", label: "ગુજરાતી" },
-];
+export const VOICES = Object.values(LANGUAGES).map(({ speech, name }) => ({
+  value: speech as string,
+  label: name,
+}));
 
+/** The chosen language, or "" for the language of the website. */
 export function readVoice(): string {
   try {
     return localStorage.getItem(KEY) ?? "";
@@ -21,9 +22,15 @@ export function saveVoice(value: string) {
   try {
     localStorage.setItem(KEY, value);
   } catch {
-    // Storage can be blocked. The browser's own language is used then.
+    // Storage can be blocked. The language of the website is used then.
   }
 }
+
+/** The browser may know a better fit for the website's language: en-GB, or es-MX. */
+export const voiceFor = (language: Language): string =>
+  readVoice() ||
+  navigator.languages.find((tag) => tag.split("-")[0] === language) ||
+  LANGUAGES[language].speech;
 
 type Heard = { results: ArrayLike<ArrayLike<{ transcript: string }>> };
 export type Recognition = {
