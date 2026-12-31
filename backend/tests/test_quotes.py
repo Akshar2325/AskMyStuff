@@ -8,7 +8,8 @@ from app.agent.grounding import check_citations, saved_citations
 from app.api import chat
 from app.db.models import Message
 from app.db.session import SessionLocal
-from app.rag.text import best_quote, numbers, numbers_of_file, sentences
+from app.rag.numbers import missing, numbers, numbers_of_file
+from app.rag.text import best_quote, sentences
 from evals import claims
 from tests.test_text_units import passage
 
@@ -66,6 +67,43 @@ def test_numbers_have_one_spelling():
     assert numbers("HMAC-SHA256 and FADH2") == set()
     assert numbers_of_file("ten percent of Rs35") == {"10", "35"}
     assert numbers_of_file("from 9 am to 5:30 p.m.") == {"9", "5", "30", "17"}
+
+
+@pytest.mark.parametrize(
+    ("written", "number"),
+    [
+        ("within twenty-one days", "21"),
+        ("forty five euros", "45"),
+        ("one hundred and eighty instalments", "180"),
+        ("two crore fifty lakh rupees", "25000000"),
+        ("four hundred and fifty thousand people", "450000"),
+        ("two and a half million", "2500000"),
+        ("a million", "1000000"),
+        ("the thirtieth of June", "30"),
+        ("$1.2 million", "1200000"),
+        ("$1.2M", "1200000"),
+        ("Rs 1.5 lakh", "150000"),
+        ("₹2 Cr", "20000000"),
+        ("2.5 लाख रुपये", "250000"),
+        ("૨.૫ કરોડ", "25000000"),
+    ],
+)
+def test_words_and_scales_are_read_as_numbers(written, number):
+    assert number in numbers_of_file(written)
+
+
+def test_number_words_that_make_no_number_together_stay_apart():
+    assert numbers_of_file("one, two or three") == {"1", "2", "3"}
+    assert numbers_of_file("nineteen ninety") == {"19", "90"}
+    assert numbers_of_file("a tent for someone") == set()
+    assert numbers("5 m and 5km") == {"5"}  # metres, not millions
+
+
+def test_a_scale_must_be_the_same_unless_a_table_leaves_it_out():
+    assert missing("1.2 million", "It cost 1.2 billion.", "") == {"1200000"}
+    assert missing("1.2 million", "It cost 1,200,000.", "") == set()
+    assert missing("₹1,245 crore", "(Rs in crore) Revenue 1,245", "") == set()
+    assert missing("1.2 Millionen", "It cost 1.2 million.", "") == set()  # words we do not read
 
 
 def test_a_claim_that_no_line_proves_is_cited_without_a_quote():
@@ -132,6 +170,22 @@ def test_a_number_that_is_not_in_the_passage_is_weak():
     assert weak("The rent is due and there are 3 more rules. [S1]", LEASE) == [False]
     # One wrong number among claims that are right is enough.
     assert weak("The rent is 1,450. [S1] The fee is 99. [S1]", LEASE) == [True]
+
+
+def test_a_number_in_another_form_is_not_weak():
+    lease = "The deposit is returned within twenty-one days. The guarantee lasts two years."
+    assert weak("The deposit is returned within 21 days. [S1]", lease) == [False]
+    assert weak("The deposit is returned within 3 weeks, so 21 days. [S1]", lease) == [False]
+    assert weak("The guarantee lasts 24 months. [S1]", lease) == [False]
+    assert weak("The guarantee lasts 36 months. [S1]", lease) == [True]
+    assert weak("The guarantee costs 24 euros. [S1]", lease) == [True]
+    assert weak("It sold for 1.2 million dollars. [S1]", "It sold for 1,200,000 dollars.") == [
+        False
+    ]
+    # Number words of other languages are not read, so their absence says nothing.
+    assert weak("The deposit comes back in 21 days. [S1]", "जमा राशि इक्कीस दिनों में मिलती है।") == [
+        False
+    ]
 
 
 def test_another_language_is_not_weak_because_its_words_differ():

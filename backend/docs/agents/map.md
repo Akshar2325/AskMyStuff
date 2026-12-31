@@ -78,7 +78,8 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/rag/search.py` | `hybrid_search`: vectors and full text, merged by rank |
 | `app/rag/summary.py` | File summaries |
 | `app/rag/follow_ups.py` | Questions to ask next, from the sections of the cited files |
-| `app/rag/text.py` | Words, sentences, numbers, `best_quote`: the line that proves a claim, or none, and `matches_loosely`: is a source weak |
+| `app/rag/numbers.py` | Numbers in one spelling, also written out or with "million" and "lakh", and which ones a source lacks |
+| `app/rag/text.py` | Words, sentences, `best_quote`: the line that proves a claim, or none, and `matches_loosely`: is a source weak |
 | `app/ingestion/parse.py` | File bytes to blocks with page and heading level |
 | `app/ingestion/web.py` | Fetches a public web page safely and turns it into Markdown |
 | `app/ingestion/chunk.py` | Blocks to passages, and the outline |

@@ -3,8 +3,9 @@
 import re
 from collections.abc import Iterator
 
+from app.rag.numbers import numbers, numbers_of_file
 from app.rag.search import Passage
-from app.rag.text import best_quote, content_words, matches_loosely, numbers, numbers_of_file
+from app.rag.text import best_quote, content_words, matches_loosely
 
 REFUSAL = "I couldn't find this in your files."
 OFF_TOPIC = "I can only help with what is in your files. Ask me something about them."
