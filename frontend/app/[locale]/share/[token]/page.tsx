@@ -5,6 +5,7 @@ import { SharedConversation, SharedNotice, SharedPage } from "@/components/share
 import { Button } from "@/components/ui/button";
 import { WhileWaking } from "@/components/while-waking";
 import { LANGUAGES } from "@/i18n/languages";
+import { Words } from "@/i18n/words";
 import { NAME, SITE_URL } from "@/lib/content";
 import { loadSharedChat, sharedOn } from "@/lib/shared-chat";
 
@@ -62,7 +63,9 @@ export default async function SharedChatPage({ params }: Props) {
   if (typeof chat === "object") {
     return (
       <SharedPage domain={domain} look={chat.look}>
-        <SharedConversation chat={chat} home={domain ? `${SITE_URL}/` : "/"} />
+        <Words of={["diagram"]}>
+          <SharedConversation chat={chat} home={domain ? `${SITE_URL}/` : "/"} />
+        </Words>
       </SharedPage>
     );
   }

@@ -67,6 +67,7 @@ def answer_data(message: Message, rating: str | None = None) -> dict:
         "model": message.model,
         "latencyMs": message.latency_ms,
         "rating": rating,
+        "files": [part["data"] for part in message.parts if part["type"] == "data-file"],
     }
 
 

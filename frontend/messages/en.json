@@ -368,6 +368,10 @@
       "question": "Can I take my data with me?",
       "answer": "Yes. One button in Settings saves everything as a ZIP file: your files as you uploaded them, your chats with their sources, and all of it again as data for other programs."
     },
+    "make": {
+      "question": "Can it do sums, draw diagrams and make files?",
+      "answer": "Yes, from what your files say. It adds up numbers exactly and shows where each one stands. It draws diagrams of a process or a structure. And it makes a PDF, Word, Markdown, text, CSV or Excel file, or a ZIP of several, with the sources at the end."
+    },
     "web": {
       "question": "Does it search the web?",
       "answer": "No. It answers from your uploaded files and nothing else."
@@ -900,6 +904,10 @@
       "all": "Show all {count, number} numbers",
       "question": "From your question"
     },
+    "made": {
+      "list": "Files made for you",
+      "download": "Download {name}"
+    },
     "suggest": {
       "summary": "Summarize {name}",
       "deposit": "How many days does the landlord have to return the deposit?",
@@ -910,6 +918,15 @@
       "webhooks": "How are webhooks signed?"
     },
     "weak": "Based on one passage that matches only loosely. <open>Open it to check</open>"
+  },
+  "diagram": {
+    "label": "Diagram",
+    "drawing": "Drawing the diagram",
+    "failed": "This diagram cannot be drawn. Here is its code.",
+    "copy": "Copy the Mermaid code",
+    "copied": "Copied",
+    "download": "Download as a picture",
+    "enlarge": "Show it larger"
   },
   "pdf": {
     "view": "How to show the source",
@@ -1087,6 +1104,14 @@
     "calculate": {
       "running": "Calculating",
       "done": "Calculated"
+    },
+    "draw": {
+      "running": "Drawing a diagram",
+      "done": "Drew a diagram"
+    },
+    "make": {
+      "running": "Making a file",
+      "done": "Made a file"
     },
     "remember": {
       "running": "Saving to memory",
@@ -1470,6 +1495,8 @@
     "nothing_to_redo": "There is no question to answer again.",
     "question_changed": "This chat has changed since you opened it. Load the page again.",
     "bad_calculation": "These numbers could not be confirmed.",
+    "bad_diagram": "This diagram could not be drawn.",
+    "bad_made_file": "This file could not be made.",
     "memory_full": "Memory is full. Delete something first.",
     "memory_off": "Memory is turned off. You can turn it on in Memory.",
     "sensitive": "Passwords, keys, card numbers and ID numbers are never saved.",

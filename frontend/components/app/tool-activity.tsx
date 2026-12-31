@@ -6,11 +6,13 @@ import {
   ChevronDown,
   CircleAlert,
   Columns2,
+  FilePlus2,
   FileText,
   Files,
   ListTree,
   Search,
   TextQuote,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -28,6 +30,8 @@ const ICONS: Record<string, LucideIcon> = {
   summarize_document: TextQuote,
   compare_documents: Columns2,
   calculate: Calculator,
+  draw_diagram: Workflow,
+  create_files: FilePlus2,
   save_memory: Brain,
   forget_memory: Brain,
 };

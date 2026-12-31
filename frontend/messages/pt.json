@@ -368,6 +368,10 @@
       "question": "Posso levar meus dados comigo?",
       "answer": "Sim. Um botão em Configurações salva tudo em um arquivo ZIP: seus arquivos como você os enviou, suas conversas com as fontes e tudo isso de novo como dados para outros programas."
     },
+    "make": {
+      "question": "Ele faz contas, desenha diagramas e cria arquivos?",
+      "answer": "Sim, com o que está nos seus arquivos. Ele soma números com exatidão e mostra onde está cada um. Desenha diagramas de um processo ou de uma estrutura. E cria um arquivo PDF, Word, Markdown, de texto, CSV ou Excel, ou um ZIP com vários, com as fontes no final."
+    },
     "web": {
       "question": "Ele pesquisa na web?",
       "answer": "Não. Ele responde com base nos arquivos que você envia e em nada mais."
@@ -900,6 +904,10 @@
       "all": "Mostrar todos os {count, number} números",
       "question": "Da sua pergunta"
     },
+    "made": {
+      "list": "Arquivos criados para você",
+      "download": "Baixar {name}"
+    },
     "suggest": {
       "summary": "Resuma {name}",
       "deposit": "Quantos dias o locador tem para devolver a caução?",
@@ -910,6 +918,15 @@
       "webhooks": "Como os webhooks são assinados?"
     },
     "weak": "Baseada em um único trecho, que corresponde só em parte. <open>Abra para conferir</open>"
+  },
+  "diagram": {
+    "label": "Diagrama",
+    "drawing": "Desenhando o diagrama",
+    "failed": "Não é possível desenhar este diagrama. Aqui está o código.",
+    "copy": "Copiar o código Mermaid",
+    "copied": "Copiado",
+    "download": "Baixar como imagem",
+    "enlarge": "Ver maior"
   },
   "pdf": {
     "view": "Como mostrar a fonte",
@@ -1087,6 +1104,14 @@
     "calculate": {
       "running": "Calculando",
       "done": "Calculado"
+    },
+    "draw": {
+      "running": "Desenhando um diagrama",
+      "done": "Diagrama desenhado"
+    },
+    "make": {
+      "running": "Criando um arquivo",
+      "done": "Arquivo criado"
     },
     "remember": {
       "running": "Salvando na memória",
@@ -1470,6 +1495,8 @@
     "nothing_to_redo": "Não há pergunta para responder de novo.",
     "question_changed": "Este chat mudou desde que você o abriu. Carregue a página de novo.",
     "bad_calculation": "Não foi possível confirmar estes números.",
+    "bad_diagram": "Não foi possível desenhar este diagrama.",
+    "bad_made_file": "Não foi possível criar este arquivo.",
     "memory_full": "A memória está cheia. Primeiro exclua algo.",
     "memory_off": "A memória está desativada. Você pode ativá-la em Memória.",
     "sensitive": "Senhas, chaves, números de cartão e números de documentos nunca são salvos.",

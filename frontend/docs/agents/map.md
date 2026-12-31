@@ -41,6 +41,7 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | `share-address.tsx`                                | In that window: which of two addresses to copy, and the short name                   |
 | `own-domain.tsx`, `domain-look.tsx`                | "Your own domain" in Settings: state and DNS records, and the look with its preview  |
 | `start-chat.tsx`                                   | The question box that opens a new chat, on `/app` and on a project                   |
+| `made-files.tsx`                                   | Files the AI made, to download                                                       |
 | `calculation.tsx`, `lib/calculation.ts`            | The table with the numbers of a sum                                                  |
 | `edit-question.tsx`                                | The last question, and the box to change it                                          |
 | `length-picker.tsx`                                | Short, normal or detailed answers. The choice is in `lib/answer-length.ts`           |

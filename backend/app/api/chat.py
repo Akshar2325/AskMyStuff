@@ -24,14 +24,20 @@ from pydantic_ai.ui.vercel_ai.response_types import (
     TextDeltaChunk,
     TextStartChunk,
 )
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent import calculator
 from app.agent.agent import agent
 from app.agent.deps import ChatDeps
-from app.agent.grounding import REFUSAL, check_citations, is_ungrounded, strip_markers
+from app.agent.grounding import (
+    REFUSAL,
+    check_citations,
+    drop_unknown_links,
+    is_ungrounded,
+    strip_markers,
+)
 from app.agent.models import ask_utility, chat_model, explain_failure
 from app.api.deps import CurrentUser, Db
 from app.api.threads import answer_data, chat_scope, own_document_ids, own_thread
@@ -39,7 +45,7 @@ from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.logging import event
 from app.core.ratelimit import check_rate
-from app.db.models import Message, Thread, ToolCall, UsageDaily
+from app.db.models import MadeFile, Message, Thread, ToolCall, UsageDaily
 from app.db.session import SessionLocal
 from app.memory import service as memory
 from app.rag import follow_ups
@@ -146,6 +152,8 @@ async def _question(db: AsyncSession, thread: Thread, body: ChatRequest) -> Mess
         raise AppError(422, "empty_question", "Type a question first.")
     if body.trigger != "submit-message":
         if last and last.role == "assistant":
+            made = [p["data"]["id"] for p in last.parts if p["type"] == "data-file"]
+            await db.execute(delete(MadeFile).where(MadeFile.id.in_(made)))
             await db.delete(last)
             await db.flush()
             last = await db.scalar(
@@ -222,6 +230,7 @@ async def chat(body: ChatRequest, request: Request, current: CurrentUser, db: Db
         memory_enabled=user.memory_enabled,
         length=body.length,
         question=text,
+        thread_id=thread.id,
         message_id=question.id,
     )
     adapter = _Adapter(
@@ -415,8 +424,11 @@ class _Turn:
     async def save(
         self, model: str | None, tokens_in: int | None, tokens_out: int | None
     ) -> Message:
+        written = "\n".join([self.deps.question, *(p.content for p in self.deps.sources.values())])
+        # An answer that broke off keeps its diagrams too. They were checked when they were drawn.
+        parts = [drop_unknown_links(self.text, written), *self.deps.diagrams]
         text, citations = check_citations(
-            self.text,
+            "\n\n".join(part for part in parts if part),
             self.deps.sources,
             used=calculator.sources_used(self.deps.runs),
             worked_out=calculator.results(self.deps.runs),
@@ -426,6 +438,7 @@ class _Turn:
             text = REFUSAL
         failure = self.failure or (None if text else "This answer came back empty. Try again.")
         ending = [{"type": "text", "text": text}] if text else []
+        ending += [{"type": "data-file", "data": file} for file in self.deps.files]
         if failure:
             ending.append({"type": "data-failed", "data": {"message": failure}})
         steps = [

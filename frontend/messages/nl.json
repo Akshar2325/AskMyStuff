@@ -368,6 +368,10 @@
       "question": "Kan ik mijn gegevens meenemen?",
       "answer": "Ja. Met één knop in Instellingen bewaart u alles als ZIP-bestand: uw bestanden zoals u ze hebt geüpload, uw chats met hun bronnen, en alles nog eens als gegevens voor andere programma’s."
     },
+    "make": {
+      "question": "Kan het rekenen, diagrammen tekenen en bestanden maken?",
+      "answer": "Ja, met wat er in uw bestanden staat. Het telt getallen precies op en laat zien waar elk getal staat. Het tekent diagrammen van een proces of een structuur. En het maakt een PDF-, Word-, Markdown-, tekst-, CSV- of Excel-bestand, of een ZIP met meerdere bestanden, met de bronnen aan het einde."
+    },
     "web": {
       "question": "Zoekt AskMyStuff op internet?",
       "answer": "Nee. Het antwoordt uit uw geüploade bestanden en uit niets anders."
@@ -900,6 +904,10 @@
       "all": "Alle {count, number} getallen tonen",
       "question": "Uit uw vraag"
     },
+    "made": {
+      "list": "Voor u gemaakte bestanden",
+      "download": "{name} downloaden"
+    },
     "suggest": {
       "summary": "Vat {name} samen",
       "deposit": "Binnen hoeveel dagen moet de verhuurder de waarborgsom terugbetalen?",
@@ -910,6 +918,15 @@
       "webhooks": "Hoe worden webhooks ondertekend?"
     },
     "weak": "Gebaseerd op één passage die maar ongeveer past. <open>Open en controleer</open>"
+  },
+  "diagram": {
+    "label": "Diagram",
+    "drawing": "Het diagram wordt getekend",
+    "failed": "Dit diagram kan niet worden getekend. Hier is de code.",
+    "copy": "Mermaid-code kopiëren",
+    "copied": "Gekopieerd",
+    "download": "Als afbeelding downloaden",
+    "enlarge": "Groter tonen"
   },
   "pdf": {
     "view": "Weergave van de bron",
@@ -1087,6 +1104,14 @@
     "calculate": {
       "running": "Aan het rekenen",
       "done": "Berekend"
+    },
+    "draw": {
+      "running": "Tekent een diagram",
+      "done": "Diagram getekend"
+    },
+    "make": {
+      "running": "Maakt een bestand",
+      "done": "Bestand gemaakt"
     },
     "remember": {
       "running": "Slaat op in het geheugen",
@@ -1470,6 +1495,8 @@
     "nothing_to_redo": "Er is geen vraag om opnieuw te beantwoorden.",
     "question_changed": "Deze chat is veranderd sinds u hem opende. Laad de pagina opnieuw.",
     "bad_calculation": "Deze getallen konden niet worden bevestigd.",
+    "bad_diagram": "Dit diagram kon niet worden getekend.",
+    "bad_made_file": "Dit bestand kon niet worden gemaakt.",
     "memory_full": "Het geheugen is vol. Verwijder eerst iets.",
     "memory_off": "Het geheugen staat uit. U kunt het aanzetten bij “Geheugen”.",
     "sensitive": "Wachtwoorden, sleutels, kaartnummers en identiteitsnummers worden nooit opgeslagen.",

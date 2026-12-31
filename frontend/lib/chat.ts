@@ -61,6 +61,8 @@ const TOOLS = {
   compare_documents: "compare",
   summarize_document: "summary",
   calculate: "calculate",
+  draw_diagram: "draw",
+  create_files: "make",
   save_memory: "remember",
   forget_memory: "forget",
 } as const;

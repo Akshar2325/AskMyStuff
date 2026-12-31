@@ -135,3 +135,39 @@ test("a sum shows its numbers, where they stand and the total", async ({ page })
   await expect(sheet).toBeVisible();
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/calc-phone.png` });
 });
+
+test("a diagram is drawn from the files, and a file can be downloaded", async ({ page }) => {
+  await start(page);
+  const box = page.getByLabel("Your question");
+  await box.fill("Draw a diagram of the rent rules");
+  await box.press("Enter");
+  const diagram = page.getByRole("img", { name: "Diagram" });
+  await expect(diagram).toContainText("4. Deposit", { timeout: 15_000 });
+  await expect(page.getByRole("button", { name: "Answer again" })).toBeVisible();
+  await expectAccessible(page);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/diagram.png` });
+  let download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download as a picture" }).click();
+  expect((await download).suggestedFilename()).toBe("diagram.png");
+  if (process.env.SHOT) await (await download).saveAs(`${process.env.SHOT}/diagram-file.png`);
+  await page.getByRole("button", { name: "Show it larger" }).click();
+  await expect(page.getByRole("dialog", { name: "Diagram" })).toContainText("4. Deposit");
+  await page.keyboard.press("Escape");
+
+  await box.fill("Make a PDF of the rent rules");
+  await box.press("Enter");
+  const made = page.getByRole("list", { name: "Files made for you" });
+  await expect(made).toContainText("Notes on rental-agreement.pdf");
+  download = page.waitForEvent("download");
+  await made.getByRole("link", { name: "Download Notes on rental-agreement.pdf" }).click();
+  expect((await download).suggestedFilename()).toBe("Notes on rental-agreement.pdf");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.reload();
+  await expect(diagram).toContainText("4. Deposit");
+  await expectAccessible(page);
+  if (process.env.SHOT) {
+    await page.screenshot({ path: `${process.env.SHOT}/diagram-dark.png` });
+    await diagram.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${process.env.SHOT}/diagram-dark2.png` });
+  }
+});

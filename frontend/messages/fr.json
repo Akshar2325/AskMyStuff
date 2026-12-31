@@ -368,6 +368,10 @@
       "question": "Puis-je emporter mes données ?",
       "answer": "Oui. Un bouton dans les paramètres enregistre tout dans un fichier ZIP : vos fichiers tels que vous les avez importés, vos discussions avec leurs sources, et le tout une seconde fois sous forme de données pour d’autres programmes."
     },
+    "make": {
+      "question": "Peut-il calculer, dessiner des schémas et créer des fichiers ?",
+      "answer": "Oui, à partir de ce que disent vos fichiers. Il additionne les nombres exactement et montre où se trouve chacun. Il dessine le schéma d’un processus ou d’une structure. Et il crée un fichier PDF, Word, Markdown, texte, CSV ou Excel, ou un ZIP de plusieurs fichiers, avec les sources à la fin."
+    },
     "web": {
       "question": "Fait-il des recherches sur le web ?",
       "answer": "Non. Il répond à partir des fichiers que vous importez, et de rien d’autre."
@@ -900,6 +904,10 @@
       "all": "Afficher les {count, number} nombres",
       "question": "De votre question"
     },
+    "made": {
+      "list": "Fichiers créés pour vous",
+      "download": "Télécharger {name}"
+    },
     "suggest": {
       "summary": "Résume {name}",
       "deposit": "Combien de jours le bailleur a-t-il pour rendre le dépôt de garantie ?",
@@ -910,6 +918,15 @@
       "webhooks": "Comment les webhooks sont-ils signés ?"
     },
     "weak": "Repose sur un seul passage, qui ne correspond qu’en partie. <open>L’ouvrir pour vérifier</open>"
+  },
+  "diagram": {
+    "label": "Schéma",
+    "drawing": "Dessin du schéma",
+    "failed": "Ce schéma ne peut pas être dessiné. Voici son code.",
+    "copy": "Copier le code Mermaid",
+    "copied": "Copié",
+    "download": "Télécharger en image",
+    "enlarge": "Agrandir"
   },
   "pdf": {
     "view": "Façon d’afficher la source",
@@ -1087,6 +1104,14 @@
     "calculate": {
       "running": "Calcul en cours",
       "done": "Calculé"
+    },
+    "draw": {
+      "running": "Dessin d’un schéma",
+      "done": "Schéma dessiné"
+    },
+    "make": {
+      "running": "Création d’un fichier",
+      "done": "Fichier créé"
     },
     "remember": {
       "running": "Enregistrement en mémoire",
@@ -1470,6 +1495,8 @@
     "nothing_to_redo": "Il n’y a pas de question à laquelle répondre à nouveau.",
     "question_changed": "Ce chat a changé depuis que vous l’avez ouvert. Rechargez la page.",
     "bad_calculation": "Ces nombres n’ont pas pu être confirmés.",
+    "bad_diagram": "Ce schéma n’a pas pu être dessiné.",
+    "bad_made_file": "Ce fichier n’a pas pu être créé.",
     "memory_full": "La mémoire est pleine. Supprimez d’abord quelque chose.",
     "memory_off": "La mémoire est désactivée. Vous pouvez l’activer dans Mémoire.",
     "sensitive": "Les mots de passe, les clés, les numéros de carte et les numéros de pièce d’identité ne sont jamais enregistrés.",

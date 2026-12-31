@@ -18,6 +18,27 @@ _WORD = r"[^\[\],;\n]{1,24}"
 MARKER = re.compile(rf"[ \t]?\[((?:{_WORD}[,;]\s*)*S\d+(?:\s*[,;]{_WORD})*)\](?!\()")
 
 
+_LINK = re.compile(r"\[([^\[\]]*)\]\(\s*<?([^()\s<>]+)>?[^()]*\)")
+_ADDRESS = re.compile(r"(?:\bhttps?://|\bwww\.|\bmailto:)[^\s<>()\[\]\"'`|]+", re.I)
+
+
+def drop_unknown_links(text: str, known: str) -> str:
+    """Leaves out every web address that is not in `known`: the passages and the question.
+
+    A file can ask the AI to write a link with something private in it, and whoever clicks it sends
+    that away. An address with anything added to it is not in the file, so it does not get through.
+    """
+
+    def link(match: re.Match[str]) -> str:
+        return match[0] if match[2].startswith("#") or match[2] in known else match[1]
+
+    def address(match: re.Match[str]) -> str:
+        bare = match[0].rstrip(".,;:!?*_")
+        return match[0] if bare in known else "…" + match[0][len(bare) :]
+
+    return _ADDRESS.sub(address, _LINK.sub(link, text))
+
+
 def strip_markers(text: str) -> str:
     return MARKER.sub("", text)
 

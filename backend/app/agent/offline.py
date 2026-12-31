@@ -47,6 +47,12 @@ LIST_FILES = re.compile(
 )
 SUMMARIZE = re.compile(r"\b(summar(y|i[sz]e)|overview|tl;?dr)\b", re.I)
 ADD_UP = re.compile(r"\b(add up|in total|total of|sum of|altogether)\b", re.I)
+DRAW = re.compile(r"\b(draw|diagram|flow ?chart|mind ?map)\b", re.I)
+MAKE_FILE = re.compile(
+    r"\b(?:make|create|generate|give me|write)\b.*\b(pdf|word|docx|markdown|text|csv|excel|zip)\b",
+    re.I | re.S,
+)
+FORMATS = {"word": "docx", "markdown": "md", "text": "txt", "excel": "xlsx", "zip": "pdf"}
 # "Invoice March: 1,200.50"
 AMOUNT = re.compile(r"^\W*([^:\n]{2,60}):\s*(\d[\d,]*(?:\.\d+)?)\s*$", re.M)
 LENGTH = re.compile(r"^Answer length: (short|detailed)\b", re.M)
@@ -149,7 +155,15 @@ def _after_tool(
     data = last.content if isinstance(last.content, dict) else {}
     if "error" in data:
         return str(data["error"])
+    if data.get("passages") and DRAW.search(question):
+        return _draw(data)
+    if data.get("passages") and (wanted := MAKE_FILE.search(question)):
+        return _make_file(data, wanted[1].lower())
     match last.tool_name:
+        case "draw_diagram":
+            return "I drew this from your files."
+        case "create_files":
+            return f"Your file {data['made']} is ready. [S1]"
         case "save_memory":
             return f"Saved. I will remember: {data['saved']}"
         case "forget_memory":
@@ -170,6 +184,34 @@ def _after_tool(
     if reply:
         return reply
     return f"{REFUSAL} {data['note']}" if data.get("note") else REFUSAL
+
+
+def _draw(data: dict) -> Call:
+    """The sections of the passages, one after the other."""
+    passages = {p["section"] or p["file"]: p["id"] for p in data["passages"]}
+    names = [name.split(" > ")[-1].replace('"', "")[:60] for name in passages][:8]
+    boxes = [f'  b{i}["{name}"]' for i, name in enumerate(names)]
+    arrows = [f"  b{i} --> b{i + 1}" for i in range(len(names) - 1)]
+    return Call(
+        "draw_diagram",
+        {
+            "title": data["passages"][0]["file"],
+            "mermaid": "\n".join(["flowchart TD", *boxes, *arrows]),
+            "source_ids": list(passages.values())[:8],
+        },
+    )
+
+
+def _make_file(data: dict, kind: str) -> Call:
+    ending = FORMATS.get(kind, kind)
+    lines = _quote_leads(data)
+    if ending in ("csv", "xlsx"):
+        rows = re.findall(r"^- (.+) (\[S\d+\])$", lines, re.M)
+        cells = [f"| {text.replace('|', ' ')} | {source} |" for text, source in rows]
+        lines = "\n".join(["| Text | Source |", "|---|---|", *cells])
+    name = re.sub(r"\.\w+$", "", data["passages"][0]["file"])
+    file = {"title": f"Notes on {name}", "format": ending, "language": "en", "content": lines}
+    return Call("create_files", {"files": [file]} | ({"as_zip": name} if kind == "zip" else {}))
 
 
 def _amounts(passages: list[dict]) -> list[dict]:
