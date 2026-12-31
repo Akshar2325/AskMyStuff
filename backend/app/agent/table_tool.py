@@ -18,7 +18,7 @@ from app.rag.search import Passage, passages_query, to_passage
 from app.rag.table_math import OPERATIONS, Answer, calculate, show
 
 MAX_PASSAGES = 3
-LISTED_ROWS = 5  # up to so many are marked one by one, more than that would mark everything
+LISTED_ROWS = 5  # quoted word for word with the answer. More would bury it.
 MAX_NAMES = 40
 # A table of 50,000 rows takes some memory, and the server has little.
 _one_table = asyncio.Semaphore(1)
@@ -193,9 +193,11 @@ async def _passages(
         chunk, owner = found
         inside = [n for n in numbers if chunk.page_start <= n <= chunk.page_end]
         lines, wanted = chunk.content.split("\n"), set(left)
+        here = [n for n in inside if n in wanted]
+        part = here if len(here) < len(inside) else None
         proof = [line for n, line in zip(inside, lines, strict=False) if n in wanted]
-        listed = proof if len(proof) <= LISTED_ROWS and len(proof) < len(lines) else []
-        passages.append(replace(to_passage(chunk, owner), proof=listed))
+        listed = proof if part and len(proof) <= LISTED_ROWS else []
+        passages.append(replace(to_passage(chunk, owner), proof=listed, rows=part))
         left = [number for number in left if number > chunk.page_end]
     if passages or not used:
         return passages

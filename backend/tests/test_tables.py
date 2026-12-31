@@ -103,6 +103,8 @@ def test_long_tables_say_what_was_left_out(monkeypatch):
     monkeypatch.setattr(tables, "MAX_ROWS", 50)
     found = read_csv(lines.encode())
     assert found.note == "Only the first 49 rows of this file were read. It has more."
+    monkeypatch.setattr(tables, "READ_SECONDS", -1)
+    assert read_csv(lines.encode()).sheets == []
 
 
 def test_bad_workbooks_are_refused():
@@ -215,7 +217,11 @@ async def test_a_total_uses_every_row_and_can_be_checked(client):
     assert 1 <= len(answer.citations) <= 3
     first = answer.citations[0]
     assert first["section"].startswith("Rent, rows 4-") and first["page_start"] is None
-    assert first["quotes"] == [] and first["weak"] is False
+    assert first["quotes"] == [] and first["weak"] is False and "rows" not in first
+    late = await client.ask("What is the total rent where status is late?")
+    assert "from 100 rows" in late.text
+    # More rows than anyone wants to read under an answer: marked in the table, not quoted.
+    assert late.citations[0]["quotes"] == [] and late.citations[0]["rows"][:3] == [5, 8, 11]
 
 
 async def test_a_total_of_some_rows_marks_them(client):
@@ -223,6 +229,7 @@ async def test_a_total_of_some_rows_marks_them(client):
     answer = await client.ask("What is the total rent where status is late?")
     assert "₹9,500.50, from 1 row" in answer.text
     [cited] = answer.citations
+    assert cited["rows"] == [5]
     assert cited["quotes"] == [
         "Tenant: Tom Berg | Building: Lotus House | Rent: ₹9,501 | Due: 3 Apr 2026 | Status: Late"
     ]

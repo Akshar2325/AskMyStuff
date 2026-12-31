@@ -11,7 +11,7 @@
 | Answers are only quoted sentences | Offline mode. Set `GEMINI_API_KEY` in `.env` and restart the API. |
 | Poor answers after adding a Gemini key | Choose "Process again" on the older files. |
 | "The free AI quota is used up for now" | Wait a minute, or add `GROQ_API_KEY`. |
-| A file says "Failed" | Open the file to read why. Scanned PDFs need a Gemini key. |
+| A file says "Failed" | Open the file to read why. Scanned PDFs and photos need a Gemini key. |
 | No password reset email | Without SMTP settings, the link is printed in the API log. |
 | "email not sent" in the API log | The mail server refused the email or did not answer. The line names the kind of error. Render's free plan blocks the ports 25, 465 and 587: use another port your mail provider offers, or a paid plan. |
 | Nobody is asked to verify their email | Without SMTP settings, or when an email cannot be sent, new accounts work right away. |

@@ -38,7 +38,7 @@
   "meta": {
     "site": {
       "title": "AskMyStuff：问您的文件，答案有原文为证",
-      "description": "上传 PDF、Word 文件和笔记，然后提问。每个答案都只来自您的文件，并链接到原文中的确切段落。"
+      "description": "上传 PDF、Word、Excel、幻灯片或照片，然后提问。每个答案都只来自您的文件，并链接到原文中的确切段落。"
     },
     "tour": {
       "title": "界面截图与标志",
@@ -82,7 +82,7 @@
       "onlyFiles": "只根据上传的文件回答",
       "exactPassage": "每条结论都链接到确切的段落",
       "saysNo": "文件没有涉及的问题，会如实告知",
-      "formats": "可读取 PDF、DOCX、TXT 和 MD 文件",
+      "formats": "可读取 PDF、Word、Excel、CSV、PowerPoint、文本、Markdown 和 HTML 文件，以及 PNG、JPG 和 WebP 照片",
       "projects": "用项目把不同主题的文件分开存放",
       "sharing": "通过链接分享对话：只读、附带来源，直到您关闭链接",
       "export": "将您的全部数据保存为一个 ZIP 文件"
@@ -97,7 +97,7 @@
     "createAccount": "注册账号",
     "signIn": "登录",
     "madeBy": "由 {maker} 制作。",
-    "about": "AskMyStuff 是一款网页应用。它不会搜索网络；如果用户的文件没有涉及某个问题，它会如实告知。它可以读取 PDF、DOCX、TXT 和 MD 文件，每个文件最大 10 MB、最多 200 页。使用时需要账号，{address} 下的所有内容仅该账号可见。由 {maker} 制作。",
+    "about": "AskMyStuff 是一款网页应用。它不会搜索网络；如果用户的文件没有涉及某个问题，它会如实告知。它可以读取 PDF、Word、Excel、CSV、PowerPoint、文本、Markdown、HTML 文件和照片，每个文件最大 10 MB、最多 200 页。使用时需要账号，{address} 下的所有内容仅该账号可见。由 {maker} 制作。",
     "pages": "页面",
     "home": "首页",
     "homeAbout": "它能做什么、工作原理和常见问题",
@@ -168,7 +168,7 @@
   },
   "landing": {
     "title": "问您的文件，每个答案都有原文为证。",
-    "text": "上传 PDF、Word 文件和笔记，用平常说话的方式提问。AskMyStuff 只根据您上传的内容回答，并带您直达原文中的那句话。",
+    "text": "上传 PDF、Word 和 Excel 文件、幻灯片或照片，用平常说话的方式提问。AskMyStuff 只根据您上传的内容回答，并带您直达原文中的那句话。",
     "upload": "上传第一个文件",
     "seeHow": "看看如何运作",
     "ask": {
@@ -183,7 +183,7 @@
       "title": "从一直没读完的文件，到直截了当的答案",
       "add": {
         "title": "添加文件",
-        "text": "拖入 PDF、Word 文件、文本文件或 Markdown 笔记。之后随时可以继续添加，对话进行到一半也可以。"
+        "text": "拖入 PDF、Word 或 Excel 文件、幻灯片、照片或笔记。之后随时可以继续添加，对话进行到一半也可以。"
       },
       "split": {
         "title": "文件被拆分成段落",
@@ -292,7 +292,7 @@
       "text": "这个项目里是关于一套公寓的文件。问到 API 时，它不会编造答案。"
     },
     "files": {
-      "title": "PDF、Word、文本和 Markdown 都在一个列表里",
+      "title": "各类文件都在一个列表里",
       "text": "拖入文件，或添加网页。每个文件都会显示是否就绪，以及属于哪个项目。"
     },
     "projects": {
@@ -338,7 +338,7 @@
     },
     "files": {
       "question": "可以上传哪些文件？",
-      "answer": "PDF、DOCX、TXT、MD，以及公开的网页。每个文件最大 10 MB、最多 200 页，最多可同时保存 20 个文件。服务器配置了 Gemini API 密钥时，也可以使用扫描版 PDF。"
+      "answer": "PDF、Word（DOCX）、Excel（XLSX 和 XLS）、CSV 和 TSV、PowerPoint（PPTX）、TXT、MD 和 HTML 文件，PNG、JPG 和 WebP 照片，以及公开的网页。每个文件最大 10 MB、最多 200 页，最多可同时保存 20 个文件。对电子表格求和时，会使用读取到的所有行，而不只是搜索找到的那几行；答案还可以显示您文件中的图片和图表。服务器配置了 Gemini API 密钥时，也可以使用照片和扫描版 PDF。"
     },
     "topics": {
       "question": "可以把不同主题分开吗？",
@@ -390,13 +390,13 @@
     "intro": "简单来说：您的文件用于回答您的问题，AI 服务商会看到其中所需的部分。",
     "stored": {
       "title": "存储哪些内容",
-      "account": "您的姓名、邮箱，以及打乱成无法辨认形式的密码。如果您使用 Google 登录，则存储您的 Google 账号编号，而不是密码。此外还有您上传的文件、由文件生成的段落、您的对话，以及保存到记忆中的所有内容。",
+      "account": "您的姓名、邮箱，以及打乱成无法辨认形式的密码。如果您使用 Google 登录，则存储您的 Google 账号编号，而不是密码。此外还有您上传的文件、由文件生成的段落和提取的图片、您的对话，以及保存到记忆中的所有内容。",
       "twoStep": "如果您开启两步验证：每个通行密钥的公钥、以加密形式保存的身份验证器应用密钥，以及打乱成无法辨认形式的备用验证码。您的指纹和面容绝不会离开您的设备。",
       "browser": "一个 Cookie 用于保持您的登录状态，另一个用于记住您的语言。浅色或深色主题保存在您的浏览器中。没有广告，也没有跟踪。"
     },
     "leaves": {
       "title": "哪些内容会离开服务器",
-      "provider": "为了回答问题，该问题及其所需的段落会发送给 AI 服务商：Google Gemini，或者在 Gemini 不可用时发送给 Groq。为文件建立索引时，文件的文本也会发送给 Gemini。",
+      "provider": "为了回答问题，该问题及其所需的段落会发送给 AI 服务商：Google Gemini，或者在 Gemini 不可用时发送给 Groq。为文件建立索引时，文件的文本也会发送给 Gemini；照片、扫描页面以及文件中的图片也会发送，以便读取和描述。",
       "deepseek": "如果您在对话中选择 DeepSeek，问题、最近的消息和相关段落会发送给 MegaSeek.dev。该服务运行此模型，并对收到的内容有自己的规则。如果它无法回答，则改由 Gemini 回答。",
       "freeTier": "在 Gemini 的免费层级下，Google 可以使用这些内容来改进其产品，Google 的工作人员也可能会阅读这些内容。在本应用使用免费层级期间，请不要上传私密文档、机密文档或客户文档。",
       "microphone": "如果您使用麦克风按钮，您的浏览器会把语音转换为文字。为此，Chrome 和其他一些浏览器会把声音发送给浏览器的开发商。声音绝不会到达本服务器。",
@@ -895,7 +895,12 @@
       "whole": "回答概括了这个段落，因此标出了整个段落。",
       "position": "第 {number, number} 个来源，共 {total, number} 个",
       "previous": "上一个来源",
-      "next": "下一个来源"
+      "next": "下一个来源",
+      "slide": "第 {page, number} 张幻灯片",
+      "slides": "第 {from, number} 至 {to, number} 张幻灯片",
+      "row": "第 {row} 行",
+      "rows": "第 {from} 至 {to} 行",
+      "sheetAndRows": "{sheet}，{rows}"
     },
     "calculation": {
       "title": "计算",
@@ -1111,7 +1116,9 @@
     },
     "calculate": {
       "running": "正在计算",
-      "done": "已计算"
+      "done": "已计算",
+      "runningOf": "正在计算所有行的“{column}”",
+      "doneOf": "已计算所有行的“{column}”"
     },
     "draw": {
       "running": "正在绘制图表",
@@ -1142,7 +1149,7 @@
     "choose": "选择文件",
     "drop": "将文件拖放到这里，或选择文件",
     "dropNow": "松开即可上传",
-    "limits": "PDF、DOCX、TXT 或 MD，每个文件最大 10 MB、最多 200 页",
+    "limits": "PDF、Word、Excel、CSV、PowerPoint、文本、Markdown、HTML 或照片，每个文件最大 10 MB、最多 200 页",
     "webPage": "添加网页",
     "webAddress": "网页地址",
     "webAdded": "网页已添加",
@@ -1195,7 +1202,29 @@
     "summary": "摘要",
     "outline": "大纲",
     "noOutline": "此文件没有标题，因此没有大纲。",
-    "page": "第 {page, number} 页"
+    "page": "第 {page, number} 页",
+    "slideCount": "{count, plural, other {# 张幻灯片}}",
+    "slides": "幻灯片",
+    "slide": "第 {page, number} 张幻灯片"
+  },
+  "inside": {
+    "pictures": "图片和图表",
+    "picturesText": "这些都在此文件中找到。答案用到其中某一张时，会和文字一起显示。",
+    "waiting": "正在查看此文件中的图片。您现在就可以就文字内容提问。",
+    "picture": "图片 {number, number}",
+    "diagram": "图表 {number, number}",
+    "larger": "放大查看：{name}",
+    "download": "下载图片",
+    "source": "打开来源",
+    "gone": "这张图片已不存在。文件已被删除或重新处理。",
+    "seen": "AI 看到的内容",
+    "inAnswer": "来源中的图片",
+    "sheets": "工作表",
+    "columns": "列",
+    "rowCount": "{count, plural, other {# 行}}",
+    "row": "行",
+    "rowsUsed": "{count, plural, other {答案使用了标出的 # 行。}}",
+    "allRows": "答案使用了这些行的全部内容。"
   },
   "projects": {
     "new": "新建项目",
@@ -1524,7 +1553,7 @@
     "empty_question": "请先输入问题。",
     "too_many_projects": "最多可保留 {limit, number} 个项目。请先删除一个。",
     "too_many_files": "最多可保留 {limit, number} 个文件。请先删除一个。",
-    "bad_type": "只支持 PDF、DOCX、TXT 和 MD 文件。",
+    "bad_type": "不支持此类文件。请使用 PDF、Word、Excel、CSV、PowerPoint、文本、Markdown、HTML，或 PNG、JPG、WebP 照片。",
     "bad_content": "此文件的内容不是有效的 {type}。",
     "too_large": "此文件超过了 {limit, number} MB 的上限。",
     "too_large_unpacked": "此文件解压后过大。",
@@ -1562,6 +1591,12 @@
     "web_too_large": "此页面超过了文件大小上限。",
     "web_type": "通过地址只能添加网页、PDF、TXT 和 MD 文件。",
     "web_no_text": "此页面几乎没有可读取的文字。请在浏览器中将其另存为 PDF，然后上传。",
+    "file_locked": "此文件受密码保护。请移除密码后重新上传。",
+    "photo_damaged": "此图片已损坏，无法打开。",
+    "no_operation": "请使用以下之一：{names}。",
+    "no_table": "{name} 不是表格。",
+    "no_sheet": "没有名为 {name} 的工作表。现有工作表：{names}。",
+    "no_column": "没有名为 {name} 的列。现有列：{names}。",
     "domain_invalid": "请只输入域名，例如 chat.example.com。",
     "domain_not_allowed": "无法连接这个名称。请使用您拥有的域名。",
     "domain_taken": "另一个账号已连接此域名。",
@@ -1611,6 +1646,25 @@
     "stepLines": "{count, plural, other {# 条内容}}",
     "stepLimit": "已达到工具使用上限",
     "stepTimedOut": "已超时",
-    "stepFailed": "失败"
+    "stepFailed": "失败",
+    "fileLocked": "此文件受密码保护。请移除密码后重新上传。",
+    "pictureDamaged": "此图片已损坏，无法打开。",
+    "excelDamaged": "此 Excel 文件已损坏，无法打开。",
+    "tableDamaged": "此表格已损坏，无法读取。",
+    "slidesDamaged": "此 PowerPoint 文件已损坏，无法打开。",
+    "slidesTooLong": "此演示文稿有 {slides, number} 张幻灯片，上限为 {limit, number} 张。",
+    "pictureTooLarge": "此图片的像素过多。请保存一份较小的副本再上传。",
+    "photoNeedsKey": "读取照片需要 Gemini API 密钥。",
+    "photoUnread": "暂时无法读取此照片。请稍后重新处理。",
+    "formulasEmpty": "此文件中的部分公式没有保存结果，因此这些单元格在这里是空的。请在 Excel 中打开并保存，然后重新上传。",
+    "rowsLeftOut": "只读取了此文件的前 {count, number} 行，文件中还有更多行。",
+    "rowsNotSearched": "搜索范围为前 {count, number} 行，共 {total, number} 行。求和时会使用所有行。",
+    "stepSum": "{column}的总和：{value}，来自 {count, plural, other {# 行}}",
+    "stepAverage": "{column}的平均值：{value}，来自 {count, plural, other {# 行}}",
+    "stepLowest": "{column}的最小值：{value}，来自 {count, plural, other {# 行}}",
+    "stepHighest": "{column}的最大值：{value}，来自 {count, plural, other {# 行}}",
+    "stepCount": "{column}的数量：{value}，来自 {count, plural, other {# 行}}",
+    "stepGroups": "{column}：{count, plural, other {# 行}}得出 {results, plural, other {# 个结果}}",
+    "stepNoRows": "没有符合条件的行"
   }
 }

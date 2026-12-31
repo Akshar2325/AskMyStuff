@@ -168,4 +168,6 @@ def _describe(source_id: str, number: int, passage: Passage) -> dict:
         "section": passage.section,
         "quotes": [],
         "weak": False,
-    } | ({"figure": passage.figure} if passage.figure else {})
+        **({"figure": passage.figure} if passage.figure else {}),
+        **({"rows": passage.rows} if passage.rows else {}),
+    }

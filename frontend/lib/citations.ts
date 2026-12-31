@@ -1,4 +1,5 @@
 import type { WordsOf } from "@/i18n/messages";
+import { kindOf } from "./files";
 import type { Citation } from "./types";
 
 /** The same as MARKER in backend/app/agent/grounding.py. A word next to the ids does not count. */
@@ -36,15 +37,33 @@ export function plainText(text: string): string {
   return text.replace(MARKER, "");
 }
 
+/** What backend/app/ingestion/tables.py writes for some rows of a sheet: "Rent, rows 12-20". */
+const ROWS = /^(?:(.+), )?rows? (\d+)(?:-(\d+))?$/;
+
 /** "Page 2, 4. Deposit" or just the section when the file has no pages. */
 export function citationPlace(
   t: WordsOf<"chat.source">,
-  source: { page_start: number | null; page_end: number | null; section: string | null },
+  source: {
+    page_start: number | null;
+    page_end: number | null;
+    section: string | null;
+    document_name?: string;
+  },
 ): string {
   const { page_start: from, page_end: to } = source;
   const section = source.section?.split(" > ").at(-1) ?? "";
-  if (!from) return section;
-  const page = to && to !== from ? t("pages", { from, to }) : t("page", { page: from });
+  if (!from) {
+    const [, sheet, first, last] = (kindOf(source.document_name ?? "") === "table" &&
+      ROWS.exec(section)) || [null];
+    if (!first) return section;
+    const rows = last ? t("rows", { from: first, to: last }) : t("row", { row: first });
+    return sheet ? t("sheetAndRows", { sheet, rows }) : rows;
+  }
+  const slides = kindOf(source.document_name ?? "") === "slides";
+  const page =
+    to && to !== from
+      ? t(slides ? "slides" : "pages", { from, to })
+      : t(slides ? "slide" : "page", { page: from });
   return section ? t("pageAndSection", { page, section }) : page;
 }
 

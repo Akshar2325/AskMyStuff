@@ -38,7 +38,7 @@
   "meta": {
     "site": {
       "title": "AskMyStuff: antwoord uit uw bestanden, met bewijs",
-      "description": "Upload PDF’s, Word-bestanden en notities en stel uw vragen. Elk antwoord komt alleen uit uw bestanden en linkt naar de exacte passage."
+      "description": "Upload PDF’s, Word, Excel, dia’s of foto’s en stel uw vragen. Elk antwoord komt alleen uit uw bestanden en linkt naar de exacte passage."
     },
     "tour": {
       "title": "Schermafbeeldingen en logo",
@@ -82,7 +82,7 @@
       "onlyFiles": "Antwoordt alleen uit geüploade bestanden",
       "exactPassage": "Linkt elke bewering aan de exacte passage",
       "saysNo": "Zegt het eerlijk als de bestanden een vraag niet beantwoorden",
-      "formats": "Leest PDF-, DOCX-, TXT- en MD-bestanden",
+      "formats": "Leest PDF-, Word-, Excel-, CSV-, PowerPoint-, tekst-, Markdown- en HTML-bestanden, en PNG-, JPG- en WebP-foto’s",
       "projects": "Projecten die de bestanden over één onderwerp apart houden",
       "sharing": "Deelt een chat via een link, alleen-lezen en met de bronnen, tot u de link uitzet",
       "export": "Bewaart al uw gegevens als één ZIP-bestand"
@@ -97,7 +97,7 @@
     "createAccount": "Account maken",
     "signIn": "Inloggen",
     "madeBy": "Gemaakt door {maker}.",
-    "about": "AskMyStuff is een web-app. De app zoekt niet op internet en zegt het eerlijk als de bestanden een vraag niet beantwoorden. De app leest PDF-, DOCX-, TXT- en MD-bestanden tot 10 MB en 200 pagina’s. Voor het gebruik is een account nodig, en alles onder {address} is alleen toegankelijk voor dat account. De app is gemaakt door {maker}.",
+    "about": "AskMyStuff is een web-app. De app zoekt niet op internet en zegt het eerlijk als de bestanden een vraag niet beantwoorden. De app leest PDF-, Word-, Excel-, CSV-, PowerPoint-, tekst-, Markdown- en HTML-bestanden en foto’s tot 10 MB en 200 pagina’s. Voor het gebruik is een account nodig, en alles onder {address} is alleen toegankelijk voor dat account. De app is gemaakt door {maker}.",
     "pages": "Pagina’s",
     "home": "Startpagina",
     "homeAbout": "wat de app doet, hoe het werkt en veelgestelde vragen",
@@ -168,7 +168,7 @@
   },
   "landing": {
     "title": "Vraag het uw bestanden. Het bewijs staat erbij.",
-    "text": "Upload PDF’s, Word-bestanden en notities en stel uw vraag in gewone woorden. AskMyStuff antwoordt alleen uit wat u hebt geüpload en brengt u naar de exacte zin.",
+    "text": "Upload PDF’s, Word- en Excel-bestanden, dia’s of foto’s en stel uw vraag in gewone woorden. AskMyStuff antwoordt alleen uit wat u hebt geüpload en brengt u naar de exacte zin.",
     "upload": "Upload uw eerste bestand",
     "seeHow": "Bekijk hoe het werkt",
     "ask": {
@@ -183,7 +183,7 @@
       "title": "Van een bestand dat u nooit uitlas naar een helder antwoord",
       "add": {
         "title": "Voeg een bestand toe",
-        "text": "Sleep er een PDF, Word-bestand, tekstbestand of Markdown-notitie in. U kunt er altijd meer toevoegen, ook midden in een chat."
+        "text": "Sleep er een PDF, een Word- of Excel-bestand, dia’s, een foto of een notitie in. U kunt er altijd meer toevoegen, ook midden in een chat."
       },
       "split": {
         "title": "Het worden passages",
@@ -292,7 +292,7 @@
       "text": "In dit project staan bestanden over een appartement. Een vraag over een API krijgt geen verzonnen antwoord."
     },
     "files": {
-      "title": "PDF, Word, tekst en Markdown in één lijst",
+      "title": "Alle soorten bestanden in één lijst",
       "text": "Voeg bestanden of een webpagina toe. Bij elk bestand ziet u wanneer het klaar is en bij welk project het hoort."
     },
     "projects": {
@@ -338,7 +338,7 @@
     },
     "files": {
       "question": "Welke bestanden kan ik uploaden?",
-      "answer": "PDF, DOCX, TXT, MD en openbare webpagina’s. Een bestand mag maximaal 10 MB groot zijn en 200 pagina’s tellen, en u kunt 20 bestanden tegelijk bewaren. Gescande PDF’s werken als de server een Gemini-API-sleutel heeft."
+      "answer": "PDF, Word (DOCX), Excel (XLSX en XLS), CSV en TSV, PowerPoint (PPTX), TXT-, MD- en HTML-bestanden, PNG-, JPG- en WebP-foto’s en openbare webpagina’s. Een bestand mag maximaal 10 MB groot zijn en 200 pagina’s tellen, en u kunt 20 bestanden tegelijk bewaren. Een totaal over een spreadsheet gebruikt alle gelezen rijen, niet alleen de rijen die een zoekopdracht vindt, en antwoorden kunnen afbeeldingen en diagrammen uit uw bestanden tonen. Foto’s en gescande PDF’s werken als de server een Gemini-API-sleutel heeft."
     },
     "topics": {
       "question": "Kan ik onderwerpen gescheiden houden?",
@@ -390,13 +390,13 @@
     "intro": "Kort gezegd: uw bestanden worden gebruikt om uw vragen te beantwoorden, en een AI-aanbieder ziet de delen die daarvoor nodig zijn.",
     "stored": {
       "title": "Wat er wordt bewaard",
-      "account": "Uw naam, uw e-mailadres en een onleesbaar gemaakte vorm van uw wachtwoord. Als u inlogt met Google, uw Google-accountnummer in plaats van een wachtwoord. De bestanden die u uploadt, de passages die daarvan zijn gemaakt, uw chats en alles wat in het geheugen is opgeslagen.",
+      "account": "Uw naam, uw e-mailadres en een onleesbaar gemaakte vorm van uw wachtwoord. Als u inlogt met Google, uw Google-accountnummer in plaats van een wachtwoord. De bestanden die u uploadt, de passages en afbeeldingen die daaruit zijn gehaald, uw chats en alles wat in het geheugen is opgeslagen.",
       "twoStep": "Als u verificatie in twee stappen aanzet: de openbare helft van elke passkey, de sleutel van uw authenticator-app in versleutelde vorm en uw back-upcodes in onleesbaar gemaakte vorm. Uw vingerafdruk en uw gezicht verlaten nooit uw apparaat.",
       "browser": "Eén cookie houdt u ingelogd en een andere onthoudt uw taal. Uw lichte of donkere thema wordt in uw browser onthouden. Er is geen reclame en geen tracking."
     },
     "leaves": {
       "title": "Wat de server verlaat",
-      "provider": "Om een vraag te beantwoorden, gaan de vraag en de passages die ervoor nodig zijn naar een AI-aanbieder: Google Gemini, of Groq als Gemini niet beschikbaar is. Als een bestand wordt geïndexeerd, gaat de tekst ervan ook naar Gemini.",
+      "provider": "Om een vraag te beantwoorden, gaan de vraag en de passages die ervoor nodig zijn naar een AI-aanbieder: Google Gemini, of Groq als Gemini niet beschikbaar is. Als een bestand wordt geïndexeerd, gaat de tekst ervan ook naar Gemini, net als foto’s, gescande pagina’s en de afbeeldingen erin, om ze te lezen en te beschrijven.",
       "deepseek": "Als u in een chat DeepSeek kiest, gaan de vraag, de recente berichten en de passages naar MegaSeek.dev, een dienst die dit model draait en eigen regels heeft voor wat hij ontvangt. Als dat mislukt, antwoordt Gemini in plaats daarvan.",
       "freeTier": "In de gratis versie van Gemini kan Google die inhoud gebruiken om zijn producten te verbeteren, en mensen bij Google kunnen de inhoud lezen. Upload geen privédocumenten, vertrouwelijke documenten of documenten van klanten zolang de app op de gratis versie draait.",
       "microphone": "Als u de microfoonknop gebruikt, zet uw browser de spraak om in tekst. Chrome en sommige andere browsers sturen het geluid daarvoor naar hun maker. Het komt nooit op deze server.",
@@ -895,7 +895,12 @@
       "whole": "Het antwoord vat deze passage samen, daarom is de hele passage gemarkeerd.",
       "position": "Bron {number, number} van {total, number}",
       "previous": "Vorige bron",
-      "next": "Volgende bron"
+      "next": "Volgende bron",
+      "slide": "Dia {page, number}",
+      "slides": "Dia’s {from, number} tot {to, number}",
+      "row": "Rij {row}",
+      "rows": "Rijen {from} tot {to}",
+      "sheetAndRows": "{sheet}, {rows}"
     },
     "calculation": {
       "title": "Berekening",
@@ -1111,7 +1116,9 @@
     },
     "calculate": {
       "running": "Aan het rekenen",
-      "done": "Berekend"
+      "done": "Berekend",
+      "runningOf": "Rekent met alle rijen van “{column}”",
+      "doneOf": "Gerekend met alle rijen van “{column}”"
     },
     "draw": {
       "running": "Tekent een diagram",
@@ -1142,7 +1149,7 @@
     "choose": "Bestanden kiezen",
     "drop": "Sleep bestanden hierheen of kies ze",
     "dropNow": "Laat los om te uploaden",
-    "limits": "PDF, DOCX, TXT of MD, elk maximaal 10 MB en 200 pagina’s",
+    "limits": "PDF, Word, Excel, CSV, PowerPoint, tekst, Markdown, HTML of een foto, elk maximaal 10 MB en 200 pagina’s",
     "webPage": "Webpagina toevoegen",
     "webAddress": "Adres van de pagina",
     "webAdded": "Pagina toegevoegd",
@@ -1195,7 +1202,29 @@
     "summary": "Samenvatting",
     "outline": "Inhoudsopgave",
     "noOutline": "Dit bestand heeft geen koppen, dus er is geen inhoudsopgave.",
-    "page": "Pagina {page, number}"
+    "page": "Pagina {page, number}",
+    "slideCount": "{count, plural, one {# dia} other {# dia’s}}",
+    "slides": "Dia’s",
+    "slide": "Dia {page, number}"
+  },
+  "inside": {
+    "pictures": "Afbeeldingen en diagrammen",
+    "picturesText": "Gevonden in dit bestand. Als een antwoord er een gebruikt, ziet u die naast de tekst.",
+    "waiting": "De afbeeldingen in dit bestand worden bekeken. Over de tekst kunt u al vragen stellen.",
+    "picture": "Afbeelding {number, number}",
+    "diagram": "Diagram {number, number}",
+    "larger": "Groter tonen: {name}",
+    "download": "Afbeelding downloaden",
+    "source": "Bron openen",
+    "gone": "Deze afbeelding is er niet meer. Het bestand is verwijderd of opnieuw verwerkt.",
+    "seen": "Wat een AI erin ziet",
+    "inAnswer": "Afbeeldingen uit de bronnen",
+    "sheets": "Werkbladen",
+    "columns": "Kolommen",
+    "rowCount": "{count, plural, one {# rij} other {# rijen}}",
+    "row": "Rij",
+    "rowsUsed": "{count, plural, one {Het antwoord gebruikt de gemarkeerde rij.} other {Het antwoord gebruikt de # gemarkeerde rijen.}}",
+    "allRows": "Het antwoord gebruikt deze rijen als geheel."
   },
   "projects": {
     "new": "Nieuw project",
@@ -1524,7 +1553,7 @@
     "empty_question": "Typ eerst een vraag.",
     "too_many_projects": "U kunt {limit, number} projecten bewaren. Verwijder er eerst een.",
     "too_many_files": "U kunt {limit, number} bestanden bewaren. Verwijder er eerst een.",
-    "bad_type": "Alleen PDF-, DOCX-, TXT- en MD-bestanden werken.",
+    "bad_type": "Dit soort bestand werkt niet. Gebruik PDF, Word, Excel, CSV, PowerPoint, tekst, Markdown, HTML of een PNG-, JPG- of WebP-foto.",
     "bad_content": "De inhoud van dit bestand past niet bij het formaat {type}.",
     "too_large": "Dit bestand is groter dan de limiet van {limit, number} MB.",
     "too_large_unpacked": "Dit bestand is uitgepakt te groot.",
@@ -1562,6 +1591,12 @@
     "web_too_large": "Deze pagina is groter dan een bestand mag zijn.",
     "web_type": "Via een adres kunt u alleen webpagina’s en PDF-, TXT- en MD-bestanden toevoegen.",
     "web_no_text": "Deze pagina heeft bijna geen tekst om te lezen. Sla de pagina in uw browser op als PDF en upload die.",
+    "file_locked": "Dit bestand is beveiligd met een wachtwoord. Verwijder het wachtwoord en upload het opnieuw.",
+    "photo_damaged": "Deze afbeelding is beschadigd en kan niet worden geopend.",
+    "no_operation": "Gebruik een van deze: {names}.",
+    "no_table": "{name} is geen tabel.",
+    "no_sheet": "Er is geen werkblad met de naam {name}. Deze zijn er: {names}.",
+    "no_column": "Er is geen kolom met de naam {name}. Deze zijn er: {names}.",
     "domain_invalid": "Vul alleen de naam van het domein in, zoals chat.example.com.",
     "domain_not_allowed": "Deze naam kan niet worden gekoppeld. Gebruik er een die van u is.",
     "domain_taken": "Een ander account heeft dit domein gekoppeld.",
@@ -1611,6 +1646,25 @@
     "stepLines": "{count, plural, one {# regel} other {# regels}}",
     "stepLimit": "Maximaal aantal stappen bereikt",
     "stepTimedOut": "Tijd verstreken",
-    "stepFailed": "Mislukt"
+    "stepFailed": "Mislukt",
+    "fileLocked": "Dit bestand is beveiligd met een wachtwoord. Verwijder het wachtwoord en upload het opnieuw.",
+    "pictureDamaged": "Deze afbeelding is beschadigd en kan niet worden geopend.",
+    "excelDamaged": "Dit Excel-bestand is beschadigd en kan niet worden geopend.",
+    "tableDamaged": "Deze tabel is beschadigd en kan niet worden gelezen.",
+    "slidesDamaged": "Dit PowerPoint-bestand is beschadigd en kan niet worden geopend.",
+    "slidesTooLong": "Deze presentatie heeft {slides, number} dia’s. De limiet is {limit, number}.",
+    "pictureTooLarge": "Deze afbeelding heeft te veel pixels. Sla een kleinere kopie op en upload die.",
+    "photoNeedsKey": "Voor het lezen van foto’s is een Gemini-API-sleutel nodig.",
+    "photoUnread": "Deze foto kon nu niet worden gelezen. Verwerk hem later opnieuw.",
+    "formulasEmpty": "Sommige formules in dit bestand hebben geen opgeslagen resultaat, dus die cellen zijn hier leeg. Open het in Excel, sla het op en upload het opnieuw.",
+    "rowsLeftOut": "Alleen de eerste {count, number} rijen van dit bestand zijn gelezen. Er zijn er meer.",
+    "rowsNotSearched": "Zoeken gaat over de eerste {count, number} van {total, number} rijen. Totalen gebruiken ze allemaal.",
+    "stepSum": "Som van {column}: {value} uit {count, plural, one {# rij} other {# rijen}}",
+    "stepAverage": "Gemiddelde van {column}: {value} uit {count, plural, one {# rij} other {# rijen}}",
+    "stepLowest": "Laagste waarde van {column}: {value} uit {count, plural, one {# rij} other {# rijen}}",
+    "stepHighest": "Hoogste waarde van {column}: {value} uit {count, plural, one {# rij} other {# rijen}}",
+    "stepCount": "Aantal van {column}: {value} uit {count, plural, one {# rij} other {# rijen}}",
+    "stepGroups": "{column}: {results, plural, one {# resultaat} other {# resultaten}} uit {count, plural, one {# rij} other {# rijen}}",
+    "stepNoRows": "Geen rij past"
   }
 }

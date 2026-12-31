@@ -420,10 +420,14 @@ def compose_answer(
     if not wanted:
         return None
     options = []
+    # A caption stands in the text and with its picture. The one with the picture is worth more.
+    pictured = {s for p in passages if p.get("picture") for s in sentences(p["text"])}
     for rank, passage in enumerate(passages):
         name = re.sub(r"[-_.]", " ", passage["file"])
         context = set(terms(f"{name} {passage['section'] or ''} {passage['text']}"))
         for position, sentence in enumerate(sentences(passage["text"])):
+            if sentence in pictured and not passage.get("picture"):
+                continue
             options.append((rank, position, passage["id"], sentence, set(terms(sentence)), context))
     if not options:
         return None

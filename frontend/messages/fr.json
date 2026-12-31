@@ -38,7 +38,7 @@
   "meta": {
     "site": {
       "title": "AskMyStuff : vos fichiers répondent, ligne à l’appui",
-      "description": "Importez des PDF, des fichiers Word et des notes, puis posez vos questions. Chaque réponse vient de vos seuls fichiers et renvoie au passage exact."
+      "description": "Importez des PDF, des fichiers Word et Excel, des diapos ou des photos. Chaque réponse vient de vos seuls fichiers et renvoie au passage exact."
     },
     "tour": {
       "title": "Captures d’écran et logo",
@@ -82,7 +82,7 @@
       "onlyFiles": "Répond uniquement à partir des fichiers importés",
       "exactPassage": "Relie chaque affirmation au passage exact",
       "saysNo": "Prévient quand les fichiers ne répondent pas à une question",
-      "formats": "Lit les fichiers PDF, DOCX, TXT et MD",
+      "formats": "Lit les fichiers PDF, Word, Excel, CSV, PowerPoint, texte, Markdown et HTML, et les photos PNG, JPG et WebP",
       "projects": "Des projets qui gardent à part les fichiers de chaque sujet",
       "sharing": "Partage une discussion par lien, en lecture seule et avec ses sources, jusqu’à ce que vous désactiviez le lien",
       "export": "Enregistre toutes vos données dans un seul fichier ZIP"
@@ -97,7 +97,7 @@
     "createAccount": "Créer un compte",
     "signIn": "Se connecter",
     "madeBy": "Réalisé par {maker}.",
-    "about": "AskMyStuff est une application web. Elle ne fait pas de recherche sur le web et prévient l’utilisateur quand ses fichiers ne répondent pas à une question. Elle lit les fichiers PDF, DOCX, TXT et MD jusqu’à 10 MB et 200 pages. Il faut un compte pour l’utiliser, et tout ce qui se trouve sous {address} est réservé à ce compte. Elle a été réalisée par {maker}.",
+    "about": "AskMyStuff est une application web. Elle ne fait pas de recherche sur le web et prévient l’utilisateur quand ses fichiers ne répondent pas à une question. Elle lit les fichiers PDF, Word, Excel, CSV, PowerPoint, texte, Markdown et HTML et les photos jusqu’à 10 MB et 200 pages. Il faut un compte pour l’utiliser, et tout ce qui se trouve sous {address} est réservé à ce compte. Elle a été réalisée par {maker}.",
     "pages": "Pages",
     "home": "Accueil",
     "homeAbout": "ce que fait l’application, son mode d’emploi et les questions courantes",
@@ -168,7 +168,7 @@
   },
   "landing": {
     "title": "Vos fichiers répondent, ligne exacte à l’appui.",
-    "text": "Importez des PDF, des fichiers Word et des notes, puis posez vos questions avec vos mots. AskMyStuff répond uniquement à partir de ce que vous avez importé et vous mène à la phrase exacte.",
+    "text": "Importez des PDF, des fichiers Word et Excel, des diapositives ou des photos, puis posez vos questions avec vos mots. AskMyStuff répond uniquement à partir de ce que vous avez importé et vous mène à la phrase exacte.",
     "upload": "Importer votre premier fichier",
     "seeHow": "Voir comment ça marche",
     "ask": {
@@ -183,7 +183,7 @@
       "title": "Du fichier jamais lu jusqu’au bout à une réponse claire",
       "add": {
         "title": "Ajoutez un fichier",
-        "text": "Déposez un PDF, un fichier Word, un fichier texte ou une note Markdown. Vous pouvez en ajouter d’autres à tout moment, même au milieu d’une discussion."
+        "text": "Déposez un PDF, un fichier Word ou Excel, des diapositives, une photo ou une note. Vous pouvez en ajouter d’autres à tout moment, même au milieu d’une discussion."
       },
       "split": {
         "title": "Il devient des passages",
@@ -292,7 +292,7 @@
       "text": "Ce projet contient des fichiers sur un appartement. Une question sur une API n’obtient pas de réponse inventée."
     },
     "files": {
-      "title": "PDF, Word, texte et Markdown dans une seule liste",
+      "title": "Tous les types de fichiers dans une seule liste",
       "text": "Déposez des fichiers ou ajoutez une page web. Chaque fichier indique quand il est prêt et à quel projet il appartient."
     },
     "projects": {
@@ -338,7 +338,7 @@
     },
     "files": {
       "question": "Quels fichiers puis-je importer ?",
-      "answer": "Des fichiers PDF, DOCX, TXT et MD, et des pages web publiques. Un fichier peut faire jusqu’à 10 MB et 200 pages, et vous pouvez garder 20 fichiers à la fois. Les PDF scannés fonctionnent quand le serveur dispose d’une clé d’API Gemini."
+      "answer": "Des fichiers PDF, Word (DOCX), Excel (XLSX et XLS), CSV et TSV, PowerPoint (PPTX), TXT, MD et HTML, des photos PNG, JPG et WebP, et des pages web publiques. Un fichier peut faire jusqu’à 10 MB et 200 pages, et vous pouvez garder 20 fichiers à la fois. Le total d’un tableur utilise toutes les lignes lues, et pas seulement celles que trouve une recherche, et les réponses peuvent montrer des images et des schémas de vos fichiers. Les photos et les PDF scannés fonctionnent quand le serveur dispose d’une clé d’API Gemini."
     },
     "topics": {
       "question": "Puis-je séparer les sujets ?",
@@ -390,13 +390,13 @@
     "intro": "En bref : vos fichiers servent à répondre à vos questions, et un fournisseur d’IA voit les parties dont il a besoin.",
     "stored": {
       "title": "Ce qui est conservé",
-      "account": "Votre nom, votre adresse e-mail et une version brouillée de votre mot de passe. Si vous vous connectez avec Google, le numéro de votre compte Google au lieu d’un mot de passe. Les fichiers que vous importez, les passages qui en sont tirés, vos discussions et tout ce qui est enregistré en mémoire.",
+      "account": "Votre nom, votre adresse e-mail et une version brouillée de votre mot de passe. Si vous vous connectez avec Google, le numéro de votre compte Google au lieu d’un mot de passe. Les fichiers que vous importez, les passages et les images qui en sont tirés, vos discussions et tout ce qui est enregistré en mémoire.",
       "twoStep": "Si vous activez la validation en deux étapes : la moitié publique de chaque clé d’accès, la clé de votre application d’authentification sous forme chiffrée et vos codes de secours sous forme brouillée. Votre empreinte digitale et votre visage ne quittent jamais votre appareil.",
       "browser": "Un cookie maintient votre connexion, et un autre retient votre langue. Le thème clair ou sombre est retenu dans votre navigateur. Il n’y a ni publicité ni suivi."
     },
     "leaves": {
       "title": "Ce qui sort du serveur",
-      "provider": "Pour répondre à une question, la question et les passages nécessaires sont envoyés à un fournisseur d’IA : Google Gemini, ou Groq quand Gemini est indisponible. Quand un fichier est indexé, son texte est aussi envoyé à Gemini.",
+      "provider": "Pour répondre à une question, la question et les passages nécessaires sont envoyés à un fournisseur d’IA : Google Gemini, ou Groq quand Gemini est indisponible. Quand un fichier est indexé, son texte est aussi envoyé à Gemini, tout comme les photos, les pages scannées et les images qu’il contient, pour être lues et décrites.",
       "deepseek": "Si vous choisissez DeepSeek dans une discussion, la question, les messages récents et les passages sont envoyés à MegaSeek.dev, un service qui fait fonctionner ce modèle et qui a ses propres règles pour ce qu’il reçoit. En cas d’échec, Gemini répond à sa place.",
       "freeTier": "Avec l’offre gratuite de Gemini, Google peut utiliser ce contenu pour améliorer ses produits, et des personnes chez Google peuvent le lire. N’importez pas de documents privés, confidentiels ou de clients tant que l’application fonctionne avec l’offre gratuite.",
       "microphone": "Si vous utilisez le bouton du micro, votre navigateur transforme la parole en texte. Pour cela, Chrome et quelques autres envoient le son à leur éditeur. Le son n’arrive jamais sur ce serveur.",
@@ -895,7 +895,12 @@
       "whole": "La réponse résume ce passage, il est donc marqué en entier.",
       "position": "Source {number, number} sur {total, number}",
       "previous": "Source précédente",
-      "next": "Source suivante"
+      "next": "Source suivante",
+      "slide": "Diapositive {page, number}",
+      "slides": "Diapositives {from, number} à {to, number}",
+      "row": "Ligne {row}",
+      "rows": "Lignes {from} à {to}",
+      "sheetAndRows": "{sheet}, {rows}"
     },
     "calculation": {
       "title": "Calcul",
@@ -1111,7 +1116,9 @@
     },
     "calculate": {
       "running": "Calcul en cours",
-      "done": "Calculé"
+      "done": "Calculé",
+      "runningOf": "Calcul de « {column} » sur toutes les lignes",
+      "doneOf": "Calcul de « {column} » fait sur toutes les lignes"
     },
     "draw": {
       "running": "Dessin d’un schéma",
@@ -1142,7 +1149,7 @@
     "choose": "Parcourir",
     "drop": "Déposez des fichiers ici, ou choisissez-les",
     "dropNow": "Déposez pour importer",
-    "limits": "PDF, DOCX, TXT ou MD, jusqu’à 10 MB et 200 pages chacun",
+    "limits": "PDF, Word, Excel, CSV, PowerPoint, texte, Markdown, HTML ou photo, jusqu’à 10 MB et 200 pages chacun",
     "webPage": "Ajouter une page web",
     "webAddress": "Adresse de la page",
     "webAdded": "Page ajoutée",
@@ -1195,7 +1202,29 @@
     "summary": "Résumé",
     "outline": "Plan",
     "noOutline": "Ce fichier n’a pas de titres, il n’y a donc pas de plan.",
-    "page": "Page {page, number}"
+    "page": "Page {page, number}",
+    "slideCount": "{count, plural, one {# diapositive} other {# diapositives}}",
+    "slides": "Diapositives",
+    "slide": "Diapositive {page, number}"
+  },
+  "inside": {
+    "pictures": "Images et schémas",
+    "picturesText": "Trouvés dans ce fichier. Quand une réponse en utilise un, vous le voyez à côté du texte.",
+    "waiting": "Lecture des images de ce fichier en cours. Vous pouvez déjà poser des questions sur son texte.",
+    "picture": "Image {number, number}",
+    "diagram": "Schéma {number, number}",
+    "larger": "Agrandir : {name}",
+    "download": "Télécharger l’image",
+    "source": "Ouvrir la source",
+    "gone": "Cette image n’est plus là. Le fichier a été supprimé ou traité à nouveau.",
+    "seen": "Ce qu’une IA y voit",
+    "inAnswer": "Images des sources",
+    "sheets": "Feuilles",
+    "columns": "Colonnes",
+    "rowCount": "{count, plural, one {# ligne} other {# lignes}}",
+    "row": "Ligne",
+    "rowsUsed": "{count, plural, one {La réponse utilise la ligne surlignée.} other {La réponse utilise les # lignes surlignées.}}",
+    "allRows": "La réponse utilise toutes ces lignes ensemble."
   },
   "projects": {
     "new": "Nouveau projet",
@@ -1524,7 +1553,7 @@
     "empty_question": "Saisissez d’abord une question.",
     "too_many_projects": "Vous pouvez garder {limit, number} projets. Supprimez-en un d’abord.",
     "too_many_files": "Vous pouvez garder {limit, number} fichiers. Supprimez-en un d’abord.",
-    "bad_type": "Seuls les fichiers PDF, DOCX, TXT et MD fonctionnent.",
+    "bad_type": "Ce type de fichier ne fonctionne pas. Utilisez un PDF, Word, Excel, CSV, PowerPoint, texte, Markdown, HTML ou une photo PNG, JPG ou WebP.",
     "bad_content": "Le contenu de ce fichier n’est pas un {type} valide.",
     "too_large": "Ce fichier dépasse la limite de {limit, number} MB.",
     "too_large_unpacked": "Ce fichier est trop volumineux une fois décompressé.",
@@ -1562,6 +1591,12 @@
     "web_too_large": "Cette page dépasse la taille limite d’un fichier.",
     "web_type": "Seules les pages web et les fichiers PDF, TXT et MD peuvent être ajoutés à partir d’une adresse.",
     "web_no_text": "Cette page n’a presque pas de texte à lire. Enregistrez-la en PDF dans votre navigateur et importez-la.",
+    "file_locked": "Ce fichier est protégé par un mot de passe. Retirez le mot de passe et importez-le à nouveau.",
+    "photo_damaged": "Cette image est endommagée et ne peut pas être ouverte.",
+    "no_operation": "Utilisez l’une de ces opérations : {names}.",
+    "no_table": "{name} n’est pas un tableau.",
+    "no_sheet": "Il n’y a pas de feuille nommée {name}. Voici celles qui existent : {names}.",
+    "no_column": "Il n’y a pas de colonne nommée {name}. Voici celles qui existent : {names}.",
     "domain_invalid": "Saisissez seulement le nom du domaine, par exemple chat.example.com.",
     "domain_not_allowed": "Ce nom ne peut pas être relié. Utilisez-en un qui vous appartient.",
     "domain_taken": "Un autre compte a relié ce domaine.",
@@ -1611,6 +1646,25 @@
     "stepLines": "{count, plural, one {# ligne} other {# lignes}}",
     "stepLimit": "Limite d’outils atteinte",
     "stepTimedOut": "Délai dépassé",
-    "stepFailed": "Échec"
+    "stepFailed": "Échec",
+    "fileLocked": "Ce fichier est protégé par un mot de passe. Retirez le mot de passe et importez-le à nouveau.",
+    "pictureDamaged": "Cette image est endommagée et ne peut pas être ouverte.",
+    "excelDamaged": "Ce fichier Excel est endommagé et ne peut pas être ouvert.",
+    "tableDamaged": "Ce tableau est endommagé et ne peut pas être lu.",
+    "slidesDamaged": "Ce fichier PowerPoint est endommagé et ne peut pas être ouvert.",
+    "slidesTooLong": "Cette présentation compte {slides, number} diapositives. La limite est de {limit, number}.",
+    "pictureTooLarge": "Cette image a trop de pixels. Enregistrez une copie plus petite et importez-la.",
+    "photoNeedsKey": "La lecture des photos nécessite une clé d’API Gemini.",
+    "photoUnread": "Cette photo n’a pas pu être lue pour le moment. Traitez-la à nouveau plus tard.",
+    "formulasEmpty": "Certaines formules de ce fichier n’ont pas de résultat enregistré, ces cellules sont donc vides ici. Ouvrez-le dans Excel, enregistrez-le et importez-le à nouveau.",
+    "rowsLeftOut": "Seules les {count, number} premières lignes de ce fichier ont été lues. Il en contient d’autres.",
+    "rowsNotSearched": "La recherche porte sur les {count, number} premières lignes sur {total, number}. Les totaux les utilisent toutes.",
+    "stepSum": "Somme de {column} : {value}, sur {count, plural, one {# ligne} other {# lignes}}",
+    "stepAverage": "Moyenne de {column} : {value}, sur {count, plural, one {# ligne} other {# lignes}}",
+    "stepLowest": "Valeur la plus basse de {column} : {value}, sur {count, plural, one {# ligne} other {# lignes}}",
+    "stepHighest": "Valeur la plus haute de {column} : {value}, sur {count, plural, one {# ligne} other {# lignes}}",
+    "stepCount": "Nombre de {column} : {value}, sur {count, plural, one {# ligne} other {# lignes}}",
+    "stepGroups": "{column} : {results, plural, one {# résultat} other {# résultats}} sur {count, plural, one {# ligne} other {# lignes}}",
+    "stepNoRows": "Aucune ligne ne correspond"
   }
 }

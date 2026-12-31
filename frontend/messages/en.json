@@ -38,7 +38,7 @@
   "meta": {
     "site": {
       "title": "AskMyStuff: ask your files, get the line that proves it",
-      "description": "Upload PDFs, Word files and notes, then ask questions. Every answer comes only from your files and links to the exact passage."
+      "description": "Upload PDFs, Word and Excel files, slides or photos, then ask questions. Every answer comes only from your files and links to the exact passage."
     },
     "tour": {
       "title": "Screenshots and logo",
@@ -82,7 +82,7 @@
       "onlyFiles": "Answers only from uploaded files",
       "exactPassage": "Links every claim to the exact passage",
       "saysNo": "Says so when the files do not cover a question",
-      "formats": "Reads PDF, DOCX, TXT and MD files",
+      "formats": "Reads PDF, Word, Excel, CSV, PowerPoint, text, Markdown and HTML files, and PNG, JPG and WebP photos",
       "projects": "Projects that keep the files of one topic apart",
       "sharing": "Shares a chat by link, read-only and with its sources, until you turn the link off",
       "export": "Saves all your data as one ZIP file"
@@ -97,7 +97,7 @@
     "createAccount": "Create an account",
     "signIn": "Sign in",
     "madeBy": "Made by {maker}.",
-    "about": "AskMyStuff is a web app. It does not search the web, and it tells the user when their files do not cover a question. It reads PDF, DOCX, TXT and MD files up to 10 MB and 200 pages. Using it needs an account, and everything under {address} is private to that account. It was made by {maker}.",
+    "about": "AskMyStuff is a web app. It does not search the web, and it tells the user when their files do not cover a question. It reads PDF, Word, Excel, CSV, PowerPoint, text, Markdown and HTML files and photos up to 10 MB and 200 pages. Using it needs an account, and everything under {address} is private to that account. It was made by {maker}.",
     "pages": "Pages",
     "home": "Home",
     "homeAbout": "what it does, how it works and common questions",
@@ -168,7 +168,7 @@
   },
   "landing": {
     "title": "Ask your files. Get the line that proves it.",
-    "text": "Upload PDFs, Word files and notes, then ask in plain words. AskMyStuff answers only from what you uploaded and takes you to the exact sentence.",
+    "text": "Upload PDFs, Word and Excel files, slides or photos, then ask in plain words. AskMyStuff answers only from what you uploaded and takes you to the exact sentence.",
     "upload": "Upload your first file",
     "seeHow": "See how it works",
     "ask": {
@@ -183,7 +183,7 @@
       "title": "From a file you never finished to a straight answer",
       "add": {
         "title": "Add a file",
-        "text": "Drop in a PDF, Word file, text file or Markdown note. You can add more at any time, even in the middle of a chat."
+        "text": "Drop in a PDF, a Word or Excel file, slides, a photo or a note. You can add more at any time, even in the middle of a chat."
       },
       "split": {
         "title": "It becomes passages",
@@ -292,7 +292,7 @@
       "text": "This project holds files about a flat. A question about an API gets no made-up answer."
     },
     "files": {
-      "title": "PDF, Word, text and Markdown in one list",
+      "title": "All kinds of files in one list",
       "text": "Drop in files or add a web page. Each file shows when it is ready and which project it belongs to."
     },
     "projects": {
@@ -338,7 +338,7 @@
     },
     "files": {
       "question": "Which files can I upload?",
-      "answer": "PDF, DOCX, TXT, MD and public web pages. A file can be up to 10 MB and 200 pages, and you can keep 20 files at a time. Scanned PDFs work when the server has a Gemini API key."
+      "answer": "PDF, Word (DOCX), Excel (XLSX and XLS), CSV and TSV, PowerPoint (PPTX), TXT, MD and HTML files, PNG, JPG and WebP photos, and public web pages. A file can be up to 10 MB and 200 pages, and you can keep 20 files at a time. A total over a spreadsheet uses all the rows that were read, not only the ones a search finds, and answers can show pictures and diagrams from your files. Photos and scanned PDFs work when the server has a Gemini API key."
     },
     "topics": {
       "question": "Can I keep topics apart?",
@@ -390,13 +390,13 @@
     "intro": "The short version: your files are used to answer your questions, and an AI provider sees the parts it needs.",
     "stored": {
       "title": "What is stored",
-      "account": "Your name, your email and a scrambled form of your password. If you sign in with Google, your Google account number instead of a password. The files you upload, the passages made from them, your chats, and anything saved to memory.",
+      "account": "Your name, your email and a scrambled form of your password. If you sign in with Google, your Google account number instead of a password. The files you upload, the passages and pictures taken from them, your chats, and anything saved to memory.",
       "twoStep": "If you turn on two-step login: the public half of each passkey, the key of your authenticator app in encrypted form, and your backup codes in scrambled form. Your fingerprint and your face never leave your device.",
       "browser": "One cookie keeps you signed in, and another remembers your language. Your light or dark theme is remembered in your browser. There is no advertising and no tracking."
     },
     "leaves": {
       "title": "What leaves the server",
-      "provider": "To answer a question, the question and the passages it needs go to an AI provider: Google Gemini, or Groq when Gemini is unavailable. When a file is indexed, its text goes to Gemini too.",
+      "provider": "To answer a question, the question and the passages it needs go to an AI provider: Google Gemini, or Groq when Gemini is unavailable. When a file is indexed, its text goes to Gemini too, and so do photos, scanned pages and the pictures inside it, to be read and described.",
       "deepseek": "If you choose DeepSeek in a chat, the question, the recent messages and the passages go to MegaSeek.dev, a service that runs this model and has its own rules for what it receives. If it fails, Gemini answers instead.",
       "freeTier": "On Gemini’s free tier, Google can use that content to improve its products, and people at Google may read it. Do not upload private, confidential or client documents while the app runs on the free tier.",
       "microphone": "If you use the microphone button, your browser turns the speech into text. Chrome and some others send the sound to their maker for that. It never reaches this server.",
@@ -895,7 +895,12 @@
       "whole": "The answer sums up this passage, so the whole passage is marked.",
       "position": "Source {number, number} of {total, number}",
       "previous": "Previous source",
-      "next": "Next source"
+      "next": "Next source",
+      "slide": "Slide {page, number}",
+      "slides": "Slides {from, number} to {to, number}",
+      "row": "Row {row}",
+      "rows": "Rows {from} to {to}",
+      "sheetAndRows": "{sheet}, {rows}"
     },
     "calculation": {
       "title": "Calculation",
@@ -1111,7 +1116,9 @@
     },
     "calculate": {
       "running": "Calculating",
-      "done": "Calculated"
+      "done": "Calculated",
+      "runningOf": "Calculating “{column}” over all rows",
+      "doneOf": "Calculated “{column}” over all rows"
     },
     "draw": {
       "running": "Drawing a diagram",
@@ -1142,7 +1149,7 @@
     "choose": "Choose files",
     "drop": "Drop files here, or choose them",
     "dropNow": "Drop to upload",
-    "limits": "PDF, DOCX, TXT or MD, up to 10 MB and 200 pages each",
+    "limits": "PDF, Word, Excel, CSV, PowerPoint, text, Markdown, HTML or a photo, up to 10 MB and 200 pages each",
     "webPage": "Add a web page",
     "webAddress": "Address of the page",
     "webAdded": "Page added",
@@ -1195,7 +1202,29 @@
     "summary": "Summary",
     "outline": "Outline",
     "noOutline": "This file has no headings, so there is no outline.",
-    "page": "Page {page, number}"
+    "page": "Page {page, number}",
+    "slideCount": "{count, plural, one {# slide} other {# slides}}",
+    "slides": "Slides",
+    "slide": "Slide {page, number}"
+  },
+  "inside": {
+    "pictures": "Pictures and diagrams",
+    "picturesText": "Found inside this file. When an answer uses one, you see it next to the text.",
+    "waiting": "Looking at the pictures in this file. You can already ask about its text.",
+    "picture": "Picture {number, number}",
+    "diagram": "Diagram {number, number}",
+    "larger": "Show larger: {name}",
+    "download": "Download picture",
+    "source": "Open the source",
+    "gone": "This picture is gone. The file was deleted or processed again.",
+    "seen": "What an AI sees in it",
+    "inAnswer": "Pictures from the sources",
+    "sheets": "Sheets",
+    "columns": "Columns",
+    "rowCount": "{count, plural, one {# row} other {# rows}}",
+    "row": "Row",
+    "rowsUsed": "{count, plural, one {The answer uses the marked row.} other {The answer uses the # marked rows.}}",
+    "allRows": "The answer uses these rows as a whole."
   },
   "projects": {
     "new": "New project",
@@ -1524,7 +1553,7 @@
     "empty_question": "Type a question first.",
     "too_many_projects": "You can keep {limit, number} projects. Delete one first.",
     "too_many_files": "You can keep {limit, number} files. Delete one first.",
-    "bad_type": "Only PDF, DOCX, TXT and MD files work.",
+    "bad_type": "This kind of file does not work. Use PDF, Word, Excel, CSV, PowerPoint, text, Markdown, HTML or a PNG, JPG or WebP photo.",
     "bad_content": "The content of this file is not a valid {type}.",
     "too_large": "This file is over the {limit, number} MB limit.",
     "too_large_unpacked": "This file is too large once unpacked.",
@@ -1562,6 +1591,12 @@
     "web_too_large": "This page is over the size limit for a file.",
     "web_type": "Only web pages, PDF, TXT and MD files can be added from an address.",
     "web_no_text": "This page has almost no text to read. Save it as a PDF in your browser and upload it.",
+    "file_locked": "This file is password protected. Remove the password and upload it again.",
+    "photo_damaged": "This picture is damaged and cannot be opened.",
+    "no_operation": "Use one of these: {names}.",
+    "no_table": "{name} is not a table.",
+    "no_sheet": "There is no sheet called {name}. These are there: {names}.",
+    "no_column": "There is no column called {name}. These are there: {names}.",
     "domain_invalid": "Enter just the name of the domain, such as chat.example.com.",
     "domain_not_allowed": "This name can’t be connected. Use one that you own.",
     "domain_taken": "Another account has connected this domain.",
@@ -1611,6 +1646,25 @@
     "stepLines": "{count, plural, one {# line} other {# lines}}",
     "stepLimit": "Tool limit reached",
     "stepTimedOut": "Timed out",
-    "stepFailed": "Failed"
+    "stepFailed": "Failed",
+    "fileLocked": "This file is password protected. Remove the password and upload it again.",
+    "pictureDamaged": "This picture is damaged and cannot be opened.",
+    "excelDamaged": "This Excel file is damaged and cannot be opened.",
+    "tableDamaged": "This table is damaged and cannot be read.",
+    "slidesDamaged": "This PowerPoint file is damaged and cannot be opened.",
+    "slidesTooLong": "This presentation has {slides, number} slides. The limit is {limit, number}.",
+    "pictureTooLarge": "This picture has too many pixels. Save a smaller copy and upload that.",
+    "photoNeedsKey": "Reading photos needs a Gemini API key.",
+    "photoUnread": "This photo could not be read right now. Process it again later.",
+    "formulasEmpty": "Some formulas in this file have no saved result, so those cells are empty here. Open it in Excel, save it, and upload it again.",
+    "rowsLeftOut": "Only the first {count, number} rows of this file were read. It has more.",
+    "rowsNotSearched": "Search covers the first {count, number} of {total, number} rows. Totals use all of them.",
+    "stepSum": "Sum of {column}: {value} from {count, plural, one {# row} other {# rows}}",
+    "stepAverage": "Average of {column}: {value} from {count, plural, one {# row} other {# rows}}",
+    "stepLowest": "Lowest of {column}: {value} from {count, plural, one {# row} other {# rows}}",
+    "stepHighest": "Highest of {column}: {value} from {count, plural, one {# row} other {# rows}}",
+    "stepCount": "Count of {column}: {value} from {count, plural, one {# row} other {# rows}}",
+    "stepGroups": "{column}: {results, plural, one {# result} other {# results}} from {count, plural, one {# row} other {# rows}}",
+    "stepNoRows": "No row fits"
   }
 }

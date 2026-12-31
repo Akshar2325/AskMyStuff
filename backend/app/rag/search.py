@@ -35,6 +35,8 @@ class Passage:
     # Set by an exact calculation: the rows it used, or none if there are too many to list. Its
     # result stands in no line of the file, so nothing else can prove it.
     proof: list[str] | None = None
+    # The numbers of these rows, when only some rows of the passage were used.
+    rows: list[int] | None = None
 
     @property
     def quotable(self) -> str:

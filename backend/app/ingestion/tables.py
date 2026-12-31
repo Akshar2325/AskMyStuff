@@ -8,6 +8,7 @@ import csv
 import datetime as dt
 import io
 import re
+import time
 import warnings
 import zipfile
 from collections import Counter
@@ -22,6 +23,7 @@ from app.rag.text import token_estimate
 
 # Rows for totals, and rows for search. Each passage costs a vector, and a total does not need one.
 MAX_ROWS = 50_000
+READ_SECONDS = 50  # a slow server reads fewer rows and says so, instead of giving up on the file
 MAX_CELLS = 300_000
 MAX_SEARCHED = 5_000
 MAX_PASSAGES = 400
@@ -70,9 +72,10 @@ class _Room:
 
     def __init__(self) -> None:
         self.rows, self.cells, self.full = MAX_ROWS, MAX_CELLS, False
+        self.ends = time.monotonic() + READ_SECONDS
 
     def take(self, cells: int) -> bool:
-        if self.rows < 1 or self.cells < cells:
+        if self.rows < 1 or self.cells < cells or time.monotonic() > self.ends:
             self.full = True
             return False
         self.rows -= 1
@@ -318,7 +321,7 @@ def _filled(
 def _finish(raw: list[_Raw], room: _Room, note: str | None) -> Tables:
     sheets = [sheet for one in raw if (sheet := _sheet(one))]
     count = sum(len(sheet.rows) for sheet in sheets)
-    if not note and room.full:
+    if room.full:  # this matters more than a formula, because every total is only a part then
         note = f"Only the first {count} rows of this file were read. It has more."
     return Tables(sheets, note)
 

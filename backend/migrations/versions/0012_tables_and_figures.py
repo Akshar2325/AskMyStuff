@@ -1,14 +1,14 @@
 """rows of spreadsheets for exact totals, and the pictures inside files
 
 Revision ID: 0012
-Revises: 0008
+Revises: 0011
 """
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision = "0012"
-down_revision = "0008"
+down_revision = "0011"
 branch_labels = None
 depends_on = None
 

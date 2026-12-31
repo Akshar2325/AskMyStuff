@@ -7,12 +7,10 @@ import { useDropzone } from "react-dropzone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/misc";
-import { fetchSample, SAMPLES } from "@/lib/files";
+import { fetchSample, PICKER, SAMPLES } from "@/lib/files";
 import { useAction, useFiles, useUpload, useWebPage } from "@/lib/queries";
 import type { FileStatus, StoredFile } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-const PICKER = ".pdf,.docx,.txt,.md";
 
 export function UploadZone({
   onUploaded,

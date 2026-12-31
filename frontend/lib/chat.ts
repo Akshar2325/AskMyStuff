@@ -67,6 +67,7 @@ const TOOLS = {
   save_memory: "remember",
   update_memory: "correct",
   forget_memory: "forget",
+  calculate_table: "calculate",
 } as const;
 
 export function toolLabel(t: WordsOf<"steps">, { name, input, status }: ToolStep): string {
@@ -75,6 +76,8 @@ export function toolLabel(t: WordsOf<"steps">, { name, input, status }: ToolStep
   const now = status === "running" ? "running" : "done";
   if (tool === "search" && input.query) return t(`search.${now}For`, { query: `${input.query}` });
   if (tool === "compare" && input.topic) return t(`compare.${now}On`, { topic: `${input.topic}` });
+  if (tool === "calculate" && input.column)
+    return t(`calculate.${now}Of`, { column: `${input.column}` });
   if (tool === "read" && input.start) {
     const [start, end] = [Number(input.start), Number(input.end)];
     return start === end

@@ -38,7 +38,7 @@
   "meta": {
     "site": {
       "title": "AskMyStuff: Antworten aus Ihren Dateien, mit Beleg",
-      "description": "Laden Sie PDFs, Word-Dateien und Notizen hoch und stellen Sie Fragen. Jede Antwort kommt nur aus Ihren Dateien und führt zur genauen Textstelle."
+      "description": "Laden Sie PDFs, Word, Excel, Folien oder Fotos hoch und stellen Sie Fragen. Jede Antwort kommt nur aus Ihren Dateien und führt zur genauen Textstelle."
     },
     "tour": {
       "title": "Screenshots und Logo",
@@ -82,7 +82,7 @@
       "onlyFiles": "Antwortet nur aus hochgeladenen Dateien",
       "exactPassage": "Verknüpft jede Aussage mit der genauen Textstelle",
       "saysNo": "Sagt es offen, wenn die Dateien eine Frage nicht beantworten",
-      "formats": "Liest PDF-, DOCX-, TXT- und MD-Dateien",
+      "formats": "Liest PDF-, Word-, Excel-, CSV-, PowerPoint-, Text-, Markdown- und HTML-Dateien sowie PNG-, JPG- und WebP-Fotos",
       "projects": "Projekte, in denen die Dateien zu einem Thema unter sich bleiben",
       "sharing": "Teilt einen Chat per Link, nur zum Lesen und mit seinen Quellen, bis Sie den Link deaktivieren",
       "export": "Speichert alle Ihre Daten als eine ZIP-Datei"
@@ -97,7 +97,7 @@
     "createAccount": "Konto erstellen",
     "signIn": "Anmelden",
     "madeBy": "Gemacht von {maker}.",
-    "about": "AskMyStuff ist eine Web-App. Sie durchsucht nicht das Internet und sagt es offen, wenn die Dateien eine Frage nicht beantworten. Sie liest PDF-, DOCX-, TXT- und MD-Dateien bis 10 MB und 200 Seiten. Für die Nutzung ist ein Konto nötig, und alles unter {address} ist nur für dieses Konto zugänglich. Gemacht wurde sie von {maker}.",
+    "about": "AskMyStuff ist eine Web-App. Sie durchsucht nicht das Internet und sagt es offen, wenn die Dateien eine Frage nicht beantworten. Sie liest PDF-, Word-, Excel-, CSV-, PowerPoint-, Text-, Markdown- und HTML-Dateien und Fotos bis 10 MB und 200 Seiten. Für die Nutzung ist ein Konto nötig, und alles unter {address} ist nur für dieses Konto zugänglich. Gemacht wurde sie von {maker}.",
     "pages": "Seiten",
     "home": "Startseite",
     "homeAbout": "was die App macht, wie sie funktioniert und häufige Fragen",
@@ -168,7 +168,7 @@
   },
   "landing": {
     "title": "Fragen Sie Ihre Dateien. Die Antwort kommt mit Beleg.",
-    "text": "Laden Sie PDFs, Word-Dateien und Notizen hoch und fragen Sie in eigenen Worten. AskMyStuff antwortet nur aus dem, was Sie hochgeladen haben, und führt Sie zum genauen Satz.",
+    "text": "Laden Sie PDFs, Word- und Excel-Dateien, Folien oder Fotos hoch und fragen Sie in eigenen Worten. AskMyStuff antwortet nur aus dem, was Sie hochgeladen haben, und führt Sie zum genauen Satz.",
     "upload": "Erste Datei hochladen",
     "seeHow": "So funktioniert’s",
     "ask": {
@@ -183,7 +183,7 @@
       "title": "Von der Datei, die Sie nie zu Ende gelesen haben, zur klaren Antwort",
       "add": {
         "title": "Datei hinzufügen",
-        "text": "Ziehen Sie eine PDF-, Word- oder Textdatei oder eine Markdown-Notiz hinein. Weitere können Sie jederzeit hinzufügen, auch mitten in einem Chat."
+        "text": "Ziehen Sie eine PDF-, Word- oder Excel-Datei, Folien, ein Foto oder eine Notiz hinein. Weitere können Sie jederzeit hinzufügen, auch mitten in einem Chat."
       },
       "split": {
         "title": "Daraus werden Textstellen",
@@ -292,7 +292,7 @@
       "text": "In diesem Projekt liegen Dateien zu einer Wohnung. Auf eine Frage zu einer API gibt es keine erfundene Antwort."
     },
     "files": {
-      "title": "PDF, Word, Text und Markdown in einer Liste",
+      "title": "Alle Arten von Dateien in einer Liste",
       "text": "Legen Sie Dateien ab oder fügen Sie eine Webseite hinzu. Jede Datei zeigt, wann sie bereit ist und zu welchem Projekt sie gehört."
     },
     "projects": {
@@ -338,7 +338,7 @@
     },
     "files": {
       "question": "Welche Dateien kann ich hochladen?",
-      "answer": "PDF, DOCX, TXT, MD und öffentliche Webseiten. Eine Datei darf bis zu 10 MB und 200 Seiten haben, und Sie können 20 Dateien gleichzeitig behalten. Gescannte PDFs funktionieren, wenn der Server einen Gemini-API-Schlüssel hat."
+      "answer": "PDF, Word (DOCX), Excel (XLSX und XLS), CSV und TSV, PowerPoint (PPTX), TXT-, MD- und HTML-Dateien, PNG-, JPG- und WebP-Fotos und öffentliche Webseiten. Eine Datei darf bis zu 10 MB und 200 Seiten haben, und Sie können 20 Dateien gleichzeitig behalten. Eine Summe über eine Tabelle nutzt alle gelesenen Zeilen und nicht nur die, die eine Suche findet. Antworten können auch Bilder und Diagramme aus Ihren Dateien zeigen. Fotos und gescannte PDFs funktionieren, wenn der Server einen Gemini-API-Schlüssel hat."
     },
     "topics": {
       "question": "Kann ich Themen getrennt halten?",
@@ -390,13 +390,13 @@
     "intro": "Kurz gesagt: Ihre Dateien werden verwendet, um Ihre Fragen zu beantworten, und ein KI-Anbieter sieht die Teile, die er dafür braucht.",
     "stored": {
       "title": "Was gespeichert wird",
-      "account": "Ihr Name, Ihre E-Mail-Adresse und eine unkenntlich gemachte Form Ihres Passworts. Wenn Sie sich mit Google anmelden, statt eines Passworts Ihre Google-Kontonummer. Die Dateien, die Sie hochladen, die daraus erstellten Textstellen, Ihre Chats und alles, was im Gedächtnis gespeichert ist.",
+      "account": "Ihr Name, Ihre E-Mail-Adresse und eine unkenntlich gemachte Form Ihres Passworts. Wenn Sie sich mit Google anmelden, statt eines Passworts Ihre Google-Kontonummer. Die Dateien, die Sie hochladen, die daraus entnommenen Textstellen und Bilder, Ihre Chats und alles, was im Gedächtnis gespeichert ist.",
       "twoStep": "Wenn Sie die Bestätigung in zwei Schritten aktivieren: die öffentliche Hälfte jedes Passkeys, der Schlüssel Ihrer Authenticator-App in verschlüsselter Form und Ihre Backup-Codes in unkenntlich gemachter Form. Ihr Fingerabdruck und Ihr Gesicht verlassen nie Ihr Gerät.",
       "browser": "Ein Cookie hält Sie angemeldet, ein weiteres merkt sich Ihre Sprache. Ob Sie das helle oder das dunkle Design verwenden, wird in Ihrem Browser gespeichert. Es gibt keine Werbung und kein Tracking."
     },
     "leaves": {
       "title": "Was den Server verlässt",
-      "provider": "Um eine Frage zu beantworten, gehen die Frage und die dafür nötigen Textstellen an einen KI-Anbieter: Google Gemini oder, wenn Gemini nicht verfügbar ist, Groq. Wenn eine Datei indexiert wird, geht ihr Text ebenfalls an Gemini.",
+      "provider": "Um eine Frage zu beantworten, gehen die Frage und die dafür nötigen Textstellen an einen KI-Anbieter: Google Gemini oder, wenn Gemini nicht verfügbar ist, Groq. Wenn eine Datei indexiert wird, geht ihr Text ebenfalls an Gemini, ebenso Fotos, gescannte Seiten und die Bilder darin, um sie zu lesen und zu beschreiben.",
       "deepseek": "Wenn Sie in einem Chat DeepSeek wählen, gehen die Frage, die letzten Nachrichten und die Textstellen an MegaSeek.dev. Dieser Dienst betreibt das Modell und hat eigene Regeln für das, was er erhält. Wenn er ausfällt, antwortet stattdessen Gemini.",
       "freeTier": "In der kostenlosen Stufe von Gemini kann Google diese Inhalte verwenden, um seine Produkte zu verbessern, und Menschen bei Google können sie lesen. Laden Sie keine privaten oder vertraulichen Dokumente und keine Kundendokumente hoch, solange die App in der kostenlosen Stufe läuft.",
       "microphone": "Wenn Sie die Mikrofontaste verwenden, wandelt Ihr Browser das Gesprochene in Text um. Chrome und einige andere senden den Ton dafür an ihren Hersteller. Diesen Server erreicht er nie.",
@@ -895,7 +895,12 @@
       "whole": "Die Antwort fasst diese Textstelle zusammen, deshalb ist die ganze Textstelle markiert.",
       "position": "Quelle {number, number} von {total, number}",
       "previous": "Vorherige Quelle",
-      "next": "Nächste Quelle"
+      "next": "Nächste Quelle",
+      "slide": "Folie {page, number}",
+      "slides": "Folien {from, number} bis {to, number}",
+      "row": "Zeile {row}",
+      "rows": "Zeilen {from} bis {to}",
+      "sheetAndRows": "{sheet}, {rows}"
     },
     "calculation": {
       "title": "Berechnung",
@@ -1111,7 +1116,9 @@
     },
     "calculate": {
       "running": "Wird berechnet",
-      "done": "Berechnet"
+      "done": "Berechnet",
+      "runningOf": "Rechnet „{column}“ über alle Zeilen",
+      "doneOf": "„{column}“ über alle Zeilen gerechnet"
     },
     "draw": {
       "running": "Zeichnet ein Diagramm",
@@ -1142,7 +1149,7 @@
     "choose": "Dateien auswählen",
     "drop": "Dateien hierher ziehen oder auswählen",
     "dropNow": "Zum Hochladen ablegen",
-    "limits": "PDF, DOCX, TXT oder MD, je bis zu 10 MB und 200 Seiten",
+    "limits": "PDF, Word, Excel, CSV, PowerPoint, Text, Markdown, HTML oder ein Foto, je bis zu 10 MB und 200 Seiten",
     "webPage": "Webseite hinzufügen",
     "webAddress": "Adresse der Seite",
     "webAdded": "Seite hinzugefügt",
@@ -1195,7 +1202,29 @@
     "summary": "Zusammenfassung",
     "outline": "Gliederung",
     "noOutline": "Diese Datei hat keine Überschriften, deshalb gibt es keine Gliederung.",
-    "page": "Seite {page, number}"
+    "page": "Seite {page, number}",
+    "slideCount": "{count, plural, one {# Folie} other {# Folien}}",
+    "slides": "Folien",
+    "slide": "Folie {page, number}"
+  },
+  "inside": {
+    "pictures": "Bilder und Diagramme",
+    "picturesText": "In dieser Datei gefunden. Wenn eine Antwort eines davon nutzt, sehen Sie es neben dem Text.",
+    "waiting": "Die Bilder in dieser Datei werden angesehen. Nach dem Text können Sie schon fragen.",
+    "picture": "Bild {number, number}",
+    "diagram": "Diagramm {number, number}",
+    "larger": "Größer zeigen: {name}",
+    "download": "Bild herunterladen",
+    "source": "Quelle öffnen",
+    "gone": "Dieses Bild ist nicht mehr da. Die Datei wurde gelöscht oder neu verarbeitet.",
+    "seen": "Was eine KI darin sieht",
+    "inAnswer": "Bilder aus den Quellen",
+    "sheets": "Tabellenblätter",
+    "columns": "Spalten",
+    "rowCount": "{count, plural, one {# Zeile} other {# Zeilen}}",
+    "row": "Zeile",
+    "rowsUsed": "{count, plural, one {Die Antwort nutzt die markierte Zeile.} other {Die Antwort nutzt die # markierten Zeilen.}}",
+    "allRows": "Die Antwort nutzt diese Zeilen als Ganzes."
   },
   "projects": {
     "new": "Neues Projekt",
@@ -1524,7 +1553,7 @@
     "empty_question": "Geben Sie zuerst eine Frage ein.",
     "too_many_projects": "Sie können {limit, number} Projekte behalten. Löschen Sie zuerst eines.",
     "too_many_files": "Sie können {limit, number} Dateien behalten. Löschen Sie zuerst eine.",
-    "bad_type": "Nur PDF-, DOCX-, TXT- und MD-Dateien sind möglich.",
+    "bad_type": "Diese Art von Datei ist nicht möglich. Nehmen Sie PDF, Word, Excel, CSV, PowerPoint, Text, Markdown, HTML oder ein PNG-, JPG- oder WebP-Foto.",
     "bad_content": "Der Inhalt dieser Datei passt nicht zum Format {type}.",
     "too_large": "Diese Datei ist größer als die erlaubten {limit, number} MB.",
     "too_large_unpacked": "Diese Datei ist entpackt zu groß.",
@@ -1562,6 +1591,12 @@
     "web_too_large": "Diese Seite ist größer, als eine Datei sein darf.",
     "web_type": "Über eine Adresse können nur Webseiten sowie PDF-, TXT- und MD-Dateien hinzugefügt werden.",
     "web_no_text": "Diese Seite enthält fast keinen lesbaren Text. Speichern Sie sie in Ihrem Browser als PDF und laden Sie sie hoch.",
+    "file_locked": "Diese Datei ist mit einem Passwort geschützt. Entfernen Sie das Passwort und laden Sie sie erneut hoch.",
+    "photo_damaged": "Dieses Bild ist beschädigt und lässt sich nicht öffnen.",
+    "no_operation": "Nehmen Sie eines davon: {names}.",
+    "no_table": "{name} ist keine Tabelle.",
+    "no_sheet": "Es gibt kein Tabellenblatt namens {name}. Vorhanden sind: {names}.",
+    "no_column": "Es gibt keine Spalte namens {name}. Vorhanden sind: {names}.",
     "domain_invalid": "Geben Sie nur den Namen der Domain ein, zum Beispiel chat.example.com.",
     "domain_not_allowed": "Dieser Name lässt sich nicht verbinden. Nehmen Sie einen, der Ihnen gehört.",
     "domain_taken": "Ein anderes Konto hat diese Domain verbunden.",
@@ -1611,6 +1646,25 @@
     "stepLines": "{count, plural, one {# Zeile} other {# Zeilen}}",
     "stepLimit": "Schrittlimit erreicht",
     "stepTimedOut": "Zeit abgelaufen",
-    "stepFailed": "Fehlgeschlagen"
+    "stepFailed": "Fehlgeschlagen",
+    "fileLocked": "Diese Datei ist mit einem Passwort geschützt. Entfernen Sie das Passwort und laden Sie sie erneut hoch.",
+    "pictureDamaged": "Dieses Bild ist beschädigt und lässt sich nicht öffnen.",
+    "excelDamaged": "Diese Excel-Datei ist beschädigt und lässt sich nicht öffnen.",
+    "tableDamaged": "Diese Tabelle ist beschädigt und lässt sich nicht lesen.",
+    "slidesDamaged": "Diese PowerPoint-Datei ist beschädigt und lässt sich nicht öffnen.",
+    "slidesTooLong": "Diese Präsentation hat {slides, number} Folien. Die Grenze liegt bei {limit, number}.",
+    "pictureTooLarge": "Dieses Bild hat zu viele Pixel. Speichern Sie eine kleinere Kopie und laden Sie diese hoch.",
+    "photoNeedsKey": "Zum Lesen von Fotos ist ein Gemini-API-Schlüssel nötig.",
+    "photoUnread": "Dieses Foto konnte gerade nicht gelesen werden. Verarbeiten Sie es später noch einmal.",
+    "formulasEmpty": "Einige Formeln in dieser Datei haben kein gespeichertes Ergebnis, deshalb sind diese Zellen hier leer. Öffnen Sie sie in Excel, speichern Sie sie und laden Sie sie erneut hoch.",
+    "rowsLeftOut": "Nur die ersten {count, number} Zeilen dieser Datei wurden gelesen. Sie hat mehr.",
+    "rowsNotSearched": "Die Suche umfasst die ersten {count, number} von {total, number} Zeilen. Summen nutzen alle.",
+    "stepSum": "Summe von {column}: {value} aus {count, plural, one {# Zeile} other {# Zeilen}}",
+    "stepAverage": "Durchschnitt von {column}: {value} aus {count, plural, one {# Zeile} other {# Zeilen}}",
+    "stepLowest": "Niedrigster Wert von {column}: {value} aus {count, plural, one {# Zeile} other {# Zeilen}}",
+    "stepHighest": "Höchster Wert von {column}: {value} aus {count, plural, one {# Zeile} other {# Zeilen}}",
+    "stepCount": "Anzahl von {column}: {value} aus {count, plural, one {# Zeile} other {# Zeilen}}",
+    "stepGroups": "{column}: {results, plural, one {# Ergebnis} other {# Ergebnisse}} aus {count, plural, one {# Zeile} other {# Zeilen}}",
+    "stepNoRows": "Keine Zeile passt"
   }
 }

@@ -16,6 +16,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         "export",
         "feedback",
         "files",
+        "inside",
         "install",
         "memory",
         "ownDomain",

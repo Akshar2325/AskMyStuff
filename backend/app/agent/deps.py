@@ -45,7 +45,8 @@ class ChatDeps:
 
     def add_source(self, passage: Passage) -> str:
         for source_id, known in self.sources.items():
-            if known.chunk_id == passage.chunk_id and known.proof == passage.proof:
+            same = (known.chunk_id, known.proof, known.rows)
+            if same == (passage.chunk_id, passage.proof, passage.rows):
                 return source_id
         source_id = f"S{len(self.sources) + 1}"
         self.sources[source_id] = passage

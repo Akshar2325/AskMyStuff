@@ -122,7 +122,7 @@ def test_photos_are_upright_small_and_keep_no_place():
     clear = Image.new("RGBA", (200, 200), (0, 0, 0, 0))
     assert Image.open(io.BytesIO(clean(as_bytes(clear)).data)).getpixel((5, 5)) == (255, 255, 255)
     with pytest.raises(UnreadableFile, match="too many pixels"):
-        clean(as_bytes(Image.new("RGB", (9000, 5000))))
+        clean(as_bytes(Image.new("RGB", (6000, 3000))))
     with pytest.raises(UnreadableFile, match="damaged"):
         clean(b"\x89PNG\r\n\x1a\n nothing")
 
@@ -265,6 +265,15 @@ async def test_the_download_of_all_data_says_what_the_pictures_are(client):
         {"page": 1, "caption": "Figure 1: The red valve under the boiler", "description": None},
         {"page": 2, "caption": None, "description": None},
     ]
+
+
+async def test_a_diagram_in_a_note_is_cited_in_its_section(client):
+    note = b"# Payments\n\n## Order\n\n```mermaid\nflowchart LR\n  Basket --> Warehouse\n```\n"
+    await client.upload("note.md", note)
+    answer = await client.ask("Where does the basket go in the warehouse flowchart?")
+    cited = next(c for c in answer.citations if c.get("figure"))
+    assert cited["section"] == "Payments > Order"
+    assert "Basket --> Warehouse" in cited["figure"]["mermaid"]
 
 
 async def test_no_uploaded_page_ever_runs_here(client):

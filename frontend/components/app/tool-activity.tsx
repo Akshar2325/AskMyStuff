@@ -11,6 +11,7 @@ import {
   Files,
   ListTree,
   Search,
+  Sigma,
   TextQuote,
   Workflow,
   type LucideIcon,
@@ -36,6 +37,7 @@ const ICONS: Record<string, LucideIcon> = {
   save_memory: Brain,
   update_memory: Brain,
   forget_memory: Brain,
+  calculate_table: Sigma,
 };
 
 /** One quiet line that opens to show each tool call, its input, result and time. */

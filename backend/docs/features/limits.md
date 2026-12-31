@@ -4,6 +4,8 @@
 |---|---|---|
 | File size | 10 MB | `MAX_FILE_MB` |
 | Pages in a file | 200 | `MAX_PAGES` |
+| Rows of a table | 50,000 (300,000 filled cells) for totals, the first 5,000 for search, 200 columns, 50 sheets | in `app/ingestion/tables.py` |
+| Pictures taken out of a file | 30, at most 1600 pixels wide or high | in `app/ingestion/figures.py` |
 | Files per person | 20 | `MAX_FILES` |
 | Projects per person | 50 | in `app/api/projects.py` |
 | Questions per person | 20 a minute, 200 a day | `CHAT_PER_MINUTE`, `DAILY_REQUEST_LIMIT` |

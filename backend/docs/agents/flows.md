@@ -10,7 +10,12 @@ What the browser does before and after: [website flows](../../../frontend/docs/a
    real type and adds a `jobs` row, then calls `worker.wake()`.
 3. `worker.ingest`: `storage.load` → `parse` → `make_chunks` → `embed_documents` → save `chunks` and
    `doc_trees` → status `ready`. It can run twice safely. Three failed tries mark the file `failed`.
-4. The site polls the file list while any file is not settled.
+   A spreadsheet gives rows instead of blocks: `make_table_chunks`, and `table_parts` for totals. A photo is
+   read by the AI and becomes its own only figure.
+4. For a kind in `WITH_FIGURES`, `ingest` leaves a job of type `figures`: `figure_jobs.take_out` saves the
+   pictures. With an AI it leaves a job of type `describe`, which does four and leaves the next one. Jobs of type
+   `ingest` always go first, and these two never change the status of a file.
+5. The site polls the file list while any file is not settled.
 
 ## A question
 

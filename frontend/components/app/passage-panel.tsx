@@ -19,7 +19,7 @@ import { Tip } from "@/components/ui/misc";
 import { Resizer, usePanelWidth } from "@/components/ui/resizer";
 import { Link } from "@/i18n/navigation";
 import { citationPlace } from "@/lib/citations";
-import { originalFile } from "@/lib/files";
+import { kindOf, originalFile } from "@/lib/files";
 import { useOriginal, usePassage } from "@/lib/queries";
 import type { Citation } from "@/lib/types";
 import { useMedia } from "@/lib/use-media";
@@ -128,7 +128,9 @@ function Content({
   const citation = citations[index];
   const [view, setView] = useState("page");
   const textTab = useRef<HTMLButtonElement>(null);
-  const paged = citation.page_start !== null;
+  // Only a PDF has pages to draw. A picture is shown as itself, and a slide as its text.
+  const paged =
+    citation.page_start !== null && kindOf(citation.document_name) === "pdf" && !citation.figure;
   const [share, setShare] = useState<number | null>(0);
   const file = useOriginal(paged ? citation.document_id : null, setShare);
   const { error } = usePassage(citation.document_id, citation.chunk_id);

@@ -11,7 +11,8 @@ from app.ingestion.errors import UnreadableFile
 SIDE = 1600
 PHOTO_SIDE = 2000  # small print on a receipt has to stay readable
 # What a picture may take in memory. A JPEG of any camera fits, because it is read at a lower size.
-MAX_DECODED = 90_000_000
+# Making it smaller takes about three times as much, and the server has 512 MB for everything.
+MAX_DECODED = 50_000_000
 QUALITY = 88
 FORMATS = ("PNG", "JPEG", "WEBP", "GIF", "BMP", "TIFF")
 

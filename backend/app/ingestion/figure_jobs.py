@@ -241,7 +241,7 @@ async def _index(db, document: Document, figures: list[Figure]) -> None:
 def _near(chunks: list[Chunk], figure: Figure) -> Chunk | None:
     """The passage a picture stands in: the one with its words, else the first of its page."""
     here = [c for c in chunks if not figure.page or c.page_start <= figure.page <= c.page_end]
-    for words in (figure.caption, figure.around[:40], figure.around[-40:]):
+    for words in (figure.mermaid, figure.caption, figure.around[:40], figure.around[-40:]):
         wanted = " ".join((words or "").split())[:40]
         if len(wanted) > 8:
             for chunk in here:
