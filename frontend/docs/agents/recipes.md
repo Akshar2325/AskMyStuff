@@ -2,25 +2,48 @@
 
 ## Add a public page
 
-1. Put the words in `lib/content.ts` and the page in `app/(site)/`, with `publicPage()` for its metadata.
-2. Add the Markdown route, a line in `llmsTxt()`, the `sitemap.ts` entry and the path in the
-   `next.config.ts` rewrite.
+1. Put the words in `messages/en.json`, the title and description in `meta`, and the page in
+   `app/[locale]/(site)/`, with `publicPage()` for its metadata.
+2. Add the Markdown route, a line in `llmsTxt()`, the `sitemap.ts` entry, the paths in `next.config.ts` and
+   the path in `proxy.ts`.
 3. Add the path to the lists in `e2e/public.spec.ts`.
 
 ## Add a page to the app
 
-Put it in `app/app/<name>/page.tsx`, wrap it in `Page`, link it in `sidebar.tsx`, and add it to the dark
-accessibility test in `e2e/projects.spec.ts`.
+Put it in `app/[locale]/app/<name>/page.tsx`, wrap it in `Page`, link it in `sidebar.tsx`, and add it to the dark
+accessibility test in `e2e/projects.spec.ts`. Outside the app, a page with a `[param]` goes next to
+`(site)/` and not into it: that folder only has pages that are known before the build.
 
 ## Use a new endpoint
 
 Add its type in `lib/types.ts` and the call in `lib/queries.ts`. Changes go through `useAction` with the
-lists to refresh. The endpoint itself: [backend recipes](../../../backend/docs/agents/recipes.md).
+lists to refresh. Each new error code needs a text in `messages/en.json`: in `errors` if someone can
+meet it before signing in, else in `appErrors`. The endpoint itself:
+[backend recipes](../../../backend/docs/agents/recipes.md).
 
-## Change public words
+## Add or change words
 
-Only in `lib/content.ts`. The page, the Markdown and the structured data read it. `tests/public-text.test.ts`
-checks they agree.
+1. Add the text to `messages/en.json`, in the part for that area. Write whole sentences. Values are
+   `{name}`, numbers `{count, number}`, and amounts have a `plural`. A link inside a sentence is a tag.
+2. Show it. A new part must also be named in the `<Words of={[…]}>` of the layout, for the browser. A page
+   that few people see gets a part and a layout of its own, like `verify` and `twoStep`.
+
+   ```tsx
+   const t = useTranslations("files");
+   t("options", { name: file.name });
+   t.rich("notReady", { link: (text) => <Link href="/app/files">{text}</Link> });
+   ```
+
+3. Dates and numbers outside a sentence: `useFormatter()`.
+4. `pnpm lint` finds text left in a component, `pnpm typecheck` a wrong key or a missing value (after
+   `next typegen`, which it runs first), and `pnpm test` a language that lacks the new key.
+5. Put the translation in the other files of `messages/`. A word that can be misread gets a line in
+   [messages/README.md](../../messages/README.md).
+
+## Add a language
+
+Add a line to `i18n/languages.ts` and a file to `messages/`. For a script without Latin letters, add its
+fonts in `app/design-tokens.css`.
 
 ## Add a color or a pen
 

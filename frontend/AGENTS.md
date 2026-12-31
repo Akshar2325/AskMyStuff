@@ -31,11 +31,14 @@ Read first:
 
 1. **Three.js and GSAP stay on the landing page.** The app uses CSS for motion.
 2. **Everything works with reduced motion**, in light and dark, and on a phone 375 pixels wide.
-3. **Public words live in `lib/content.ts` only.** The Markdown and the structured data read them too.
+3. **Words for people live in `messages/en.json` only**, in all parts of the site. Show them with
+   `useTranslations()`. The Markdown and the structured data read them too. Lint finds text in components.
+   Errors are shown with `useErrorText()`, never with `error.message`.
 4. **The browser never talks to the API's own address.** Requests go to `/api/v1` through `lib/api.ts`.
 5. **Hiding something is not security.** The API checks every request. Never add a secret or a key here.
 6. `lib/theme-script.ts` stays free of React hooks, because the server layout imports it.
-7. No refs while rendering and no state set directly in effects. The lint rules check it.
+7. `Link`, `useRouter` and `usePathname` come from `@/i18n/navigation`, so people stay in their language.
+8. No refs while rendering and no state set directly in effects. The lint rules check it.
 
 ## Design system
 

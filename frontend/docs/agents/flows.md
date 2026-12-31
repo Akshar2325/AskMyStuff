@@ -1,5 +1,14 @@
 # Flows in the website
 
+## Which language a page has
+
+1. `proxy.ts` looks at the address, then at the cookie, then at the browser. It sends `/privacy` to
+   `/hi/privacy` for someone who reads Hindi, and shows `app/[locale]/…` for the rest.
+2. `i18n/request.ts` loads the words of that language on the server. Server components read them with
+   `getTranslations()` or `useTranslations()`.
+3. `<Words of={["chat", "files"]}>` in a layout sends parts of them to the browser, for the client
+   components inside it.
+
 ## Opening the landing page
 
 1. `HEAD_SCRIPT` in `lib/theme-script.ts` runs before the first paint. It sets `data-theme`, and
@@ -26,8 +35,9 @@ A link to a section of the same page does not start it.
 1. Components use the hooks in `lib/queries.ts`, which call `api()` in `lib/api.ts`.
 2. The browser asks its own address, `/api/v1/…`. `next.config.ts` passes that on to the API, so the
    session cookie stays first-party.
-3. An error becomes an `ApiError` with a message that can be shown as it is. Changes go through
-   `useAction`, which refreshes the lists they touch.
+3. An error becomes an `ApiError` with a code. `useErrorText()` in `lib/api-text.ts` says it in the
+   language of the page. Changes go through `useAction`, which shows the error and refreshes the lists they
+   touch.
 
 ## A question
 

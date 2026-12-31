@@ -3,22 +3,24 @@
 Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths start at `frontend/`. Read
 `DESIGN.md` before changing looks.
 
+Every page is in `app/[locale]/`, once for all languages. What stands around it is `app/document.tsx`.
+
 ## Pages
 
-| Path                                                                   | File                                         |
-| ---------------------------------------------------------------------- | -------------------------------------------- |
-| `/`, `/privacy`, `/terms`                                              | `app/(site)/`                                |
-| `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`          | `app/(auth)/`                                |
-| `/verify-email`                                                        | `app/(auth)/verify-email/page.tsx`           |
-| `/sign-in/two-step`                                                    | `app/(auth)/sign-in/two-step/page.tsx`       |
-| `/onboarding`                                                          | `app/onboarding/page.tsx`                    |
-| `/app` (new chat)                                                      | `app/app/page.tsx`                           |
-| `/app/chat/[id]`, `/app/files`, `/app/files/[id]`                      | `app/app/…`                                  |
-| `/app/projects/[id]`, `/app/memory`, `/app/settings`                   | `app/app/…`                                  |
-| `/index.md`, `/privacy.md`, `/terms.md`, `/llms.txt`, `/llms-full.txt` | Route handlers in `app/`                     |
-| `/share/[token]` (public, not listed)                                  | `app/share/[token]/`                         |
-| Any other address                                                      | `app/not-found.tsx`                          |
-| `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`                 | `app/robots.ts`, `sitemap.ts`, `manifest.ts` |
+| Path                                                                   | File                                                               |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `/`, `/privacy`, `/terms`                                              | `(site)/`                                                          |
+| `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`          | `(auth)/`                                                          |
+| `/verify-email`                                                        | `(auth)/verify-email/page.tsx`                                     |
+| `/sign-in/two-step`                                                    | `(auth)/sign-in/two-step/page.tsx`                                 |
+| `/onboarding`                                                          | `onboarding/page.tsx`                                              |
+| `/app` (new chat)                                                      | `app/page.tsx`                                                     |
+| `/app/chat/[id]`, `/app/files`, `/app/files/[id]`                      | `app/…`                                                            |
+| `/app/projects/[id]`, `/app/memory`, `/app/settings`                   | `app/…`                                                            |
+| `/share/[token]` (public, not listed)                                  | `share/[token]/`                                                   |
+| `/index.md`, `/privacy.md`, `/terms.md`, `/llms.txt`, `/llms-full.txt` | A folder with `route.ts` for each                                  |
+| Any other address                                                      | `app/global-not-found.tsx`                                         |
+| `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`                 | `app/robots.ts`, `app/sitemap.ts`, `manifest.webmanifest/route.ts` |
 
 ## The app: `components/app/`
 
@@ -58,7 +60,8 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | `paper-shapes.ts`                                                                | Pure math of the five shapes and the blend between them                                   |
 | `paper-texture.ts`                                                               | Draws a page onto a texture                                                               |
 | `paper-sheet.tsx`                                                                | Flat page for browsers without 3D                                                         |
-| `pile-content.ts`                                                                | The five readable pages with question and answer                                          |
+| `pile-content.ts`                                                                | The five readable pages with question and answer, from `paper` in `messages/`             |
+| `line-breaks.ts`                                                                 | Where a line can end in Chinese and Japanese, for the pages and the scroll effects        |
 | `scroll-effects.tsx`                                                             | GSAP effects, chosen in the markup with `data-fx`: title, words, count, rows, grow, fan   |
 | `intro.tsx`                                                                      | The intro on load. The CSS is in `globals.css`, and `lib/theme-script.ts` switches it on  |
 | `scroll-line.tsx`                                                                | The line at the top and the tab icon that show how far down the page you are              |
@@ -95,12 +98,15 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 | `lib/pdf-marks.ts`                                                                         | Finds a quote on the pages of a PDF and says where to draw. Pure, tested in `tests/`     |
 | `lib/pdf.ts`                                                                               | Opens and draws a PDF with pdf.js, which is loaded only when a page is shown             |
 | `scripts/pdf-assets.mjs`                                                                   | Copies the worker and fonts of pdf.js to `public/pdfjs/` before `dev` and `build`        |
-| `lib/content.ts`                                                                           | All public words. The page, the Markdown and the JSON-LD read it                         |
+| `messages/`                                                                                | All words. Each part is for one area of the site: `chat`, `files`, `landing`             |
+| `i18n/`, `proxy.ts`, `components/language-switcher.tsx`                                    | [Languages](../features/languages.md)                                                    |
+| `lib/content.ts`                                                                           | The public pages put together from `messages/`, for the page, the Markdown, the JSON-LD  |
+| `lib/api-text.ts`                                                                          | Errors and stored sentences of the API, in the language of the page                      |
 | `lib/seo.ts`, `lib/markdown.ts`                                                            | Metadata, JSON-LD, Markdown versions, llms.txt                                           |
 | `lib/theme-script.ts`                                                                      | Runs before the first paint. Must stay free of React hooks: the server layout imports it |
 | `lib/theme.ts`, `lib/install.ts`                                                           | Theme and install state, client only                                                     |
 | `next.config.ts`                                                                           | Rewrite to the API, Markdown rewrites, security headers                                  |
-| `public/sw.js`                                                                             | Stores only the offline page                                                             |
+| `public/sw.js`, `app/offline.html/route.ts`                                                | Stores only the offline page                                                             |
 
 ## Styling
 
@@ -120,15 +126,18 @@ Next.js 16 (App Router), React 19, Tailwind 4, TanStack Query, AI SDK. Paths sta
 - `/share/…` sends no referrer. A browser that goes on from there without a page load says `Origin: null`,
   and the API refuses to change anything. So links on that page are `<a>`, not `<Link>`.
 - With `notFound()` the server sends an empty page and React draws `not-found.tsx`. A link that is off
-  therefore needs scripts to say so. A shared chat itself does not.
-- `FEATURES` in `lib/content.ts` is unpacked by position in `inside.tsx`. Keep the order in step.
+  therefore needs scripts to say so. A shared chat itself does not. For an address that fits no route,
+  Next.js uses `app/global-not-found.tsx` instead, which is a full page.
+- A client component finds only the words that a `<Words of={[…]}>` around it sends. Without them it shows
+  the key, such as `chat.export`.
 
 ## Tests
 
-`tests/` is Vitest for pure helpers. `e2e/` is Playwright with accessibility checks: `public.spec.ts`
+`tests/` is Vitest for pure helpers, for the words in every language, and for the sentences of the API. `e2e/` is Playwright with accessibility checks: `public.spec.ts`
 (themes, story, intro, footer, loading bar, 404 game, SEO, agents, install, offline), `journey.spec.ts` (upload to sign out, memory),
 `verify-email.spec.ts` (codes and links, with a stand-in for the API),
 `projects.spec.ts` (project scope, dark pages), `source.spec.ts` (the marked line on a PDF page, scans, broken
 and deleted files), `chat.spec.ts` (a cut connection, closing the sidebar),
 `two-step.spec.ts` (passkeys with Chrome's test device, app codes, backup codes),
-`export.spec.ts` (downloading all data), `share.spec.ts` (sharing a chat, the page for strangers).
+`export.spec.ts` (downloading all data), `share.spec.ts` (sharing a chat, the page for strangers),
+`languages.spec.ts` (choosing a language, its addresses, signing in, a shared chat in Hindi).
