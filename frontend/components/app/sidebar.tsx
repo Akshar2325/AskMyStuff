@@ -22,7 +22,7 @@ import {
   Trash2,
   type LucideIcon,
 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Logo, Mark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -30,7 +30,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Skeleton, Tip } from "@/components/ui/misc";
-import { pathIn } from "@/i18n/languages";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { groupByDay } from "@/lib/chat";
@@ -479,13 +478,13 @@ function AccountMenu({ account, small }: { account: Account; small?: boolean }) 
 
 export function useSignOut() {
   const client = useQueryClient();
-  const language = useLocale();
   const { mutate } = useAction(async () => {
     await api("/auth/sign-out", { method: "POST" });
     // A full page load, so nothing of this account stays in memory.
     client.clear();
     rememberName(null);
-    window.location.assign(pathIn(language, "/"));
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/");
   });
   return () => mutate();
 }

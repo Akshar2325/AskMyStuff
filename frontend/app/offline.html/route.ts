@@ -1,11 +1,9 @@
 import { LANGUAGE_CODES } from "@/i18n/languages";
 import { translatorOf } from "@/i18n/messages";
-import { routing } from "@/i18n/routing";
+import { LANGUAGE_COOKIE } from "@/i18n/routing";
 import { NAME } from "@/lib/content";
 
 export const dynamic = "force-static";
-
-const { name: COOKIE } = routing.localeCookie as { name: string };
 
 /**
  * What public/sw.js shows without a connection. It is stored on the device before that, so it has no
@@ -62,10 +60,10 @@ const page = (words: Words) => `<!doctype html>
     <p>${words.en.text}</p>
     <a href="">${words.en.action}</a>
     <script>
-      // The language of the address, or the one that was chosen before.
+      // The language that was chosen before, or the one of the browser.
       const words = ${JSON.stringify(words).replace(/</g, "\\u003c")};
-      const chosen = document.cookie.match(/(?:^|; )${COOKIE}=(\\w+)/)?.[1];
-      const language = [location.pathname.split("/")[1], chosen, "en"].find((code) => Object.hasOwn(words, code));
+      const chosen = document.cookie.match(/(?:^|; )${LANGUAGE_COOKIE.name}=(\\w+)/)?.[1];
+      const language = [chosen, navigator.language.split("-")[0], "en"].find((code) => Object.hasOwn(words, code));
       const { page, title, text, action } = words[language];
       document.documentElement.lang = language;
       document.title = page;

@@ -94,3 +94,4 @@ and the first one deletes data:
 - In `docker-compose.yml`, change the database password, and give `web` a build argument
   `NEXT_PUBLIC_SITE_URL` with the same address.
 - Back up the `db-data` and `file-data` volumes.
+- Do not let a cache in front of it keep pages: one address has ten languages.

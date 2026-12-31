@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { DownloadData } from "@/components/app/download-data";
 import { SecuritySettings } from "@/components/app/security";
 import { SharedLinks } from "@/components/app/shared-links";
@@ -15,7 +15,6 @@ import { ThemePicker } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Field, PasswordField } from "@/components/ui/field";
-import { pathIn } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { rememberName } from "@/lib/known-name";
@@ -26,7 +25,6 @@ import type { Account } from "@/lib/types";
 export default function SettingsPage() {
   const t = useTranslations("settings");
   const common = useTranslations("common");
-  const language = useLocale();
   const { data: account } = useAccount();
   const client = useQueryClient();
   const signOut = useSignOut();
@@ -42,7 +40,8 @@ export default function SettingsPage() {
     client.clear();
     rememberName(null);
     // A full page load, so nothing of this account stays in memory.
-    window.location.assign(pathIn(language, "/"));
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/");
   });
   if (!account) return null;
 

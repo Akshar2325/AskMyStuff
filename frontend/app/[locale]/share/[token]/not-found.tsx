@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { SharedNotice, SharedPage } from "@/components/shared-page";
 import { Button } from "@/components/ui/button";
-import { pathIn } from "@/i18n/languages";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("sharedChat.off"))("title") };
@@ -17,7 +16,8 @@ export default function LinkIsOff() {
       <SharedNotice title={t("title")} text={t("text")}>
         <Button asChild variant="secondary" className="mt-2">
           {/* Not <Link>. See components/shared-page.tsx. */}
-          <a href={pathIn(useLocale(), "/")}>{t("action")}</a>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/">{t("action")}</a>
         </Button>
       </SharedNotice>
     </SharedPage>

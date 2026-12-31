@@ -1,6 +1,6 @@
 # The words of the website
 
-One file for each language, named after its address (`hi.json` is `/hi`). `en.json` is the original. The
+One file for each language, named after its code (`hi.json` is Hindi). `en.json` is the original. The
 others have the same keys in the same order. A file that is only `{}` waits for its translation, and the
 site shows English until then. How to add text to a page:
 [recipes](../docs/agents/recipes.md#add-or-change-words).

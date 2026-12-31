@@ -48,7 +48,7 @@ the number in `public/sw.js`.
 | `/index.md`, `/privacy.md`, `/terms.md` | Each public page as Markdown      |
 | `/robots.txt`, `/sitemap.xml`           | For search engines                |
 
-The first three rows exist in every language, such as `/hi/llms.txt`.
+The first three rows exist in every language, such as `/hi/llms.txt`. Only files have such addresses.
 
 A request for a public page with `Accept: text/markdown` gets the Markdown version. The home page has
 structured data (site, app, how-to and questions). Password reset, onboarding and the app
@@ -56,8 +56,8 @@ itself are kept out of search results. So are shared chats, with `noindex` in th
 `robots.txt` does not mention them, because a search engine that may not open a page cannot see that it
 should not be listed.
 
-Each public page names the same page in the other languages (`hreflang`), in its head and in the
-sitemap. The share image has English words in every language.
+Search engines list each page once, in English, because a page has one address in all
+[languages](languages.md). The share image has English words in every language.
 
 The page, the Markdown and the structured data are made from the same words in `messages/`, so they
 always say the same. Set `NEXT_PUBLIC_SITE_URL` before building, or links point to localhost.
