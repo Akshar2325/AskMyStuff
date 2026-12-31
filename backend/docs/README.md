@@ -43,3 +43,4 @@ from the code, the code is right:
 - The section outline is our own code and lives in Postgres. The PageIndex library is not used.
 - The folders are `backend/` and `frontend/`, not `apps/api` and `apps/web`.
 - Projects, Google sign-in without Supabase, dark theme and the installable app were added later.
+- [07_TELEGRAM_BOT.md](plan/07_TELEGRAM_BOT.md) is newer: the plan for a feature that is not built yet.

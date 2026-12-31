@@ -39,7 +39,8 @@ Landing page → sign up → onboarding → upload first file → see processing
 Thumbs up/down, export chat, summarize a document, compare two documents, suggested questions.
 
 ### Later
-Teams and shared workspaces, URL and Google Drive import, Hindi/Gujarati, voice, billing, public API.
+Teams and shared workspaces, Google Drive import, billing, public API, and a [Telegram bot](07_TELEGRAM_BOT.md).
+Built since: web page import, voice questions, the website in ten languages.
 
 ## 6. Out of scope for v1
 Web search, answering from general knowledge, fine-tuning, mobile apps.
