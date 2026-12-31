@@ -1,25 +1,22 @@
 "use client";
 
+import { useState } from "react";
+import { CodeInput } from "@/components/code-input";
 import { Field } from "./field";
 
 /** Six digits from an app. The form sends itself once they are all there. */
-export function CodeField(props: Partial<React.ComponentProps<typeof Field>>) {
+export function CodeField({
+  label = "6-digit code",
+  autoFocus = false,
+  ref,
+}: {
+  label?: string;
+  autoFocus?: boolean;
+  ref?: React.Ref<HTMLInputElement>;
+}) {
+  const [code, setCode] = useState("");
   return (
-    <Field
-      label="6-digit code"
-      name="code"
-      inputMode="numeric"
-      autoComplete="one-time-code"
-      // Apps show a space in the middle, so it may be typed or pasted too.
-      pattern="\s*[0-9]{3}\s*[0-9]{3}\s*"
-      title="Six digits"
-      required
-      className="h-14 text-center text-2xl tracking-[0.35em] tabular-nums sm:text-2xl"
-      onChange={(event) => {
-        if (/^\s*\d{3}\s*\d{3}\s*$/.test(event.target.value)) event.target.form?.requestSubmit();
-      }}
-      {...props}
-    />
+    <CodeInput ref={ref} label={label} value={code} onChange={setCode} autoFocus={autoFocus} />
   );
 }
 
