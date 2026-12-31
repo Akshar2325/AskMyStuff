@@ -11,6 +11,7 @@ import {
   steps,
   terms,
 } from "./content";
+import { type Picture, pictures } from "./pictures";
 
 const MADE_BY = `[${MAKER.name}](${MAKER.url})`;
 
@@ -54,8 +55,22 @@ const article = (t: AllWords, { title, intro, sections }: Article, address: stri
 export const privacyMarkdown = (t: AllWords) => article(t, privacy(t), "/privacy");
 export const termsMarkdown = (t: AllWords) => article(t, terms(t), "/terms");
 
+export function tourMarkdown(t: AllWords) {
+  const { shots, phones, logos } = pictures(t);
+  const show = (picture: Picture) => `![${picture.alt}](${SITE_URL}${picture.src})`;
+  return page(t, t("tour.title"), "/tour", [
+    ...shots.map((shot) => `## ${shot.title}\n\n${shot.text}\n\n${show(shot)}`),
+    `## ${t("tour.phone.title")}\n\n${t("tour.phone.text")}`,
+    ...phones.map(show),
+    `## ${t("tour.logo.title")}\n\n${t("tour.logo.text")}`,
+    ...logos.map(show),
+  ]);
+}
+
 export const everythingMarkdown = (t: AllWords) =>
-  [homeMarkdown, privacyMarkdown, termsMarkdown].map((write) => write(t)).join("\n---\n\n");
+  [homeMarkdown, tourMarkdown, privacyMarkdown, termsMarkdown]
+    .map((write) => write(t))
+    .join("\n---\n\n");
 
 /** The index described at llmstxt.org. */
 export function llmsTxt(t: AllWords, language: Language) {
@@ -69,6 +84,7 @@ ${t("markdown.about", { address: `${SITE_URL}/app`, maker: MADE_BY })}
 ## ${t("markdown.pages")}
 
 - [${t("markdown.home")}](${link("/index.md")}): ${t("markdown.homeAbout")}
+- [${t("markdown.tour")}](${link("/tour.md")}): ${t("markdown.tourAbout")}
 - [${t("markdown.privacy")}](${link("/privacy.md")}): ${t("markdown.privacyAbout")}
 - [${t("markdown.terms")}](${link("/terms.md")}): ${t("markdown.termsAbout")}
 

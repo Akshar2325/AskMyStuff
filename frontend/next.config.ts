@@ -20,7 +20,7 @@ const contentPolicy = [
 const wantsMarkdown = [{ type: "header" as const, key: "accept", value: ".*text/markdown.*" }];
 /** Files made for every language, such as /hi/privacy.md. The English ones have no prefix. */
 const FILES =
-  "index\\.md|privacy\\.md|terms\\.md|llms\\.txt|llms-full\\.txt|manifest\\.webmanifest";
+  "index\\.md|tour\\.md|privacy\\.md|terms\\.md|llms\\.txt|llms-full\\.txt|manifest\\.webmanifest";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -43,7 +43,7 @@ const nextConfig: NextConfig = {
     return {
       beforeFiles: [
         { source: "/", has: wantsMarkdown, destination: "/en/index.md" },
-        { source: "/:page(privacy|terms)", has: wantsMarkdown, destination: "/en/:page.md" },
+        { source: "/:page(tour|privacy|terms)", has: wantsMarkdown, destination: "/en/:page.md" },
         { source: "/llm.txt", destination: "/en/llms.txt" },
         { source: `/:file(${FILES})`, destination: "/en/:file" },
       ],
@@ -77,7 +77,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/:page(privacy|terms)?",
+        source: "/:page(tour|privacy|terms)?",
         headers: [{ key: "Vary", value: "Accept" }],
       },
       {

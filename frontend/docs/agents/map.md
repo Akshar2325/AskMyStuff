@@ -7,21 +7,21 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 
 ## Pages
 
-| Path                                                                   | File                                                               |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `/`, `/privacy`, `/terms`                                              | `(site)/`                                                          |
-| `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`          | `(auth)/`                                                          |
-| `/verify-email`                                                        | `(auth)/verify-email/page.tsx`                                     |
-| `/not-me`, from an email about a change                                | `(auth)/not-me/page.tsx`                                           |
-| `/sign-in/two-step`                                                    | `(auth)/sign-in/two-step/page.tsx`                                 |
-| `/onboarding`                                                          | `onboarding/page.tsx`                                              |
-| `/app` (new chat)                                                      | `app/page.tsx`                                                     |
-| `/app/chat/[id]`, `/app/files`, `/app/files/[id]`                      | `app/…`                                                            |
-| `/app/projects/[id]`, `/app/memory`, `/app/settings`                   | `app/…`                                                            |
-| `/share/[token]` (public, not listed)                                  | `share/[token]/`                                                   |
-| `/index.md`, `/privacy.md`, `/terms.md`, `/llms.txt`, `/llms-full.txt` | A folder with `route.ts` for each                                  |
-| Any other address                                                      | `app/global-not-found.tsx`                                         |
-| `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`                 | `app/robots.ts`, `app/sitemap.ts`, `manifest.webmanifest/route.ts` |
+| Path                                                                               | File                                                               |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `/`, `/tour`, `/privacy`, `/terms`                                                 | `(site)/`                                                          |
+| `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`                      | `(auth)/`                                                          |
+| `/verify-email`                                                                    | `(auth)/verify-email/page.tsx`                                     |
+| `/not-me`, from an email about a change                                            | `(auth)/not-me/page.tsx`                                           |
+| `/sign-in/two-step`                                                                | `(auth)/sign-in/two-step/page.tsx`                                 |
+| `/onboarding`                                                                      | `onboarding/page.tsx`                                              |
+| `/app` (new chat)                                                                  | `app/page.tsx`                                                     |
+| `/app/chat/[id]`, `/app/files`, `/app/files/[id]`                                  | `app/…`                                                            |
+| `/app/projects/[id]`, `/app/memory`, `/app/settings`                               | `app/…`                                                            |
+| `/share/[token]` (public, not listed)                                              | `share/[token]/`                                                   |
+| `/index.md`, `/tour.md`, `/privacy.md`, `/terms.md`, `/llms.txt`, `/llms-full.txt` | A folder with `route.ts` for each                                  |
+| Any other address                                                                  | `app/global-not-found.tsx`                                         |
+| `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`                             | `app/robots.ts`, `app/sitemap.ts`, `manifest.webmanifest/route.ts` |
 
 ## The app: `components/app/`
 
@@ -53,22 +53,22 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 
 ## Landing page: `components/marketing/`
 
-| File                                                                             | Does                                                                                      |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `story.tsx`                                                                      | The five chapters. Turns scroll position into a chapter number, and holds the active page |
-| `paper-scene.tsx`                                                                | The React Three Fiber canvas, light and camera. Loaded lazily                             |
-| `paper-stage.ts`                                                                 | The 15 sheets: materials, highlighter, turning and lifting                                |
-| `paper-shapes.ts`                                                                | Pure math of the five shapes and the blend between them                                   |
-| `paper-texture.ts`                                                               | Draws a page onto a texture                                                               |
-| `paper-sheet.tsx`                                                                | Flat page for browsers without 3D                                                         |
-| `pile-content.ts`                                                                | The five readable pages with question and answer, from `paper` in `messages/`             |
-| `line-breaks.ts`                                                                 | Where a line can end in Chinese and Japanese, for the pages and the scroll effects        |
-| `scroll-effects.tsx`                                                             | GSAP effects, chosen in the markup with `data-fx`: title, words, count, rows, grow, fan   |
-| `intro.tsx`                                                                      | The intro on load. The CSS is in `globals.css`, and `lib/theme-script.ts` switches it on  |
-| `scroll-line.tsx`                                                                | The line at the top and the tab icon that show how far down the page you are              |
-| `ink-wordmark.tsx`                                                               | The big name at the end of the page that the cursor inks (2D canvas)                      |
-| `letters.ts`                                                                     | The letters of the name and the pen of each, for the intro and the big name               |
-| `inside.tsx`, `questions.tsx`, `legal.tsx`, `site-header.tsx`, `site-footer.tsx` | The other sections                                                                        |
+| File                                                                                                        | Does                                                                                      |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `story.tsx`                                                                                                 | The five chapters. Turns scroll position into a chapter number, and holds the active page |
+| `paper-scene.tsx`                                                                                           | The React Three Fiber canvas, light and camera. Loaded lazily                             |
+| `paper-stage.ts`                                                                                            | The 15 sheets: materials, highlighter, turning and lifting                                |
+| `paper-shapes.ts`                                                                                           | Pure math of the five shapes and the blend between them                                   |
+| `paper-texture.ts`                                                                                          | Draws a page onto a texture                                                               |
+| `paper-sheet.tsx`                                                                                           | Flat page for browsers without 3D                                                         |
+| `pile-content.ts`                                                                                           | The five readable pages with question and answer, from `paper` in `messages/`             |
+| `line-breaks.ts`                                                                                            | Where a line can end in Chinese and Japanese, for the pages and the scroll effects        |
+| `scroll-effects.tsx`                                                                                        | GSAP effects, chosen in the markup with `data-fx`: title, words, count, rows, grow, fan   |
+| `intro.tsx`                                                                                                 | The intro on load. The CSS is in `globals.css`, and `lib/theme-script.ts` switches it on  |
+| `scroll-line.tsx`                                                                                           | The line at the top and the tab icon that show how far down the page you are              |
+| `ink-wordmark.tsx`                                                                                          | The big name at the end of the page that the cursor inks (2D canvas)                      |
+| `letters.ts`                                                                                                | The letters of the name and the pen of each, for the intro and the big name               |
+| `inside.tsx`, `tour.tsx`, `picture.tsx`, `questions.tsx`, `legal.tsx`, `site-header.tsx`, `site-footer.tsx` | The other sections                                                                        |
 
 ## 404 page: `components/not-found/`
 
@@ -104,6 +104,7 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | `i18n/`, `proxy.ts`, `components/language-switcher.tsx`                                    | [Languages](../features/languages.md)                                                    |
 | `lib/content.ts`                                                                           | The public pages put together from `messages/`, for the page, the Markdown, the JSON-LD  |
 | `lib/api-text.ts`                                                                          | Errors and stored sentences of the API, in the language of the page                      |
+| `lib/pictures.ts`, `public/pictures/`, `e2e/pictures.spec.ts`                              | The pictures of the app, and what takes them again                                       |
 | `lib/seo.ts`, `lib/markdown.ts`                                                            | Metadata, JSON-LD, Markdown versions, llms.txt                                           |
 | `lib/theme-script.ts`                                                                      | Runs before the first paint. Must stay free of React hooks: the server layout imports it |
 | `lib/theme.ts`, `lib/install.ts`                                                           | Theme and install state, client only                                                     |

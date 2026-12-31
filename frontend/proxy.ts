@@ -5,7 +5,7 @@ import { LANGUAGE_COOKIE, routing } from "@/i18n/routing";
 
 const chooseLanguage = createMiddleware(routing);
 /** Pages with a Markdown version. The rewrites in next.config.ts answer agents that ask for it. */
-const HAS_MARKDOWN = /^\/(privacy|terms)?$/;
+const HAS_MARKDOWN = /^\/(tour|privacy|terms)?$/;
 /** For a short time, languages had addresses of their own, such as /hi/privacy. */
 const OLD_ADDRESS = new RegExp(`^/(${LANGUAGE_CODES.join("|")})(?=/|$)`);
 

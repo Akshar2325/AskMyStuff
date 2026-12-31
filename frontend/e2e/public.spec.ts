@@ -6,6 +6,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     test.use({ colorScheme });
     for (const path of [
       "/",
+      "/tour",
       "/sign-in",
       "/sign-up",
       "/forgot-password",
@@ -263,7 +264,7 @@ test.describe("the 404 page", () => {
 });
 
 test("search engines find what they need", async ({ page, request }) => {
-  for (const path of ["/", "/privacy", "/terms"]) {
+  for (const path of ["/", "/tour", "/privacy", "/terms"]) {
     await page.goto(path);
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
     expect(new URL(canonical!).pathname).toBe(path);
@@ -281,9 +282,47 @@ test("search engines find what they need", async ({ page, request }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Sitemap:");
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap.match(/<loc>/g)).toHaveLength(5);
+  expect(sitemap.match(/<loc>/g)).toHaveLength(6);
   await page.goto("/forgot-password");
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
+});
+
+test("image search finds the pictures of the app", async ({ page, request }) => {
+  // As a search engine reads the page: only the HTML, without scripts.
+  const html = await (await request.get("/tour")).text();
+  const images = [...html.matchAll(/<img [^>]*>/g)].map(([tag]) => ({
+    src: tag.match(/ src="([^"]*)"/)![1],
+    alt: tag.match(/ alt="([^"]*)"/)![1],
+  }));
+  expect(images.length).toBeGreaterThan(12);
+  expect(html).toContain("max-image-preview:large");
+  expect(new Set(images.map((image) => image.alt)).size).toBe(images.length);
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const { src, alt } of images) {
+    expect(src).toMatch(/^\/pictures\/[a-z-]+\.webp$/);
+    expect(alt).toMatch(/^AskMyStuff: ./);
+    expect(sitemap).toContain(`${src}</image:loc>`);
+    const file = await request.get(src);
+    expect([file.status(), file.headers()["content-type"]], src).toEqual([200, "image/webp"]);
+  }
+
+  await page.goto("/tour");
+  for (const image of await page.locator("article img").all()) {
+    await image.scrollIntoViewIfNeeded();
+    // The size in the page is the size of the file, so nothing moves while it loads.
+    await expect
+      .poll(() =>
+        image.evaluate((node: HTMLImageElement) => [node.naturalWidth, node.naturalHeight]),
+      )
+      .toEqual([
+        Number(await image.getAttribute("width")),
+        Number(await image.getAttribute("height")),
+      ]);
+  }
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "See all pictures" }).click();
+  await page.waitForURL("/tour");
 });
 
 test("AI agents get plain text versions", async ({ request }) => {

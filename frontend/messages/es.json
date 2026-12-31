@@ -40,6 +40,10 @@
       "title": "AskMyStuff: pregunte a sus archivos y vea la línea exacta",
       "description": "Suba PDF, archivos de Word y notas, y haga preguntas. Cada respuesta sale solo de sus archivos y enlaza con el fragmento exacto."
     },
+    "tour": {
+      "title": "Capturas de pantalla y logotipo",
+      "description": "Vea AskMyStuff en acción: respuestas con su fuente, páginas PDF marcadas, proyectos, enlaces para compartir y verificación en dos pasos."
+    },
     "privacy": {
       "title": "Privacidad",
       "description": "Qué guarda AskMyStuff, qué se envía a un proveedor de IA, quién puede ver sus archivos y cómo eliminarlos."
@@ -93,6 +97,8 @@
     "pages": "Páginas",
     "home": "Inicio",
     "homeAbout": "qué hace, cómo funciona y preguntas frecuentes",
+    "tour": "Recorrido",
+    "tourAbout": "imágenes de la app y su logotipo",
     "privacy": "Privacidad",
     "privacyAbout": "qué se guarda, qué se envía a un proveedor de IA y cómo eliminarlo",
     "terms": "Términos",
@@ -124,6 +130,7 @@
     "explore": "Explorar",
     "how": "Cómo funciona",
     "inside": "Qué incluye",
+    "tour": "Recorrido",
     "questions": "Preguntas",
     "yourFiles": "Sus archivos",
     "createAccount": "Crear cuenta",
@@ -253,6 +260,64 @@
         "line": "Tras una rotación, la clave antigua sigue funcionando durante 72 horas",
         "source": "fernhill-api-handbook.md, Autenticación"
       }
+    },
+    "tour": {
+      "title": "Véalo en acción",
+      "link": "Ver todas las imágenes"
+    }
+  },
+  "tour": {
+    "title": "Vea AskMyStuff en acción",
+    "intro": "Pantallas reales de la app con archivos de ejemplo. Pulse una imagen para abrirla en tamaño completo.",
+    "answer": {
+      "title": "Una respuesta con su fuente al lado",
+      "text": "Pregunte con sus propias palabras. El número amarillo que sigue a cada afirmación abre la página del PDF de la que procede."
+    },
+    "highlight": {
+      "title": "La frase exacta, marcada en su PDF",
+      "text": "La línea en la que se basa la respuesta aparece resaltada en la página real. Puede ampliar, pasar páginas y abrir el original. Este es el tema oscuro."
+    },
+    "steps": {
+      "title": "Qué hizo para encontrar la respuesta",
+      "text": "Abra la línea que hay sobre una respuesta para ver qué se buscó, cuántos fragmentos se encontraron y cuánto tardó."
+    },
+    "refusal": {
+      "title": "Un no claro si no está en sus archivos",
+      "text": "Este proyecto contiene archivos sobre un piso. Una pregunta sobre una API no recibe una respuesta inventada."
+    },
+    "files": {
+      "title": "PDF, Word, texto y Markdown en una sola lista",
+      "text": "Arrastre archivos o añada una página web. Cada archivo indica cuándo está listo y a qué proyecto pertenece."
+    },
+    "projects": {
+      "title": "Un proyecto para cada tema",
+      "text": "Los chats de un proyecto responden solo con sus archivos. También le sugiere preguntas para empezar."
+    },
+    "share": {
+      "title": "Un chat compartido por enlace",
+      "text": "Otras personas leen la pregunta, la respuesta y sus fuentes sin tener una cuenta. Puede desactivar el enlace en cualquier momento."
+    },
+    "twoStep": {
+      "title": "Verificación en dos pasos con una app de autenticación",
+      "text": "Escanee el código una vez y escriba seis dígitos al iniciar sesión. También funciona una llave de acceso."
+    },
+    "languages": {
+      "title": "El sitio web en diez idiomas",
+      "text": "Esta es la página de inicio en hindi. El sitio sigue el idioma de su navegador hasta que elija otro."
+    },
+    "phone": {
+      "title": "En su teléfono",
+      "text": "Los mismos chats y archivos, en el navegador o como app instalada.",
+      "chat": "Un chat en un teléfono",
+      "source": "Una página PDF marcada en un teléfono",
+      "files": "Sus archivos en el tema oscuro"
+    },
+    "logo": {
+      "title": "El logotipo",
+      "text": "Para artículos y publicaciones sobre AskMyStuff.",
+      "light": "Logotipo sobre blanco",
+      "dark": "Logotipo sobre azul oscuro",
+      "yellow": "Logotipo sobre amarillo"
     }
   },
   "closing": {

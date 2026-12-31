@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { fileIn, type Language, LANGUAGES } from "@/i18n/languages";
 import type { AllWords } from "@/i18n/messages";
 import { MAKER, NAME, questions, SITE_URL, steps } from "./content";
+import { allPictures, pictures } from "./pictures";
 import { BAR } from "./theme-script";
 
 /** For every page, unless the page says something else. */
@@ -31,7 +32,7 @@ export const siteViewport: Viewport = {
 /** Metadata for a page that search engines and AI agents should find. The words are in "meta". */
 export async function publicPage(
   path: string,
-  name: "site" | "privacy" | "terms" | "signIn" | "signUp",
+  name: "site" | "tour" | "privacy" | "terms" | "signIn" | "signUp",
   { markdown = false } = {},
 ): Promise<Metadata> {
   const [language, t] = [await getLocale(), await getTranslations()];
@@ -40,6 +41,8 @@ export async function publicPage(
   return {
     title: home ? { absolute: title } : title,
     description,
+    // Without this a search engine may show only a small preview of a picture.
+    robots: { index: true, follow: true, "max-image-preview": "large" },
     alternates: {
       canonical: path,
       ...(markdown && {
@@ -96,6 +99,7 @@ export function structuredData(t: AllWords, language: Language) {
         browserRequirements: t("meta.facts.requires"),
         author: maker,
         image: `${SITE_URL}/icons/icon-512.png`,
+        screenshot: pictures(t).shots.map((shot) => SITE_URL + shot.src),
         featureList: (
           [
             "onlyFiles",
@@ -132,3 +136,17 @@ export function structuredData(t: AllWords, language: Language) {
     ],
   };
 }
+
+/** What is on each picture of the tour and who made it, for image search. */
+export const pictureData = (t: AllWords) => ({
+  "@context": "https://schema.org",
+  "@graph": allPictures(t).map((picture) => ({
+    "@type": "ImageObject",
+    contentUrl: SITE_URL + picture.src,
+    name: picture.alt,
+    width: picture.width,
+    height: picture.height,
+    creator: { "@type": "Person", name: MAKER.name, url: MAKER.url },
+    creditText: NAME,
+  })),
+});
