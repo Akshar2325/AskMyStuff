@@ -10,7 +10,7 @@ import { Tip } from "@/components/ui/misc";
 import { api } from "@/lib/api";
 import { answerOf, textOf, toolSteps } from "@/lib/chat";
 import { citationPlace, linkCitations, plainText } from "@/lib/citations";
-import { useAction } from "@/lib/queries";
+import { useAction, useFollowUps } from "@/lib/queries";
 import type { AnswerData, ChatMessage, Citation, Rating } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { ToolActivity } from "./tool-activity";
@@ -95,6 +95,37 @@ export const AssistantMessage = memo(function AssistantMessage({
     </article>
   );
 });
+
+/** Questions the cited files can answer too. Shown under the newest answer only. */
+export function FollowUps({
+  threadId,
+  messageId,
+  onAsk,
+}: {
+  threadId: string;
+  messageId: string;
+  onAsk: (question: string) => void;
+}) {
+  const { data: questions } = useFollowUps(threadId, messageId);
+  if (!questions?.length) return null;
+  return (
+    <section aria-label="Ask next" className="enter print:hidden">
+      <ul className="border-t border-hairline">
+        {questions.map((question) => (
+          <li key={question} className="border-b border-hairline">
+            <button
+              type="button"
+              onClick={() => onAsk(question)}
+              className="w-full px-1 py-2.5 text-left text-sm text-ink"
+            >
+              <span className="hover-highlight box-decoration-clone">{question}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export function Failed({ text, onRetry }: { text: string; onRetry?: () => void }) {
   return (

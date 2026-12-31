@@ -87,7 +87,7 @@ export type FailedData = { message: string };
 
 export type ChatMessage = UIMessage<
   unknown,
-  { answer: AnswerData; tool: ToolData; failed: FailedData }
+  { answer: AnswerData; tool: ToolData; failed: FailedData; "follow-ups": string[] }
 >;
 
 export type ThreadSummary = {

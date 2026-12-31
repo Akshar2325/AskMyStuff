@@ -2,8 +2,9 @@ import datetime as dt
 import hashlib
 import uuid
 from pathlib import PurePath
+from urllib.parse import quote
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -15,7 +16,7 @@ from app.core.config import get_settings
 from app.core.errors import AppError, not_found
 from app.db.models import Chunk, DocTree, Document, Job, Workspace
 from app.ingestion import worker
-from app.ingestion.parse import EXTENSIONS, UnreadableFile, sniff_mime
+from app.ingestion.parse import EXTENSIONS, MD, PDF, TXT, UnreadableFile, sniff_mime
 from app.rag.search import passages_query
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -190,6 +191,32 @@ async def get_document(document_id: uuid.UUID, current: CurrentUser, db: Db) -> 
         "passages": passages,
         "summary": document.summary,
     }
+
+
+# What a browser can show by itself. Text goes out as plain text, so nothing in it ever runs.
+SHOWN = {PDF: PDF, TXT: "text/plain; charset=utf-8", MD: "text/plain; charset=utf-8"}
+
+
+@router.get("/{document_id}/file")
+async def get_file(document_id: uuid.UUID, current: CurrentUser, db: Db) -> Response:
+    """The file as it was uploaded. A Word file is downloaded, the others open in the browser."""
+    document = await own_document(db, current, document_id)
+    if not document.sha256:
+        raise not_found("File")
+    try:
+        data = await storage.load(document.storage_path)
+    except FileNotFoundError:
+        raise not_found("File") from None
+    place = "inline" if document.mime in SHOWN else "attachment"
+    return Response(
+        data,
+        media_type=SHOWN.get(document.mime, document.mime),
+        headers={
+            "Content-Disposition": f"{place}; filename*=UTF-8''{quote(document.name)}",
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.patch("/{document_id}")

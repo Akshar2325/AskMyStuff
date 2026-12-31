@@ -49,6 +49,7 @@ const TOOL_LABEL: Record<string, [running: string, done: string]> = {
   search_documents: ["Searching", "Searched"],
   get_outline: ["Reading the outline", "Read the outline"],
   read_pages: ["Reading pages", "Read pages"],
+  compare_documents: ["Comparing", "Compared"],
   summarize_document: ["Picking key passages", "Picked key passages"],
   save_memory: ["Saving to memory", "Saved to memory"],
   forget_memory: ["Removing from memory", "Removed from memory"],
@@ -59,6 +60,9 @@ export function toolLabel(step: ToolStep): string {
   const label = step.status === "running" ? running : done;
   if (step.name === "search_documents" && step.input.query) {
     return `${label} for “${step.input.query}”`;
+  }
+  if (step.name === "compare_documents" && step.input.topic) {
+    return `${label} “${step.input.topic}”`;
   }
   if (step.name === "read_pages" && step.input.start) {
     const { start, end } = step.input;
