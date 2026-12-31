@@ -5,6 +5,7 @@ import smtplib
 from collections.abc import Awaitable, Callable
 from concurrent.futures import ThreadPoolExecutor
 from email.message import EmailMessage
+from email.utils import formataddr, parseaddr
 
 from app.core.config import get_settings
 from app.core.logging import log
@@ -163,7 +164,9 @@ async def keep_trying(send: Callable[..., Awaitable[bool]], *email: str) -> None
 def _deliver(to: str, message: EmailMessage) -> None:
     """One conversation with the mail server, in a thread. Each of its answers may take PATIENCE."""
     settings = get_settings()
-    message["From"] = settings.smtp_from or settings.smtp_user
+    # Without a name, an inbox shows only "noreply".
+    name, address = parseaddr(settings.smtp_from or settings.smtp_user)
+    message["From"] = formataddr((name or "AskMyStuff", address))
     message["To"] = to
     taken = False
     try:
