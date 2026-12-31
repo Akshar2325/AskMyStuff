@@ -1,8 +1,11 @@
 """The emails themselves, and handing them to a mail server. A stand-in replaces the server."""
 
+import asyncio
 import logging
 import re
 import smtplib
+import threading
+import time
 from io import BytesIO
 from unittest.mock import MagicMock, call
 
@@ -59,7 +62,7 @@ def sent(smtp):
 async def test_an_email_goes_to_the_mail_server(smtp):
     assert await mail.send_reset_link(ADDRESS, RESET) is True
     settings = get_settings()
-    smtp.assert_called_once_with(settings.smtp_host, settings.smtp_port, timeout=15)
+    smtp.assert_called_once_with(settings.smtp_host, settings.smtp_port, timeout=10)
     server = smtp.return_value.__enter__.return_value
     assert server.method_calls[:2] == [
         call.starttls(),
@@ -82,6 +85,9 @@ async def test_the_verification_email_has_the_code_and_the_button(smtp):
     assert VERIFY in text and f'href="{VERIFY.replace("&", "&amp;")}"' in html
     for body in (text, html):
         assert "15 minutes" in body and "ignore this email" in body
+        # The button works nowhere else. A stranger may have made the account with this address.
+        assert "in the browser where you signed up" in body
+        assert "cannot use it without this code" in body
 
 
 @pytest.mark.parametrize("name", EMAILS)
@@ -140,3 +146,31 @@ async def test_without_a_mail_server_only_the_reset_link_is_logged(monkeypatch, 
     assert log == []
     assert await mail.send_reset_link(ADDRESS, RESET) is False
     assert len(log) == 1 and RESET in log[0]
+
+
+async def test_a_mail_server_that_hangs_holds_up_nothing_else(smtp, monkeypatch):
+    monkeypatch.setattr(mail, "PATIENCE", 0.3)
+    over, threads = threading.Event(), set()
+
+    def hang(_):
+        threads.add(threading.current_thread().name)
+        over.wait(5)
+
+    server = smtp.return_value.__enter__.return_value
+    server.send_message.side_effect = hang
+    try:
+        begun = time.monotonic()
+        # More than there are threads. Those that find none free give up after the same time.
+        waiting = [asyncio.create_task(EMAILS["verification"]()) for _ in range(6)]
+        await asyncio.sleep(0.1)
+        other = time.monotonic()
+        assert await asyncio.to_thread(lambda: "a file was read") and time.monotonic() - other < 0.1
+        assert await asyncio.gather(*waiting) == [False] * 6
+        assert time.monotonic() - begun < 1
+        assert len(threads) == 2 and all(name.startswith("mail") for name in threads)
+    finally:
+        over.set()
+    # What was still waiting is not sent later, and the next email goes out again.
+    server.send_message.side_effect = None
+    assert await EMAILS["verification"]() is True
+    assert server.send_message.call_count == 3

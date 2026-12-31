@@ -2,11 +2,18 @@
 
 import asyncio
 import smtplib
+from concurrent.futures import ThreadPoolExecutor
 from email.message import EmailMessage
 
 from app.core.config import get_settings
 from app.core.logging import log
 from app.core.mail_layout import CODE, NOTICE, PASSWORD, button, code, compose, note, say
+
+# Seconds for the whole conversation with the mail server, waiting for a free thread included.
+# A sign-up waits for it, and the website gives up on the API after 30.
+PATIENCE = 10
+# Emails have their own threads: a mail server that hangs must not hold up reading files.
+_threads = ThreadPoolExecutor(max_workers=2, thread_name_prefix="mail")
 
 
 async def send_verification(to: str, digits: str, link: str) -> bool:
@@ -15,12 +22,15 @@ async def send_verification(to: str, digits: str, link: str) -> bool:
         compose(
             subject=f"{digits} is your AskMyStuff code",
             title="Verify your email",
-            preheader="Enter it on the page where you signed up, or use the button in this email.",
+            preheader="Enter it on the page where you signed up. It works for 15 minutes.",
             picture=CODE,
             parts=[
                 say("Enter this code on the page where you signed up:"),
                 code(digits),
-                say("Or press the button. It works on any of your devices.", space=24),
+                say(
+                    "Reading this in the browser where you signed up? Then the button does it too.",
+                    space=24,
+                ),
                 button("Verify my email", link),
                 note(
                     "The code and the button work once, for 15 minutes. "
@@ -28,7 +38,8 @@ async def send_verification(to: str, digits: str, link: str) -> bool:
                 ),
                 note(
                     "Didn’t sign up for AskMyStuff? Then ignore this email. Someone may have typed "
-                    "your address by mistake, and they cannot use it without this code."
+                    "your address by mistake. They cannot use it without this code, so give it to "
+                    "nobody."
                 ),
             ],
             site=get_settings().web_url,
@@ -97,14 +108,15 @@ async def _send(to: str, message: EmailMessage) -> bool:
     def send() -> None:
         message["From"] = settings.smtp_from or settings.smtp_user
         message["To"] = to
-        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=15) as server:
+        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=PATIENCE) as server:
             server.starttls()
             if settings.smtp_user:
                 server.login(settings.smtp_user, settings.smtp_password)
             server.send_message(message)
 
     try:
-        await asyncio.to_thread(send)
+        async with asyncio.timeout(PATIENCE):
+            await asyncio.get_running_loop().run_in_executor(_threads, send)
     except Exception as error:
         # Only the kind of error: its text can hold the address or the login.
         fields = {"error": type(error).__name__, "smtp_code": getattr(error, "smtp_code", None)}
