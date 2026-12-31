@@ -8,7 +8,7 @@ What people see after signing in. How each part works inside is described in
 | `/app`            | Ask a new question                                                                                                                        |
 | `/app/chat/…`     | One chat. Drop files on it to add them                                                                                                    |
 | `/app/files`      | Upload, rename, move, process again, delete                                                                                               |
-| `/app/files/…`    | One file: summary, outline and state                                                                                                      |
+| `/app/files/…`    | One file: summary, outline or sheets, pictures                                                                                            |
 | `/app/projects/…` | One project: its files, its chats, a new question                                                                                         |
 | `/app/memory`     | What is remembered: read, add, edit, delete, see who wrote it, and switch it or the AI's notes off                                        |
 | `/app/feedback`   | Ratings of all answers, for the owner of the site only                                                                                    |
@@ -35,7 +35,10 @@ What people see after signing in. How each part works inside is described in
 - Under an answer stand the first three sources. "Show all" opens a box with all of them, by file. On paper and in
   an export none is left out.
 - Each yellow number opens the source next to the chat. For a PDF it shows the real page with the line
-  marked, and "Text" shows the passage as it was read. Other files only have the text.
+  marked, and "Text" shows the passage as it was read. Rows of a sheet are a small table with the used rows
+  marked, a picture is shown itself, and other files have the text.
+- Pictures and diagrams that an answer rests on stand small under it. One opens large, with its source and a
+  download.
 - "Based on one passage that matches only loosely" under an answer asks you to open its only source and check.
 - A page can be turned and zoomed. "Open the original" shows the PDF in a new tab.
 - If the answer sums up a passage in other words, the whole passage is marked in a paler way with a bar beside

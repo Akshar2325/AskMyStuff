@@ -7,6 +7,7 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuTrigger } from "@/components/ui/menu";
 import { Tip } from "@/components/ui/misc";
+import { PICKER } from "@/lib/files";
 import { useAccount, useFiles, useUpload, useUploading, useUsage } from "@/lib/queries";
 import type { StoredFile } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -91,7 +92,7 @@ export function Composer(props: ComposerProps) {
             type="file"
             multiple
             hidden
-            accept=".pdf,.docx,.txt,.md"
+            accept={PICKER}
             aria-label={t("addHere")}
             onChange={async (event) => {
               const chosen = [...(event.target.files ?? [])];

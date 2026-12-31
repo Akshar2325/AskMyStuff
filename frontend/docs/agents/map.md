@@ -56,6 +56,10 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | `../../lib/paper-plane.ts`                         | The plane between a number and its source                                            |
 | `pdf-page.tsx`                                     | The page of a PDF with the line marked: loading, zoom, turning, problems             |
 | `passage-text.tsx`                                 | The passage as text, with its sentence highlighted                                   |
+| `passage-table.tsx`                                | The cited rows of a sheet as a table                                                 |
+| `figures.tsx`                                      | Pictures from files: under an answer, on the page of a file, and large               |
+| `mermaid-source.tsx`                               | A Mermaid diagram from a file, as its text. The one place that decides how it looks  |
+| `file-icon.tsx`                                    | The icon for a kind of file                                                          |
 | `uploads.tsx`, `file-list.tsx`, `file-actions.tsx` | Upload zone, file rows, file menu                                                    |
 | `project-dialogs.tsx`                              | New project and rename                                                               |
 | `security.tsx`                                     | Security in Settings: passkeys, app, backup codes, turning it off                    |
@@ -158,6 +162,7 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 `projects.spec.ts` (project scope, dark pages), `source.spec.ts` (the marked line on a PDF page, scans, broken
 and deleted files), `chat.spec.ts` (a cut connection, closing the sidebar),
 `two-step.spec.ts` (passkeys with Chrome's test device, app codes, backup codes),
+`files.spec.ts` (totals over a sheet, pictures of a PDF),
 `memory.spec.ts` (a note of the AI, editing, undoing, the switches), `export.spec.ts` (downloading all data), `share.spec.ts` (sharing a chat, the page for strangers),
 `own-domain.spec.ts` (what another domain shows, connecting one with a stand-in for the API),
 `languages.spec.ts` (choosing a language, one address for all, signing in, a shared chat in Hindi). `tests/own-domain.test.ts` checks `proxy.ts` for each kind of host.

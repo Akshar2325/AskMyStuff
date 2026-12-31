@@ -1,5 +1,6 @@
 """Questions to ask next, taken from what the cited files really have to say."""
 
+import re
 import uuid
 
 from sqlalchemy import select
@@ -14,6 +15,7 @@ PART = "data-follow-ups"
 HOW_MANY = 3
 MAX_LENGTH = 120
 MAX_SECTIONS = 40
+ROWS = re.compile(r"(?:^|, )rows? \d+(?:-\d+)?$")  # what ingestion/tables.py adds to a sheet
 
 
 async def write(
@@ -34,7 +36,9 @@ async def write(
         )
         .order_by(Chunk.document_id, Chunk.seq)
     )
-    sections = list(dict.fromkeys(section.split(" > ")[-1] for section, *_ in rows))
+    # A sheet is one section, however many groups of rows it has.
+    names = (ROWS.sub("", section.split(" > ")[-1]) for section, *_ in rows)
+    sections = list(dict.fromkeys(name for name in names if name))
     if not sections:
         return []
     # The end of the transaction, so the connection is free while the AI writes.
@@ -59,7 +63,7 @@ async def write(
 
 def _from_sections(sections: list[str], answer: Message, asked: list[str]) -> list[str]:
     """Without an AI: the sections nobody has asked about, starting after the cited one."""
-    used = [(c["section"] or "").split(" > ")[-1] for c in answer.citations]
+    used = [ROWS.sub("", (c["section"] or "").split(" > ")[-1]) for c in answer.citations]
     start = max((sections.index(name) for name in used if name in sections), default=-1) + 1
     talked = set(terms(" ".join(asked)))
     fresh = [

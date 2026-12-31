@@ -38,7 +38,7 @@
   "meta": {
     "site": {
       "title": "AskMyStuff: pregunte a sus archivos y vea la línea exacta",
-      "description": "Suba PDF, archivos de Word y notas, y haga preguntas. Cada respuesta sale solo de sus archivos y enlaza con el fragmento exacto."
+      "description": "Suba PDF, archivos de Word y Excel, diapositivas o fotos, y haga preguntas. Cada respuesta sale solo de sus archivos y enlaza con el fragmento exacto."
     },
     "tour": {
       "title": "Capturas de pantalla y logotipo",
@@ -82,7 +82,7 @@
       "onlyFiles": "Responde solo con los archivos subidos",
       "exactPassage": "Enlaza cada afirmación con el fragmento exacto",
       "saysNo": "Avisa cuando los archivos no responden a una pregunta",
-      "formats": "Lee archivos PDF, DOCX, TXT y MD",
+      "formats": "Lee archivos PDF, Word, Excel, CSV, PowerPoint, de texto, Markdown y HTML, y fotos PNG, JPG y WebP",
       "projects": "Proyectos que mantienen aparte los archivos de cada tema",
       "sharing": "Comparte un chat mediante un enlace, solo para leer y con sus fuentes, hasta que usted desactive el enlace",
       "export": "Guarda todos sus datos en un solo archivo ZIP"
@@ -97,7 +97,7 @@
     "createAccount": "Crear una cuenta",
     "signIn": "Iniciar sesión",
     "madeBy": "Hecho por {maker}.",
-    "about": "AskMyStuff es una aplicación web. No busca en la web y avisa al usuario cuando sus archivos no responden a una pregunta. Lee archivos PDF, DOCX, TXT y MD de hasta 10 MB y 200 páginas. Para usarla hace falta una cuenta, y todo lo que está bajo {address} es privado de esa cuenta. La hizo {maker}.",
+    "about": "AskMyStuff es una aplicación web. No busca en la web y avisa al usuario cuando sus archivos no responden a una pregunta. Lee archivos PDF, Word, Excel, CSV, PowerPoint, de texto, Markdown y HTML, y fotos, de hasta 10 MB y 200 páginas. Para usarla hace falta una cuenta, y todo lo que está bajo {address} es privado de esa cuenta. La hizo {maker}.",
     "pages": "Páginas",
     "home": "Inicio",
     "homeAbout": "qué hace, cómo funciona y preguntas frecuentes",
@@ -168,7 +168,7 @@
   },
   "landing": {
     "title": "Pregunte a sus archivos. Vea la línea que lo demuestra.",
-    "text": "Suba PDF, archivos de Word y notas, y pregunte con sus propias palabras. AskMyStuff responde solo con lo que usted subió y le lleva a la frase exacta.",
+    "text": "Suba PDF, archivos de Word y Excel, diapositivas o fotos, y pregunte con sus propias palabras. AskMyStuff responde solo con lo que usted subió y le lleva a la frase exacta.",
     "upload": "Subir su primer archivo",
     "seeHow": "Ver cómo funciona",
     "ask": {
@@ -183,7 +183,7 @@
       "title": "Del archivo que nunca terminó de leer a una respuesta directa",
       "add": {
         "title": "Añada un archivo",
-        "text": "Suelte un PDF, un archivo de Word, un archivo de texto o una nota en Markdown. Puede añadir más cuando quiera, incluso en mitad de un chat."
+        "text": "Suelte un PDF, un archivo de Word o Excel, diapositivas, una foto o una nota. Puede añadir más cuando quiera, incluso en mitad de un chat."
       },
       "split": {
         "title": "Se convierte en fragmentos",
@@ -292,7 +292,7 @@
       "text": "Este proyecto contiene archivos sobre un piso. Una pregunta sobre una API no recibe una respuesta inventada."
     },
     "files": {
-      "title": "PDF, Word, texto y Markdown en una sola lista",
+      "title": "Todo tipo de archivos en una sola lista",
       "text": "Arrastre archivos o añada una página web. Cada archivo indica cuándo está listo y a qué proyecto pertenece."
     },
     "projects": {
@@ -338,7 +338,7 @@
     },
     "files": {
       "question": "¿Qué archivos puedo subir?",
-      "answer": "PDF, DOCX, TXT, MD y páginas web públicas. Un archivo puede tener hasta 10 MB y 200 páginas, y puede guardar 20 archivos a la vez. Los PDF escaneados funcionan cuando el servidor tiene una clave de API de Gemini."
+      "answer": "Archivos PDF, Word (DOCX), Excel (XLSX y XLS), CSV y TSV, PowerPoint (PPTX), TXT, MD y HTML, fotos PNG, JPG y WebP, y páginas web públicas. Un archivo puede tener hasta 10 MB y 200 páginas, y puede guardar 20 archivos a la vez. El total de una hoja de cálculo usa todas las filas leídas, no solo las que encuentra una búsqueda, y las respuestas pueden mostrar imágenes y diagramas de sus archivos. Las fotos y los PDF escaneados funcionan cuando el servidor tiene una clave de API de Gemini."
     },
     "topics": {
       "question": "¿Puedo separar los temas?",
@@ -390,13 +390,13 @@
     "intro": "En pocas palabras: sus archivos se usan para responder a sus preguntas, y un proveedor de IA ve las partes que necesita.",
     "stored": {
       "title": "Qué se guarda",
-      "account": "Su nombre, su correo electrónico y una versión codificada de su contraseña. Si inicia sesión con Google, su número de cuenta de Google en lugar de una contraseña. Los archivos que sube, los fragmentos que se crean a partir de ellos, sus chats y todo lo que se guarde en la memoria.",
+      "account": "Su nombre, su correo electrónico y una versión codificada de su contraseña. Si inicia sesión con Google, su número de cuenta de Google en lugar de una contraseña. Los archivos que sube, los fragmentos y las imágenes que se extraen de ellos, sus chats y todo lo que se guarde en la memoria.",
       "twoStep": "Si activa la verificación en dos pasos: la mitad pública de cada llave de acceso, la clave de su app de autenticación en forma cifrada y sus códigos de respaldo en versión codificada. Su huella digital y su rostro nunca salen de su dispositivo.",
       "browser": "Una cookie mantiene su sesión iniciada y otra recuerda su idioma. El tema claro u oscuro se recuerda en su navegador. No hay publicidad ni rastreo."
     },
     "leaves": {
       "title": "Qué sale del servidor",
-      "provider": "Para responder a una pregunta, la pregunta y los fragmentos que necesita se envían a un proveedor de IA: Google Gemini, o Groq cuando Gemini no está disponible. Cuando se indexa un archivo, su texto también se envía a Gemini.",
+      "provider": "Para responder a una pregunta, la pregunta y los fragmentos que necesita se envían a un proveedor de IA: Google Gemini, o Groq cuando Gemini no está disponible. Cuando se indexa un archivo, su texto también se envía a Gemini, al igual que las fotos, las páginas escaneadas y las imágenes que contiene, para leerlas y describirlas.",
       "deepseek": "Si elige DeepSeek en un chat, la pregunta, los mensajes recientes y los fragmentos se envían a MegaSeek.dev, un servicio que ejecuta este modelo y tiene sus propias normas sobre lo que recibe. Si falla, responde Gemini en su lugar.",
       "freeTier": "En el nivel gratuito de Gemini, Google puede usar ese contenido para mejorar sus productos, y personas de Google pueden leerlo. No suba documentos privados, confidenciales ni de clientes mientras la app funcione con el nivel gratuito.",
       "microphone": "Si usa el botón del micrófono, su navegador convierte la voz en texto. Chrome y algunos otros envían el sonido a su fabricante para hacerlo. El sonido nunca llega a este servidor.",
@@ -895,7 +895,12 @@
       "whole": "La respuesta resume este fragmento, por eso está marcado entero.",
       "position": "Fuente {number, number} de {total, number}",
       "previous": "Fuente anterior",
-      "next": "Fuente siguiente"
+      "next": "Fuente siguiente",
+      "slide": "Diapositiva {page, number}",
+      "slides": "Diapositivas {from, number} a {to, number}",
+      "row": "Fila {row}",
+      "rows": "Filas {from} a {to}",
+      "sheetAndRows": "{sheet}, {rows}"
     },
     "calculation": {
       "title": "Cálculo",
@@ -1111,7 +1116,9 @@
     },
     "calculate": {
       "running": "Calculando",
-      "done": "Calculado"
+      "done": "Calculado",
+      "runningOf": "Calculando «{column}» con todas las filas",
+      "doneOf": "Calculó «{column}» con todas las filas"
     },
     "draw": {
       "running": "Dibujando un diagrama",
@@ -1142,7 +1149,7 @@
     "choose": "Elegir archivos",
     "drop": "Suelte archivos aquí o elíjalos",
     "dropNow": "Suelte para subir",
-    "limits": "PDF, DOCX, TXT o MD, de hasta 10 MB y 200 páginas cada uno",
+    "limits": "PDF, Word, Excel, CSV, PowerPoint, texto, Markdown, HTML o una foto, de hasta 10 MB y 200 páginas cada uno",
     "webPage": "Añadir una página web",
     "webAddress": "Dirección de la página",
     "webAdded": "Página añadida",
@@ -1195,7 +1202,29 @@
     "summary": "Resumen",
     "outline": "Esquema",
     "noOutline": "Este archivo no tiene títulos, así que no hay esquema.",
-    "page": "Página {page, number}"
+    "page": "Página {page, number}",
+    "slideCount": "{count, plural, one {# diapositiva} other {# diapositivas}}",
+    "slides": "Diapositivas",
+    "slide": "Diapositiva {page, number}"
+  },
+  "inside": {
+    "pictures": "Imágenes y diagramas",
+    "picturesText": "Están dentro de este archivo. Cuando una respuesta usa una, la verá junto al texto.",
+    "waiting": "Mirando las imágenes de este archivo. Ya puede preguntar por su texto.",
+    "picture": "Imagen {number, number}",
+    "diagram": "Diagrama {number, number}",
+    "larger": "Ver más grande: {name}",
+    "download": "Descargar imagen",
+    "source": "Abrir la fuente",
+    "gone": "Esta imagen ya no está. El archivo se eliminó o se procesó de nuevo.",
+    "seen": "Lo que ve una IA en ella",
+    "inAnswer": "Imágenes de las fuentes",
+    "sheets": "Hojas",
+    "columns": "Columnas",
+    "rowCount": "{count, plural, one {# fila} other {# filas}}",
+    "row": "Fila",
+    "rowsUsed": "{count, plural, one {La respuesta usa la fila marcada.} other {La respuesta usa las # filas marcadas.}}",
+    "allRows": "La respuesta usa todas estas filas en conjunto."
   },
   "projects": {
     "new": "Nuevo proyecto",
@@ -1524,7 +1553,7 @@
     "empty_question": "Primero escriba una pregunta.",
     "too_many_projects": "Puede tener {limit, number} proyectos. Primero elimine uno.",
     "too_many_files": "Puede tener {limit, number} archivos. Primero elimine uno.",
-    "bad_type": "Solo funcionan los archivos PDF, DOCX, TXT y MD.",
+    "bad_type": "Este tipo de archivo no funciona. Use PDF, Word, Excel, CSV, PowerPoint, texto, Markdown, HTML o una foto PNG, JPG o WebP.",
     "bad_content": "El contenido de este archivo no es un {type} válido.",
     "too_large": "Este archivo supera el límite de {limit, number} MB.",
     "too_large_unpacked": "Este archivo es demasiado grande una vez descomprimido.",
@@ -1562,6 +1591,12 @@
     "web_too_large": "Esta página supera el límite de tamaño de un archivo.",
     "web_type": "Desde una dirección solo se pueden añadir páginas web y archivos PDF, TXT y MD.",
     "web_no_text": "Esta página casi no tiene texto que leer. Guárdela como PDF en su navegador y súbala.",
+    "file_locked": "Este archivo está protegido con contraseña. Quite la contraseña y vuelva a subirlo.",
+    "photo_damaged": "Esta imagen está dañada y no se puede abrir.",
+    "no_operation": "Use una de estas: {names}.",
+    "no_table": "{name} no es una tabla.",
+    "no_sheet": "No hay ninguna hoja llamada {name}. Estas son las que hay: {names}.",
+    "no_column": "No hay ninguna columna llamada {name}. Estas son las que hay: {names}.",
     "domain_invalid": "Escriba solo el nombre del dominio, por ejemplo chat.example.com.",
     "domain_not_allowed": "Este nombre no se puede conectar. Use uno que sea suyo.",
     "domain_taken": "Otra cuenta ya ha conectado este dominio.",
@@ -1611,6 +1646,25 @@
     "stepLines": "{count, plural, one {# línea} other {# líneas}}",
     "stepLimit": "Límite de herramientas alcanzado",
     "stepTimedOut": "Tiempo agotado",
-    "stepFailed": "Error"
+    "stepFailed": "Error",
+    "fileLocked": "Este archivo está protegido con contraseña. Quite la contraseña y vuelva a subirlo.",
+    "pictureDamaged": "Esta imagen está dañada y no se puede abrir.",
+    "excelDamaged": "Este archivo de Excel está dañado y no se puede abrir.",
+    "tableDamaged": "Esta tabla está dañada y no se puede leer.",
+    "slidesDamaged": "Este archivo de PowerPoint está dañado y no se puede abrir.",
+    "slidesTooLong": "Esta presentación tiene {slides, number} diapositivas. El límite es {limit, number}.",
+    "pictureTooLarge": "Esta imagen tiene demasiados píxeles. Guarde una copia más pequeña y súbala.",
+    "photoNeedsKey": "Para leer fotos hace falta una clave de API de Gemini.",
+    "photoUnread": "Esta foto no se pudo leer ahora. Procésela de nuevo más tarde.",
+    "formulasEmpty": "Algunas fórmulas de este archivo no tienen un resultado guardado, así que esas celdas están vacías aquí. Ábralo en Excel, guárdelo y vuelva a subirlo.",
+    "rowsLeftOut": "Solo se leyeron las primeras {count, number} filas de este archivo. Tiene más.",
+    "rowsNotSearched": "La búsqueda abarca las primeras {count, number} de {total, number} filas. Los totales las usan todas.",
+    "stepSum": "Suma de {column}: {value}, de {count, plural, one {# fila} other {# filas}}",
+    "stepAverage": "Promedio de {column}: {value}, de {count, plural, one {# fila} other {# filas}}",
+    "stepLowest": "Valor más bajo de {column}: {value}, de {count, plural, one {# fila} other {# filas}}",
+    "stepHighest": "Valor más alto de {column}: {value}, de {count, plural, one {# fila} other {# filas}}",
+    "stepCount": "Recuento de {column}: {value}, de {count, plural, one {# fila} other {# filas}}",
+    "stepGroups": "{column}: {results, plural, one {# resultado} other {# resultados}} de {count, plural, one {# fila} other {# filas}}",
+    "stepNoRows": "Ninguna fila coincide"
   }
 }

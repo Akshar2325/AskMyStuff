@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { Calculations } from "./calculation";
 import { MadeFiles } from "./made-files";
 import { MemoryChanges } from "./memory-changes";
+import { AnswerFigures } from "./figures";
 import { Sources } from "./sources";
 import { ToolActivity } from "./tool-activity";
 import { WeakSource } from "./weak-source";
@@ -139,6 +140,7 @@ export const AssistantMessage = memo(function AssistantMessage({
         onOpen={onOpen}
       />
       <MadeFiles files={answer?.files ?? []} />
+      {answer && <AnswerFigures citations={answer.citations} onOpen={onOpen} />}
       {answer && answer.citations.length > 0 && (
         <Sources citations={answer.citations} openChunk={openChunk} onOpen={onOpen} />
       )}

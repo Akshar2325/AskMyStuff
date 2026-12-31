@@ -54,11 +54,14 @@ async def test_one_user_cannot_reach_another(make_client):
 async def test_other_database_roles_see_no_rows(client):
     """What Supabase's public API roles would see: row level security with no policy."""
     await client.upload_sample("rental-agreement.pdf")
+    await client.upload("notes.md", b"```mermaid\nflowchart LR\n  A --> B\n```")
+    await client.upload("rents.csv", b"Name,Rent\nAnn,12\nTom,15\n")
     async with engine.connect() as db:
         await db.execute(text("CREATE ROLE outsider"))
         await db.execute(text("GRANT SELECT ON ALL TABLES IN SCHEMA public TO outsider"))
-        assert await db.scalar(text("SELECT count(*) FROM chunks")) == 10
+        assert await db.scalar(text("SELECT count(*) FROM figures")) == 1
         await db.execute(text("SET LOCAL ROLE outsider"))
-        for table in ("users", "documents", "chunks", "messages", "memories", "auth_sessions"):
+        tables = "users documents chunks messages memories auth_sessions figures table_parts"
+        for table in tables.split():
             assert await db.scalar(text(f"SELECT count(*) FROM {table}")) == 0, table
         await db.rollback()  # also removes the role

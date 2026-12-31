@@ -33,9 +33,11 @@ Add it to `Settings` in `core/config.py` with a default that works locally, to `
 
 ## Add a file type
 
-1. `ingestion/parse.py`: `EXTENSIONS`, `sniff_mime`, and a function that returns blocks.
-2. `frontend/lib/files.ts`: the accepted types. `frontend/messages/`: the text that names them.
-3. Add a sample and a test in `test_text_units.py`.
+1. `ingestion/parse.py`: `EXTENSIONS`, `sniff_mime`, and a function that returns blocks. Import a large library
+   inside the function, because the server has 512 MB. `SHOWN` in `api/documents.py` says what opens in the browser:
+   never a type that can run, such as HTML or SVG.
+2. `frontend/lib/files.ts`: the accepted types, which a test compares with the API, and `kindOf`. `frontend/messages/`: the text that names them.
+3. Make a small file in `tests/office.py` and test it in `test_file_types.py`.
 
 ## Change search or offline answers
 

@@ -5,7 +5,7 @@ part works by itself, so you can add them one at a time. Never commit `.env`. Gi
 
 | What | Without it | With it |
 |---|---|---|
-| Gemini | Answers are sentences quoted from the files | Written answers, search by meaning, scanned PDFs |
+| Gemini | Answers are sentences quoted from the files | Written answers, search by meaning, scanned PDFs, photos, descriptions of pictures |
 | MegaSeek | Only Gemini writes answers | People can choose DeepSeek V4.1 Flash in a chat |
 | Groq | Nothing to fall back on | A second AI when Gemini is busy or over its limit |
 | Supabase database | Postgres in Docker | A hosted database |

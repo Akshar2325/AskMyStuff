@@ -6,17 +6,19 @@ import logging
 import time
 import uuid
 from collections.abc import Awaitable, Callable
+from typing import Literal
 
 from pydantic_ai import Agent, RunContext, ToolReturn
 from pydantic_ai.ui.vercel_ai.response_types import DataChunk
 from sqlalchemy import select
 
-from app.agent import calculator
+from app.agent import calculator, table_tool
 from app.agent.deps import ChatDeps, ToolRun
 from app.agent.grounding import MARKER, OFF_TOPIC, REFUSAL
 from app.core.errors import AppError, not_found
 from app.db.models import Chunk, DocTree, Document
 from app.db.session import SessionLocal
+from app.ingestion.parse import TABLES
 from app.making import diagrams, store
 from app.making import service as making
 from app.rag import summary
@@ -63,6 +65,10 @@ Grounding
   work it out in your head. Take each number from a passage or from the question. If numbers may be
   missing, search again first. In the answer give the result, say what went into it, and cite the
   sources of the numbers.
+- For a total, an average, a count, or the lowest or highest value of a column in a spreadsheet or
+  CSV file, always call calculate_table. Search shows only some of the rows, so never add them up
+  yourself. list_documents gives the ids, sheets and columns. Say how many rows were used, mention
+  what was skipped, and cite the passages it returns.
 - When the user asks for a diagram, or when a process, a hierarchy or a course of events from the
   files is much clearer as a picture, call draw_diagram. It shows only what the passages say. Never
   write Mermaid into the answer yourself.
@@ -182,6 +188,8 @@ def _show(deps: ChatDeps, passage: Passage) -> dict:
     }
     if passage.paged:
         shown["page"] = passage.page_start
+    if passage.figure:
+        shown["picture"] = "The user sees this picture next to your answer when you cite it."
     return shown
 
 
@@ -215,6 +223,7 @@ async def list_documents(ctx: RunContext[ChatDeps]) -> ToolReturn:
             query = query.where(Document.id.in_(ctx.deps.scope))
         async with SessionLocal() as db:
             documents = (await db.scalars(query.order_by(Document.created_at))).all()
+            tables = await table_tool.sheets_of(db, [d.id for d in documents if d.mime in TABLES])
         items = [
             {
                 "id": str(d.id),
@@ -222,6 +231,7 @@ async def list_documents(ctx: RunContext[ChatDeps]) -> ToolReturn:
                 "status": d.status,
                 "pages": d.pages if d.paged else None,
             }
+            | ({"sheets": tables[d.id]} if d.id in tables else {})
             for d in documents
         ]
         return {"documents": items}, _count(len(items), "file")
@@ -377,6 +387,49 @@ async def compare_documents(
         )
 
     args = {"first_id": first_id, "second_id": second_id, "topic": topic}
+    return await _run(ctx, args, work)
+
+
+@agent.tool
+async def calculate_table(
+    ctx: RunContext[ChatDeps],
+    document_id: str,
+    column: str,
+    operation: Literal["sum", "average", "min", "max", "count"],
+    sheet: str | None = None,
+    where_column: str | None = None,
+    where_value: str | None = None,
+    group_by: str | None = None,
+) -> ToolReturn:
+    """Work out an exact number over ALL rows of a spreadsheet or CSV file.
+
+    Args:
+        document_id: The id of the file, from list_documents.
+        column: The name of the column with the numbers. For count, any column that is filled.
+        operation: What to work out.
+        sheet: The name of the sheet, if the file has more than one.
+        where_column: Only use rows where this column has where_value.
+        where_value: The value to look for, such as "Paid". Part of a date works too: "2026-04".
+        group_by: Give one result for each value of this column.
+    """
+    args = {"document_id": document_id, "column": column, "operation": operation}
+    more = {
+        "sheet": sheet,
+        "where_column": where_column,
+        "where_value": where_value,
+        "group_by": group_by,
+    }
+    args |= {name: value for name, value in more.items() if value}
+
+    async def work():
+        async with SessionLocal() as db:
+            document = await _document(db, ctx.deps, document_id)
+            where = (where_column, where_value) if where_column and where_value else None
+            result, passages, preview = await table_tool.work_out(
+                db, ctx.deps, document, sheet, column, operation, where, group_by
+            )
+        return result | {"passages": [_show(ctx.deps, p) for p in passages]}, preview
+
     return await _run(ctx, args, work)
 
 

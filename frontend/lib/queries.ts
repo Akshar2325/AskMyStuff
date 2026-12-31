@@ -90,7 +90,8 @@ export const useFile = (id: string) =>
   useQuery({
     queryKey: keys.file(id),
     queryFn: () => api<FileDetail>(`/documents/${id}`),
-    refetchInterval: (query) => (query.state.data && isWorking(query.state.data) ? 1200 : false),
+    refetchInterval: ({ state: { data } }) =>
+      data && isWorking(data) ? 1200 : data?.figures_waiting ? 4000 : false,
   });
 
 export const useThreads = () =>

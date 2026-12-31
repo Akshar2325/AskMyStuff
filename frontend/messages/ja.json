@@ -38,7 +38,7 @@
   "meta": {
     "site": {
       "title": "AskMyStuff：ファイルに質問、根拠の一行まで確認",
-      "description": "PDF、Wordファイル、ノートをアップロードして質問できます。回答はすべてお持ちのファイルだけにもとづき、根拠の段落へのリンクが付きます。"
+      "description": "PDF、Word、Excel、スライド、写真をアップロードして質問できます。回答はお持ちのファイルだけにもとづき、根拠へのリンクが付きます。"
     },
     "tour": {
       "title": "スクリーンショットとロゴ",
@@ -82,7 +82,7 @@
       "onlyFiles": "アップロードされたファイルだけをもとに回答",
       "exactPassage": "すべての記述に、根拠の段落へのリンクを表示",
       "saysNo": "ファイルに答えがない質問には、ないと回答",
-      "formats": "PDF、DOCX、TXT、MDファイルに対応",
+      "formats": "PDF、Word、Excel、CSV、PowerPoint、テキスト、Markdown、HTMLのファイルと、PNG、JPG、WebPの写真に対応",
       "projects": "ファイルをテーマごとに分けておけるプロジェクト",
       "sharing": "チャットをリンクで共有。閲覧専用で出典付き、リンクは無効にするまで有効",
       "export": "すべてのデータを1つのZIPファイルとして保存"
@@ -97,7 +97,7 @@
     "createAccount": "アカウントを作成",
     "signIn": "ログイン",
     "madeBy": "{maker}が制作しました。",
-    "about": "AskMyStuffはWebアプリです。Web検索は行わず、ユーザーのファイルに質問の答えがない場合は、そのことを伝えます。10 MB、200ページまでのPDF、DOCX、TXT、MDファイルを読み取れます。利用にはアカウントが必要で、{address} 以下の内容はすべてそのアカウントだけのものです。{maker}が制作しました。",
+    "about": "AskMyStuffはWebアプリです。Web検索は行わず、ユーザーのファイルに質問の答えがない場合は、そのことを伝えます。10 MB、200ページまでのPDF、Word、Excel、CSV、PowerPoint、テキスト、Markdown、HTMLのファイルと写真を読み取れます。利用にはアカウントが必要で、{address} 以下の内容はすべてそのアカウントだけのものです。{maker}が制作しました。",
     "pages": "ページ",
     "home": "ホーム",
     "homeAbout": "できること、しくみ、よくある質問",
@@ -168,7 +168,7 @@
   },
   "landing": {
     "title": "ファイルに聞けば、根拠の一行が見つかります。",
-    "text": "PDF、Wordファイル、ノートをアップロードして、ふだんの言葉で質問してください。AskMyStuffはアップロードされた内容だけをもとに答え、根拠となる一文までご案内します。",
+    "text": "PDF、WordやExcelのファイル、スライド、写真をアップロードして、ふだんの言葉で質問してください。AskMyStuffはアップロードされた内容だけをもとに答え、根拠となる一文までご案内します。",
     "upload": "最初のファイルをアップロード",
     "seeHow": "しくみを見る",
     "ask": {
@@ -183,7 +183,7 @@
       "title": "読みきれなかったファイルから、まっすぐ答えへ",
       "add": {
         "title": "ファイルを追加します",
-        "text": "PDF、Wordファイル、テキストファイル、Markdownノートをドロップします。チャットの途中でも、いつでも追加できます。"
+        "text": "PDF、WordやExcelのファイル、スライド、写真、ノートをドロップします。チャットの途中でも、いつでも追加できます。"
       },
       "split": {
         "title": "ファイルが段落に分かれます",
@@ -292,7 +292,7 @@
       "text": "このプロジェクトにあるのは、賃貸の部屋に関するファイルです。APIについて質問しても、作り話の答えは返しません。"
     },
     "files": {
-      "title": "PDF、Word、テキスト、Markdownを1つの一覧に",
+      "title": "あらゆる種類のファイルを1つの一覧に",
       "text": "ファイルをドロップするか、ウェブページを追加します。準備ができたかどうかと、どのプロジェクトのものかがわかります。"
     },
     "projects": {
@@ -338,7 +338,7 @@
     },
     "files": {
       "question": "どのようなファイルをアップロードできますか？",
-      "answer": "PDF、DOCX、TXT、MD、公開されているWebページです。1ファイルにつき10 MB、200ページまでで、同時に20件まで保存できます。スキャンしたPDFは、サーバーにGemini APIキーがあれば利用できます。"
+      "answer": "PDF、Word（DOCX）、Excel（XLSXとXLS）、CSVとTSV、PowerPoint（PPTX）、TXT、MD、HTMLのファイル、PNG、JPG、WebPの写真、公開されているWebページです。1ファイルにつき10 MB、200ページまでで、同時に20件まで保存できます。表の合計には、検索で見つかった行だけでなく、読み取ったすべての行を使います。回答にファイル内の画像や図を表示することもできます。写真とスキャンしたPDFは、サーバーにGemini APIキーがあれば利用できます。"
     },
     "topics": {
       "question": "テーマごとに分けられますか？",
@@ -390,13 +390,13 @@
     "intro": "ひと言でいうと、ファイルは質問に答えるために使われ、AIプロバイダーは必要な部分を見ます。",
     "stored": {
       "title": "保存される情報",
-      "account": "お名前、メールアドレス、判読できない形に変換したパスワード。Googleでログインする場合は、パスワードの代わりにGoogleアカウントの番号。アップロードしたファイル、そこから作られた段落、チャット、メモリに保存した内容。",
+      "account": "お名前、メールアドレス、判読できない形に変換したパスワード。Googleでログインする場合は、パスワードの代わりにGoogleアカウントの番号。アップロードしたファイル、そこから作られた段落と取り出した画像、チャット、メモリに保存した内容。",
       "twoStep": "2段階認証をオンにした場合は、各パスキーの公開鍵、暗号化した認証アプリのキー、判読できない形に変換したバックアップコード。指紋や顔の情報がデバイスの外に出ることはありません。",
       "browser": "1つのCookieでログイン状態を保ち、もう1つのCookieで言語を記憶します。ライトまたはダークのテーマは、お使いのブラウザに記憶されます。広告もトラッキングもありません。"
     },
     "leaves": {
       "title": "サーバーの外に出る情報",
-      "provider": "質問に答えるために、質問と必要な段落がAIプロバイダーに送られます。送り先はGoogle Geminiで、Geminiを利用できないときはGroqです。ファイルの索引を作成するときは、そのテキストもGeminiに送られます。",
+      "provider": "質問に答えるために、質問と必要な段落がAIプロバイダーに送られます。送り先はGoogle Geminiで、Geminiを利用できないときはGroqです。ファイルの索引を作成するときは、そのテキストもGeminiに送られます。写真、スキャンしたページ、ファイル内の画像も、読み取りと説明のために送られます。",
       "deepseek": "チャットでDeepSeekを選ぶと、質問、最近のメッセージ、関連する段落がMegaSeek.devに送られます。このモデルを動かしているサービスで、受け取った内容の扱いには独自の規則があります。応答できないときは、代わりにGeminiが回答します。",
       "freeTier": "Geminiの無料枠では、Googleはその内容を製品の改善に使うことができ、Googleの担当者が読むこともあります。アプリが無料枠で動いている間は、個人的な書類、機密の書類、顧客の書類をアップロードしないでください。",
       "microphone": "マイクのボタンを使うと、お使いのブラウザが音声をテキストに変換します。そのために、Chromeとほかの一部のブラウザは音声を開発元に送ります。音声がこのサーバーに届くことはありません。",
@@ -895,7 +895,12 @@
       "whole": "回答がこの段落を要約しているため、段落全体に印を付けています。",
       "position": "出典 {number, number} / {total, number}",
       "previous": "前の出典",
-      "next": "次の出典"
+      "next": "次の出典",
+      "slide": "スライド{page, number}",
+      "slides": "スライド{from, number}〜{to, number}",
+      "row": "{row}行目",
+      "rows": "{from}〜{to}行目",
+      "sheetAndRows": "{sheet}、{rows}"
     },
     "calculation": {
       "title": "計算",
@@ -1111,7 +1116,9 @@
     },
     "calculate": {
       "running": "計算中",
-      "done": "計算しました"
+      "done": "計算しました",
+      "runningOf": "すべての行の「{column}」を計算しています",
+      "doneOf": "すべての行の「{column}」を計算しました"
     },
     "draw": {
       "running": "図を描いています",
@@ -1142,7 +1149,7 @@
     "choose": "ファイルを選択",
     "drop": "ここにファイルをドロップするか、選択してください",
     "dropNow": "ドロップしてアップロード",
-    "limits": "PDF、DOCX、TXT、MD。1ファイルにつき10 MB、200ページまで",
+    "limits": "PDF、Word、Excel、CSV、PowerPoint、テキスト、Markdown、HTML、写真。1ファイルにつき10 MB、200ページまで",
     "webPage": "Webページを追加",
     "webAddress": "ページのアドレス",
     "webAdded": "ページを追加しました",
@@ -1195,7 +1202,29 @@
     "summary": "要約",
     "outline": "目次",
     "noOutline": "このファイルには見出しがないため、目次はありません。",
-    "page": "{page, number}ページ"
+    "page": "{page, number}ページ",
+    "slideCount": "{count, plural, other {スライド#枚}}",
+    "slides": "スライド",
+    "slide": "スライド{page, number}"
+  },
+  "inside": {
+    "pictures": "画像と図",
+    "picturesText": "このファイルの中で見つかりました。回答に使われると、文章と一緒に表示されます。",
+    "waiting": "このファイルの画像を確認しています。文章についてはもう質問できます。",
+    "picture": "画像{number, number}",
+    "diagram": "図{number, number}",
+    "larger": "拡大表示：{name}",
+    "download": "画像をダウンロード",
+    "source": "出典を開く",
+    "gone": "この画像はもうありません。ファイルが削除されたか、再処理されました。",
+    "seen": "AIが読み取った内容",
+    "inAnswer": "出典の画像",
+    "sheets": "シート",
+    "columns": "列",
+    "rowCount": "{count, plural, other {#行}}",
+    "row": "行",
+    "rowsUsed": "{count, plural, other {回答には、印を付けた#行が使われています。}}",
+    "allRows": "回答には、これらの行全体が使われています。"
   },
   "projects": {
     "new": "新しいプロジェクト",
@@ -1524,7 +1553,7 @@
     "empty_question": "先に質問を入力してください。",
     "too_many_projects": "保存できるプロジェクトは{limit, number}件までです。先に1件削除してください。",
     "too_many_files": "保存できるファイルは{limit, number}件までです。先に1件削除してください。",
-    "bad_type": "使えるのはPDF、DOCX、TXT、MDファイルだけです。",
+    "bad_type": "この種類のファイルは使えません。PDF、Word、Excel、CSV、PowerPoint、テキスト、Markdown、HTML、またはPNG、JPG、WebPの写真をお使いください。",
     "bad_content": "このファイルの内容は、有効な{type}ではありません。",
     "too_large": "このファイルは上限の{limit, number} MBを超えています。",
     "too_large_unpacked": "このファイルは、展開すると大きすぎます。",
@@ -1562,6 +1591,12 @@
     "web_too_large": "このページは、ファイルサイズの上限を超えています。",
     "web_type": "アドレスから追加できるのは、Webページ、PDF、TXT、MDファイルだけです。",
     "web_no_text": "このページには、読み取れるテキストがほとんどありません。ブラウザでPDFとして保存してから、アップロードしてください。",
+    "file_locked": "このファイルはパスワードで保護されています。パスワードを解除して、もう一度アップロードしてください。",
+    "photo_damaged": "この画像は壊れているため開けません。",
+    "no_operation": "次のいずれかを使ってください：{names}。",
+    "no_table": "{name}は表ではありません。",
+    "no_sheet": "{name}というシートはありません。あるのは次のシートです：{names}。",
+    "no_column": "{name}という列はありません。あるのは次の列です：{names}。",
     "domain_invalid": "chat.example.comのように、ドメイン名だけを入力してください。",
     "domain_not_allowed": "この名前は接続できません。ご自分がお持ちの名前を使ってください。",
     "domain_taken": "このドメインは別のアカウントが接続しています。",
@@ -1611,6 +1646,25 @@
     "stepLines": "{count, plural, other {# 行}}",
     "stepLimit": "ツールの使用上限に達しました",
     "stepTimedOut": "時間切れ",
-    "stepFailed": "失敗"
+    "stepFailed": "失敗",
+    "fileLocked": "このファイルはパスワードで保護されています。パスワードを解除して、もう一度アップロードしてください。",
+    "pictureDamaged": "この画像は壊れているため開けません。",
+    "excelDamaged": "このExcelファイルは壊れているため開けません。",
+    "tableDamaged": "この表は壊れているため読み取れません。",
+    "slidesDamaged": "このPowerPointファイルは壊れているため開けません。",
+    "slidesTooLong": "このプレゼンテーションには{slides, number}枚のスライドがあります。上限は{limit, number}枚です。",
+    "pictureTooLarge": "この画像はピクセル数が多すぎます。小さいコピーを保存して、それをアップロードしてください。",
+    "photoNeedsKey": "写真の読み取りにはGemini APIキーが必要です。",
+    "photoUnread": "今はこの写真を読み取れませんでした。後でもう一度処理してください。",
+    "formulasEmpty": "このファイルの一部の数式には結果が保存されていないため、そのセルは空になっています。Excelで開いて保存し、もう一度アップロードしてください。",
+    "rowsLeftOut": "このファイルは最初の{count, number}行だけを読み取りました。続きがあります。",
+    "rowsNotSearched": "検索の対象は{total, number}行のうち最初の{count, number}行です。合計にはすべての行を使います。",
+    "stepSum": "{column}の合計：{value}（{count, plural, other {#行}}）",
+    "stepAverage": "{column}の平均：{value}（{count, plural, other {#行}}）",
+    "stepLowest": "{column}の最小値：{value}（{count, plural, other {#行}}）",
+    "stepHighest": "{column}の最大値：{value}（{count, plural, other {#行}}）",
+    "stepCount": "{column}の件数：{value}（{count, plural, other {#行}}）",
+    "stepGroups": "{column}：{count, plural, other {#行}}から{results, plural, other {#件の結果}}",
+    "stepNoRows": "該当する行はありません"
   }
 }

@@ -26,6 +26,7 @@ from app.core.ratelimit import check_rate, seconds_left
 from app.core.security import hash_password, hash_token, new_token, verify_password
 from app.db.models import AuthSession, Document, PasswordReset, User, Workspace
 from app.domains import service as own_domains
+from app.ingestion.figure_jobs import stored_paths
 from app.two_step import service as two_step
 
 router = APIRouter(tags=["auth"])
@@ -286,10 +287,14 @@ async def update_account(body: AccountUpdate, current: CurrentUser, db: Db) -> d
 
 
 async def _delete_files(db: Db, current: Current) -> None:
-    paths = await db.scalars(
-        select(Document.storage_path).where(Document.workspace_id == current.workspace_id)
+    rows = await db.execute(
+        select(Document.id, Document.storage_path).where(
+            Document.workspace_id == current.workspace_id
+        )
     )
-    for path in paths:
+    documents = rows.all()
+    pictures = await stored_paths(db, *(document_id for document_id, _ in documents))
+    for path in [*(path for _, path in documents), *pictures]:
         await storage.delete(path)
     await delete_pictures(db, current.user.id)
 

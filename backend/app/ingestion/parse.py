@@ -6,21 +6,55 @@ import re
 import statistics
 import zipfile
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 import docx
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 
-from app.core.errors import Values
+from app.ingestion.errors import UnreadableFile
+
+if TYPE_CHECKING:
+    from app.ingestion.tables import Tables
 
 PDF = "application/pdf"
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 TXT = "text/plain"
 MD = "text/markdown"
-EXTENSIONS = {".pdf": PDF, ".docx": DOCX, ".txt": TXT, ".md": MD}
+PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+XLS = "application/vnd.ms-excel"
+CSV = "text/csv"
+TSV = "text/tab-separated-values"
+HTML = "text/html"
+PNG, JPEG, WEBP = "image/png", "image/jpeg", "image/webp"
+EXTENSIONS = {
+    ".pdf": PDF,
+    ".docx": DOCX,
+    ".pptx": PPTX,
+    ".xlsx": XLSX,
+    ".xls": XLS,
+    ".csv": CSV,
+    ".tsv": TSV,
+    ".txt": TXT,
+    ".md": MD,
+    ".html": HTML,
+    ".htm": HTML,
+    ".png": PNG,
+    ".jpg": JPEG,
+    ".jpeg": JPEG,
+    ".webp": WEBP,
+}
+TABLES = {XLSX, XLS, CSV, TSV}
+PHOTOS = {PNG, JPEG, WEBP}
+# People save these under the ending of a relative, and every program opens them all the same.
+RELATIVES = (PHOTOS, {XLSX, XLS})
 
 PART_CHARS = 3000
 MAX_UNZIPPED = 100 * 1024 * 1024
+# Read as a whole and not row by row, so a small file may not unpack to a large one.
+MAX_XML = 40 * 1024 * 1024
+MAX_PARTS = 10_000
 
 _NUMBERED = re.compile(r"^(?:(?:chapter|section|part|article)\s+)?(\d+(?:\.\d+)*)[.):]?\s+\S", re.I)
 # From Devanagari to Sinhala. Other scripts never get this far.
@@ -30,18 +64,6 @@ _SPACE_IN_INDIC = re.compile(r"(?<=[\u0900-\u0dff]) (?=\S)")
 MIN_SPACE = 0.06
 MAX_SIGNS = 12  # more than one syllable is ever drawn with
 _BULLET = re.compile(r"^\s*(?:[•◦▪*-]|\(?[a-z0-9]{1,2}[.)])\s+")
-
-
-class UnreadableFile(Exception):
-    """The file cannot be processed. The message is shown to the user and there is no retry.
-
-    The code and the values are for an error that is answered at once, like those of AppError.
-    """
-
-    def __init__(self, message: str, code: str = "unreadable", values: Values | None = None):
-        super().__init__(message)
-        self.code = code
-        self.values = values
 
 
 @dataclass
@@ -57,14 +79,31 @@ class Parsed:
     page_count: int
     paged: bool
     empty_pages: list[int] = field(default_factory=list)
+    tables: "Tables | None" = None  # for a spreadsheet, in place of the blocks
 
 
 def sniff_mime(data: bytes, extension: str) -> str:
     """Check the content itself, because a file name can say anything."""
+    wanted = EXTENSIONS.get(extension)
     if data.startswith(b"%PDF-"):
         actual = PDF
     elif data.startswith(b"PK"):
         actual = _sniff_zip(data)
+    elif data.startswith(b"\xd0\xcf\x11\xe0"):  # Excel before 2007, or a new file with a password
+        if wanted in (DOCX, PPTX, XLSX) and "EncryptedPackage".encode("utf-16-le") in data:
+            raise UnreadableFile(
+                "This file is password protected. Remove the password and upload it again.",
+                "file_locked",
+            )
+        actual = XLS
+    elif data.startswith(b"\x89PNG\r\n\x1a\n"):
+        actual = PNG
+    elif data.startswith(b"\xff\xd8\xff"):
+        actual = JPEG
+    elif data.startswith(b"RIFF") and data[8:12] == b"WEBP":
+        actual = WEBP
+    elif wanted in (CSV, TSV, HTML):
+        actual = wanted if _is_text(data) else None
     else:
         actual = EXTENSIONS.get(extension) if extension in (".txt", ".md") else None
         try:
@@ -73,7 +112,8 @@ def sniff_mime(data: bytes, extension: str) -> str:
             data.decode("utf-8")
         except UnicodeDecodeError:
             actual = None
-    if actual is None or actual != EXTENSIONS.get(extension):
+    related = any(actual in kinds and wanted in kinds for kinds in RELATIVES)
+    if actual is None or (actual != wanted and not related):
         kind = extension[1:].upper()
         raise UnreadableFile(
             f"The content of this file is not a valid {kind}.", "bad_content", {"type": kind}
@@ -81,12 +121,42 @@ def sniff_mime(data: bytes, extension: str) -> str:
     return actual
 
 
+def _is_text(data: bytes) -> bool:
+    """In any encoding: Excel saves CSV as UTF-16 or in the one of the country."""
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return True
+    start = data[:4000]
+    # UTF-16 without its mark has a zero in every second byte.
+    if max(start[::2].count(0), start[1::2].count(0)) > len(start) / 4:
+        start = start.replace(b"\x00", b"")
+    return not any(byte < 32 and byte not in b"\t\n\r\x0c" for byte in start)
+
+
 def _sniff_zip(data: bytes) -> str | None:
+    kinds = {
+        "word/document.xml": DOCX,
+        "ppt/presentation.xml": PPTX,
+        "xl/workbook.xml": XLSX,
+    }
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            if sum(item.file_size for item in archive.infolist()) > MAX_UNZIPPED:
+            parts = archive.infolist()
+            names = {part.filename for part in parts}
+            actual = next((mime for name, mime in kinds.items() if name in names), None)
+            # The sizes can be trusted: zipfile reads no more than the size a part claims to have.
+            whole = [
+                part.file_size
+                for part in parts
+                if part.filename.endswith((".xml", ".rels"))
+                and not part.filename.startswith("xl/worksheets/")
+            ]
+            if (
+                sum(part.file_size for part in parts) > MAX_UNZIPPED
+                or (actual != DOCX and max(whole, default=0) > MAX_XML)
+                or len(parts) > MAX_PARTS
+            ):
                 raise UnreadableFile("This file is too large once unpacked.", "too_large_unpacked")
-            return DOCX if "word/document.xml" in archive.namelist() else None
+            return actual
     except zipfile.BadZipFile:
         return None
 
@@ -96,8 +166,35 @@ def parse(data: bytes, mime: str, max_pages: int) -> Parsed:
         return _parse_pdf(data, max_pages)
     if mime == DOCX:
         return _split_into_parts(_docx_blocks(data))
+    if mime in TABLES:
+        return _parse_table(data, mime)
+    if mime == PPTX:
+        from app.ingestion.slides import slide_blocks
+
+        blocks, count = slide_blocks(data, max_pages)
+        return Parsed(blocks, count, paged=True)
+    if mime == HTML:
+        from app.ingestion.web import read_html
+
+        return _split_into_parts(_markdown_blocks(read_html(data)))
     text = data.decode("utf-8-sig")
+    if mime == MD and "](data:image/" in text:
+        from app.ingestion.figures import without_pictures
+
+        text = without_pictures(text)
     return _split_into_parts(_markdown_blocks(text) if mime == MD else _text_blocks(text))
+
+
+def _parse_table(data: bytes, mime: str) -> Parsed:
+    from app.ingestion import tables
+
+    if mime == XLSX:
+        found = tables.read_xlsx(data)
+    elif mime == XLS:
+        found = tables.read_xls(data)
+    else:
+        found = tables.read_csv(data, "\t" if mime == TSV else None)
+    return Parsed([], len(found.sheets), paged=False, tables=found)
 
 
 # --- PDF ---------------------------------------------------------------------------------

@@ -149,6 +149,12 @@ def _decode(data: bytes, charset: str | None) -> str:
         return data.decode("utf-8", errors="replace").replace("\x00", "")
 
 
+def read_html(data: bytes) -> str:
+    """An uploaded web page as Markdown. What it links to is never loaded."""
+    title, text = to_markdown(_decode(data, None))
+    return f"# {title}\n\n{text}" if title else text
+
+
 def _clean(name: str) -> str:
     return re.sub(r'[\\/:*?"<>|\s]+', " ", name).strip(" .")[:80] or "Web page"
 

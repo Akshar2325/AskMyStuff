@@ -39,12 +39,18 @@ export type OutlineNode = {
   page_start: number;
   page_end: number;
   children: OutlineNode[];
+  /** Only for the sheets of a table. */
+  columns?: string[];
+  rows?: number;
 };
 
 export type FileDetail = StoredFile & {
   outline: OutlineNode[];
   passages: number;
   summary: string | null;
+  figures: FileFigure[];
+  /** True while pictures are still being looked at. The text of the file is ready before that. */
+  figures_waiting: boolean;
 };
 
 export type Citation = {
@@ -60,6 +66,10 @@ export type Citation = {
   quotes: string[];
   /** True for the only source of an answer if it hardly matches it. Missing in older answers. */
   weak?: boolean;
+  /** Set when the source is a picture in the file, or a photo. */
+  figure?: Figure;
+  /** The rows that a total used, when it did not use every row of the passage. */
+  rows?: number[];
 };
 
 export type Passage = {
@@ -72,6 +82,9 @@ export type Passage = {
   content: string;
   before: string | null;
   after: string | null;
+  /** The rows of a sheet, one for each line of the content. */
+  table: PassageTable | null;
+  figure: Figure | null;
 };
 
 export type Rating = "up" | "down" | null;
@@ -277,4 +290,20 @@ export type MemoryChange = {
   text: string | null;
   old_text: string | null;
   undone?: boolean;
+};
+
+/** A picture or a diagram inside a file. One that is text has no size and no image. */
+export type Figure = {
+  id: string;
+  width: number | null;
+  height: number | null;
+  caption: string | null;
+  mermaid?: string;
+};
+export type FileFigure = Figure & { page: number | null; description: string | null };
+
+export type PassageTable = {
+  /** Null for the rows above the names of the columns. */
+  header: string[] | null;
+  rows: { number: number; cells: string[] }[];
 };
