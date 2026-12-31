@@ -83,7 +83,11 @@ def _later(work) -> None:
 
 async def background_done() -> None:
     while _background:
-        await asyncio.gather(*_background, return_exceptions=True)
+        # Taken out here, because waiting for a finished task gives its own clean-up no turn, and
+        # this would then go round forever.
+        tasks = set(_background)
+        await asyncio.gather(*tasks, return_exceptions=True)
+        _background.difference_update(tasks)
 
 
 async def stop_active_turns() -> None:

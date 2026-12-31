@@ -522,6 +522,18 @@ async def test_a_chat_stopped_before_the_first_word_says_so(client, monkeypatch)
     assert "stopped" in saved[1]["parts"][0]["data"]["message"]
 
 
+async def test_waiting_for_background_work_ends_when_it_has_just_finished():
+    woke = asyncio.Event()
+
+    async def work():
+        woke.set()
+
+    chat._later(work())
+    await woke.wait()
+    await chat.background_done()
+    assert not chat._background
+
+
 # --- memory ---
 
 
