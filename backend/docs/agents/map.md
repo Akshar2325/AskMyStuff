@@ -144,6 +144,7 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 | `GET`, `POST /threads`, `GET`, `DELETE /threads/{id}` | Chats. `POST` takes `project_id` |
 | `GET`, `PUT`, `DELETE /threads/{id}/share` | The link of a chat: see it, make or update it, turn it off |
 | `GET`, `DELETE /shares` | All links that are on, and turning all of them off |
+| `GET /documents/{id}/links` | How many shared copies quote a file |
 | `GET /shares/{token}` | The copy, for everyone with the link. The only data without a session |
 | `POST /chat` | One question. Streams the AI SDK UI message protocol |
 | `GET /chat/{thread_id}/stream`, `POST /chat/{thread_id}/stop` | Reconnect to an active answer or stop it |
@@ -160,6 +161,7 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 | `test_visitor_limits.py` | Limits per visitor with invented addresses, and reset emails per account |
 | `test_account_export.py` | The ZIP with everything: contents, names, missing files, one at a time |
 | `test_shares.py` | Sharing: who may, what the copy leaves out, updates, off means off |
+| `test_migrations.py` | A migration waits only a moment for a slow query, tries again, and gives up cleanly |
 | `test_isolation.py` | One user can never reach another's data |
 | `test_two_step.py` | Second step, passkeys, backup codes, proof. `passkey_device.py` plays the device |
 | `test_projects.py` | Project scope, moving, deleting |

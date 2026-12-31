@@ -284,6 +284,17 @@ export const useShare = (threadId: string) =>
     staleTime: 0,
   });
 
+/** How many links quote a file. Without any link there is nothing to ask. */
+export function useLinksQuoting(fileId: string) {
+  const { data: shares } = useShares();
+  return useQuery({
+    queryKey: [...SHARES, "quoting", fileId],
+    queryFn: () => api<{ count: number }>(`/documents/${fileId}/links`),
+    enabled: !!shares?.length,
+    staleTime: 0,
+  });
+}
+
 /** Makes the link of a chat, or puts the chat as it is now behind it. */
 export const useShareChat = (threadId: string, done?: string) =>
   useAction(

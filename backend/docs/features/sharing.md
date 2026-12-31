@@ -19,6 +19,9 @@ turn off all of them. Sharing the chat again makes a new link, and the old one s
 chat, its project or the account turns the link off too. What people have already saved or copied cannot
 be taken back.
 
+**Deleting a file does not change a copy.** The lines it quotes stay until the link is off. The window that
+deletes a file says how many links quote it.
+
 **A chat cannot be shared** while it is empty or an answer is being written.
 
 **Search engines** are told not to list these pages, and the pages do not tell other sites their address.

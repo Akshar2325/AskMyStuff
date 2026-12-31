@@ -79,8 +79,12 @@ belong to a stranger who used this address.
 `/share/[token]` is the only page with data from the API that is drawn on the server. `lib/shared-chat.ts`
 asks the API directly, passes the visitor's address along and keeps nothing. The answer is drawn with
 `components/answer-text.tsx`, like in the app. A source number is a button with `popoverTarget`, so the
-browser opens the quoted line by itself, without scripts. While the API wakes up, the page says so and
-loads itself again once the API answers (`components/reload-when-awake.tsx`).
+browser opens the quoted line by itself, without scripts.
+
+When the API gives no answer, or a proxy answers for it with 502, 503 or 504, the page says that the server
+is waking up. `components/while-waking.tsx` then asks again with growing pauses for about two minutes. It
+refreshes the page and does not load it anew, so the tries are counted to the end. Any other problem gets a
+calm notice with "Try again".
 
 ## Who may see the app
 

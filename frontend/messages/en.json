@@ -282,7 +282,7 @@
     },
     "deleting": {
       "question": "What happens when I delete a file?",
-      "answer": "The file, its passages, its search index and its outline are removed. Deleting your account removes everything, including chats and memory."
+      "answer": "The file, its passages, its search index and its outline are removed. Lines that an answer quotes from it stay in that chat, and in a copy you shared, until you delete the chat. Deleting your account removes everything, including chats and memory."
     },
     "sharing": {
       "question": "Can I show a chat to someone else?",
@@ -565,6 +565,10 @@
     "waking": {
       "title": "The server is waking up",
       "text": "It sleeps when nobody is here. The chat opens by itself in up to a minute."
+    },
+    "broken": {
+      "title": "This chat did not open",
+      "text": "Something went wrong on our side. Try again in a few minutes."
     },
     "off": {
       "title": "There is no shared chat here",
@@ -875,6 +879,7 @@
     "renamed": "File renamed",
     "deleteTitle": "Delete this file?",
     "deleteText": "{name}, its passages and its index will be removed. Answers can no longer use it.",
+    "deleteQuoted": "{count, plural, one {# shared link quotes this file. It keeps showing those lines until you turn it off in Settings.} other {# shared links quote this file. They keep showing those lines until you turn them off in Settings.}}",
     "deleteAction": "Delete file",
     "deleted": "File deleted",
     "open": "Open the original",

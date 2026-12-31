@@ -127,7 +127,7 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 - `/share/…` sends no referrer. A browser that goes on from there without a page load says `Origin: null`,
   and the API refuses to change anything. So links on that page are `<a>`, not `<Link>`.
 - With `notFound()` the server sends an empty page and React draws `not-found.tsx`. A link that is off
-  therefore needs scripts to say so. A shared chat itself does not. For an address that fits no route,
+  therefore needs scripts to say so, except in the title. A shared chat itself does not. For an address that fits no route,
   Next.js uses `app/global-not-found.tsx` instead, which is a full page.
 - A client component finds only the words that a `<Words of={[…]}>` around it sends. Without them it shows
   the key, such as `chat.export`.

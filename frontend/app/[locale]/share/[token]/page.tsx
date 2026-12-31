@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { ReloadWhenAwake } from "@/components/reload-when-awake";
 import { SharedConversation, SharedNotice, SharedPage } from "@/components/shared-page";
 import { Button } from "@/components/ui/button";
+import { WhileWaking } from "@/components/while-waking";
 import { LANGUAGES } from "@/i18n/languages";
 import { NAME } from "@/lib/content";
 import { loadSharedChat } from "@/lib/shared-chat";
@@ -14,7 +14,8 @@ type Props = PageProps<"/[locale]/share/[token]">;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const chat = await loadSharedChat((await params).token);
   const t = await getTranslations();
-  const title = typeof chat === "object" ? chat.title : t("sharedChat.previewTitle");
+  const noChat = t(chat === "off" ? "sharedChat.off.title" : "sharedChat.previewTitle");
+  const title = typeof chat === "object" ? chat.title : noChat;
   const description = t("sharedChat.previewText");
   return {
     title,
@@ -43,19 +44,21 @@ export default async function SharedChatPage({ params }: Props) {
       </SharedPage>
     );
   }
-  const busy = chat === "busy";
   const t = await getTranslations();
+  const notice = (reason: typeof chat) => (
+    <SharedNotice title={t(`sharedChat.${reason}.title`)} text={t(`sharedChat.${reason}.text`)}>
+      <Button asChild variant="secondary" className="mt-2">
+        <a href="">{t("common.tryAgain")}</a>
+      </Button>
+    </SharedNotice>
+  );
   return (
     <SharedPage>
-      {!busy && <ReloadWhenAwake />}
-      <SharedNotice
-        title={t(busy ? "sharedChat.busy.title" : "sharedChat.waking.title")}
-        text={t(busy ? "sharedChat.busy.text" : "sharedChat.waking.text")}
-      >
-        <Button asChild variant="secondary" className="mt-2">
-          <a href="">{t("common.tryAgain")}</a>
-        </Button>
-      </SharedNotice>
+      {chat === "waking" ? (
+        <WhileWaking gaveUp={notice("broken")}>{notice(chat)}</WhileWaking>
+      ) : (
+        notice(chat)
+      )}
     </SharedPage>
   );
 }

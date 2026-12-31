@@ -16,7 +16,7 @@ import { Field } from "@/components/ui/field";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api";
-import { keys, useAction, useProjects } from "@/lib/queries";
+import { keys, useAction, useLinksQuoting, useProjects } from "@/lib/queries";
 import type { StoredFile } from "@/lib/types";
 
 /** A file in a project is asked about inside that project. */
@@ -136,6 +136,7 @@ export function FileActions({ file, onDeleted }: { file: StoredFile; onDeleted?:
             title={t("deleteTitle")}
             description={t("deleteText", { name: file.name })}
           >
+            <QuotedInLinks file={file} />
             <div className="mt-6 flex justify-end gap-2">
               <DialogClose asChild>
                 <Button variant="secondary">{common("cancel")}</Button>
@@ -154,5 +155,20 @@ export function FileActions({ file, onDeleted }: { file: StoredFile; onDeleted?:
         )}
       </Dialog>
     </>
+  );
+}
+
+/** Said before the file is gone, because a shared copy keeps the lines it quotes. */
+function QuotedInLinks({ file }: { file: StoredFile }) {
+  const t = useTranslations("files");
+  const { data } = useLinksQuoting(file.id);
+  if (!data?.count) return null;
+  return (
+    <p
+      role="status"
+      className="enter mt-4 rounded-md bg-cream p-4 text-sm leading-relaxed text-ink"
+    >
+      {t("deleteQuoted", { count: data.count })}
+    </p>
   );
 }

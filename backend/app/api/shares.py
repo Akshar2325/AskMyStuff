@@ -11,13 +11,15 @@ import re
 import uuid
 
 from fastapi import APIRouter, Request, Response
-from sqlalchemy import delete, select
+from sqlalchemy import column, delete, func, or_, select, true
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
 
 from app.agent.grounding import MARKER, saved_citations
 from app.api.chat import is_running, message_text
 from app.api.deps import CurrentUser, Db, limit_visitor
+from app.api.documents import own_document
 from app.api.threads import own_thread
 from app.core.config import get_settings
 from app.core.errors import AppError, not_found
@@ -146,6 +148,35 @@ async def turn_off_all_shares(current: CurrentUser, db: Db) -> None:
     own = select(Thread.id).where(Thread.workspace_id == current.workspace_id)
     await db.execute(delete(Share).where(Share.thread_id.in_(own)))
     await db.commit()
+
+
+@router.get("/documents/{document_id}/links")
+async def count_links(document_id: uuid.UUID, current: CurrentUser, db: Db) -> dict:
+    """How many links quote this file. Their copies keep the lines when the file is deleted."""
+    document = await own_document(db, current, document_id)
+    own = Thread.workspace_id == current.workspace_id
+    citation = func.jsonb_array_elements(Message.citations).table_valued(column("value", JSONB))
+    # A copy knows a file only by its name, and by the one it had when the answer was written.
+    old_names = await db.scalars(
+        select(citation.c.value["document_name"].astext)
+        .distinct()
+        .select_from(Share)
+        .join(Thread, Thread.id == Share.thread_id)
+        .join(Message, Message.thread_id == Thread.id)
+        .join(citation, true())
+        .where(own, citation.c.value["document_id"].astext == str(document_id))
+    )
+    quoted = [
+        Share.messages.contains([{"sources": [{"document_name": name}]}])
+        for name in {document.name, *old_names}
+    ]
+    count = await db.scalar(
+        select(func.count())
+        .select_from(Share)
+        .join(Thread, Thread.id == Share.thread_id)
+        .where(own, or_(*quoted))
+    )
+    return {"count": count}
 
 
 # --- for everyone with the link

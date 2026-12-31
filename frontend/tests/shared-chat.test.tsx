@@ -1,7 +1,9 @@
+import { act, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SharedConversation } from "@/components/shared-page";
+import { PAUSES, WhileWaking } from "@/components/while-waking";
 import { loadSharedChat } from "@/lib/shared-chat";
 import type { SharedChat } from "@/lib/types";
 import english from "@/messages/en.json";
@@ -9,6 +11,8 @@ import english from "@/messages/en.json";
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7" }),
 }));
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("@/i18n/navigation", () => ({ useRouter: () => ({ refresh }) }));
 afterEach(() => vi.unstubAllGlobals());
 
 const answers = (make: () => Promise<Response>) => {
@@ -33,8 +37,17 @@ describe("loading a shared chat", () => {
     expect(await loadSharedChat("a")).toBe("off");
     status(429);
     expect(await loadSharedChat("a")).toBe("busy");
-    status(502);
-    expect(await loadSharedChat("a")).toBe("waking");
+    for (const code of [502, 503, 504]) {
+      status(code);
+      expect(await loadSharedChat("a")).toBe("waking");
+    }
+    // Waiting does not help here, so nobody is asked to.
+    for (const code of [500, 401, 422]) {
+      status(code);
+      expect(await loadSharedChat("a")).toBe("broken");
+    }
+    answers(async () => new Response("<html>"));
+    expect(await loadSharedChat("a")).toBe("broken");
     answers(() => Promise.reject(new TypeError("fetch failed")));
     expect(await loadSharedChat("a")).toBe("waking");
   });
@@ -44,6 +57,28 @@ describe("loading a shared chat", () => {
       expect(await loadSharedChat(token)).toBe("off");
     expect(fetch).not.toHaveBeenCalled();
   });
+});
+
+it("asks again with longer and longer pauses while the server wakes up, and then stops", async () => {
+  vi.useFakeTimers();
+  // The API is awake, and still the chat does not come.
+  const asked: number[] = [];
+  answers(async () => {
+    asked.push(Date.now());
+    return Response.json({ status: "ok" });
+  });
+  const start = Date.now();
+  render(<WhileWaking gaveUp="Try later">Waking up</WhileWaking>);
+  expect(screen.getByText("Waking up")).toBeTruthy();
+  for (let second = 0; second < 600; second++) {
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+  }
+  expect(refresh).toHaveBeenCalledTimes(PAUSES.length);
+  const pauses = asked.map((at, index) => at - (asked[index - 1] ?? start));
+  expect(pauses).toEqual(PAUSES.map((seconds) => seconds * 1000));
+  expect(pauses).toEqual(pauses.toSorted((a, b) => a - b));
+  expect(screen.getByText("Try later")).toBeTruthy();
+  vi.useRealTimers();
 });
 
 it("shows what others wrote without running or loading any of it", () => {
