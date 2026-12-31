@@ -431,3 +431,63 @@ class ShareLook(Base):
     # The random part of each picture's address, which is also its name in the storage.
     logo: Mapped[str | None] = mapped_column(unique=True)
     preview: Mapped[str | None] = mapped_column(unique=True)
+
+
+class McpClient(Base):
+    """An app that registered itself at the MCP server. The name is what the app calls itself."""
+
+    __tablename__ = "mcp_clients"
+    id: Mapped[str] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    redirect_uris: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    created_at: Mapped[dt.datetime] = _now()
+    # Empty until someone allows it. Those are removed after a day.
+    used_at: Mapped[dt.datetime | None]
+
+
+class McpConnection(Base):
+    """What may read someone's files over MCP: an app they allowed, or a key they made."""
+
+    __tablename__ = "mcp_connections"
+    id: Mapped[uuid.UUID] = _pk()
+    user_id: Mapped[uuid.UUID] = _fk("users.id")
+    kind: Mapped[str]  # "app" or "key"
+    name: Mapped[str]
+    client_id: Mapped[str | None]  # empty for a key
+    place: Mapped[str | None]  # where the app was sent back to, such as claude.ai
+    scopes: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    # Of the key, or of the part that all refresh tokens of the app share.
+    secret_hash: Mapped[str] = mapped_column(unique=True)
+    hint: Mapped[str | None]  # the last characters of a key, to tell keys apart
+    created_at: Mapped[dt.datetime] = _now()
+    last_used_at: Mapped[dt.datetime | None]
+    expires_at: Mapped[dt.datetime | None]
+
+
+class McpToken(Base):
+    """An access or refresh token of a connected app."""
+
+    __tablename__ = "mcp_tokens"
+    token_hash: Mapped[str] = mapped_column(primary_key=True)
+    connection_id: Mapped[uuid.UUID] = _fk("mcp_connections.id")
+    kind: Mapped[str]  # "access" or "refresh"
+    expires_at: Mapped[dt.datetime]
+    # When a refresh token was exchanged. For a moment it still works, for an answer that got lost.
+    used_at: Mapped[dt.datetime | None]
+
+
+class McpCode(Base):
+    """The code an app gets when someone allows it, and exchanges once for its tokens."""
+
+    __tablename__ = "mcp_codes"
+    code_hash: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[uuid.UUID] = _fk("users.id")
+    client_id: Mapped[str]
+    client_name: Mapped[str]
+    place: Mapped[str]
+    redirect_uri: Mapped[str]
+    challenge: Mapped[str]
+    scopes: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    expires_at: Mapped[dt.datetime]
+    # Set by the first exchange, so a second one can end what the first one got.
+    connection_id: Mapped[uuid.UUID | None] = _fk("mcp_connections.id")

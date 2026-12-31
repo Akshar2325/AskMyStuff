@@ -24,7 +24,15 @@ from app.core.errors import AppError
 from app.core.mail import keep_trying, send_reset_link
 from app.core.ratelimit import check_rate, seconds_left
 from app.core.security import hash_password, hash_token, new_token, verify_password
-from app.db.models import AuthSession, Document, PasswordReset, User, Workspace
+from app.db.models import (
+    AuthSession,
+    Document,
+    McpCode,
+    McpConnection,
+    PasswordReset,
+    User,
+    Workspace,
+)
 from app.domains import service as own_domains
 from app.ingestion.figure_jobs import stored_paths
 from app.two_step import service as two_step
@@ -171,9 +179,10 @@ async def use_reset(db: Db, token: str) -> tuple[User, bool] | None:
 
 async def save_new_password(db: Db, user: User, password: str) -> None:
     user.password_hash = hash_password(password)
-    # Sign out everywhere: the old password may be known to someone else.
-    await db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
-    await db.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
+    # Sign out everywhere: the old password may be known to someone else. They may also have
+    # connected an app or made a key.
+    for table in (AuthSession, PasswordReset, McpConnection, McpCode):
+        await db.execute(delete(table).where(table.user_id == user.id))
     await two_step.password_changed(db, user.id)
     await two_step.save(db, user, "password_changed")
 

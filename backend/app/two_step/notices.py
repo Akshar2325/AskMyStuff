@@ -36,6 +36,8 @@ Change = Literal[
     "backup_code_used",
     "turned_off",
     "password_changed",
+    "app_connected",
+    "key_made",
 ]
 NOTICES: dict[Change, tuple[str, str]] = {
     "app_added": (
@@ -66,6 +68,14 @@ NOTICES: dict[Change, tuple[str, str]] = {
     "password_changed": (
         "Your password was changed",
         "A new password was chosen for your account.",
+    ),
+    "app_connected": (
+        "An app was connected",
+        "An app can now read what you allowed it to read. Settings shows all connected apps.",
+    ),
+    "key_made": (
+        "A key was made",
+        "Whoever has this new key can read your files. Settings shows all keys.",
     ),
 }
 
