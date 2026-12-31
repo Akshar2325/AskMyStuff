@@ -50,6 +50,7 @@ from app.db.models import (
     User,
 )
 from app.db.session import SessionLocal
+from app.domains import pictures
 from app.ingestion.parse import CSV, HTML, MD, TSV, TXT
 from app.memory.notes import changes_of
 
