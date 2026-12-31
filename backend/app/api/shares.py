@@ -11,38 +11,71 @@ import re
 import uuid
 
 from fastapi import APIRouter, Request, Response
+from pydantic import BaseModel, Field
 from sqlalchemy import column, delete, func, or_, select, true
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
 
+from app import storage
 from app.agent.grounding import MARKER, saved_citations
 from app.api.chat import is_running, message_text
 from app.api.deps import CurrentUser, Db, limit_visitor
 from app.api.documents import own_document
+from app.api.own_domain import look_out
 from app.api.threads import own_thread
 from app.core.config import get_settings
 from app.core.errors import AppError, not_found
 from app.core.ratelimit import check_rate
 from app.core.security import new_token
-from app.db.models import Message, Share, Thread
+from app.db.models import (
+    Message,
+    OwnDomain,
+    Share,
+    ShareLook,
+    ShareName,
+    Thread,
+    Workspace,
+)
+from app.domains import pictures, service
+from app.domains.names import clean_short_name
 
 router = APIRouter(tags=["sharing"])
 
 CHANGES_PER_MINUTE = 20
 VISITS_PER_MINUTE = 60
+PICTURES_PER_MINUTE = 120
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")  # what new_token() makes: 256 random bits
+
+
+class ShortName(BaseModel):
+    name: str | None = Field(max_length=100)
 
 
 def share_url(share: Share) -> str:
     return f"{get_settings().web_url}/share/{share.token}"
 
 
-def share_out(share: Share) -> dict:
+def _on_domain(share: Share, domain: OwnDomain | None, short_name: str | None) -> dict | None:
+    """The other address of this link, while the domain of its owner works."""
+    if not domain or domain.status != "working":
+        return None
+    path = short_name or f"share/{share.token}"
+    return {"host": domain.name, "url": f"https://{domain.name}/{path}", "name": short_name}
+
+
+async def _share_out(db: AsyncSession, current: CurrentUser, share: Share) -> dict:
+    domain = await service.of_user(db, current.user.id)
+    short = await db.get(ShareName, share.thread_id) if domain else None
+    return share_out(share, domain, short.name if short else None)
+
+
+def share_out(share: Share, domain: OwnDomain | None, short_name: str | None) -> dict:
     return {
         "thread_id": str(share.thread_id),
         "title": share.title,
         "url": share_url(share),
+        "own": _on_domain(share, domain, short_name),
         "created_at": share.created_at.isoformat(),
         "updated_at": share.updated_at.isoformat(),
     }
@@ -100,7 +133,8 @@ async def get_share(thread_id: uuid.UUID, current: CurrentUser, db: Db) -> dict 
     if not share:
         return None
     now = (thread.title, await _copy(db, thread_id))
-    return share_out(share) | {"outdated": now != (share.title, share.messages)}
+    outdated = now != (share.title, share.messages)
+    return await _share_out(db, current, share) | {"outdated": outdated}
 
 
 @router.put("/threads/{thread_id}/share")
@@ -121,7 +155,35 @@ async def share_thread(thread_id: uuid.UUID, current: CurrentUser, db: Db) -> di
         db.add(share)
     share.title, share.messages, share.updated_at = thread.title, messages, now
     await db.commit()
-    return share_out(share) | {"outdated": False}
+    return await _share_out(db, current, share) | {"outdated": False}
+
+
+@router.put("/threads/{thread_id}/share/name")
+async def name_share(
+    thread_id: uuid.UUID, body: ShortName, current: CurrentUser, db: Db
+) -> dict | None:
+    """A short name on the owner's domain, or none any more. The long link goes on working."""
+    check_rate(f"share:{current.user.id}", CHANGES_PER_MINUTE)
+    await own_thread(db, current, thread_id)
+    name = clean_short_name(body.name) if body.name and body.name.strip() else None
+    if not await db.get(Share, thread_id):
+        raise not_found("Shared chat")
+    # The lock makes two chats that want the same name wait for each other.
+    domain = await db.scalar(
+        select(OwnDomain).where(OwnDomain.user_id == current.user.id).with_for_update()
+    )
+    if not domain or domain.status != "working":
+        raise AppError(409, "domain_not_working", "Your domain has to work first. See Settings.")
+    if name:
+        same = (ShareName.domain_id == domain.id) & (ShareName.name == name)
+        user = await db.scalar(select(ShareName.thread_id).where(same))
+        if user and user != thread_id:
+            raise AppError(409, "short_name_taken", "Another chat of yours has this name.")
+        await db.merge(ShareName(thread_id=thread_id, domain_id=domain.id, name=name))
+    else:
+        await db.execute(delete(ShareName).where(ShareName.thread_id == thread_id))
+    await db.commit()
+    return await get_share(thread_id, current, db)
 
 
 @router.delete("/threads/{thread_id}/share", status_code=204)
@@ -133,14 +195,16 @@ async def turn_off_share(thread_id: uuid.UUID, current: CurrentUser, db: Db) -> 
 
 @router.get("/shares")
 async def list_shares(current: CurrentUser, db: Db) -> list[dict]:
-    rows = await db.scalars(
-        select(Share)
+    domain = await service.of_user(db, current.user.id)
+    rows = await db.execute(
+        select(Share, ShareName.name)
         .join(Thread, Thread.id == Share.thread_id)
+        .outerjoin(ShareName, ShareName.thread_id == Share.thread_id)
         .where(Thread.workspace_id == current.workspace_id)
         .order_by(Share.updated_at.desc())
         .options(defer(Share.messages))
     )
-    return [share_out(share) for share in rows]
+    return [share_out(share, domain, name) for share, name in rows]
 
 
 @router.delete("/shares", status_code=204)
@@ -191,6 +255,41 @@ async def read_share(token: str, request: Request, response: Response, db: Db) -
         share = await db.scalar(select(Share).where(Share.token == token))
     if not share:
         raise not_found("Shared chat")
+    return _page(share, response)
+
+
+@router.get("/shares/at/{host}/{address}")
+async def read_share_on_domain(
+    host: str, address: str, request: Request, response: Response, db: Db
+) -> dict:
+    """The same copy on the domain of its owner, by its token or its short name, with the look they
+    chose.
+
+    The host is only what someone says. A wrong one gains nothing: it can only make less visible,
+    because the chat must belong to the person whose domain it is, and that domain must work.
+    """
+    limit_visitor(request, "shared", VISITS_PER_MINUTE)
+    by_token = bool(TOKEN.fullmatch(address))
+    found = await db.execute(
+        select(Share, ShareLook)
+        .join(Thread, Thread.id == Share.thread_id)
+        .join(Workspace, Workspace.id == Thread.workspace_id)
+        .join(OwnDomain, OwnDomain.user_id == Workspace.owner_id)
+        .outerjoin(ShareLook, ShareLook.user_id == OwnDomain.user_id)
+        .outerjoin(
+            ShareName,
+            (ShareName.thread_id == Share.thread_id) & (ShareName.domain_id == OwnDomain.id),
+        )
+        .where(OwnDomain.name == host.lower(), OwnDomain.status == "working")
+        .where(Share.token == address if by_token else ShareName.name == address.lower())
+    )
+    if not (row := found.first()):
+        raise not_found("Shared chat")
+    share, look = row
+    return _page(share, response) | {"look": look_out(look)}
+
+
+def _page(share: Share, response: Response) -> dict:
     # Kept nowhere, or a page could outlive its link.
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
@@ -199,3 +298,32 @@ async def read_share(token: str, request: Request, response: Response, db: Db) -
         "shared_at": share.updated_at.isoformat(),
         "messages": share.messages,
     }
+
+
+@router.get("/shares/pictures/{file}")
+async def read_picture(file: str, request: Request, db: Db) -> Response:
+    """The logo or the preview picture someone chose for their shared chats."""
+    limit_visitor(request, "shared-picture", PICTURES_PER_MINUTE)
+    token, _, ending = file.partition(".")
+    kind = next((kind for kind, end in pictures.ENDING.items() if end == ending), None)
+    known = None
+    if kind and TOKEN.fullmatch(token):
+        known = await db.scalar(select(ShareLook.user_id).where(getattr(ShareLook, kind) == token))
+    if not known:
+        raise not_found("Picture")
+    await db.close()
+    try:
+        data = await storage.load(pictures.key(token, kind))
+    except FileNotFoundError:
+        raise not_found("Picture") from None
+    return Response(
+        data,
+        media_type=pictures.MEDIA[ending],
+        headers={
+            # A new picture has a new address. An hour, so that a deleted one is gone soon.
+            "Cache-Control": "public, max-age=3600",
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+            "X-Content-Type-Options": "nosniff",
+            "X-Robots-Tag": "noindex",
+        },
+    )
