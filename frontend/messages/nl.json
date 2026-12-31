@@ -40,6 +40,10 @@
       "title": "AskMyStuff: antwoord uit uw bestanden, met bewijs",
       "description": "Upload PDF’s, Word-bestanden en notities en stel uw vragen. Elk antwoord komt alleen uit uw bestanden en linkt naar de exacte passage."
     },
+    "tour": {
+      "title": "Schermafbeeldingen en logo",
+      "description": "Zie AskMyStuff aan het werk: antwoorden met hun bron, gemarkeerde PDF-pagina’s, projecten, delen via een link en verificatie in twee stappen."
+    },
     "privacy": {
       "title": "Privacy",
       "description": "Wat AskMyStuff bewaart, wat er naar een AI-aanbieder gaat, wie uw bestanden kan zien en hoe u ze verwijdert."
@@ -93,6 +97,8 @@
     "pages": "Pagina’s",
     "home": "Startpagina",
     "homeAbout": "wat de app doet, hoe het werkt en veelgestelde vragen",
+    "tour": "Rondleiding",
+    "tourAbout": "afbeeldingen van de app en het logo",
     "privacy": "Privacy",
     "privacyAbout": "wat er wordt bewaard, wat er naar een AI-aanbieder gaat en hoe u het verwijdert",
     "terms": "Voorwaarden",
@@ -124,6 +130,7 @@
     "explore": "Ontdekken",
     "how": "Zo werkt het",
     "inside": "Wat erin zit",
+    "tour": "Rondleiding",
     "questions": "Vragen",
     "yourFiles": "Uw bestanden",
     "createAccount": "Account maken",
@@ -253,6 +260,64 @@
         "line": "Nadat een sleutel is vernieuwd, blijft de oude nog 72 uur werken",
         "source": "fernhill-api-handbook.md, Authenticatie"
       }
+    },
+    "tour": {
+      "title": "Zie het aan het werk",
+      "link": "Alle afbeeldingen bekijken"
+    }
+  },
+  "tour": {
+    "title": "Zie AskMyStuff aan het werk",
+    "intro": "Echte schermen van de app met voorbeeldbestanden. Klik op een afbeelding om die op volledige grootte te openen.",
+    "answer": {
+      "title": "Een antwoord met de bron ernaast",
+      "text": "Vraag het in uw eigen woorden. Het gele nummer achter elke bewering opent de pagina van uw PDF waar die vandaan komt."
+    },
+    "highlight": {
+      "title": "De exacte zin, gemarkeerd in uw PDF",
+      "text": "De regel achter het antwoord is gemarkeerd op de echte pagina. U kunt inzoomen, bladeren en het origineel openen. Dit is het donkere thema."
+    },
+    "steps": {
+      "title": "Wat er is gedaan om het antwoord te vinden",
+      "text": "Open de regel boven een antwoord en zie waarnaar is gezocht, hoeveel passages zijn gevonden en hoe lang dat duurde."
+    },
+    "refusal": {
+      "title": "Een duidelijk nee als het niet in uw bestanden staat",
+      "text": "In dit project staan bestanden over een appartement. Een vraag over een API krijgt geen verzonnen antwoord."
+    },
+    "files": {
+      "title": "PDF, Word, tekst en Markdown in één lijst",
+      "text": "Voeg bestanden of een webpagina toe. Bij elk bestand ziet u wanneer het klaar is en bij welk project het hoort."
+    },
+    "projects": {
+      "title": "Een project voor elk onderwerp",
+      "text": "Chats in een project antwoorden alleen uit die bestanden. U krijgt suggesties voor vragen om mee te beginnen."
+    },
+    "share": {
+      "title": "Een chat gedeeld via een link",
+      "text": "Anderen lezen de vraag, het antwoord en de bronnen zonder account. U kunt de link op elk moment uitzetten."
+    },
+    "twoStep": {
+      "title": "Verificatie in twee stappen met een authenticator-app",
+      "text": "Scan de code één keer en typ zes cijfers wanneer u inlogt. Een passkey werkt ook."
+    },
+    "languages": {
+      "title": "De website in tien talen",
+      "text": "Dit is de startpagina in het Hindi. De site volgt uw browser totdat u een andere taal kiest."
+    },
+    "phone": {
+      "title": "Op uw telefoon",
+      "text": "Dezelfde chats en bestanden, in de browser of als geïnstalleerde app.",
+      "chat": "Een chat op een telefoon",
+      "source": "Een gemarkeerde PDF-pagina op een telefoon",
+      "files": "Uw bestanden in het donkere thema"
+    },
+    "logo": {
+      "title": "Het logo",
+      "text": "Voor artikelen en berichten over AskMyStuff.",
+      "light": "Logo op wit",
+      "dark": "Logo op donkerblauw",
+      "yellow": "Logo op geel"
     }
   },
   "closing": {

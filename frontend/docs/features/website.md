@@ -41,12 +41,12 @@ the number in `public/sw.js`.
 
 ## Search engines and AI agents
 
-| Address                                 | What it is                        |
-| --------------------------------------- | --------------------------------- |
-| `/llms.txt` (also `/llm.txt`)           | Short index for AI agents         |
-| `/llms-full.txt`                        | All public pages in one text file |
-| `/index.md`, `/privacy.md`, `/terms.md` | Each public page as Markdown      |
-| `/robots.txt`, `/sitemap.xml`           | For search engines                |
+| Address                                             | What it is                        |
+| --------------------------------------------------- | --------------------------------- |
+| `/llms.txt` (also `/llm.txt`)                       | Short index for AI agents         |
+| `/llms-full.txt`                                    | All public pages in one text file |
+| `/index.md`, `/tour.md`, `/privacy.md`, `/terms.md` | Each public page as Markdown      |
+| `/robots.txt`, `/sitemap.xml`                       | For search engines                |
 
 The first three rows exist in every language, such as `/hi/llms.txt`. Only files have such addresses.
 
@@ -55,6 +55,15 @@ structured data (site, app, how-to and questions). Password reset, onboarding an
 itself are kept out of search results. So are shared chats, with `noindex` in the page and in a header.
 `robots.txt` does not mention them, because a search engine that may not open a page cannot see that it
 should not be listed.
+
+**Image search.** The landing page draws its paper and cards with code, and a search engine sees no picture in
+that. So `/tour` shows the app in real pictures, and the landing page shows three of them. Each has a file name
+and a description that say what is on it, and is named in the sitemap and in the structured data
+(`lib/pictures.ts`). After a change to the look of the app, take them again and look at each:
+
+```bash
+PICTURES=1 pnpm test:e2e pictures
+```
 
 Search engines list each page once, in English, because a page has one address in all
 [languages](languages.md). The share image has English words in every language.

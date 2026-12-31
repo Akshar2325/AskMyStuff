@@ -40,6 +40,10 @@
       "title": "AskMyStuff: ask your files, get the line that proves it",
       "description": "Upload PDFs, Word files and notes, then ask questions. Every answer comes only from your files and links to the exact passage."
     },
+    "tour": {
+      "title": "Screenshots and logo",
+      "description": "See AskMyStuff at work: answers with their source, marked PDF pages, projects, sharing and two-step login, on a computer and a phone."
+    },
     "privacy": {
       "title": "Privacy",
       "description": "What AskMyStuff stores, what is sent to an AI provider, who can see your files and how to delete them."
@@ -93,6 +97,8 @@
     "pages": "Pages",
     "home": "Home",
     "homeAbout": "what it does, how it works and common questions",
+    "tour": "Tour",
+    "tourAbout": "pictures of the app and its logo",
     "privacy": "Privacy",
     "privacyAbout": "what is stored, what goes to an AI provider and how to delete it",
     "terms": "Terms",
@@ -124,6 +130,7 @@
     "explore": "Explore",
     "how": "How it works",
     "inside": "What’s inside",
+    "tour": "Tour",
     "questions": "Questions",
     "yourFiles": "Your files",
     "createAccount": "Create account",
@@ -253,6 +260,64 @@
         "line": "After a rotation the old key keeps working for 72 hours",
         "source": "fernhill-api-handbook.md, Authentication"
       }
+    },
+    "tour": {
+      "title": "See it at work",
+      "link": "See all pictures"
+    }
+  },
+  "tour": {
+    "title": "See AskMyStuff at work",
+    "intro": "Real screens of the app with sample files in it. Press a picture to open it in full size.",
+    "answer": {
+      "title": "An answer with its source next to it",
+      "text": "Ask in plain words. The yellow number after each claim opens the page of your PDF it comes from."
+    },
+    "highlight": {
+      "title": "The exact sentence, marked in your PDF",
+      "text": "The line behind the answer is highlighted on the real page. You can zoom, turn pages and open the original. This is the dark theme."
+    },
+    "steps": {
+      "title": "What it did to find the answer",
+      "text": "Open the line above an answer to see what was searched, how many passages it found and how long that took."
+    },
+    "refusal": {
+      "title": "A plain no when it isn’t in your files",
+      "text": "This project holds files about a flat. A question about an API gets no made-up answer."
+    },
+    "files": {
+      "title": "PDF, Word, text and Markdown in one list",
+      "text": "Drop in files or add a web page. Each file shows when it is ready and which project it belongs to."
+    },
+    "projects": {
+      "title": "A project for each topic",
+      "text": "Chats in a project answer only from its files. It suggests questions to start with."
+    },
+    "share": {
+      "title": "A chat shared by link",
+      "text": "Others read the question, the answer and its sources without an account. You can turn the link off at any time."
+    },
+    "twoStep": {
+      "title": "Two-step login with an authenticator app",
+      "text": "Scan the code once, then type six digits when you sign in. A passkey works too."
+    },
+    "languages": {
+      "title": "The website in ten languages",
+      "text": "This is the home page in Hindi. The site follows your browser until you choose another language."
+    },
+    "phone": {
+      "title": "On your phone",
+      "text": "The same chats and files, in the browser or installed as an app.",
+      "chat": "A chat on a phone",
+      "source": "A marked PDF page on a phone",
+      "files": "Your files in the dark theme"
+    },
+    "logo": {
+      "title": "The logo",
+      "text": "For articles and posts about AskMyStuff.",
+      "light": "Logo on white",
+      "dark": "Logo on dark blue",
+      "yellow": "Logo on yellow"
     }
   },
   "closing": {
