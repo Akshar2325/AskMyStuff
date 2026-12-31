@@ -79,6 +79,10 @@ class Settings(BaseSettings):
         return self.web_url.startswith("https://")
 
     @property
+    def sends_email(self) -> bool:
+        return bool(self.smtp_host)
+
+    @property
     def cloud_storage(self) -> bool:
         return bool(self.supabase_url and self.supabase_secret_key)
 

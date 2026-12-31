@@ -3,13 +3,10 @@
 import asyncio
 import datetime as dt
 import uuid
-from io import BytesIO
-from unittest.mock import MagicMock, call
 
 import pytest
 from fpdf import FPDF
 from google.genai import errors
-from PIL import Image
 from pydantic_ai.exceptions import ModelHTTPError
 from pydantic_ai.models.function import DeltaToolCall, FunctionModel
 from pydantic_ai.ui.vercel_ai.response_types import TextDeltaChunk
@@ -19,7 +16,6 @@ from app import storage
 from app.agent.grounding import OFF_TOPIC, REFUSAL
 from app.api import chat
 from app.core.config import get_settings
-from app.core.mail import send_reset_link
 from app.db.models import Chunk, Document, Job, ToolCall
 from app.db.session import SessionLocal, engine
 from app.ingestion import worker
@@ -88,42 +84,6 @@ async def test_password_reset_works_once_and_signs_out_everywhere(make_client, m
     assert (await client.get("/account")).status_code == 401
     fresh = {"email": "reset@example.com", "password": "a new password"}
     assert (await client.post("/auth/sign-in", json=fresh)).status_code == 200
-
-
-async def test_reset_email_sends_html_and_plain_text_with_an_inline_mark(monkeypatch):
-    settings = get_settings()
-    monkeypatch.setattr(settings, "smtp_host", "smtp.example.org")
-    monkeypatch.setattr(settings, "smtp_user", "smtp-login")
-    monkeypatch.setattr(settings, "smtp_password", "example-password")
-    monkeypatch.setattr(settings, "smtp_from", "no-reply@example.org")
-    monkeypatch.setattr(settings, "web_url", "https://askmystuff.example.org")
-    smtp = MagicMock()
-    monkeypatch.setattr("app.core.mail.smtplib.SMTP", smtp)
-    link = "https://askmystuff.example.org/reset-password?token=example&source=email"
-    await send_reset_link("reader@example.org", link)
-
-    smtp.assert_called_once_with(settings.smtp_host, settings.smtp_port, timeout=15)
-    server = smtp.return_value.__enter__.return_value
-    assert server.method_calls[:2] == [
-        call.starttls(),
-        call.login(settings.smtp_user, settings.smtp_password),
-    ]
-    message = server.send_message.call_args.args[0]
-    assert message["To"] == "reader@example.org" and message["From"] == settings.smtp_from
-    text = message.get_body(preferencelist=("plain",)).get_content()
-    html = message.get_body(preferencelist=("html",)).get_content()
-    assert link in text
-    assert f'href="{link.replace("&", "&amp;")}"' in html
-    for body in (text, html):
-        assert "one hour" in body and "Akshar Bhesaniya" in body
-        assert "https://www.aksharbhesaniya.com/" in body
-        assert "https://github.com/Akshar2325" in body
-    mark = next(part for part in message.walk() if part.get_content_type() == "image/gif")
-    assert mark.get_content_disposition() == "inline"
-    assert f"cid:{mark['Content-ID'][1:-1]}" in html
-    with Image.open(BytesIO(mark.get_content())) as image:
-        assert image.is_animated and image.n_frames > 2
-        assert "loop" not in image.info
 
 
 async def test_deleting_an_account_removes_everything(client):

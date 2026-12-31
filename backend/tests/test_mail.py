@@ -1,0 +1,142 @@
+"""The emails themselves, and handing them to a mail server. A stand-in replaces the server."""
+
+import logging
+import re
+import smtplib
+from io import BytesIO
+from unittest.mock import MagicMock, call
+
+import pytest
+from PIL import Image
+
+from app.core import mail
+from app.core.config import get_settings
+
+SITE = "https://askmystuff.example.org"
+RESET = f"{SITE}/reset-password?token=example&source=email"
+VERIFY = f"{SITE}/verify-email?token=example&source=email"
+ADDRESS = "reader@example.org"
+
+EMAILS = {
+    "verification": lambda: mail.send_verification(ADDRESS, "048213", VERIFY),
+    "reset": lambda: mail.send_reset_link(ADDRESS, RESET),
+    "notice": lambda: mail.send_security_notice(
+        ADDRESS, "Something changed", "It was <b>this</b>."
+    ),
+}
+
+
+@pytest.fixture
+def smtp(monkeypatch):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "smtp_host", "smtp.example.org")
+    monkeypatch.setattr(settings, "smtp_user", "smtp-login")
+    monkeypatch.setattr(settings, "smtp_password", "example-password")
+    monkeypatch.setattr(settings, "smtp_from", "no-reply@example.org")
+    monkeypatch.setattr(settings, "web_url", SITE)
+    smtp = MagicMock()
+    monkeypatch.setattr("app.core.mail.smtplib.SMTP", smtp)
+    return smtp
+
+
+@pytest.fixture
+def log(monkeypatch):
+    """Everything logged, with its fields."""
+    lines = []
+    handler = logging.Handler()
+    handler.emit = lambda record: lines.append(f"{record.getMessage()} {vars(record)}")
+    mail.log.addHandler(handler)
+    yield lines
+    mail.log.removeHandler(handler)
+
+
+def sent(smtp):
+    message = smtp.return_value.__enter__.return_value.send_message.call_args.args[0]
+    plain = message.get_body(preferencelist=("plain",)).get_content()
+    return message, message.get_body(preferencelist=("html",)).get_content(), plain
+
+
+async def test_an_email_goes_to_the_mail_server(smtp):
+    assert await mail.send_reset_link(ADDRESS, RESET) is True
+    settings = get_settings()
+    smtp.assert_called_once_with(settings.smtp_host, settings.smtp_port, timeout=15)
+    server = smtp.return_value.__enter__.return_value
+    assert server.method_calls[:2] == [
+        call.starttls(),
+        call.login(settings.smtp_user, settings.smtp_password),
+    ]
+    message, html, text = sent(smtp)
+    assert message["To"] == ADDRESS and message["From"] == settings.smtp_from
+    assert RESET in text and f'href="{RESET.replace("&", "&amp;")}"' in html
+    for body in (text, html):
+        assert "one hour" in body and "ignore this email" in body
+
+
+async def test_the_verification_email_has_the_code_and_the_button(smtp):
+    assert await mail.send_verification(ADDRESS, "048213", VERIFY) is True
+    message, html, text = sent(smtp)
+    # The subject also shows the code in a notification.
+    assert message["Subject"] == "048213 is your AskMyStuff code"
+    # In one piece, so that it can be copied.
+    assert ">048213<" in html and "\n048213\n" in text
+    assert VERIFY in text and f'href="{VERIFY.replace("&", "&amp;")}"' in html
+    for body in (text, html):
+        assert "15 minutes" in body and "ignore this email" in body
+
+
+@pytest.mark.parametrize("name", EMAILS)
+async def test_every_email_works_everywhere(smtp, name):
+    await EMAILS[name]()
+    message, html, text = sent(smtp)
+    assert len(html.encode()) < 30_000  # Gmail cuts off an email at 102 KB
+    assert "$" not in html and "<" not in text.replace("<b>", "").replace("</b>", "")
+    for body in (text, html):
+        assert "Akshar Bhesaniya" in body and "https://github.com/Akshar2325" in body
+        assert "https://www.aksharbhesaniya.com/" in body and f"{SITE}/privacy" in body
+    # Nothing is loaded from anywhere: some mail apps block that, and it would tell when it is read.
+    assert re.findall(r'src="(?!cid:)', html) == [] and "<link" not in html
+    assert len(re.findall(r"<img [^>]*alt=", html)) == html.count("<img ") == 2
+    pictures = [part for part in message.walk() if part.get_content_maintype() == "image"]
+    assert [part.get_content_disposition() for part in pictures] == ["inline", "inline"]
+    for part in pictures:
+        assert f'src="cid:{part["Content-ID"][1:-1]}"' in html
+    with Image.open(BytesIO(pictures[1].get_content())) as image:
+        assert image.is_animated and image.info["loop"] == 0
+        # Outlook shows only the first frame, so it is the finished picture, and it stays longest.
+        assert image.info["duration"] >= 2000
+    assert len(pictures[1].get_content()) < 200_000
+
+
+async def test_words_are_escaped(smtp):
+    await EMAILS["notice"]()
+    message, html, text = sent(smtp)
+    assert message["Subject"] == "Something changed"
+    assert "It was &lt;b&gt;this&lt;/b&gt;." in html and "It was <b>this</b>." in text
+
+
+@pytest.mark.parametrize(
+    "problem",
+    [
+        TimeoutError("timed out"),
+        ConnectionRefusedError(111, "refused"),
+        smtplib.SMTPAuthenticationError(535, b"smtp-login is not allowed"),
+        smtplib.SMTPRecipientsRefused({ADDRESS: (550, b"no such user")}),
+        UnicodeEncodeError("ascii", ADDRESS, 0, 1, "not ascii"),
+    ],
+    ids=lambda problem: type(problem).__name__,
+)
+async def test_a_mail_server_that_fails_is_reported_without_private_words(smtp, log, problem):
+    smtp.return_value.__enter__.return_value.send_message.side_effect = problem
+    assert await mail.send_verification(ADDRESS, "048213", VERIFY) is False
+    assert len(log) == 1 and "email not sent" in log[0] and type(problem).__name__ in log[0]
+    for private in (ADDRESS, "048213", "token=", "smtp-login", "example-password"):
+        assert private not in log[0]
+
+
+async def test_without_a_mail_server_only_the_reset_link_is_logged(monkeypatch, log):
+    monkeypatch.setattr(get_settings(), "smtp_host", "")
+    assert await mail.send_verification(ADDRESS, "048213", VERIFY) is False
+    assert await mail.send_security_notice(ADDRESS, "Title", "Text") is False
+    assert log == []
+    assert await mail.send_reset_link(ADDRESS, RESET) is False
+    assert len(log) == 1 and RESET in log[0]
