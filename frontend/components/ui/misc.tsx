@@ -18,12 +18,21 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Swit
   );
 }
 
-export function Tip({ label, children }: { label: string; children: React.ReactNode }) {
+export function Tip({
+  label,
+  side,
+  children,
+}: {
+  label: string;
+  side?: "right";
+  children: React.ReactNode;
+}) {
   return (
     <TooltipPrimitive.Root>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content
+          side={side}
           sideOffset={6}
           className="enter z-50 max-w-64 rounded-sm bg-ink px-2 py-1 text-xs text-canvas"
         >

@@ -7,6 +7,7 @@ import {
   Files,
   Folder,
   LogOut,
+  MessageCircle,
   MoreHorizontal,
   Plus,
   Settings,
@@ -15,11 +16,11 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Logo } from "@/components/logo";
+import { Logo, Mark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
-import { Skeleton } from "@/components/ui/misc";
+import { Skeleton, Tip } from "@/components/ui/misc";
 import { api } from "@/lib/api";
 import { groupByDay } from "@/lib/chat";
 import { rememberName } from "@/lib/known-name";
@@ -68,6 +69,109 @@ export function Sidebar({ account, onNavigate }: { account: Account; onNavigate?
       </div>
       <AccountMenu account={account} />
     </div>
+  );
+}
+
+const RECENT = 10;
+
+/** What stays of the sidebar when it is closed. The button that opens it is under the logo. */
+export function Rail({ account }: { account: Account }) {
+  const path = usePathname();
+  const { data: projects = [] } = useProjects();
+  const { data: threads = [] } = useThreads();
+  return (
+    <div className="flex h-full flex-col items-center">
+      <Tip label="AskMyStuff" side="right">
+        <Link
+          href="/app"
+          aria-label="AskMyStuff"
+          className="grid h-16 w-9 shrink-0 place-items-center text-ink"
+        >
+          <Mark />
+        </Link>
+      </Tip>
+      <nav aria-label="App" className="mt-11 grid gap-1">
+        <RailLink
+          href="/app"
+          label="New chat"
+          icon={SquarePen}
+          className="border border-hairline"
+        />
+        {NAV.map((item) => (
+          <RailLink key={item.href} {...item} current={path.startsWith(item.href)} />
+        ))}
+        <RailMenu
+          label="Projects"
+          icon={Folder}
+          items={projects.map(({ id, name }) => ({ href: `/app/projects/${id}`, label: name }))}
+        />
+        <RailMenu
+          label="Recent chats"
+          icon={MessageCircle}
+          items={threads
+            .slice(0, RECENT)
+            .map(({ id, title }) => ({ href: `/app/chat/${id}`, label: title }))}
+        />
+      </nav>
+      <div className="mt-auto grid justify-items-center gap-1 pb-3">
+        <ThemeToggle />
+        <AccountMenu account={account} small />
+      </div>
+    </div>
+  );
+}
+
+function RailLink({
+  href,
+  label,
+  icon: Icon,
+  current,
+  className,
+}: (typeof NAV)[number] & { current?: boolean; className?: string }) {
+  return (
+    <Tip label={label} side="right">
+      <Button
+        asChild
+        variant="ghost"
+        size="icon"
+        className={cn("aria-[current]:bg-ink/8 aria-[current]:text-ink", className)}
+      >
+        <Link href={href} aria-label={label} aria-current={current ? "page" : undefined}>
+          <Icon strokeWidth={1.5} aria-hidden />
+        </Link>
+      </Button>
+    </Tip>
+  );
+}
+
+function RailMenu({
+  label,
+  icon: Icon,
+  items,
+}: {
+  label: string;
+  icon: typeof Folder;
+  items: { href: string; label: string }[];
+}) {
+  const router = useRouter();
+  if (!items.length) return null;
+  return (
+    <Menu>
+      <Tip label={label} side="right">
+        <MenuTrigger asChild>
+          <Button variant="ghost" size="icon" aria-label={label}>
+            <Icon strokeWidth={1.5} aria-hidden />
+          </Button>
+        </MenuTrigger>
+      </Tip>
+      <MenuContent side="right" align="start" className="max-h-80 w-64 overflow-y-auto">
+        {items.map((item) => (
+          <MenuItem key={item.href} onSelect={() => router.push(item.href)}>
+            <span className="truncate">{item.label}</span>
+          </MenuItem>
+        ))}
+      </MenuContent>
+    </Menu>
   );
 }
 
@@ -216,25 +320,35 @@ function ThreadRow({
   );
 }
 
-function AccountMenu({ account }: { account: Account }) {
+function AccountMenu({ account, small }: { account: Account; small?: boolean }) {
   const router = useRouter();
   const signOut = useSignOut();
   return (
-    <div className="border-t border-hairline p-3">
+    <div className={small ? undefined : "border-t border-hairline p-3"}>
       <Menu>
         <MenuTrigger asChild>
           <button
             type="button"
-            className="flex w-full items-center gap-2.5 rounded-sm p-2 text-left transition-colors hover:bg-ink/5"
+            aria-label={small ? `Account of ${account.name}` : undefined}
+            className={cn(
+              "flex items-center gap-2.5 rounded-sm text-left transition-colors hover:bg-ink/5",
+              small ? "p-0.5" : "w-full p-2",
+            )}
           >
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-mint text-sm font-medium text-ink">
               {account.name.charAt(0).toUpperCase()}
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-ink">{account.name}</span>
-              <span className="block truncate text-xs text-quiet">{account.email}</span>
-            </span>
-            <ChevronsUpDown className="size-4 text-quiet" strokeWidth={1.5} aria-hidden />
+            {!small && (
+              <>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-ink">
+                    {account.name}
+                  </span>
+                  <span className="block truncate text-xs text-quiet">{account.email}</span>
+                </span>
+                <ChevronsUpDown className="size-4 text-quiet" strokeWidth={1.5} aria-hidden />
+              </>
+            )}
           </button>
         </MenuTrigger>
         <MenuContent align="start" side="top" className="w-58">

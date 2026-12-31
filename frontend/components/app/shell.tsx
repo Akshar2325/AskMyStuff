@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Tip } from "@/components/ui/misc";
 import type { Account } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import { Gate } from "./gate";
-import { Sidebar } from "./sidebar";
+import { Rail, Sidebar } from "./sidebar";
 
 const SIDEBAR_WIDTH = "askmystuff.sidebarWidth";
 const SIDEBAR_CLOSED = "askmystuff.sidebarClosed";
@@ -101,11 +102,11 @@ function Frame({ account, children }: { account: Account; children: React.ReactN
         className="relative hidden shrink-0 border-r border-hairline bg-surface-soft md:block"
         style={{ width: closed ? "3.75rem" : `${width}rem` }}
       >
-        <Tip label={`${toggleLabel} (${shortcut})`}>
+        <Tip label={`${toggleLabel} (${shortcut})`} side={closed ? "right" : undefined}>
           <Button
             variant="ghost"
             size="icon"
-            className="absolute top-3.5 right-3 z-10"
+            className={cn("absolute right-3 z-10", closed ? "top-16" : "top-3.5")}
             aria-label={toggleLabel}
             aria-expanded={!closed}
             aria-keyshortcuts="Control+B Meta+B"
@@ -114,7 +115,9 @@ function Frame({ account, children }: { account: Account; children: React.ReactN
             <PanelLeft strokeWidth={1.5} />
           </Button>
         </Tip>
-        {!closed && (
+        {closed ? (
+          <Rail account={account} />
+        ) : (
           <>
             <Sidebar account={account} />
             <div

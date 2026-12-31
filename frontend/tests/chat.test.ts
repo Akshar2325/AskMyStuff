@@ -4,6 +4,7 @@ import {
   groupByDay,
   holdFirstQuestion,
   takeFirstQuestion,
+  textOf,
   toolLabel,
   toolSteps,
 } from "@/lib/chat";
@@ -36,6 +37,14 @@ it("joins tool calls with their result details", () => {
 
 it("keeps an open chat apart from the chat list, so refreshing the list leaves it alone", () => {
   expect(keys.thread("1")[0]).not.toBe(keys.threads[0]);
+});
+
+it("shows the checked text instead of the streamed one", () => {
+  const streamed = { type: "text", text: "Here is a snake game" };
+  const answer = { type: "data-answer", data: { text: "I couldn't find this in your files." } };
+  const message = (parts: unknown[]) => ({ id: "1", role: "assistant", parts }) as ChatMessage;
+  expect(textOf(message([streamed]))).toBe(streamed.text);
+  expect(textOf(message([streamed, answer]))).toBe(answer.data.text);
 });
 
 it("formats durations", () => {

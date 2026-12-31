@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pydantic_ai.messages import ModelMessage, ModelRequest, ToolReturnPart, UserPromptPart
 from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
 
-from app.agent.grounding import REFUSAL
+from app.agent.grounding import OFF_TOPIC, REFUSAL
 from app.core.config import get_settings
 from app.rag.text import sentences, terms
 
@@ -33,6 +33,11 @@ GREETING = re.compile(
 )
 ABOUT = re.compile(
     r"\b(who are you|what (can|do) you do|how do(es)? (you|this) work|help me use)\b", re.I
+)
+MAKE = re.compile(
+    r"^\s*(?:(?:can|could|would) you\s+)?(?:please\s+)?(?:write|generate|create|compose|give me)\b"
+    r".*\b(?:python|javascript|game|script|poem|song|story|essay|joke)\b",
+    re.I,
 )
 REMEMBER = re.compile(r"^\s*(?:please\s+)?remember(?:\s+that)?[:,]?\s+(.+)", re.I | re.S)
 FORGET = re.compile(r"^\s*(?:please\s+)?forget(?:\s+that)?[:,]?\s+(.+)", re.I | re.S)
@@ -109,6 +114,8 @@ def decide(questions: list[str], results: list[ToolReturnPart], instructions: st
             "I answer questions from the files you upload, and only from those files. Each answer "
             "links to the passage it came from. If your files do not cover something, I say so."
         )
+    if MAKE.match(question):
+        return OFF_TOPIC
     if LIST_FILES.search(question) or any(p.search(question) for p in (SUMMARIZE, OUTLINE, PAGE)):
         return Call("list_documents", {})
     return Call("search_documents", {"query": _search_query(questions)})

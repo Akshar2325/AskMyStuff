@@ -30,7 +30,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.agent import agent
 from app.agent.deps import ChatDeps
-from app.agent.grounding import check_citations, strip_markers
+from app.agent.grounding import REFUSAL, check_citations, is_ungrounded, strip_markers
 from app.agent.models import ask_utility, chat_model, explain_failure
 from app.api.deps import CurrentUser, Db
 from app.api.threads import answer_data, chat_scope, own_document_ids, own_thread
@@ -329,12 +329,17 @@ class _Turn:
         models = [m.model_name for m in result.new_messages() if isinstance(m, ModelResponse)]
         message = await self.save(models[-1], usage.input_tokens, usage.output_tokens)
         _later(self.follow_up())
-        yield DataChunk(type="data-answer", data=answer_data(message))
+        # The checked text goes along, because it can differ from the words that were streamed.
+        data = answer_data(message) | {"text": message_text(message)}
+        yield DataChunk(type="data-answer", data=data)
 
     async def save(
         self, model: str | None, tokens_in: int | None, tokens_out: int | None
     ) -> Message:
         text, citations = check_citations(self.text, self.deps.sources)
+        if is_ungrounded(text, citations, {run.name for run in self.deps.runs}):
+            event("ungrounded answer replaced", model=model)
+            text = REFUSAL
         steps = [
             {
                 "type": f"tool-{run.name}",
