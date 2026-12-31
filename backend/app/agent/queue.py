@@ -1,4 +1,4 @@
-"""The queue for a provider with limits. They count for all users together, so the queue does too."""
+"""The queue for a provider with limits. They count for all users together, and so does it."""
 
 import asyncio
 import time
