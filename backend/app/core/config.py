@@ -35,6 +35,7 @@ class Settings(BaseSettings):
 
     gemini_api_key: str = ""
     groq_api_key: str = ""
+    megaseek_api_key: str = ""  # offers DeepSeek in the chat, next to Gemini
     chat_model: str = "gemini-3.8-flash"
     chat_fallback_models: str = "gemini-3.5-flash-lite,groq:openai/gpt-oss-120b"
     utility_model: str = "gemini-3.5-flash-lite"

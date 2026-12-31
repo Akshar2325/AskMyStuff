@@ -126,6 +126,9 @@ export default function SettingsPage() {
                 ),
               })}
         </p>
+        {account.chat_models.length > 1 && (
+          <p className="mt-3 leading-relaxed">{t("ai.deepseek")}</p>
+        )}
       </Section>
 
       <Section title={t("shares.title")} text={t("shares.text")}>

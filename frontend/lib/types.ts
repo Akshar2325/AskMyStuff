@@ -9,6 +9,8 @@ export type Account = {
   /** False for people who only sign in with Google. */
   has_password: boolean;
   ai_mode: "gemini" | "offline";
+  /** Which AI can write answers. The first is the default. Empty in offline mode. */
+  chat_models: string[];
   /** Listed in ADMIN_EMAILS. Only decides if the link to Feedback shows. */
   is_admin: boolean;
   /** True from sign-up until the address is verified. The API then allows little else. */
@@ -94,7 +96,13 @@ export type FailedData = { message: string };
 
 export type ChatMessage = UIMessage<
   unknown,
-  { answer: AnswerData; tool: ToolData; failed: FailedData; "follow-ups": string[] }
+  {
+    answer: AnswerData;
+    tool: ToolData;
+    failed: FailedData;
+    waiting: object;
+    "follow-ups": string[];
+  }
 >;
 
 export type ThreadSummary = {

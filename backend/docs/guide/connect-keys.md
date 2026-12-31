@@ -6,6 +6,7 @@ part works by itself, so you can add them one at a time. Never commit `.env`. Gi
 | What | Without it | With it |
 |---|---|---|
 | Gemini | Answers are sentences quoted from the files | Written answers, search by meaning, scanned PDFs |
+| MegaSeek | Only Gemini writes answers | People can choose DeepSeek V4.1 Flash in a chat |
 | Groq | Nothing to fall back on | A second AI when Gemini is busy or over its limit |
 | Supabase database | Postgres in Docker | A hosted database |
 | Supabase storage | Files on the local disk | Files in a private bucket |
@@ -27,6 +28,21 @@ they cannot be searched by meaning until then.
 
 If Google renames a model, change `CHAT_MODEL`, `UTILITY_MODEL` or `EMBED_MODEL`. A different
 `EMBED_MODEL` must be able to return 768 numbers, and every file must be processed again.
+
+## MegaSeek (DeepSeek)
+
+1. Make a key at MegaSeek.dev and set `MEGASEEK_API_KEY`. `GEMINI_API_KEY` must be set too, because reading
+   files, search and titles stay with Gemini.
+2. Check: the question box shows the name of the AI. Choose "DeepSeek V4.1 Flash" and ask. The same name stands
+   under the answer.
+
+When MegaSeek fails, it is asked three times in one answer, for up to 20 seconds each. After that Gemini goes
+on, and its name stands under the answer. The log has a line "model failed" for each try.
+
+The key allows 10 requests in a minute and 3 at once, for all users together. One answer needs two to four. The API
+keeps to this with a queue (`app/agent/queue.py`): an answer waits up to 25 seconds for its turn, and the reader
+sees that the AI is busy. After that Gemini answers. If your key allows more, change the numbers of `_megaseek` in
+`app/agent/models.py`. The queue is in memory, so run the API as one process.
 
 ## Groq
 

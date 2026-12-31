@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { DefaultChatTransport } from "ai";
 import { Download, Folder, Printer, Share } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -13,11 +13,12 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Link } from "@/i18n/navigation";
 import { api, ApiError, errorFrom } from "@/lib/api";
 import { useErrorText } from "@/lib/api-text";
-import { answerOf, takeFirstQuestion, textOf } from "@/lib/chat";
+import { useChatModel } from "@/lib/chat-model";
+import { answerOf, RECENT_MESSAGES, takeFirstQuestion, textOf } from "@/lib/chat";
 import { keys, useProjects, useThreads, useUpload } from "@/lib/queries";
 import type { ChatMessage, Citation, Thread } from "@/lib/types";
 import { Composer } from "./composer";
-import { AssistantMessage, Failed, FollowUps, Reading, UserMessage } from "./message";
+import { AssistantMessage, Failed, FollowUps, Reading, Summarized, UserMessage } from "./message";
 import { PassagePanel, type OpenPassage } from "./passage-panel";
 import { ShareChat } from "./share-chat";
 
@@ -37,6 +38,7 @@ export function Chat({ thread }: { thread: Thread }) {
   const errorText = useErrorText();
   const client = useQueryClient();
   const upload = useUpload(thread.project_id);
+  const { model } = useChatModel();
   const [text, setText] = useState("");
   const [scope, setScope] = useState(thread.document_ids);
   const [added, setAdded] = useState<string[]>([]);
@@ -97,9 +99,9 @@ export function Chat({ thread }: { thread: Thread }) {
       setStored(false);
       setText("");
       setAdded([]);
-      sendMessage({ text: question }, { body: { document_ids: scope } });
+      sendMessage({ text: question }, { body: { document_ids: scope, model } });
     },
-    [clearError, scope, sendMessage],
+    [clearError, model, scope, sendMessage],
   );
 
   // The project or home page hands off a new chat's first question. Wait until React's
@@ -108,10 +110,10 @@ export function Chat({ thread }: { thread: Thread }) {
     const timer = setTimeout(() => {
       const question = takeFirstQuestion(thread.id);
       if (question)
-        sendMessage({ text: question }, { body: { document_ids: thread.document_ids } });
+        sendMessage({ text: question }, { body: { document_ids: thread.document_ids, model } });
     });
     return () => clearTimeout(timer);
-  }, [sendMessage, thread.id, thread.document_ids]);
+  }, [model, sendMessage, thread.id, thread.document_ids]);
 
   // The server keeps writing when someone leaves or the connection drops. Follow that answer
   // again from its start, then show what was saved.
@@ -197,8 +199,8 @@ export function Chat({ thread }: { thread: Thread }) {
     clearError();
     setStored(true);
     setOpen(null);
-    regenerate({ body: { document_ids: scope } });
-  }, [clearError, regenerate, scope]);
+    regenerate({ body: { document_ids: scope, model } });
+  }, [clearError, model, regenerate, scope]);
 
   const scroller = useStickToBottom(messages);
   const last = messages.at(-1);
@@ -221,20 +223,22 @@ export function Chat({ thread }: { thread: Thread }) {
         <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto print:overflow-visible">
           <div className="mx-auto grid max-w-3xl grid-cols-1 gap-10 px-5 py-10 sm:px-8" role="log">
             <h1 className="sr-only print:not-sr-only print:text-title-lg">{title}</h1>
-            {messages.map((message) =>
-              message.role === "user" ? (
-                <UserMessage key={message.id} message={message} />
-              ) : (
-                <AssistantMessage
-                  key={message.id}
-                  message={message}
-                  live={busy && message === last}
-                  openChunk={open ? open.citations[open.index].chunk_id : null}
-                  onOpen={openCitation}
-                  onRegenerate={message === last && !busy ? again : undefined}
-                />
-              ),
-            )}
+            {messages.map((message, index) => (
+              <Fragment key={message.id}>
+                {index > 0 && index === messages.length - RECENT_MESSAGES && <Summarized />}
+                {message.role === "user" ? (
+                  <UserMessage message={message} />
+                ) : (
+                  <AssistantMessage
+                    message={message}
+                    live={busy && message === last}
+                    openChunk={open ? open.citations[open.index].chunk_id : null}
+                    onOpen={openCitation}
+                    onRegenerate={message === last && !busy ? again : undefined}
+                  />
+                )}
+              </Fragment>
+            ))}
             {answer && answer.citations.length > 0 && (
               <FollowUps
                 key={answer.messageId}

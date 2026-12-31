@@ -7,6 +7,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
 from app import storage
+from app.agent.models import chat_models
 from app.api.deps import (
     COOKIE,
     Current,
@@ -86,6 +87,7 @@ def account_out(user: User) -> dict:
         "onboarded": user.onboarded,
         "has_password": user.password_hash is not None,
         "ai_mode": get_settings().ai_mode,
+        "chat_models": chat_models(),
         "is_admin": get_settings().is_admin(user.email),
         "email_check_due": user.email_check_due,
     }

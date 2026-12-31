@@ -20,7 +20,7 @@ English does not make. The privacy notice and the terms must say exactly what th
 
 ## Leave as it is
 
-- Names: `AskMyStuff`, `Google`, `Google Authenticator`, `Microsoft Authenticator`, `1Password`, `Gemini`,
+- Names: `AskMyStuff`, `Google`, `Google Authenticator`, `Microsoft Authenticator`, `1Password`, `Gemini`, `DeepSeek`, `MegaSeek.dev`,
   `Groq`, `Fernhill`, `GitHub`, `LinkedIn`, `Chrome`, `Edge`, `Safari`, `Android`, `iPhone`, `iPad`, `Mac`
 - `PDF`, `DOCX`, `TXT`, `MD`, `Markdown`, `ZIP`, `QR`, `API`, `ATP`, `NADH`, `HMAC-SHA256`, `UTC`, `MB`,
   file names such as `rental-agreement.pdf`, and `GEMINI_API_KEY`

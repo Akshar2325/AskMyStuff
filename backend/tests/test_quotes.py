@@ -229,7 +229,7 @@ async def test_the_label_is_live_saved_and_exported(client, monkeypatch):
         else:
             yield "The deposit comes back within 99 days. [S1]"
 
-    monkeypatch.setattr(chat, "chat_model", lambda: FunctionModel(stream_function=careless))
+    monkeypatch.setattr(chat, "chat_model", lambda *_: FunctionModel(stream_function=careless))
     answer = await client.ask("When do I get my deposit back?")
     assert [c["weak"] for c in answer.citations] == [True]
     saved = (await client.get(f"/threads/{answer.thread_id}")).json()["messages"][-1]

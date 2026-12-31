@@ -379,6 +379,7 @@
     "leaves": {
       "title": "O que sai do servidor",
       "provider": "Para responder a uma pergunta, a pergunta e os trechos necessários vão para um provedor de IA: o Google Gemini, ou o Groq quando o Gemini não está disponível. Quando um arquivo é indexado, o texto dele também vai para o Gemini.",
+      "deepseek": "Se você escolher o DeepSeek em uma conversa, a pergunta, as mensagens recentes e os trechos vão para o MegaSeek.dev, um serviço que executa esse modelo e tem regras próprias para o que recebe. Se ele falhar, o Gemini responde no lugar.",
       "freeTier": "No plano gratuito do Gemini, o Google pode usar esse conteúdo para melhorar seus produtos, e pessoas do Google podem lê-lo. Não envie documentos particulares, confidenciais nem de clientes enquanto o app funcionar no plano gratuito.",
       "microphone": "Se você usa o botão do microfone, seu navegador transforma a fala em texto. O Chrome e alguns outros enviam o som para o fabricante para fazer isso. O som nunca chega a este servidor.",
       "offline": "Quando nenhuma chave de IA está configurada, o app funciona no modo off-line e nenhum dos seus arquivos ou perguntas sai do servidor.",
@@ -734,6 +735,8 @@
     "print": "Salvar como PDF ou imprimir",
     "markdown": "Arquivo Markdown",
     "reading": "Lendo seus arquivos",
+    "waiting": "A IA está muito ocupada agora. Sua resposta pode demorar um pouco mais.",
+    "summarized": "A IA se lembra do que está acima desta linha como um breve resumo",
     "askNext": "Continue perguntando",
     "box": {
       "label": "Sua pergunta",
@@ -745,6 +748,7 @@
       "allFiles": "Todos os arquivos",
       "allInProject": "Todos os arquivos deste projeto",
       "someFiles": "{count, plural, one {# arquivo} many {# de arquivos} other {# arquivos}}",
+      "model": "Modelo de IA",
       "send": "Enviar pergunta",
       "stop": "Parar",
       "offline": "Modo off-line: as respostas são frases citadas dos seus arquivos",
@@ -771,6 +775,7 @@
       "questionOn": "Compare {first} e {second} neste assunto: {topic}"
     },
     "answer": {
+      "by": "Respondido por",
       "copy": "Copiar resposta",
       "copied": "Copiado",
       "again": "Responder de novo",
@@ -1063,7 +1068,8 @@
       "title": "Provedor de IA",
       "text": "Para onde suas perguntas e trechos são enviados",
       "offline": "Modo off-line. Nenhuma chave de API está configurada, então nada sai deste servidor e as respostas são frases citadas dos seus arquivos. Adicione <code>GEMINI_API_KEY</code> ao arquivo <code>.env</code> e reinicie a API para receber respostas escritas. Depois use “Processar de novo” nos seus arquivos.",
-      "gemini": "Google Gemini. No plano gratuito, o Google pode usar o que você envia para melhorar seus produtos, então não inclua documentos particulares nem de clientes. <link>Leia o aviso de privacidade</link>"
+      "gemini": "Google Gemini. No plano gratuito, o Google pode usar o que você envia para melhorar seus produtos, então não inclua documentos particulares nem de clientes. <link>Leia o aviso de privacidade</link>",
+      "deepseek": "Se você escolher o DeepSeek em uma conversa, suas perguntas e trechos vão para o MegaSeek.dev."
     },
     "shares": {
       "title": "Links compartilhados",

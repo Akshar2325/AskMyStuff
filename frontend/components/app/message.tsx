@@ -9,7 +9,8 @@ import { Field } from "@/components/ui/field";
 import { Tip } from "@/components/ui/misc";
 import { api } from "@/lib/api";
 import { answerText, isStartOfFixedReply, savedText } from "@/lib/api-text";
-import { answerOf, textOf, toolSteps } from "@/lib/chat";
+import { answerOf, isWaiting, textOf, toolSteps } from "@/lib/chat";
+import { describeModel } from "@/lib/chat-model";
 import { citationPlace, plainText } from "@/lib/citations";
 import { useAction, useFollowUps } from "@/lib/queries";
 import type { AnswerData, ChatMessage, Citation, Rating } from "@/lib/types";
@@ -48,6 +49,44 @@ export function Reading() {
   );
 }
 
+/** Too many people ask at once: three pages in a queue, and the light goes from one to the next. */
+function Waiting() {
+  const t = useTranslations("chat");
+  return (
+    <p role="status" className="enter mt-3 flex items-center gap-3 text-quiet">
+      <span className="flex shrink-0 gap-1" aria-hidden>
+        {[0, 1, 2].map((place) => (
+          <svg key={place} viewBox="0 0 20 24" className="h-6 w-5 text-ink">
+            <path
+              d="M1 1h12l6 6v16H1z"
+              className="fill-canvas"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            />
+            <path
+              d="M4 13h12"
+              className="reading-line stroke-yellow [transform-box:fill-box]"
+              style={{ animationDelay: `${place * 400}ms` }}
+              strokeWidth="4"
+            />
+          </svg>
+        ))}
+      </span>
+      {t("waiting")}
+    </p>
+  );
+}
+
+/** Older messages stay on the page, but the AI only has a summary of them. */
+export function Summarized() {
+  const t = useTranslations("chat");
+  return (
+    <p className="flex items-center gap-4 text-xs text-quiet before:h-px before:flex-1 before:bg-hairline after:h-px after:flex-1 after:bg-hairline print:hidden">
+      <span className="max-w-[75%] text-center">{t("summarized")}</span>
+    </p>
+  );
+}
+
 export function UserMessage({ message }: { message: ChatMessage }) {
   return <div className={cn("sent", QUESTION)}>{textOf(message)}</div>;
 }
@@ -72,6 +111,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   const written = answerText(words, textOf(message));
   const text = live && isStartOfFixedReply(written) ? "" : written;
   const citations = answer?.citations ?? (live ? null : []);
+  const waiting = live && isWaiting(message);
   const failed = message.parts.find((part) => part.type === "data-failed")?.data;
 
   return (
@@ -86,8 +126,9 @@ export const AssistantMessage = memo(function AssistantMessage({
           onOpen={onOpen}
         />
       ) : (
-        live && <Reading />
+        live && !waiting && <Reading />
       )}
+      {waiting && <Waiting />}
       {answer && answer.citations.length > 0 && (
         <Sources citations={answer.citations} openChunk={openChunk} onOpen={onOpen} />
       )}
@@ -226,6 +267,18 @@ function Sources({
   );
 }
 
+/** The model that wrote the answer, which can be another one than the reader chose. */
+function WrittenBy({ model }: { model: string }) {
+  const t = useTranslations("chat.answer");
+  const { name, provider } = describeModel(model);
+  return (
+    <p className="ml-2 text-xs text-quiet">
+      <span className="sr-only">{t("by")} </span>
+      {name} · {provider}
+    </p>
+  );
+}
+
 function Actions({
   answer,
   text,
@@ -255,7 +308,7 @@ function Actions({
   const small = "size-8 text-quiet";
   return (
     <>
-      <div className="enter mt-3 -ml-2 flex gap-0.5 print:hidden">
+      <div className="enter mt-3 -ml-2 flex flex-wrap items-center gap-0.5 print:hidden">
         <Tip label={t(copied ? "copied" : "copy")}>
           <Button
             variant="ghost"
@@ -319,6 +372,7 @@ function Actions({
             </Tip>
           </>
         )}
+        {answer?.model && answer.model !== "offline" && <WrittenBy model={answer.model} />}
       </div>
       {explaining && (
         <form
