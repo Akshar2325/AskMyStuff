@@ -1,11 +1,7 @@
-import { PRIVACY, TERMS } from "@/lib/content";
-import { articleMarkdown, homeMarkdown, textResponse } from "@/lib/markdown";
+import { everyLanguage } from "@/i18n/languages";
+import { everythingMarkdown, textFile } from "@/lib/markdown";
 
 export const dynamic = "force-static";
-export const GET = () =>
-  textResponse(
-    [homeMarkdown(), articleMarkdown(PRIVACY, "/privacy"), articleMarkdown(TERMS, "/terms")].join(
-      "\n---\n\n",
-    ),
-    "plain",
-  );
+export const dynamicParams = false;
+export const generateStaticParams = everyLanguage;
+export const GET = textFile("plain", everythingMarkdown);

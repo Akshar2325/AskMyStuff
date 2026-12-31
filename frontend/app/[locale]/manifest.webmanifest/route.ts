@@ -1,13 +1,23 @@
 import type { MetadataRoute } from "next";
-import { DESCRIPTION, NAME } from "@/lib/content";
+import { everyLanguage, type Language, LANGUAGES } from "@/i18n/languages";
+import { translatorOf } from "@/i18n/messages";
+import { NAME } from "@/lib/content";
 import { BAR } from "@/lib/theme-script";
 
-export default function manifest(): MetadataRoute.Manifest {
-  return {
+export const dynamic = "force-static";
+export const dynamicParams = false;
+export const generateStaticParams = everyLanguage;
+
+export async function GET(_: Request, { params }: { params: Promise<{ locale: string }> }) {
+  const language = (await params).locale as Language;
+  const t = await translatorOf(language);
+  const manifest: MetadataRoute.Manifest = {
+    // The same in every language, so changing the language does not make a second app.
     id: "/app",
+    lang: LANGUAGES[language].tag,
     name: NAME,
     short_name: NAME,
-    description: DESCRIPTION,
+    description: t("meta.site.description"),
     start_url: "/app",
     scope: "/",
     display: "standalone",
@@ -20,8 +30,8 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "New chat", url: "/app" },
-      { name: "Files", url: "/app/files" },
+      { name: t("meta.shortcuts.newChat"), url: "/app" },
+      { name: t("meta.shortcuts.files"), url: "/app/files" },
     ],
     screenshots: [
       { src: "/screenshots/wide.png", sizes: "1280x800", type: "image/png", form_factor: "wide" },
@@ -33,4 +43,7 @@ export default function manifest(): MetadataRoute.Manifest {
       },
     ],
   };
+  return Response.json(manifest, {
+    headers: { "Content-Type": "application/manifest+json" },
+  });
 }
