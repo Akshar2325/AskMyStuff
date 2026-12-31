@@ -43,6 +43,48 @@ After the website is online too:
 - Download your data in Settings and open the ZIP.
 - Delete the test account.
 
+## Deploy a new version
+
+A merge to `main` starts Vercel and Render at the same moment, and either can be first. Usually that does
+not matter. When a version changes both sides, deploy **the website first, then the API**:
+
+1. In Render, open the service, then Settings, and turn Auto-Deploy off.
+2. Fill in new settings in Render before the new version runs. `.env.example` explains each.
+3. Merge to `main` and wait until Vercel says "Ready".
+4. In Render choose Manual Deploy, then "Deploy latest commit". Watch the log.
+5. Do the checks above, and turn Auto-Deploy on again.
+
+The release with email verification, two-step login, shared links, the download of all data and ten
+languages needs this order. `SECRET_KEY` must be there before step 4. The blueprint makes it when it
+syncs. For a service without the blueprint, make one with `openssl rand -base64 32`.
+
+### While only one side is new
+
+| Running | What people notice |
+|---|---|
+| New website, old API | Asking, uploading and signing in work. The new parts say that something is missing: sharing, shared links, the download and "Security" in Settings. Nobody is asked to verify an email |
+| Old website, new API | People with an account notice nothing. When `SMTP_HOST` is set, **new accounts are stuck**: every request is refused until the email is verified, and the old website has no page for that, so the link in the email leads to "Page 404". As soon as the new website is there, the same accounts can go on |
+
+### While the API changes the tables
+
+The new version changes the tables when it starts, and the old one goes on answering until the new one is
+healthy. The changes only add tables and columns with a default, so the old version keeps working with
+them. "A table is in use, trying again" in the log is fine. If it gives up after five times, nothing was
+changed and the old version stays: deploy again. An answer that is being written when the old version
+stops is saved as far as it got.
+
+### Going back
+
+Repairing the new version and deploying again is nearly always better. The old API does not start on a
+database that is newer than itself ("Can't locate revision identified by"), so going back takes two steps,
+and the first one deletes data:
+
+1. With the code of the **new** version and `DATABASE_URL` set to the real database, run
+   `uv run alembic downgrade <number>` with the last number the old version has in `migrations/versions/`.
+   For the release above that is `0004`. It deletes every shared link and everyone's two-step login.
+2. Roll back the API in Render at once, then the website in Vercel. The old website cannot sign in people
+   who use two-step login, so never roll back only the website.
+
 ## Your own server instead
 
 `docker compose up --build -d` runs everything on one machine, the website included. Then:
