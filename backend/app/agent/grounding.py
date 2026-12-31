@@ -1,9 +1,10 @@
 """Check every citation against what was really retrieved in this turn."""
 
 import re
+from collections.abc import Iterator
 
 from app.rag.search import Passage
-from app.rag.text import best_quote
+from app.rag.text import best_quote, content_words, numbers, numbers_of_file
 
 REFUSAL = "I couldn't find this in your files."
 OFF_TOPIC = "I can only help with what is in your files. Ask me something about them."
@@ -18,18 +19,27 @@ def strip_markers(text: str) -> str:
     return MARKER.sub("", text)
 
 
-def check_citations(text: str, sources: dict[str, Passage]) -> tuple[str, list[dict]]:
-    """Drop citations that were not retrieved, and describe the ones that were."""
-    cited: dict[str, dict] = {}
+def _claims(text: str) -> Iterator[tuple[re.Match[str], str]]:
+    """Every marker with the sentence it stands behind."""
     end_of_last = 0
-
-    def replace(match: re.Match[str]) -> str:
-        nonlocal end_of_last
+    for match in MARKER.finditer(text):
         claim = _last_sentence(text[end_of_last : match.start()])
         if claim:
             end_of_last = match.end()
         else:  # several markers in a row support the same sentence
             claim = _last_sentence(strip_markers(text[: match.start()]))
+        yield match, claim
+
+
+def check_citations(text: str, sources: dict[str, Passage]) -> tuple[str, list[dict]]:
+    """Drop citations that were not retrieved, and describe the ones that were.
+
+    A citation without quotes stands for its whole passage: the answer sums it up in other words or
+    in another language, and no single sentence can be shown as the proof.
+    """
+    cited: dict[str, dict] = {}
+    checked, position = "", 0
+    for match, claim in _claims(text):
         kept = []
         for source_id in re.findall(r"S\d+", match[1]):
             passage = sources.get(source_id)
@@ -40,9 +50,26 @@ def check_citations(text: str, sources: dict[str, Passage]) -> tuple[str, list[d
             quote = best_quote(passage.content, claim)
             if quote and quote not in entry["quotes"]:
                 entry["quotes"].append(quote)
-        return f" [{', '.join(kept)}]" if kept else ""
+        checked += text[position : match.start()] + (f" [{', '.join(kept)}]" if kept else "")
+        position = match.end()
+    return checked + text[position:], list(cited.values())
 
-    return MARKER.sub(replace, text), list(cited.values())
+
+def saved_citations(text: str, citations: list[dict]) -> list[dict]:
+    """The citations of a saved answer, without quotes that share nothing with their claims.
+
+    Older answers were saved with the first sentence of a passage when none matched.
+    """
+    claimed: dict[str, set[str]] = {}
+    for match, claim in _claims(text):
+        for source_id in re.findall(r"S\d+", match[1]):
+            claimed.setdefault(source_id, set()).update(content_words(claim) | numbers(claim))
+
+    def fits(citation: dict, quote: str) -> bool:
+        said = content_words(quote) | numbers_of_file(quote)
+        return bool(said & claimed.get(citation["id"], set()))
+
+    return [c | {"quotes": [q for q in c["quotes"] if fits(c, q)]} for c in citations]
 
 
 def is_ungrounded(text: str, citations: list[dict], tools: set[str]) -> bool:
@@ -56,7 +83,8 @@ def is_ungrounded(text: str, citations: list[dict], tools: set[str]) -> bool:
 
 
 def _last_sentence(text: str) -> str:
-    parts = [p for p in re.split(r"(?<=[.!?])\s+|\n+", text.strip()) if p.strip(" .-*")]
+    parts = re.split(r"(?<=[.!?])\s+|(?<=[।॥。！？])\s*|\n+", text.strip())
+    parts = [part for part in parts if part.strip(" .-*।॥。")]
     return parts[-1] if parts else ""
 
 

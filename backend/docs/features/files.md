@@ -22,7 +22,7 @@ fails and says why.
 
 **An upload that breaks off** counts toward the limit for an hour, then it is cleared at the next upload.
 
-**Opening the original:** a PDF opens in a new tab, from a source at the cited page. TXT and MD open as plain
+**Opening the original:** a source shows the page of a PDF with the line marked. The PDF also opens in a new tab, from a source at the cited page. TXT and MD open as plain
 text, so nothing inside them runs. A Word file is downloaded. Only the owner can open a file.
 
 **Deleting** a file removes its bytes, passages, vectors and outline. Quotes in old chats stay until

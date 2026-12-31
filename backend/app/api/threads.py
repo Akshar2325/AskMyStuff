@@ -7,7 +7,7 @@ from sqlalchemy import Text, and_, cast, func, or_, select
 from sqlalchemy.dialects.postgresql import JSONPATH, distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agent.grounding import strip_markers
+from app.agent.grounding import saved_citations, strip_markers
 from app.api.chat_export import file_name, to_markdown
 from app.api.deps import CurrentUser, Db
 from app.api.projects import own_project
@@ -60,9 +60,10 @@ def message_out(message: Message, rating: str | None = None) -> dict:
 
 
 def answer_data(message: Message, rating: str | None = None) -> dict:
+    text = "".join(p["text"] for p in message.parts if p["type"] == "text")
     return {
         "messageId": str(message.id),
-        "citations": message.citations,
+        "citations": saved_citations(text, message.citations),
         "model": message.model,
         "latencyMs": message.latency_ms,
         "rating": rating,
