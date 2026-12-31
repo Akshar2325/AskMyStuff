@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { DownloadData } from "@/components/app/download-data";
 import { SecuritySettings } from "@/components/app/security";
 import { Page } from "@/components/app/shell";
 import { useSignOut } from "@/components/app/sidebar";
@@ -113,6 +114,10 @@ export default function SettingsPage() {
             </Link>
           </p>
         )}
+      </Section>
+
+      <Section title="Your data" text="Take everything with you in one file">
+        <DownloadData />
       </Section>
 
       <Section title="Delete account" text="This cannot be undone">

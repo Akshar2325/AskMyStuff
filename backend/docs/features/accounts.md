@@ -9,6 +9,14 @@
 - **Two-step login**, in Settings under Security. See below.
 - **Delete account** in Settings removes files, chats, projects and memory at once. People with a
   password must type it. People who use Google only confirm.
+- **Download my data** in Settings saves everything as one ZIP: the files as they were uploaded, every
+  chat as Markdown, and `data.json` with the account, projects, file summaries, chats, memories and daily
+  usage. Never a password, a session or the search index.
+
+**How the ZIP is made:** it is written while it is sent, so the server holds one file at a time and
+nothing touches its disk. PDF and DOCX are not compressed again. A file that does not load within 25
+seconds is left out, and a note at the top of the ZIP names it. One person can run one download at a
+time, and the server runs at most five.
 
 The forgot-password page gives the same reply whether or not an email has an account.
 

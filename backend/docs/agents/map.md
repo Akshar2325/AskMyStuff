@@ -54,6 +54,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/api/auth.py` | Sign-up, sign-in, sign-out, reset, account |
 | `app/api/email_check.py` | The rules for verifying an email: codes, limits, replacing an unproven account |
 | `app/api/verify_email.py` | Its endpoints |
+| `app/api/account_export.py` | Everything of one account as a ZIP that is streamed while it is made |
 | `app/api/google.py` | Google sign-in (code flow with state and PKCE) and `/auth/options` |
 | `app/api/two_step.py` | The second step, signing in with a passkey, the new password after a backup code |
 | `app/api/security.py` | Security settings. `ProvenUser` is a signed-in user who proved it in the last ten minutes |
@@ -129,6 +130,7 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message"}}`.
 | `POST /security/passkeys/options`, `/security/passkeys`, `PATCH`, `DELETE /security/passkeys/{id}` | Passkeys |
 | `POST /security/backup-codes`, `DELETE /security/two-step` | New codes, turn everything off |
 | `GET`, `PATCH`, `DELETE /account` | The signed-in user |
+| `GET /account/export` | A ZIP with all files, chats and data of the signed-in user |
 | `POST /documents/upload-url` | Step 1: name, size, optional `project_id` |
 | `PUT /documents/{id}/content` | Step 2: the bytes |
 | `POST /documents/{id}/complete` | Step 3: queue it |
@@ -149,6 +151,7 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message"}}`.
 | `test_api.py` | Accounts, files, chat, memory, limits |
 | `test_email_check.py` | Verifying an email, and what an account may do until then |
 | `test_mail.py` | The emails, and a mail server that fails |
+| `test_account_export.py` | The ZIP with everything: contents, names, missing files, one at a time |
 | `test_isolation.py` | One user can never reach another's data |
 | `test_two_step.py` | Second step, passkeys, backup codes, proof. `passkey_device.py` plays the device |
 | `test_projects.py` | Project scope, moving, deleting |

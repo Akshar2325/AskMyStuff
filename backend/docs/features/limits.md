@@ -8,6 +8,7 @@
 | Projects per person | 50 | in `app/api/projects.py` |
 | Questions per person | 20 a minute, 200 a day | `CHAT_PER_MINUTE`, `DAILY_REQUEST_LIMIT` |
 | AI tokens per person | 300,000 a day | `DAILY_TOKEN_LIMIT` |
+| Downloads of all data | 3 a minute and one at a time for each person, 5 at a time together | in `app/api/account_export.py` |
 | Sign-in attempts | 20 a minute for each address and each account | `AUTH_PER_MINUTE` |
 | Emails to verify an address | One a minute, five an hour | in `app/api/email_check.py` |
 | Second step | 5 tries for one sign-in, 20 wrong app codes a day for each account | in `app/two_step/service.py` |
