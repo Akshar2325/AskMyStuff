@@ -35,8 +35,7 @@ The token in the link has 256 random bits, so it cannot be guessed.
 ## On a domain of one's own
 
 When the owner of this website has [connected CNAMEs.dev](../guide/connect-keys.md#cnamesdev-for-peoples-own-domains),
-Settings has "Your own domain". One domain or subdomain for each person, provider DNS records and one fresh TXT ownership record, and shared chats open
-there too. The page `/docs/own-domain` explains it for people.
+Settings has "Your own domain". One domain or subdomain for each person, a few DNS records, and shared chats open there too. The page `/docs/own-domain` explains it for people.
 
 | Address | Opens |
 |---|---|
@@ -58,14 +57,15 @@ in the file.
 |---|---|
 | `waiting` | DNS records are missing. Settings shows exactly which, as CNAMEs.dev names them today |
 | `securing` | DNS is right, but `https://` does not lead to this website yet |
-| `working` | The provider reports active and all required DNS records are present |
+| `working` | The API opened `https://` of the domain, and our page there knew its name. Only now are chats served |
 | `broken` | It worked, and does not any more |
 
 Settings looks every 15 seconds while it is open, and once a minute after five minutes. The API looks by
 itself every 10 minutes, or every 3 hours when a domain works. When CNAMEs.dev does not answer, nothing changes.
 
-**Whose name it is.** AskMyStuff requires a fresh TXT record for every connection, including when
-a previous owner left their routing records in place. Keep this proof in DNS. Our own domain with
+**Whose name it is.** Every connection needs a TXT record (`_askmystuff.…`) with a new value, also when the name leads
+here already: someone may only have forgotten an old record, and without the proof anyone could put a page there. The
+record has to stay. If DNS does not answer, a domain that works stays on. Our own domain with
 all its subdomains, `vercel.app`, IP addresses, local names and public suffixes such as `co.uk` are refused.
 
 **The host is only a claim.** The website tells the API which domain a visitor used. Lying about it gains

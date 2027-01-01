@@ -28,10 +28,12 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: CNAMES_ENABLED
-        value: "false"
+        sync: false
       - key: CNAMES_API_KEY
         sync: false
       - key: CNAMES_ORIGIN_ID
+        sync: false
+      - key: CNAMES_HEADER_PROFILE_ID
         sync: false
       - key: MAX_OWN_DOMAINS
         value: "25"

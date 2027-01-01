@@ -66,6 +66,35 @@ test("on another domain there is no website, no app and no API", async ({ page }
   expect(await signIn.text()).not.toContain("bad_credentials");
 });
 
+test("the address for CNAMEs.dev knows which domain a visit is for", async ({ page }) => {
+  const where = `http://localhost:${port}/share/domain.json`;
+  const at = async (headers: Record<string, string>) =>
+    (await page.request.get(where, { headers })).json();
+  const site = "askmystuff";
+  expect(await at({})).toEqual({ site, domain: null });
+  expect(await at({ Host: FOREIGN })).toEqual({ site, domain: FOREIGN });
+  // The header is only for that one address, or anyone could rename any page.
+  const named = { "X-AskMyStuff-Customer-Host": "Chat.Acme.com" };
+  expect(await at({ Host: FOREIGN, ...named })).toEqual({ site, domain: FOREIGN });
+  expect(await at(named)).toEqual({ site, domain: null });
+  const origin = process.env.SHARE_ORIGIN;
+  test.skip(!origin, "The site was built without NEXT_PUBLIC_SHARE_ORIGIN_HOST");
+  expect(await at({ Host: origin!, ...named })).toEqual({ site, domain: "chat.acme.com" });
+  expect(await at({ Host: origin! })).toEqual({ site, domain: origin });
+  for (const path of [
+    "/app/settings",
+    "/sign-in/two-step",
+    "/api/v1/health",
+    "/mcp",
+    "/llms.txt",
+  ]) {
+    const closed = await page.request.get(`http://localhost:${port}${path}`, {
+      headers: { Host: origin!, ...named },
+    });
+    expect(closed.status(), path).toBe(404);
+  }
+});
+
 test("the first page of another domain leads to the website", async ({ page }) => {
   await page.goto(`http://${FOREIGN}:${port}/`);
   expect(page.url()).toBe(`http://localhost:${port}/`);

@@ -110,6 +110,14 @@ describe("what opens", () => {
     expect(go("chat.acme.com", "/%2e%2e/app").rewrite).toBe("/en/share/app");
   });
 
+  it("the address for CNAMEs.dev shows shared chats and nothing else", () => {
+    const headers = { "x-askmystuff-customer-host": "chat.acme.com" };
+    expect(go("shares-origin.example.com", "/rent-2027", headers).rewrite).toBe(
+      "/en/share/rent-2027",
+    );
+    expect(go("shares-origin.example.com", "/app/settings", headers).rewrite).toBe("/en/share/~");
+  });
+
   it("Markdown is not a way around it", () => {
     const wants = { accept: "text/markdown" };
     expect(go("chat.acme.com", "/privacy", wants).rewrite).toBe("/en/share/privacy");
@@ -125,7 +133,7 @@ describe("what opens", () => {
   });
 });
 
-it("only the dedicated origin accepts the proxy customer hostname", () => {
+it("the header with the domain counts only at the address for CNAMEs.dev", () => {
   expect(shareDomain("shares-origin.example.com", "CHAT.ACME.COM")).toBe("chat.acme.com");
   expect(shareDomain("ask.example.com", "chat.acme.com")).toBeNull();
   expect(shareDomain("other.example.com", "chat.acme.com")).toBe("other.example.com");

@@ -1,10 +1,10 @@
-"""Tests for the provisional provider contract, independent of PostgreSQL."""
+"""The requests to CNAMEs.dev, and answers that are not what was expected."""
 
 import httpx
 import pytest
 
 from app.core.config import get_settings
-from app.domains import cnames
+from app.domains import cnames, try_cnames
 from tests.fake_cnames import FakeCnames
 
 
@@ -53,6 +53,27 @@ async def test_conflict(transport):
     transport.refuses.add(name)
     with pytest.raises(cnames.ProviderRefused):
         await cnames.add(name)
+
+
+async def test_a_domain_is_found_by_its_name_only_at_our_own_origin(transport):
+    await cnames.add("chat.acme.com")
+    assert (await cnames.find("chat.acme.com")).id == "id-chat.acme.com"
+    assert await cnames.find("other.acme.com") is None
+
+
+async def test_a_header_profile_is_sent_only_when_there_is_one(transport, monkeypatch):
+    await cnames.add("a.acme.com")
+    assert "header_profile_id" not in transport.sent
+    monkeypatch.setattr(get_settings(), "cnames_header_profile_id", "hp_1")
+    await cnames.add("b.acme.com")
+    assert transport.sent["header_profile_id"] == "hp_1"
+
+
+async def test_the_trial_run_leaves_nothing_behind(transport, capsys):
+    assert await try_cnames.run("chat.acme.com")
+    assert transport.attached == {} and "token" not in capsys.readouterr().out
+    transport.refuses.add("chat.acme.com")
+    assert not await try_cnames.run("chat.acme.com")
 
 
 async def test_wrong_hostname_rejected(transport):

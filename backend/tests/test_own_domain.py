@@ -32,10 +32,7 @@ def fake(monkeypatch):
     monkeypatch.setattr(settings, "cnames_origin_id", "org_1")
     fake, real = FakeCnames(), httpx.AsyncClient
 
-    async def has_record(name: str, kind: str, value: str) -> bool:
-        return fake.txt.get(name) == value if kind == "TXT" else name in fake.leads_here
-
-    # Only the two modules that go out. The tests themselves use httpx too.
+    # Only what goes out. The tests themselves use httpx too.
     class Web:
         def __getattr__(self, name):
             return getattr(httpx, name)
@@ -45,7 +42,8 @@ def fake(monkeypatch):
             return real(transport=httpx.MockTransport(fake.handle), **options)
 
     monkeypatch.setattr(cnames, "httpx", Web())
-    monkeypatch.setattr(service, "has_record", has_record)
+    monkeypatch.setattr(service, "has_record", fake.has_record)
+    monkeypatch.setattr(service, "fetch_json", fake.visit)
     return fake
 
 
@@ -260,19 +258,102 @@ async def test_provider_down_or_refusing_loses_nothing(client, fake):
     assert (await client.get(f"/shares/at/{CHAT}/{token}")).status_code == 200
 
 
-async def test_provider_stops_answering_in_the_middle_of_connecting(client, fake, monkeypatch):
-    async def add(name: str):
-        fake.attached[name] = f"id-{name}"
-        raise cnames.ProviderDown
+async def rows() -> int:
+    async with SessionLocal() as db:
+        return await db.scalar(select(func.count()).select_from(OwnDomain))
 
-    with monkeypatch.context() as patch:
-        patch.setattr(cnames, "add", add)
-        assert (await client.post("/own-domain", json={"name": CHAT})).status_code == 503
-    assert (await client.get("/own-domain")).json()["domain"] is None
-    await service.tend()
-    assert list(fake.attached) == [CHAT]
-    # An ambiguous create is retained for reconciliation rather than blindly deleted.
+
+async def test_a_lost_answer_blocks_neither_the_name_nor_a_place(client, fake):
+    fake.slow = True
     assert (await client.post("/own-domain", json={"name": CHAT})).status_code == 503
+    # It was made after all, and the row without an owner remembers that.
+    assert list(fake.attached) == [CHAT] and await rows() == 1
+    assert (await client.get("/own-domain")).json()["domain"] is None
+    fake.slow = False
+    assert (await client.post("/own-domain", json={"name": CHAT})).status_code == 201
+    assert list(fake.attached) == [CHAT] and await rows() == 1
+
+
+async def test_a_lost_answer_is_cleared_away_by_itself(client, fake):
+    fake.slow = True
+    await client.post("/own-domain", json={"name": CHAT})
+    fake.slow = False
+    await service.tend()
+    assert fake.attached == {} and await rows() == 0
+
+
+@pytest.mark.parametrize("status", [0, 401, 402, 403, 429])
+async def test_what_was_certainly_not_made_leaves_nothing_behind(client, fake, status):
+    fake.down = status
+    assert (await client.post("/own-domain", json={"name": CHAT})).status_code == 503
+    assert await rows() == 0
+
+
+async def test_a_wrong_key_does_not_forget_what_has_to_be_removed(client, fake):
+    """A row whose domain is still at the provider stays, whatever a later try says."""
+    await connected(client, fake)
+    fake.down = 500
+    await client.delete("/own-domain")
+    fake.down = 401
+    assert (await client.post("/own-domain", json={"name": CHAT})).status_code == 503
+    assert await rows() == 1
+    fake.down = None
+    await service.tend()
+    assert fake.attached == {} and await rows() == 0
+
+
+async def test_a_domain_that_is_still_at_the_provider_is_taken_over(client, fake):
+    fake.attached[CHAT] = f"id-{CHAT}"  # left over, and no row knows of it
+    made = await client.post("/own-domain", json={"name": CHAT})
+    assert made.status_code == 201 and made.json()["status"] == "waiting"
+
+
+async def test_working_means_that_a_visit_got_there(client, fake):
+    made = (await client.post("/own-domain", json={"name": CHAT})).json()
+    fake.works(CHAT)
+    await look_again(client)
+    assert fake.visits == []  # nobody is visited before the name is proven
+    prove(fake, made)
+    fake.nameless.add(CHAT)  # the page opens, and would find no chat
+    assert (await look_again(client))["status"] == "securing"
+    fake.nameless.clear()
+    assert (await look_again(client))["status"] == "working"
+    fake.https.clear()  # one bad visit says little
+    assert (await look_again(client))["status"] == "working"
+
+
+async def test_silent_dns_does_not_switch_a_domain_off(client, fake):
+    await connected(client, fake)
+    fake.dns_silent = True
+    domain = await look_again(client)
+    assert domain["status"] == "working"
+    assert all(record["found"] for record in domain["records"])
+    fake.dns_silent = False
+    fake.txt.clear()  # an answer without the record is something else
+    assert (await look_again(client))["status"] == "broken"
+
+
+async def test_one_bad_domain_does_not_stop_the_others(client, make_client, fake, monkeypatch):
+    await connected(client, fake)
+    bob = await make_client()
+    await connected(bob, fake, "other.org")
+    await client.delete("/own-domain")
+    fake.attached[CHAT] = f"id-{CHAT}"
+    async with SessionLocal() as db:
+        db.add(OwnDomain(name=CHAT, provider_id=f"id-{CHAT}"))
+        await db.execute(update(OwnDomain).values(checked_at=ago(hours=4)))
+        await db.commit()
+    remove = cnames.remove
+
+    async def fails(provider_id: str) -> None:
+        if provider_id == f"id-{CHAT}":
+            raise cnames.ProviderDown
+        await remove(provider_id)
+
+    monkeypatch.setattr(cnames, "remove", fails)
+    fake.calls.clear()
+    await service.tend()
+    assert "GET /v1/domains/id-other.org" in fake.calls
 
 
 async def test_removing_takes_it_off_provider_even_when_that_fails_at_first(client, fake):
@@ -280,8 +361,7 @@ async def test_removing_takes_it_off_provider_even_when_that_fails_at_first(clie
     fake.down = 0
     assert (await client.delete("/own-domain")).status_code == 204
     assert (await client.get("/own-domain")).json()["domain"] is None
-    with pytest.raises(cnames.ProviderDown):
-        await service.tend()
+    await service.tend()
     assert list(fake.attached) == [CHAT]
     fake.down = None
     await service.tend()
@@ -509,8 +589,10 @@ async def test_neither_tokens_nor_short_names_are_in_the_log(client, anonymous, 
 
 
 async def test_guessing_short_names_is_slowed_down(anonymous, fake):
-    statuses = [(await anonymous.get(f"/shares/at/{CHAT}/n{i}")).status_code for i in range(61)]
-    assert statuses[:60] == [404] * 60 and statuses[60] == 429
+    statuses = [(await anonymous.get(f"/shares/at/{CHAT}/n{i}")).status_code for i in range(241)]
+    assert statuses[:240] == [404] * 240 and statuses[240] == 429
+    # One busy domain does not close the others.
+    assert (await anonymous.get("/shares/at/other.org/rent")).status_code == 404
 
 
 # --- the look

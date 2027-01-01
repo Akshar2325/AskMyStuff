@@ -45,6 +45,9 @@ router = APIRouter(tags=["sharing"])
 CHANGES_PER_MINUTE = 20
 VISITS_PER_MINUTE = 60
 PICTURES_PER_MINUTE = 120
+# All visitors of such a domain come from the addresses of CNAMEs.dev, so they share this.
+VISITS_ON_DOMAIN = 240
+VISITS_ON_DOMAINS = 1200
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")  # what new_token() makes: 256 random bits
 
 
@@ -274,7 +277,8 @@ async def read_share_on_domain(
     The host is only what someone says. A wrong one gains nothing: it can only make less visible,
     because the chat must belong to the person whose domain it is, and that domain must work.
     """
-    limit_visitor(request, "shared", VISITS_PER_MINUTE)
+    limit_visitor(request, "shared-on-domains", VISITS_ON_DOMAINS)
+    limit_visitor(request, f"shared-on:{host.lower()[:253]}", VISITS_ON_DOMAIN)
     if not get_settings().own_domains:
         raise not_found("Shared chat")
     by_token = bool(TOKEN.fullmatch(address))

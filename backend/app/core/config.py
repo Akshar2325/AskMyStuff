@@ -34,7 +34,8 @@ class Settings(BaseSettings):
     cnames_enabled: bool = False
     cnames_api_key: str = ""
     cnames_origin_id: str = ""
-    # The free account supports 25 domains, across all users and origins.
+    cnames_header_profile_id: str = ""  # only if the origin itself cannot send the header
+    # For all people together. The free plan of CNAMEs.dev allows 25 in an account.
     max_own_domains: int = 25
 
     session_days: int = 30

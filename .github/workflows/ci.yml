@@ -98,6 +98,7 @@ jobs:
         # Without its own address the site shows itself on every domain. See frontend/lib/hosts.ts.
         env:
           NEXT_PUBLIC_SITE_URL: http://localhost:3000
+          NEXT_PUBLIC_SHARE_ORIGIN_HOST: shares-origin.example.net
         run: |
           pnpm install --frozen-lockfile
           pnpm build
@@ -105,5 +106,7 @@ jobs:
           timeout 60 sh -c 'until curl -sf localhost:3000/api/v1/health; do sleep 1; done'
       - run: pnpm test:e2e
         working-directory: frontend
+        env:
+          SHARE_ORIGIN: shares-origin.example.net
       - if: failure()
         run: cat /tmp/api.log /tmp/web.log

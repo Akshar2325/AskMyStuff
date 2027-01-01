@@ -102,53 +102,58 @@ to add them again.
 
 ## CNAMEs.dev, for people's own domains
 
-**Integration status: candidate, not live-verified.** Keep CNAMES_ENABLED=false until the
-authenticated API reference and a real DNS/TLS smoke test confirm the adapter. Its
-[pricing](https://cnames.dev/pricing) lists 25 domains, SSL and API access on the free tier,
-without a card. Wildcards are paid; use a single hostname and different chat paths.
+With this, Settings offers "Your own domain": people show their shared chats at an address of theirs
+([what they see](../features/sharing.md#on-a-domain-of-ones-own)). CNAMEs.dev stands in front of the website for
+these domains: it has their certificates and passes each visit on. No domain of a user is added to Vercel.
 
-The principal website remains on Vercel, and the API remains on Render. No customer domain
-is added to Vercel. No additional database is needed.
+> **Not tried yet.** The reference of its API was offline when this was written, so parts of
+> `app/domains/cnames.py` are an educated guess. Steps 5 and 6 show if it fits. Until both work, leave
+> `CNAMES_ENABLED` at `false`. Then nobody sees the feature, and everything else works.
 
-1. Create a free CNAMEs.dev account at https://app.cnames.dev. Obtain an API key and create a
-   dedicated origin for AskMyStuff shares. Do not reuse an origin containing unrelated domains.
-2. Give the frontend one fixed, share-only origin hostname (for example
-   shares-origin.your-platform.com), attach **only this platform-owned hostname** to the
-   existing hosting project, and set NEXT_PUBLIC_SHARE_ORIGIN_HOST to it in the frontend build.
-   Keep NEXT_PUBLIC_SITE_URL and WEB_URL pointing to the main website, not this origin.
-3. The provider must connect to that fixed hostname for both TLS SNI and HTTP Host and overwrite
-   the X-AskMyStuff-Customer-Host header with the actual customer hostname on each request.
-   Confirm that the free plan and API support this before enabling. A forwarded hostname is
-   only a public lookup key; it is never authorization.
-4. Set CNAMES_API_KEY and CNAMES_ORIGIN_ID on the API only, not on the frontend.
-   MAX_OWN_DOMAINS defaults to 25, including pending reservations. If the account contains
-   other domains, reduce it accordingly. Never configure automatic paid upgrades.
-5. Verify the authenticated provider API contract. The public homepage documents the create
-   request (POST /v1/domains, domain, origin_id, bearer token); the documentation
-   site was inaccessible during implementation. The provisional response envelope,
-   DNS-record schema, active/certificate semantics, get/delete by ID, and request-header
-   configuration in app/domains/cnames.py require confirmation. A mock is not proof.
-6. If using legacy Vercel domains, disconnect and finish their provider cleanup on the old
-   version before applying migration 0014. It intentionally blocks rather than silently
-   reinterpret old rows. Regular shared links remain independent.
-7. With the contract verified, enable CNAMES_ENABLED, restart the API, connect a test
-   subdomain outside the platform's domain, and add the returned DNS records plus the unique
-   AskMyStuff TXT proof. Keep the TXT record for ongoing ownership checks. Use DNS-only records.
-8. Open a named chat and a token link in an incognito window over HTTPS. Test the preview, then
-   open /app, /sign-in, /api/v1/health, and /mcp on the customer hostname; none
-   may expose the application. Check that another user's token never works on that hostname.
-   Disconnect the domain and confirm that normal share links still work and the provider
-   registration disappears.
+1. Make an account at https://app.cnames.dev. The [free plan](https://cnames.dev/pricing) has 25 domains and
+   needs no card. Use an account for this website only, because every domain in it counts.
+2. **The address for CNAMEs.dev.** In Vercel, open the project of the website, then Settings, Domains, and add one
+   name of yours, such as `shares-origin.example.com`, without a redirect. Add its DNS record as Vercel shows it. In
+   Settings, Environment Variables, set `NEXT_PUBLIC_SHARE_ORIGIN_HOST` to the same name and deploy again. Check:
+   `https://shares-origin.example.com/share/domain.json` answers with `"site":"askmystuff"`, and `/app` there is
+   "not found".
+3. **The origin.** In CNAMEs.dev, make an origin with that name and https. Two things have to be set there:
+   - The **Host** (and SNI) that goes to the origin is `shares-origin.example.com`, not the domain of the visitor.
+     Vercel does not know that one and would refuse the visit.
+   - Each visit gets the header **`X-AskMyStuff-Customer-Host`** with the domain of the visitor. It replaces one
+     that the visitor sent. If this is done with a header profile, put its id (`hp_…`) into
+     `CNAMES_HEADER_PROFILE_ID`.
 
-**Ambiguous creates.** When the provider times out after a create attempt, an ownerless reservation
-is retained, counted against capacity and never served. If no remote identifier was recorded,
-inspect the provider dashboard for the exact domain and dedicated origin. Remove only that
-registration if it is confirmed to belong to this failed attempt, then delete the corresponding
-ownerless, identifier-less reservation from the database. Do not delete by hostname automatically.
+   If the free plan cannot do both, this feature does not work with it. Ask hello@cnames.dev before paying.
+4. Put the id of the origin (`org_…`) into `CNAMES_ORIGIN_ID`, and an API key (`sk_live_…`) into `CNAMES_API_KEY`.
+   Both belong to the API only. Never put the key into the settings of the website.
+5. **Try the API** on your computer, with both values in `.env` and a name that you own and that leads nowhere:
 
-**Rollback.** Disable CNAMES_ENABLED to stop custom shares and registrations. Keep normal
-share links available. Remove registrations through the provider dashboard and reconcile
-the database before reverting the schema. No Vercel token is needed by the new integration.
+   ```bash
+   uv run python -m app.domains.try_cnames test.example.org
+   ```
+
+   It adds the name, reads it, looks for it in the list and removes it again, and prints every answer. If it ends
+   with "NO", the printed answer shows what `app/domains/cnames.py` has to read in another way.
+6. Set `CNAMES_ENABLED=true` and restart the API. In Settings, connect a subdomain of a domain that you own
+   **outside** the one of the website, because its own subdomains are refused. Add the records and wait for
+   "Working". That is only said after the API opened the domain itself, over https, and our page there knew its name.
+   Then share a chat and open the link in a private window. On your domain, `/app`, `/sign-in`, `/api/v1/health`
+   and `/mcp` must be "not found". Turn the link off, and remove the domain in Settings: both end at once.
+
+**It stays at "Setting up HTTPS".** The log of the API has the line "the origin does not get the name of the domain"
+when the page opens but the header of step 3 is missing. Without that line, the domain does not open at all: look at
+the Host of step 3, and at the certificate in the dashboard of CNAMEs.dev.
+
+**Limits.** `MAX_OWN_DOMAINS` (25) is for all people together. When it is full, the log says "no place for another
+domain". Raise it only together with the plan. All visitors of these domains arrive from the addresses of CNAMEs.dev,
+so each domain has a limit of its own, 240 visits a minute.
+
+**When an answer gets lost.** A domain that was made although no answer came keeps a row without an owner. It serves
+nothing, and the API removes it at CNAMEs.dev by itself. The log says "cnames did not answer" or "cnames said no".
+
+**Turning it off.** With `CNAMES_ENABLED=false` the domains stop at once and the normal links go on. First let people
+remove their domains, or remove them in the dashboard, because the API no longer does it then.
 
 ## Email
 

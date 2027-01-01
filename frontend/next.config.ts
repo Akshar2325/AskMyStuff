@@ -38,7 +38,7 @@ const MCP = [
 const onOwnDomain = [{ type: "host" as const, value: OTHER_HOSTS }];
 /** The only files such a page needs. Everything else with a dot in its name is closed. */
 const OPEN =
-  "_next/|_vercel/|\\.well-known/(?:acme-challenge|pki-validation|vercel)/|share/picture/|share/awake\\.json$|icon\\.svg$|apple-icon\\.png$";
+  "_next/|_vercel/|\\.well-known/(?:acme-challenge|pki-validation|vercel)/|share/picture/|share/(?:awake|domain)\\.json$|icon\\.svg$|apple-icon\\.png$";
 const closed = { has: onOwnDomain, destination: `/en/share/${NO_CHAT}` };
 
 const nextConfig: NextConfig = {
@@ -74,6 +74,7 @@ const nextConfig: NextConfig = {
         { source: "/docs/:page", has: wantsMarkdown, destination: "/en/docs/:page.md" },
         { source: `/docs/:file(${GUIDES})`, destination: "/en/docs/:file" },
         { source: "/llm.txt", destination: "/en/llms.txt" },
+        { source: "/share/domain.json", destination: "/en/share/domain.json" },
         { source: `/:file(${FILES})`, destination: "/en/:file" },
       ],
       afterFiles: [

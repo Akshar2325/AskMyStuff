@@ -4,9 +4,16 @@
  */
 const site = process.env.NEXT_PUBLIC_SITE_URL;
 
-// A single, dedicated origin hostname is attached to the hosting platform. It must never
-// serve the authenticated application, even if a request omits the forwarded customer host.
-const shareOrigin = process.env.NEXT_PUBLIC_SHARE_ORIGIN_HOST?.toLowerCase();
+/**
+ * The one address at which CNAMEs.dev reaches us for all these domains. Vercel only answers for names
+ * that it knows, so each visit arrives with this name, and the real one is in a header. Like every
+ * address that is not the website's own, it shows shared chats and nothing else.
+ */
+const SHARE_ORIGIN = process.env.NEXT_PUBLIC_SHARE_ORIGIN_HOST?.toLowerCase();
+/** The same as CUSTOMER_HOST in backend/app/domains/service.py. */
+export const CUSTOMER_HOST = "x-askmystuff-customer-host";
+const DOMAIN =
+  /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/;
 
 /**
  * Besides the site's own address: previews at Vercel, and names that nobody can connect because they
@@ -23,8 +30,8 @@ const MAIN_HOSTS = site
     ].join("|")
   : ".*";
 
-if (shareOrigin && (!site || new RegExp(`^(?:${MAIN_HOSTS})$`).test(shareOrigin))) {
-  throw new Error("The share origin must be a dedicated hostname, not the main site or a preview.");
+if (SHARE_ORIGIN && (!site || new RegExp(`^(?:${MAIN_HOSTS})$`).test(SHARE_ORIGIN))) {
+  throw new Error("NEXT_PUBLIC_SHARE_ORIGIN_HOST must be a name of its own, not the website's.");
 }
 
 /**
@@ -41,17 +48,13 @@ export function ownDomain(host: string | null): string | null {
   return OTHER.test(name) ? name : null;
 }
 
-/** Resolve a visitor behind a fixed-host proxy, but only on the dedicated share origin.
- * The supplied name is a public-share lookup key, never proof of ownership or authorization.
+/**
+ * The domain that a visitor sees. The header counts only at the address for CNAMEs.dev. Anyone can send
+ * it there, and gains nothing: it only says which shared chats to look for, and those are public.
  */
-export function shareDomain(host: string | null, forwarded: string | null): string | null {
+export function shareDomain(host: string | null, header: string | null): string | null {
   const domain = ownDomain(host);
-  if (!domain || domain !== shareOrigin) return domain;
-  const name = forwarded?.toLowerCase() ?? "";
-  // Reject lists, ports, malformed hostnames, and first-party hosts.
-  const valid =
-    /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(
-      name,
-    );
-  return valid && ownDomain(name) && name !== shareOrigin ? name : domain;
+  if (!domain || domain !== SHARE_ORIGIN) return domain;
+  const name = header?.trim().toLowerCase() ?? "";
+  return DOMAIN.test(name) && ownDomain(name) && name !== SHARE_ORIGIN ? name : domain;
 }
