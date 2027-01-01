@@ -38,7 +38,7 @@ const MCP = [
 const onOwnDomain = [{ type: "host" as const, value: OTHER_HOSTS }];
 /** The only files such a page needs. Everything else with a dot in its name is closed. */
 const OPEN =
-  "_next/|_vercel/|\\.well-known/(?:acme-challenge|pki-validation|vercel)/|share/picture/|share/(?:awake|domain)\\.json$|icon\\.svg$|apple-icon\\.png$";
+  "_next/|_vercel/|\\.well-known/(?:acme-challenge|pki-validation|vercel)/|share/picture/|share/(?:awake|domain)\\.json$|\\.well-known/custom-domain-[a-z-]+$|icon\\.svg$|apple-icon\\.png$";
 const closed = { has: onOwnDomain, destination: `/en/share/${NO_CHAT}` };
 
 const nextConfig: NextConfig = {

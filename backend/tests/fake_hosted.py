@@ -1,22 +1,25 @@
-"""Plays CNAMEs.dev, DNS and the domains themselves. No request leaves the computer."""
+"""Plays Custom Domain API, DNS and the domains themselves. No request leaves the computer."""
 
 import json
 
 import httpx
 
-OURS = "example.edge.cnames.dev."
+OURS = "edge.customdomainapi.com"
+CHALLENGE = "_custom-domain-challenge"
 
 
-class FakeCnames:
+class FakeHosted:
     def __init__(self) -> None:
         self.attached: dict[str, str] = {}
+        self.proofs: dict[str, int] = {}  # each one that is made gets a new TXT record
         self.refuses: set[str] = set()
         self.leads_here: set[str] = set()
         self.https: set[str] = set()
-        self.nameless: set[str] = set()  # CNAMEs.dev does not send their name along
+        self.nameless: set[str] = set()  # the website does not get their name
         self.txt: dict[str, str] = {}
         self.dns_silent = False
         self.down: int | None = None  # a status, or 0 for no connection
+        self.code = "some_code"
         self.slow = False  # does what it is asked, and answers too late
         self.calls: list[str] = []
         self.visits: list[str] = []
@@ -42,13 +45,13 @@ class FakeCnames:
         return {"site": "askmystuff", "domain": domain}
 
     def handle(self, request: httpx.Request) -> httpx.Response:
-        assert request.url.host == "api.cnames.dev"
+        assert request.url.host == "edge.customdomainapi.com"
         assert request.headers["authorization"] == "Bearer token"
         self.calls.append(f"{request.method} {request.url.path}")
         if self.down == 0:
             raise httpx.ConnectTimeout("no connection")
         if self.down:
-            error = {"success": False, "error": "no", "code": "some_code"}
+            error = {"error": {"code": self.code, "message": "no"}}
             return httpx.Response(self.down, json=error)
         response = self._answer(request)
         if self.slow:
@@ -56,33 +59,39 @@ class FakeCnames:
         return response
 
     def _answer(self, request: httpx.Request) -> httpx.Response:
-        if request.method == "POST":
+        if request.url.path == "/v1/domains" and request.method == "POST":
             self.sent = json.loads(request.content)
-            assert self.sent["origin_id"] == "org_1"
-            name = self.sent["domain"]
+            name = self.sent["hostname"]
+            assert self.sent == {"hostname": name, "reference": name}
             if name in self.refuses or name in self.attached:
-                return httpx.Response(409, json={"success": False, "code": "taken"})
+                return httpx.Response(409, json={"error": {"code": "hostname_already_claimed"}})
             self.attached[name] = f"id-{name}"
-            return self._ok(self._domain(name))
+            self.proofs[name] = self.proofs.get(name, 0) + 1
+            return httpx.Response(201, json=self._domain(name))
         if request.url.path == "/v1/domains":
-            return self._ok([self._domain(name) for name in self.attached])
-        provider_id = request.url.path.rsplit("/", 1)[-1]
+            wanted = request.url.params["reference"]
+            items = [self._domain(name) for name in self.attached if name == wanted]
+            return httpx.Response(200, json={"items": items, "limit": 50, "offset": 0})
+        provider_id, _, action = request.url.path.removeprefix("/v1/domains/").partition("/")
         name = next((n for n, ident in self.attached.items() if ident == provider_id), None)
         if not name:
-            return httpx.Response(404, json={"success": False, "code": "not_found"})
+            return httpx.Response(404, json={"error": {"code": "domain_not_found"}})
         if request.method == "DELETE":
+            gone = self._domain(name) | {"status": "deleting", "dns_records": []}
             del self.attached[name]
-            return httpx.Response(204)
-        return self._ok(self._domain(name))
-
-    def _ok(self, data) -> httpx.Response:
-        return httpx.Response(200, json={"success": True, "data": data})
+            return httpx.Response(202, json=gone)
+        assert action in ("", "checks")
+        return httpx.Response(202 if action else 200, json=self._domain(name))
 
     def _domain(self, name: str) -> dict:
+        proves = f"custom-domain-verify={self.proofs.get(name, 0)}"
         return {
             "id": self.attached[name],
-            "domain": name,
-            "origin_id": "org_1",
-            "status": "active" if name in self.leads_here else "pending",
-            "dns_records": [{"type": "CNAME", "name": name, "value": OURS}],
+            "hostname": name,
+            "reference": name,
+            "status": "ready" if name in self.leads_here else "pending_dns",
+            "dns_records": [
+                {"name": f"{CHALLENGE}.{name}", "type": "TXT", "value": proves, "help": "…"},
+                {"name": name, "type": "CNAME", "value": OURS, "help": "…"},
+            ],
         }

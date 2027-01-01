@@ -19,9 +19,9 @@
 | Settings shows no "Authenticator app" | Set `SECRET_KEY`. See [Connect your keys](connect-keys.md#secret-key). |
 | "This server can no longer check codes from your app" | `SECRET_KEY` is not the one the app was set up with. Put the old one back, or remove the app in Settings and set it up again. |
 | Correct app codes are refused | The clock of the phone or of the server is more than 30 seconds off. |
-| Settings shows no "Your own domain" | It needs `CNAMES_ENABLED=true`, `CNAMES_API_KEY` and `CNAMES_ORIGIN_ID`. Try it first: [Connect your keys](connect-keys.md#cnamesdev-for-peoples-own-domains). |
-| "The service that connects domains is not answering" | The API log has a line "cnames said no" with the status. 401 or 403: the token is wrong or has expired. 429: too many requests, wait a minute. |
-| A domain stays at "Setting up HTTPS" | The API cannot open it yet. A line "the origin does not get the name of the domain" in its log means that the header is missing. See the end of [this part](connect-keys.md#cnamesdev-for-peoples-own-domains). |
+| Settings shows no "Your own domain" | It needs `CUSTOM_DOMAIN_API_KEY`. Try it first: [Connect your keys](connect-keys.md#custom-domain-api-for-peoples-own-domains). |
+| "The service that connects domains is not answering" | The API log has a line "custom domain api said no" with the status. 401: the key is wrong or was revoked. `domain_limit_reached`: the account is full. 429: too many requests, wait a minute. |
+| A domain stays at "Setting up HTTPS" | The API cannot open it yet. The dashboard of Custom Domain API says which check fails. See the end of [this part](connect-keys.md#custom-domain-api-for-peoples-own-domains). |
 | An app cannot connect over MCP | `WEB_URL` must be the exact address of the website, because it is in everything that the app reads. `/.well-known/oauth-protected-resource` on the website shows it. |
 | "Passkeys don’t work at this address" | Open the site at the address in `WEB_URL`, with https or on localhost. |
 

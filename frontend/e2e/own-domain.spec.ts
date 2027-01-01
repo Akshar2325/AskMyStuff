@@ -66,7 +66,7 @@ test("on another domain there is no website, no app and no API", async ({ page }
   expect(await signIn.text()).not.toContain("bad_credentials");
 });
 
-test("the address for CNAMEs.dev knows which domain a visit is for", async ({ page }) => {
+test("the address for Custom Domain API knows which domain a visit is for", async ({ page }) => {
   const where = `http://localhost:${port}/share/domain.json`;
   const at = async (headers: Record<string, string>) =>
     (await page.request.get(where, { headers })).json();
@@ -74,13 +74,29 @@ test("the address for CNAMEs.dev knows which domain a visit is for", async ({ pa
   expect(await at({})).toEqual({ site, domain: null });
   expect(await at({ Host: FOREIGN })).toEqual({ site, domain: FOREIGN });
   // The header is only for that one address, or anyone could rename any page.
-  const named = { "X-AskMyStuff-Customer-Host": "Chat.Acme.com" };
+  const about = { app: "app-1", host: "chat.acme.com", ref: "chat.acme.com" };
+  const payload = Buffer.from(JSON.stringify(about)).toString("base64url");
+  const named = { "X-Custom-Domain-Assertion": `v1.app_key.${payload}.c2lnbmF0dXJl` };
   expect(await at({ Host: FOREIGN, ...named })).toEqual({ site, domain: FOREIGN });
   expect(await at(named)).toEqual({ site, domain: null });
   const origin = process.env.SHARE_ORIGIN;
   test.skip(!origin, "The site was built without NEXT_PUBLIC_SHARE_ORIGIN_HOST");
   expect(await at({ Host: origin!, ...named })).toEqual({ site, domain: "chat.acme.com" });
   expect(await at({ Host: origin! })).toEqual({ site, domain: origin });
+  // What the service itself asks for.
+  const known = async (path: string, headers: Record<string, string>) => {
+    const url = `http://localhost:${port}/.well-known/custom-domain-${path}`;
+    const answer = await page.request.get(url, { headers });
+    return answer.ok() ? answer.text() : answer.status();
+  };
+  const workspace = await known("workspace", { Host: origin!, ...named });
+  expect(JSON.parse(String(workspace))).toEqual({ reference: about.ref, application: "app-1" });
+  expect(await known("origin-verification", { Host: origin! })).toBe(process.env.ORIGIN_TOKEN);
+  const elsewhere: Record<string, string>[] = [{}, { Host: FOREIGN }];
+  for (const headers of elsewhere) {
+    expect(await known("workspace", { ...headers, ...named })).toBe(404);
+    expect(await known("origin-verification", headers)).toBe(404);
+  }
   for (const path of [
     "/app/settings",
     "/sign-in/two-step",
@@ -106,19 +122,19 @@ const RECORDS = [
     type: "CNAME",
     host: "chat",
     name: "chat.acme.com",
-    value: "example.edge.cnames.dev.",
+    value: "edge.customdomainapi.com",
     found: false,
   },
   {
     type: "TXT",
-    host: "_askmystuff.chat",
-    name: "_askmystuff.chat.acme.com",
-    value: "askmystuff-verify=1a2b3c4d5e6f7a8b9c0d",
+    host: "_custom-domain-challenge.chat",
+    name: "_custom-domain-challenge.chat.acme.com",
+    value: "custom-domain-verify=1a2b3c4d5e6f7a8b9c0d",
     found: false,
   },
 ];
 
-/** This server has no key for CNAMEs.dev, so the page talks to a stand-in for these endpoints. */
+/** This server has no key for Custom Domain API, so the page talks to a stand-in for these endpoints. */
 async function standIn(page: Page) {
   const state = {
     offered: true,
@@ -137,7 +153,7 @@ async function standIn(page: Page) {
     const request = route.request();
     const action = `${request.method()} ${new URL(request.url()).pathname.split("/own-domain")[1]}`;
     if (action === "POST ") {
-      if (request.postDataJSON().name === "taken.com") {
+      if (request.postDataJSON().name === "chat.taken.com") {
         const error = { code: "domain_taken", message: "Another account has it." };
         return route.fulfill({ status: 409, json: { error } });
       }
@@ -173,14 +189,14 @@ test("settings connect a domain, shape its pages and remove it", async ({ page, 
   await page.waitForURL("**/app");
   await page.goto("/app/settings");
   await expect(page.getByRole("heading", { name: "Shared links" })).toBeVisible();
-  // Without keys for CNAMEs.dev nobody hears of it.
+  // Without a key for Custom Domain API nobody hears of it.
   await expect(page.getByRole("heading", { name: "Your own domain" })).toHaveCount(0);
 
   const state = await standIn(page);
   await page.reload();
   const own = page.locator("#own-domain");
-  const field = own.getByLabel("Domain or subdomain");
-  await field.fill("taken.com");
+  const field = own.getByLabel("Subdomain");
+  await field.fill("chat.taken.com");
   await own.getByRole("button", { name: "Connect" }).click();
   await expect(own.getByRole("alert")).toHaveText("Another account has connected this domain.");
   await field.fill("chat.acme.com");

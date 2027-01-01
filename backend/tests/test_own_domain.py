@@ -16,8 +16,8 @@ from app.core import logging as app_logging
 from app.core.config import get_settings
 from app.db.models import OwnDomain, ShareLook, ShareName
 from app.db.session import SessionLocal
-from app.domains import cnames, names, pictures, service
-from tests.fake_cnames import OURS, FakeCnames
+from app.domains import hosted, names, pictures, service
+from tests.fake_hosted import CHALLENGE, OURS, FakeHosted
 from tests.test_shares import shared_chat
 
 CHAT = "chat.acme.com"
@@ -27,10 +27,8 @@ LOOK = {"name": None, "accent": "yellow", "logo": None, "preview": None}
 @pytest.fixture
 def fake(monkeypatch):
     settings = get_settings()
-    monkeypatch.setattr(settings, "cnames_enabled", True)
-    monkeypatch.setattr(settings, "cnames_api_key", "token")
-    monkeypatch.setattr(settings, "cnames_origin_id", "org_1")
-    fake, real = FakeCnames(), httpx.AsyncClient
+    monkeypatch.setattr(settings, "custom_domain_api_key", "token")
+    fake, real = FakeHosted(), httpx.AsyncClient
 
     # Only what goes out. The tests themselves use httpx too.
     class Web:
@@ -41,7 +39,7 @@ def fake(monkeypatch):
         def AsyncClient(**options):
             return real(transport=httpx.MockTransport(fake.handle), **options)
 
-    monkeypatch.setattr(cnames, "httpx", Web())
+    monkeypatch.setattr(hosted, "httpx", Web())
     monkeypatch.setattr(service, "has_record", fake.has_record)
     monkeypatch.setattr(service, "fetch_json", fake.visit)
     return fake
@@ -112,7 +110,7 @@ async def test_a_domain_from_waiting_to_working_to_broken_and_back(client, fake)
     record = {"type": "CNAME", "host": "chat", "name": CHAT, "value": OURS, "found": False}
     assert domain["records"][0] == record
     assert domain["records"][1]["type"] == "TXT"
-    assert domain["records"][1]["name"] == f"_askmystuff.{CHAT}"
+    assert domain["records"][1]["name"] == f"{CHALLENGE}.{CHAT}"
     assert (await look_again(client))["status"] == "waiting"
     fake.leads_here.add(CHAT)
     # Correct routing alone does not prove ownership.
@@ -142,7 +140,7 @@ async def test_a_name_that_already_leads_here_has_to_be_proven(client, make_clie
 
 async def test_one_person_one_domain_and_one_domain_one_person(client, make_client, fake):
     assert (await client.post("/own-domain", json={"name": CHAT})).status_code == 201
-    second = await client.post("/own-domain", json={"name": "other.org"})
+    second = await client.post("/own-domain", json={"name": "chat.other.org"})
     assert second.status_code == 409 and code(second) == "one_domain"
     bob = await make_client()
     taken = await bob.post("/own-domain", json={"name": CHAT})
@@ -172,10 +170,10 @@ async def test_there_is_a_limit_for_all_people_together(client, make_client, fak
     monkeypatch.setattr(get_settings(), "max_own_domains", 1)
     await client.post("/own-domain", json={"name": CHAT})
     bob = await make_client()
-    full = await bob.post("/own-domain", json={"name": "other.org"})
+    full = await bob.post("/own-domain", json={"name": "chat.other.org"})
     assert full.status_code == 409 and code(full) == "domains_full"
     await client.delete("/own-domain")
-    assert (await bob.post("/own-domain", json={"name": "other.org"})).status_code == 201
+    assert (await bob.post("/own-domain", json={"name": "chat.other.org"})).status_code == 201
 
 
 @pytest.mark.parametrize(
@@ -258,6 +256,25 @@ async def test_provider_down_or_refusing_loses_nothing(client, fake):
     assert (await client.get(f"/shares/at/{CHAT}/{token}")).status_code == 200
 
 
+async def test_a_whole_domain_cannot_be_connected_this_way(client, fake):
+    for typed in ("acme.com", "https://acme.co.uk/"):
+        refused = await client.post("/own-domain", json={"name": typed})
+        assert refused.status_code == 422 and code(refused) == "needs_subdomain"
+    assert fake.calls == []
+
+
+async def test_it_is_asked_to_look_at_dns_as_soon_as_the_records_are_there(client, fake):
+    made = (await client.post("/own-domain", json={"name": CHAT})).json()
+    asked = f"POST /v1/domains/id-{CHAT}/checks"
+    await look_again(client)
+    assert asked not in fake.calls
+    fake.leads_here.add(CHAT)
+    prove(fake, made)
+    for _ in range(2):  # it allows this once a minute
+        assert (await look_again(client))["status"] == "securing"
+    assert fake.calls.count(asked) == 1
+
+
 async def rows() -> int:
     async with SessionLocal() as db:
         return await db.scalar(select(func.count()).select_from(OwnDomain))
@@ -304,8 +321,11 @@ async def test_a_wrong_key_does_not_forget_what_has_to_be_removed(client, fake):
 
 async def test_a_domain_that_is_still_at_the_provider_is_taken_over(client, fake):
     fake.attached[CHAT] = f"id-{CHAT}"  # left over, and no row knows of it
+    fake.works(CHAT)
+    fake.txt[f"{CHALLENGE}.{CHAT}"] = "custom-domain-verify=0"  # the record of whoever had it
     made = await client.post("/own-domain", json={"name": CHAT})
     assert made.status_code == 201 and made.json()["status"] == "waiting"
+    assert (await look_again(client))["status"] == "waiting"  # it takes a new one
 
 
 async def test_working_means_that_a_visit_got_there(client, fake):
@@ -336,24 +356,24 @@ async def test_silent_dns_does_not_switch_a_domain_off(client, fake):
 async def test_one_bad_domain_does_not_stop_the_others(client, make_client, fake, monkeypatch):
     await connected(client, fake)
     bob = await make_client()
-    await connected(bob, fake, "other.org")
+    await connected(bob, fake, "chat.other.org")
     await client.delete("/own-domain")
     fake.attached[CHAT] = f"id-{CHAT}"
     async with SessionLocal() as db:
         db.add(OwnDomain(name=CHAT, provider_id=f"id-{CHAT}"))
         await db.execute(update(OwnDomain).values(checked_at=ago(hours=4)))
         await db.commit()
-    remove = cnames.remove
+    remove = hosted.remove
 
     async def fails(provider_id: str) -> None:
         if provider_id == f"id-{CHAT}":
-            raise cnames.ProviderDown
+            raise hosted.ProviderDown
         await remove(provider_id)
 
-    monkeypatch.setattr(cnames, "remove", fails)
+    monkeypatch.setattr(hosted, "remove", fails)
     fake.calls.clear()
     await service.tend()
-    assert "GET /v1/domains/id-other.org" in fake.calls
+    assert "GET /v1/domains/id-chat.other.org" in fake.calls
 
 
 async def test_removing_takes_it_off_provider_even_when_that_fails_at_first(client, fake):
@@ -508,7 +528,7 @@ async def test_short_names(client, make_client, anonymous, fake):
     # The same name twice for one chat is fine, and so is the same name on another domain.
     assert (await client.put(path, json={"name": "rent-2027"})).status_code == 200
     bob = await make_client()
-    await connected(bob, fake, "bob.org")
+    await connected(bob, fake, "chat.bob.org")
     bobs, _ = await shared_chat(bob)
     assert (await bob.put(path, json={"name": "mine"})).status_code == 404
     same = await bob.put(f"/threads/{bobs}/share/name", json={"name": "rent-2027"})
@@ -559,7 +579,7 @@ async def test_removing_the_domain_ends_its_addresses_but_not_the_normal_link(
     for address in ("rent", token):
         assert (await anonymous.get(f"/shares/at/{CHAT}/{address}")).status_code == 404
     assert (await anonymous.get(f"/shares/{token}")).status_code == 200
-    await connected(client, fake, "other.org")
+    await connected(client, fake, "chat.other.org")
     assert (await client.get(f"/threads/{thread_id}/share")).json()["own"]["name"] is None
 
 
@@ -569,12 +589,12 @@ async def test_a_name_does_not_follow_to_the_next_domain(client, fake):
     thread_id, _ = await shared_chat(client)
     await client.put(f"/threads/{thread_id}/share/name", json={"name": "rent"})
     await age(user_id=None)  # as the loop does after 30 days without working
-    await connected(client, fake, "other.org")
+    await connected(client, fake, "chat.other.org")
     assert (await client.get(f"/threads/{thread_id}/share")).json()["own"]["name"] is None
     [share] = (await client.get("/shares")).json()
     assert share["own"]["name"] is None
     again = await client.put(f"/threads/{thread_id}/share/name", json={"name": "lease"})
-    assert again.json()["own"]["url"] == "https://other.org/lease"
+    assert again.json()["own"]["url"] == "https://chat.other.org/lease"
 
 
 async def test_neither_tokens_nor_short_names_are_in_the_log(client, anonymous, fake, monkeypatch):
@@ -592,7 +612,7 @@ async def test_guessing_short_names_is_slowed_down(anonymous, fake):
     statuses = [(await anonymous.get(f"/shares/at/{CHAT}/n{i}")).status_code for i in range(241)]
     assert statuses[:240] == [404] * 240 and statuses[240] == 429
     # One busy domain does not close the others.
-    assert (await anonymous.get("/shares/at/other.org/rent")).status_code == 404
+    assert (await anonymous.get("/shares/at/chat.other.org/rent")).status_code == 404
 
 
 # --- the look

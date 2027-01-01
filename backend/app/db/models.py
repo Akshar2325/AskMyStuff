@@ -403,8 +403,6 @@ class OwnDomain(Base):
     status: Mapped[str] = mapped_column(server_default="waiting", default="waiting")
     # What to add at the DNS provider: type, host, name, value, found
     records: Mapped[list] = mapped_column(JSONB, server_default="[]", default=list)
-    # The unique TXT proof must be present before a new account can use the domain.
-    proof: Mapped[str | None]
     provider_id: Mapped[str | None] = mapped_column(unique=True)
     created_at: Mapped[dt.datetime] = _now()
     changed_at: Mapped[dt.datetime] = _now()  # when the status last changed

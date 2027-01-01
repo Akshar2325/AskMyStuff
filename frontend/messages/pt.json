@@ -62,7 +62,7 @@
     },
     "ownDomain": {
       "title": "Seu próprio domínio para chats compartilhados",
-      "description": "Conecte um subdomínio ou domínio seu com um registro DNS e compartilhe chats no seu endereço, com seu nome e logotipo."
+      "description": "Conecte um subdomínio do seu domínio com dois registros DNS e compartilhe chats no seu endereço, com seu nome e logotipo."
     },
     "signIn": {
       "title": "Entrar",
@@ -380,7 +380,7 @@
     },
     "ownDomain": {
       "question": "Os chats compartilhados podem abrir no meu próprio domínio?",
-      "answer": "Sim, se “Seu próprio domínio” aparecer nas suas Configurações. Conecte um subdomínio ou domínio seu com um registro DNS e escolha um nome, um logotipo e uma imagem de prévia. Cada uma dessas páginas termina com um link para o AskMyStuff, e os links normais continuam funcionando."
+      "answer": "Sim, se “Seu próprio domínio” aparecer nas suas Configurações. Conecte um subdomínio do seu domínio com dois registros DNS e escolha um nome, um logotipo e uma imagem de prévia. Cada uma dessas páginas termina com um link para o AskMyStuff, e os links normais continuam funcionando."
     },
     "export": {
       "question": "Posso levar meus dados comigo?",
@@ -430,7 +430,7 @@
       "title": "Conversas que você compartilha por link",
       "copy": "“Compartilhar”, acima de uma conversa, faz uma cópia dela que qualquer pessoa com o link pode ler, sem ter uma conta. A cópia tem o título, suas perguntas, as respostas e, para cada fonte, o nome do arquivo, a página, a seção e as frases citadas. Ela não tem seu nome, seu e-mail, o próprio arquivo, o resto do trecho nem nada do que você escrever depois.",
       "link": "O link não pode ser adivinhado, e os mecanismos de busca são instruídos a não listar a página. Mas quem tem o link pode passá-lo adiante.",
-      "ownDomain": "Se você conectar seu próprio domínio, o nome dele vai para a CNAMEs.dev, que encaminha o tráfego e emite o certificado TLS. Os chats que você compartilha nesse domínio também mostram o nome, o logotipo e a imagem de prévia que você escolheu para eles. Tudo isso termina quando você os remove em Configurações ou exclui sua conta.",
+      "ownDomain": "Se você conectar seu próprio domínio, o nome dele vai para a Custom Domain API, que encaminha o tráfego e emite o certificado TLS. Os chats que você compartilha nesse domínio também mostram o nome, o logotipo e a imagem de prévia que você escolheu para eles. Tudo isso termina quando você os remove em Configurações ou exclui sua conta.",
       "off": "Você pode desativar um link acima da conversa ou em Configurações, e a página some na hora. Excluir a conversa, o projeto dela ou a sua conta faz o mesmo. O que alguém já salvou ou copiou não pode ser recolhido."
     },
     "apps": {
@@ -475,16 +475,16 @@
   },
   "ownDomainGuide": {
     "title": "Compartilhe chats no seu próprio domínio",
-    "intro": "Conecte um subdomínio ou domínio seu, e seus chats compartilhados abrem no seu endereço, com seu nome e logotipo. É preciso um registro DNS e, em geral, alguns minutos.",
+    "intro": "Conecte um subdomínio do seu domínio, e seus chats compartilhados abrem no seu endereço, com seu nome e logotipo. São precisos dois registros DNS e, em geral, alguns minutos.",
     "before": {
       "title": "O que você precisa",
-      "domain": "Um domínio seu e acesso às configurações de DNS dele. O melhor é um subdomínio como chat.example.com, porque seu site e seu e-mail ficam como estão. Um domínio inteiro como example.com também serve, se não mostrar outro site.",
+      "domain": "Um domínio seu e acesso às configurações de DNS dele. Você conecta um subdomínio como chat.example.com, e não o domínio inteiro, então seu site e seu e-mail ficam como estão.",
       "offered": "Procure “Seu próprio domínio” em Configurações. Se não estiver lá, o AskMyStuff que você usa não pode conectar domínios. Isso pode acontecer em uma cópia que alguém mantém no próprio servidor."
     },
     "connect": {
       "title": "Conecte",
       "enter": "Em Configurações, em “Seu próprio domínio”, digite o nome, como chat.example.com, e pressione “Conectar”.",
-      "record": "Abra as configurações de DNS na empresa que administra seu domínio. Adicione o registro que as Configurações mostram: CNAME para um subdomínio, A para um domínio inteiro. Copie o nome e o valor de lá, não de outro guia.",
+      "record": "Abra as configurações de DNS na empresa que administra seu domínio. Adicione o registro CNAME que as Configurações mostram. Copie o nome e o valor de lá, não de outro guia.",
       "proof": "Adicione o registro TXT mostrado nas Configurações. Ele prova que o domínio é seu. Mantenha-o no DNS enquanto usar o domínio.",
       "others": "Exclua outros registros A, AAAA e CNAME com o mesmo nome. Eles levariam os visitantes para outro lugar.",
       "wait": "Deixe as Configurações abertas ou pressione “Verificar agora”. Quando aparecer “Funcionando”, está pronto."
@@ -1024,8 +1024,8 @@
   },
   "ownDomain": {
     "guide": "Guia passo a passo",
-    "intro": "Mostre seus chats compartilhados em um endereço seu. Digite um subdomínio, ou um domínio inteiro que ainda não tenha site. Os links que você já compartilhou continuam funcionando.",
-    "label": "Domínio ou subdomínio",
+    "intro": "Mostre seus chats compartilhados em um endereço seu. Digite um subdomínio do seu domínio. Os links que você já compartilhou continuam funcionando.",
+    "label": "Subdomínio",
     "connect": "Conectar",
     "check": "Verificar agora",
     "checked": "Última verificação às {time}",
@@ -1837,6 +1837,7 @@
     "no_column": "Não há coluna chamada {name}. Estas existem: {names}.",
     "domain_invalid": "Digite só o nome do domínio, como chat.example.com.",
     "domain_not_allowed": "Este nome não pode ser conectado. Use um que seja seu.",
+    "needs_subdomain": "Use um subdomínio, como chat.{domain}, e não o domínio inteiro.",
     "domain_taken": "Outra conta conectou este domínio.",
     "domain_refused": "Não foi possível conectar este domínio. Talvez outro site já o use.",
     "one_domain": "Remova primeiro o seu domínio atual.",

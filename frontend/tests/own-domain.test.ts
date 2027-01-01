@@ -6,11 +6,17 @@ vi.hoisted(() => {
   process.env.NEXT_PUBLIC_SITE_URL = "https://ask.example.com";
   process.env.NEXT_PUBLIC_SHARE_ORIGIN_HOST = "shares-origin.example.com";
 });
-const { ownDomain, shareDomain } = await import("@/lib/hosts");
+const { ownDomain, shareDomain, visitFor } = await import("@/lib/hosts");
 const { proxy } = await import("@/proxy");
 const { default: config } = await import("@/next.config");
 
 const TOKEN = "Ab_-".repeat(10) + "xyz";
+
+/** What the service sends along with a visit. */
+const assertion = (about: Record<string, unknown>) => {
+  const payload = JSON.stringify({ app: "app-1", ref: about.host, ...about });
+  return `v1.app_key.${Buffer.from(payload).toString("base64url")}.c2lnbmF0dXJl`;
+};
 
 describe("whose address it is", () => {
   it.each([
@@ -110,8 +116,8 @@ describe("what opens", () => {
     expect(go("chat.acme.com", "/%2e%2e/app").rewrite).toBe("/en/share/app");
   });
 
-  it("the address for CNAMEs.dev shows shared chats and nothing else", () => {
-    const headers = { "x-askmystuff-customer-host": "chat.acme.com" };
+  it("the address for Custom Domain API shows shared chats and nothing else", () => {
+    const headers = { "x-custom-domain-assertion": assertion({ host: "chat.acme.com" }) };
     expect(go("shares-origin.example.com", "/rent-2027", headers).rewrite).toBe(
       "/en/share/rent-2027",
     );
@@ -133,16 +139,26 @@ describe("what opens", () => {
   });
 });
 
-it("the header with the domain counts only at the address for CNAMEs.dev", () => {
-  expect(shareDomain("shares-origin.example.com", "CHAT.ACME.COM")).toBe("chat.acme.com");
-  expect(shareDomain("ask.example.com", "chat.acme.com")).toBeNull();
-  expect(shareDomain("other.example.com", "chat.acme.com")).toBe("other.example.com");
-  for (const value of [
+it("the header with the domain counts only at the address for Custom Domain API", () => {
+  const origin = "shares-origin.example.com";
+  const acme = assertion({ host: "chat.acme.com" });
+  expect(shareDomain(origin, acme)).toBe("chat.acme.com");
+  expect(visitFor(origin, acme)).toEqual({ domain: "chat.acme.com", app: "app-1" });
+  expect(shareDomain("ask.example.com", acme)).toBeNull();
+  expect(shareDomain("other.example.com", acme)).toBe("other.example.com");
+  expect(visitFor("other.example.com", acme)).toBeNull();
+  for (const header of [
     null,
-    "chat.acme.com, other.com",
-    "ask.example.com",
-    "https://chat.acme.com",
+    "",
+    "chat.acme.com",
+    "v1.app_key.bm90IGpzb24.c2ln",
+    `v1.app_key.${Buffer.from("null").toString("base64url")}.c2ln`,
+    assertion({ host: "chat.acme.com", ref: "chat.other.org" }),
+    ...["ask.example.com", origin, "https://chat.acme.com", "a/../b.com", 7, null].map((host) =>
+      assertion({ host }),
+    ),
   ]) {
-    expect(shareDomain("shares-origin.example.com", value)).toBe("shares-origin.example.com");
+    expect(visitFor(origin, header), String(header)).toBeNull();
+    expect(shareDomain(origin, header)).toBe(origin);
   }
 });

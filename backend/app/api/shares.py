@@ -45,7 +45,7 @@ router = APIRouter(tags=["sharing"])
 CHANGES_PER_MINUTE = 20
 VISITS_PER_MINUTE = 60
 PICTURES_PER_MINUTE = 120
-# All visitors of such a domain come from the addresses of CNAMEs.dev, so they share this.
+# All visitors of such a domain come from the addresses of Custom Domain API, so they share this.
 VISITS_ON_DOMAIN = 240
 VISITS_ON_DOMAINS = 1200
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")  # what new_token() makes: 256 random bits

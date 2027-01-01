@@ -2,8 +2,8 @@ import { sharedOn } from "@/lib/shared-chat";
 
 /**
  * Says which domain this page thinks it is on. The API asks for it at https://<domain> before it calls
- * a domain "working", so DNS, the certificate and the name that CNAMEs.dev sends along are all right
- * then. See `opens` in backend/app/domains/service.py.
+ * a domain "working", so DNS, the certificate and the name that comes along with a visit are all
+ * right then. See `opens` in backend/app/domains/service.py.
  */
 export async function GET() {
   const answer = { site: "askmystuff", domain: await sharedOn() };

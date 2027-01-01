@@ -30,12 +30,9 @@ class Settings(BaseSettings):
     # Encrypts the keys of authenticator apps. Without it, two-step login offers passkeys only.
     secret_key: str = ""
 
-    # Enable only after the CNAMEs.dev contract and origin routing have been verified.
-    cnames_enabled: bool = False
-    cnames_api_key: str = ""
-    cnames_origin_id: str = ""
-    cnames_header_profile_id: str = ""  # only if the origin itself cannot send the header
-    # For all people together. The free plan of CNAMEs.dev allows 25 in an account.
+    # People can connect a domain of their own once this is set. The website needs settings too.
+    custom_domain_api_key: str = ""
+    # For all people together. The free plan of Custom Domain API allows 25 in an account.
     max_own_domains: int = 25
 
     session_days: int = 30
@@ -104,7 +101,7 @@ class Settings(BaseSettings):
 
     @property
     def own_domains(self) -> bool:
-        return bool(self.cnames_enabled and self.cnames_api_key and self.cnames_origin_id)
+        return bool(self.custom_domain_api_key)
 
     @property
     def ai_mode(self) -> str:

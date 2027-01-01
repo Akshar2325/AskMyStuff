@@ -27,13 +27,7 @@ services:
       # Render makes this once and keeps it. Changing it stops every authenticator app from working.
       - key: SECRET_KEY
         generateValue: true
-      - key: CNAMES_ENABLED
-        sync: false
-      - key: CNAMES_API_KEY
-        sync: false
-      - key: CNAMES_ORIGIN_ID
-        sync: false
-      - key: CNAMES_HEADER_PROFILE_ID
+      - key: CUSTOM_DOMAIN_API_KEY
         sync: false
       - key: MAX_OWN_DOMAINS
         value: "25"

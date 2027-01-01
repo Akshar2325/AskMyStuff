@@ -5,13 +5,13 @@
 const site = process.env.NEXT_PUBLIC_SITE_URL;
 
 /**
- * The one address at which CNAMEs.dev reaches us for all these domains. Vercel only answers for names
- * that it knows, so each visit arrives with this name, and the real one is in a header. Like every
- * address that is not the website's own, it shows shared chats and nothing else.
+ * The one address at which Custom Domain API reaches us for all these domains. Vercel only answers for
+ * names that it knows, so each visit arrives with this name, and the real one is in a header. Like
+ * every address that is not the website's own, it shows shared chats and nothing else.
  */
-const SHARE_ORIGIN = process.env.NEXT_PUBLIC_SHARE_ORIGIN_HOST?.toLowerCase();
-/** The same as CUSTOMER_HOST in backend/app/domains/service.py. */
-export const CUSTOMER_HOST = "x-askmystuff-customer-host";
+export const SHARE_ORIGIN = process.env.NEXT_PUBLIC_SHARE_ORIGIN_HOST?.toLowerCase();
+/** Comes with each visit there: `v1.<key>.<who it is for>.<signature>`. */
+export const ASSERTION = "x-custom-domain-assertion";
 const DOMAIN =
   /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/;
 
@@ -49,12 +49,24 @@ export function ownDomain(host: string | null): string | null {
 }
 
 /**
- * The domain that a visitor sees. The header counts only at the address for CNAMEs.dev. Anyone can send
- * it there, and gains nothing: it only says which shared chats to look for, and those are public.
+ * Who a visit at that address is for. The signature is not checked, so no secret has to be here. Anyone
+ * can send this header there, and gains nothing: it only says which shared chats to look for. Those are
+ * public, and the API decides whose domain it is. `X-Forwarded-Host` has the name too, but Vercel may
+ * write its own into that one.
  */
-export function shareDomain(host: string | null, header: string | null): string | null {
-  const domain = ownDomain(host);
-  if (!domain || domain !== SHARE_ORIGIN) return domain;
-  const name = header?.trim().toLowerCase() ?? "";
-  return DOMAIN.test(name) && ownDomain(name) && name !== SHARE_ORIGIN ? name : domain;
+export function visitFor(host: string | null, header: string | null) {
+  if (!SHARE_ORIGIN || ownDomain(host) !== SHARE_ORIGIN) return null;
+  try {
+    const text = Buffer.from(header?.split(".")[2] ?? "", "base64url").toString();
+    const { host: domain, ref, app } = JSON.parse(text);
+    const fits = DOMAIN.test(domain) && ownDomain(domain) && domain !== SHARE_ORIGIN;
+    // The API gives each domain its own name as the reference. See backend/app/domains/hosted.py.
+    return fits && ref === domain ? { domain: String(domain), app: String(app) } : null;
+  } catch {
+    return null;
+  }
 }
+
+/** The domain that a visitor sees when a page is not on the website itself, else null. */
+export const shareDomain = (host: string | null, header: string | null) =>
+  visitFor(host, header)?.domain ?? ownDomain(host);

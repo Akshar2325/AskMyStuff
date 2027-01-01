@@ -25,7 +25,7 @@ NOT_PUBLIC = {
     "onion",
     "test",
 }
-PROVIDER_NAMES = ("vercel.app", "vercel.dev", "vercel.com", "now.sh", "cnames.dev")
+PROVIDER_NAMES = ("vercel.app", "vercel.dev", "vercel.com", "now.sh", "customdomainapi.com")
 
 # Never as long as the token of a link (43), so an address can only mean one of the two.
 SHORT_NAME = re.compile(r"[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])")

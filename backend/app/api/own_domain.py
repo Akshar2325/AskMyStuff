@@ -18,7 +18,7 @@ from app.core.config import get_settings
 from app.core.errors import AppError, not_found
 from app.core.ratelimit import check_rate
 from app.db.models import OwnDomain, ShareLook, User
-from app.domains import cnames, pictures, service
+from app.domains import hosted, pictures, service
 
 router = APIRouter(prefix="/own-domain", tags=["own domain"])
 
@@ -106,9 +106,9 @@ async def check(current: CurrentUser, db: Db) -> dict:
         return domain_out(domain)
     try:
         return domain_out(await service.check(domain))
-    except cnames.ProviderDown:
+    except hosted.ProviderDown:
         raise service.down() from None
-    except cnames.ProviderRefused:
+    except hosted.ProviderRefused:
         raise service.refused() from None  # it was removed at the provider, and does not go back
 
 
