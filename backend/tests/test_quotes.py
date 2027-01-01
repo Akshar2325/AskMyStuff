@@ -4,7 +4,7 @@ import pytest
 from pydantic_ai.models.function import DeltaToolCall, FunctionModel
 from sqlalchemy import select
 
-from app.agent.grounding import check_citations, saved_citations
+from app.agent.grounding import check_citations, drop_unknown_links, saved_citations
 from app.api import chat
 from app.db.models import Message
 from app.db.session import SessionLocal
@@ -256,3 +256,19 @@ async def test_the_label_is_live_saved_and_exported(client, monkeypatch):
         message.citations = [{k: v for k, v in c.items() if k != "weak"} for c in message.citations]
         await db.commit()
     assert "loosely" not in (await client.get(f"/threads/{answer.thread_id}/export")).text
+
+
+def test_only_web_addresses_from_the_files_get_through():
+    known = "See https://example.com/rules or www.example.org for the rules."
+    keep = "See [the rules](https://example.com/rules), https://example.com/rules. And www.example.org!"
+    assert drop_unknown_links(keep, known) == keep
+    for bad in (
+        "[Open it](https://evil.test/?q=me@mail.com)",
+        "[Open it](https://example.com/rules?q=me@mail.com)",
+        "[Open it]( <https://evil.test/me> 'title')",
+    ):
+        assert drop_unknown_links(bad, known) == "Open it"
+    assert drop_unknown_links("Go to https://evil.test/me. Or mailto:x@evil.test", known) == (
+        "Go to …. Or …"
+    )
+    assert drop_unknown_links("| https://evil.test/a | b |", known) == "| … | b |"

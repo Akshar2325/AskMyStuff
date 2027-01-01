@@ -21,7 +21,7 @@ from app.api.email_check import confirm_address
 from app.core.config import get_settings
 from app.core.errors import not_found
 from app.core.security import new_token
-from app.db.models import AuthSession, PasswordReset, User, Workspace
+from app.db.models import AuthSession, McpCode, McpConnection, PasswordReset, User, Workspace
 from app.two_step import service as two_step
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -42,7 +42,7 @@ class Profile(BaseModel):
 
 def _safe_next(path: str) -> str:
     """Only our own pages, by the same rule as `frontend/lib/safe-next.ts`."""
-    return path if re.match(r"/app(?![^/?#])", path) and "\\" not in path else "/app"
+    return path if re.match(r"/(app|connect)(?![^/?#])", path) and "\\" not in path else "/app"
 
 
 def _callback() -> str:
@@ -75,9 +75,11 @@ async def start(request: Request, next: str = "") -> RedirectResponse:
         "prompt": "select_account",
     }
     response = RedirectResponse(f"{AUTHORIZE}?{urlencode(query)}", 302)
+    after = quote(_safe_next(next), safe="")
     response.set_cookie(
         COOKIE,
-        f"{state}.{verifier}.{quote(_safe_next(next), safe='')}",
+        # A browser drops a cookie over 4 KB. Then nobody could sign in at all.
+        f"{state}.{verifier}.{after if len(after) < 3500 else ''}",
         max_age=600,
         httponly=True,
         samesite="lax",
@@ -118,7 +120,7 @@ async def _user_for(db: Db, profile: Profile) -> User:
         if _anyone_may_have_made_it(user):
             # Google says this person owns the address: the old password and sessions stop working.
             user.password_hash = None
-            for table in (AuthSession, PasswordReset):
+            for table in (AuthSession, PasswordReset, McpConnection, McpCode):
                 await db.execute(delete(table).where(table.user_id == user.id))
             # Their second step too, or a stranger could lock the owner out of this address.
             await two_step.forget_methods(db, user.id)

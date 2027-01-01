@@ -184,6 +184,13 @@ async def test_an_account_that_waits_can_do_nothing_else(make_client, inbox):
         ("POST", "/auth/new-password"),
         ("POST", "/auth/not-me"),
         ("GET", "/shares/{token}"),
+        ("GET", "/shares/at/{host}/{address}"),
+        ("GET", "/shares/pictures/{file}"),
+        ("GET", "/own-domain/allowed"),
+        # For apps. What they send and get is checked in test_mcp_auth.py.
+        ("POST", "/connect/register"),
+        ("POST", "/connect/token"),
+        ("POST", "/connect/revoke"),
     }
     seen = set()
     # Every endpoint there is, so a new one is covered as well.
@@ -201,6 +208,7 @@ async def test_an_account_that_waits_can_do_nothing_else(make_client, inbox):
                 "memory_id",
                 "chunk_id",
                 "passkey_id",
+                "connection_id",
             ):
                 address = address.replace(name, str(uuid.uuid4()))
             response = await client.request(method.upper(), address)

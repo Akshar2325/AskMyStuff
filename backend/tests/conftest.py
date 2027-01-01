@@ -43,7 +43,7 @@ async def clean(tmp_path, monkeypatch):
     ratelimit.reset()
     await chat.background_done()  # work left from the last test would still read these tables
     async with engine.begin() as db:
-        await db.execute(text("TRUNCATE users CASCADE"))
+        await db.execute(text("TRUNCATE users, mcp_clients CASCADE"))
     yield
 
 

@@ -13,6 +13,7 @@ const COLUMNS = [
       { href: "/#whats-inside", label: "inside" },
       { href: "/tour", label: "tour" },
       { href: "/#questions", label: "questions" },
+      { href: "/docs", label: "guides" },
     ],
   },
   {

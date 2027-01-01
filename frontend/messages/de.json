@@ -38,7 +38,7 @@
   "meta": {
     "site": {
       "title": "AskMyStuff: Antworten aus Ihren Dateien, mit Beleg",
-      "description": "Laden Sie PDFs, Word-Dateien und Notizen hoch und stellen Sie Fragen. Jede Antwort kommt nur aus Ihren Dateien und führt zur genauen Textstelle."
+      "description": "Laden Sie PDFs, Word, Excel, Folien oder Fotos hoch und stellen Sie Fragen. Jede Antwort kommt nur aus Ihren Dateien und führt zur genauen Textstelle."
     },
     "tour": {
       "title": "Screenshots und Logo",
@@ -51,6 +51,18 @@
     "terms": {
       "title": "Nutzungsbedingungen",
       "description": "Einfache Regeln für die Nutzung von AskMyStuff: Ihre Dateien, die Antworten und faire Nutzung."
+    },
+    "guides": {
+      "title": "Anleitungen",
+      "description": "Schritt-für-Schritt-Anleitungen für AskMyStuff: Claude, ChatGPT, Cursor und andere Apps mit Ihren Dateien verbinden."
+    },
+    "mcp": {
+      "title": "MCP-Server: Ihre Dateien in Claude, ChatGPT und Cursor",
+      "description": "Verbinden Sie AskMyStuff mit Claude, ChatGPT, Cursor, VS Code oder jeder anderen MCP-App. Sie durchsucht und liest Ihre Dateien, ändert nichts und nennt zu jeder Angabe die Seite."
+    },
+    "ownDomain": {
+      "title": "Eigene Domain für geteilte Chats",
+      "description": "Verbinden Sie eine Subdomain Ihrer Domain mit zwei DNS-Einträgen und teilen Sie Chats unter Ihrer Adresse, mit Ihrem Namen und Logo."
     },
     "signIn": {
       "title": "Anmelden",
@@ -66,6 +78,7 @@
     "forgotPassword": "Passwort zurücksetzen",
     "resetPassword": "Neues Passwort wählen",
     "onboarding": "Erste Schritte",
+    "connect": "App verbinden",
     "app": "Ihre Dateien",
     "notFound": "Seite nicht gefunden",
     "shortcuts": {
@@ -78,10 +91,11 @@
       "onlyFiles": "Antwortet nur aus hochgeladenen Dateien",
       "exactPassage": "Verknüpft jede Aussage mit der genauen Textstelle",
       "saysNo": "Sagt es offen, wenn die Dateien eine Frage nicht beantworten",
-      "formats": "Liest PDF-, DOCX-, TXT- und MD-Dateien",
+      "formats": "Liest PDF-, Word-, Excel-, CSV-, PowerPoint-, Text-, Markdown- und HTML-Dateien sowie PNG-, JPG- und WebP-Fotos",
       "projects": "Projekte, in denen die Dateien zu einem Thema unter sich bleiben",
       "sharing": "Teilt einen Chat per Link, nur zum Lesen und mit seinen Quellen, bis Sie den Link deaktivieren",
-      "export": "Speichert alle Ihre Daten als eine ZIP-Datei"
+      "export": "Speichert alle Ihre Daten als eine ZIP-Datei",
+      "apps": "Dient Claude, ChatGPT, Cursor und anderen KI-Apps als MCP-Server, der nur lesen lässt"
     }
   },
   "markdown": {
@@ -93,7 +107,7 @@
     "createAccount": "Konto erstellen",
     "signIn": "Anmelden",
     "madeBy": "Gemacht von {maker}.",
-    "about": "AskMyStuff ist eine Web-App. Sie durchsucht nicht das Internet und sagt es offen, wenn die Dateien eine Frage nicht beantworten. Sie liest PDF-, DOCX-, TXT- und MD-Dateien bis 10 MB und 200 Seiten. Für die Nutzung ist ein Konto nötig, und alles unter {address} ist nur für dieses Konto zugänglich. Gemacht wurde sie von {maker}.",
+    "about": "AskMyStuff ist eine Web-App. Sie durchsucht nicht das Internet und sagt es offen, wenn die Dateien eine Frage nicht beantworten. Sie liest PDF-, Word-, Excel-, CSV-, PowerPoint-, Text-, Markdown- und HTML-Dateien und Fotos bis 10 MB und 200 Seiten. Für die Nutzung ist ein Konto nötig, und alles unter {address} ist nur für dieses Konto zugänglich. Gemacht wurde sie von {maker}.",
     "pages": "Seiten",
     "home": "Startseite",
     "homeAbout": "was die App macht, wie sie funktioniert und häufige Fragen",
@@ -103,6 +117,11 @@
     "privacyAbout": "was gespeichert wird, was an einen KI-Anbieter geht und wie Sie es löschen",
     "terms": "Nutzungsbedingungen",
     "termsAbout": "Regeln für die Nutzung der App",
+    "guides": "Anleitungen",
+    "mcp": "MCP-Server",
+    "mcpAbout": "wie Sie Claude, ChatGPT, Cursor, VS Code und andere Apps mit Ihren Dateien verbinden und was diese Apps dann können",
+    "ownDomain": "Ihre eigene Domain",
+    "ownDomainAbout": "wie Sie Chats unter einer eigenen Adresse teilen",
     "optional": "Optional",
     "allPages": "Alle Seiten in einer Datei"
   },
@@ -132,6 +151,7 @@
     "inside": "Das steckt drin",
     "tour": "Rundgang",
     "questions": "Fragen",
+    "guides": "Anleitungen",
     "yourFiles": "Ihre Dateien",
     "createAccount": "Konto erstellen",
     "signIn": "Anmelden",
@@ -162,7 +182,7 @@
   },
   "landing": {
     "title": "Fragen Sie Ihre Dateien. Die Antwort kommt mit Beleg.",
-    "text": "Laden Sie PDFs, Word-Dateien und Notizen hoch und fragen Sie in eigenen Worten. AskMyStuff antwortet nur aus dem, was Sie hochgeladen haben, und führt Sie zum genauen Satz.",
+    "text": "Laden Sie PDFs, Word- und Excel-Dateien, Folien oder Fotos hoch und fragen Sie in eigenen Worten. AskMyStuff antwortet nur aus dem, was Sie hochgeladen haben, und führt Sie zum genauen Satz.",
     "upload": "Erste Datei hochladen",
     "seeHow": "So funktioniert’s",
     "ask": {
@@ -177,7 +197,7 @@
       "title": "Von der Datei, die Sie nie zu Ende gelesen haben, zur klaren Antwort",
       "add": {
         "title": "Datei hinzufügen",
-        "text": "Ziehen Sie eine PDF-, Word- oder Textdatei oder eine Markdown-Notiz hinein. Weitere können Sie jederzeit hinzufügen, auch mitten in einem Chat."
+        "text": "Ziehen Sie eine PDF-, Word- oder Excel-Datei, Folien, ein Foto oder eine Notiz hinein. Weitere können Sie jederzeit hinzufügen, auch mitten in einem Chat."
       },
       "split": {
         "title": "Daraus werden Textstellen",
@@ -234,7 +254,7 @@
     },
     "memory": {
       "title": "Die App merkt sich, wie Sie Antworten mögen, nicht, was darin steht",
-      "text": "Ihre Vorlieben gelten in jedem Chat. Sie ändern den Ton und die Form. Die Fakten kommen weiterhin aus Ihren Dateien.",
+      "text": "Ihre Vorlieben und kurze Notizen zu Ihrer Arbeit gelten in jedem Chat. Sie sehen jede Änderung und können sie rückgängig machen. Die Fakten kommen weiterhin aus Ihren Dateien.",
       "label": "Gedächtnis",
       "preference": "Mag kurze Antworten",
       "short": "24 Stunden vorher, schriftlich.",
@@ -286,7 +306,7 @@
       "text": "In diesem Projekt liegen Dateien zu einer Wohnung. Auf eine Frage zu einer API gibt es keine erfundene Antwort."
     },
     "files": {
-      "title": "PDF, Word, Text und Markdown in einer Liste",
+      "title": "Alle Arten von Dateien in einer Liste",
       "text": "Legen Sie Dateien ab oder fügen Sie eine Webseite hinzu. Jede Datei zeigt, wann sie bereit ist und zu welchem Projekt sie gehört."
     },
     "projects": {
@@ -332,7 +352,7 @@
     },
     "files": {
       "question": "Welche Dateien kann ich hochladen?",
-      "answer": "PDF, DOCX, TXT, MD und öffentliche Webseiten. Eine Datei darf bis zu 10 MB und 200 Seiten haben, und Sie können 20 Dateien gleichzeitig behalten. Gescannte PDFs funktionieren, wenn der Server einen Gemini-API-Schlüssel hat."
+      "answer": "PDF, Word (DOCX), Excel (XLSX und XLS), CSV und TSV, PowerPoint (PPTX), TXT-, MD- und HTML-Dateien, PNG-, JPG- und WebP-Fotos und öffentliche Webseiten. Eine Datei darf bis zu 10 MB und 200 Seiten haben, und Sie können 20 Dateien gleichzeitig behalten. Eine Summe über eine Tabelle nutzt alle gelesenen Zeilen und nicht nur die, die eine Suche findet. Antworten können auch Bilder und Diagramme aus Ihren Dateien zeigen. Fotos und gescannte PDFs funktionieren, wenn der Server einen Gemini-API-Schlüssel hat."
     },
     "topics": {
       "question": "Kann ich Themen getrennt halten?",
@@ -341,6 +361,10 @@
     "wrong": {
       "question": "Kann eine Antwort trotzdem falsch sein?",
       "answer": "Ja. AskMyStuff kann eine Textstelle falsch verstehen oder übersehen. Deshalb führt jede Aussage zu ihrer Quelle: Öffnen Sie die Quelle, und Sie sehen den Satz markiert auf der echten Seite Ihrer PDF-Datei. Fasst eine Antwort eine Textstelle in anderen Worten zusammen, ist stattdessen die ganze Textstelle markiert."
+    },
+    "memory": {
+      "question": "Was merkt sich die App über mich?",
+      "answer": "Ihren Namen und Ihre E-Mail-Adresse, wie Sie Antworten mögen, und kurze Notizen dazu, woran Sie gearbeitet haben. Die KI kann nach einer Antwort eine Notiz hinzufügen, und Sie können sie gleich dort rückgängig machen. Alles steht auf der Seite „Gedächtnis“. Dort können Sie es bearbeiten, löschen oder das Gedächtnis ausschalten."
     },
     "who": {
       "question": "Wer kann meine Dateien sehen?",
@@ -354,9 +378,21 @@
       "question": "Kann ich anderen einen Chat zeigen?",
       "answer": "Ja. Mit „Teilen“ oben im Chat erstellen Sie einen Link zu einer schreibgeschützten Kopie mit ihren Quellen. Andere sehen Ihre Fragen, die Antworten, die Namen der Dateien und die zitierten Zeilen, aber nie Ihren Namen oder die Dateien selbst. Sie können den Link jederzeit deaktivieren."
     },
+    "ownDomain": {
+      "question": "Können geteilte Chats auf meiner eigenen Domain erscheinen?",
+      "answer": "Ja, wenn „Ihre eigene Domain“ in Ihren Einstellungen steht. Verbinden Sie eine Subdomain Ihrer Domain mit zwei DNS-Einträgen und wählen Sie einen Namen, ein Logo und ein Vorschaubild. Jede dieser Seiten endet mit einem Link zu AskMyStuff, und die normalen Links funktionieren weiter."
+    },
     "export": {
       "question": "Kann ich meine Daten mitnehmen?",
       "answer": "Ja. Eine Schaltfläche in den Einstellungen speichert alles als ZIP-Datei: Ihre Dateien, wie Sie sie hochgeladen haben, Ihre Chats mit ihren Quellen und das Ganze noch einmal als Daten für andere Programme."
+    },
+    "apps": {
+      "question": "Können Claude, ChatGPT oder Cursor meine Dateien nutzen?",
+      "answer": "Ja, wenn Sie sie selbst verbinden. AskMyStuff ist auch ein MCP-Server. Diese Apps können Ihre Dateien also durchsuchen und lesen und zu jeder Angabe die Seite nennen. Sie können nur lesen. Sie entscheiden, ob sie Ihre Chats sehen dürfen, und können sie jederzeit trennen. Wie das geht, steht unter „Anleitungen“ am Ende dieser Seite."
+    },
+    "make": {
+      "question": "Kann es rechnen, Diagramme zeichnen und Dateien erstellen?",
+      "answer": "Ja, aus dem, was in Ihren Dateien steht. Es rechnet Zahlen genau zusammen und zeigt, wo jede steht. Es zeichnet Diagramme eines Ablaufs oder eines Aufbaus. Und es erstellt eine PDF-, Word-, Markdown-, Text-, CSV- oder Excel-Datei oder ein ZIP mit mehreren, mit den Quellen am Ende."
     },
     "web": {
       "question": "Durchsucht AskMyStuff das Internet?",
@@ -372,13 +408,13 @@
     "intro": "Kurz gesagt: Ihre Dateien werden verwendet, um Ihre Fragen zu beantworten, und ein KI-Anbieter sieht die Teile, die er dafür braucht.",
     "stored": {
       "title": "Was gespeichert wird",
-      "account": "Ihr Name, Ihre E-Mail-Adresse und eine unkenntlich gemachte Form Ihres Passworts. Wenn Sie sich mit Google anmelden, statt eines Passworts Ihre Google-Kontonummer. Die Dateien, die Sie hochladen, die daraus erstellten Textstellen, Ihre Chats und alles, was im Gedächtnis gespeichert ist.",
+      "account": "Ihr Name, Ihre E-Mail-Adresse und eine unkenntlich gemachte Form Ihres Passworts. Wenn Sie sich mit Google anmelden, statt eines Passworts Ihre Google-Kontonummer. Die Dateien, die Sie hochladen, die daraus entnommenen Textstellen und Bilder, Ihre Chats und alles, was im Gedächtnis gespeichert ist.",
       "twoStep": "Wenn Sie die Bestätigung in zwei Schritten aktivieren: die öffentliche Hälfte jedes Passkeys, der Schlüssel Ihrer Authenticator-App in verschlüsselter Form und Ihre Backup-Codes in unkenntlich gemachter Form. Ihr Fingerabdruck und Ihr Gesicht verlassen nie Ihr Gerät.",
       "browser": "Ein Cookie hält Sie angemeldet, ein weiteres merkt sich Ihre Sprache. Ob Sie das helle oder das dunkle Design verwenden, wird in Ihrem Browser gespeichert. Es gibt keine Werbung und kein Tracking."
     },
     "leaves": {
       "title": "Was den Server verlässt",
-      "provider": "Um eine Frage zu beantworten, gehen die Frage und die dafür nötigen Textstellen an einen KI-Anbieter: Google Gemini oder, wenn Gemini nicht verfügbar ist, Groq. Wenn eine Datei indexiert wird, geht ihr Text ebenfalls an Gemini.",
+      "provider": "Um eine Frage zu beantworten, gehen die Frage und die dafür nötigen Textstellen an einen KI-Anbieter: Google Gemini oder, wenn Gemini nicht verfügbar ist, Groq. Wenn eine Datei indexiert wird, geht ihr Text ebenfalls an Gemini, ebenso Fotos, gescannte Seiten und die Bilder darin, um sie zu lesen und zu beschreiben.",
       "deepseek": "Wenn Sie in einem Chat DeepSeek wählen, gehen die Frage, die letzten Nachrichten und die Textstellen an MegaSeek.dev. Dieser Dienst betreibt das Modell und hat eigene Regeln für das, was er erhält. Wenn er ausfällt, antwortet stattdessen Gemini.",
       "freeTier": "In der kostenlosen Stufe von Gemini kann Google diese Inhalte verwenden, um seine Produkte zu verbessern, und Menschen bei Google können sie lesen. Laden Sie keine privaten oder vertraulichen Dokumente und keine Kundendokumente hoch, solange die App in der kostenlosen Stufe läuft.",
       "microphone": "Wenn Sie die Mikrofontaste verwenden, wandelt Ihr Browser das Gesprochene in Text um. Chrome und einige andere senden den Ton dafür an ihren Hersteller. Diesen Server erreicht er nie.",
@@ -387,18 +423,25 @@
     },
     "who": {
       "title": "Wer es sehen kann",
-      "others": "Andere Nutzer können Ihre Dateien, Ihre Chats und das, was im Gedächtnis gespeichert ist, nicht sehen. Die einzige Ausnahme ist ein Chat, den Sie selbst per Link teilen. Wer diesen Server betreibt, hat Zugriff auf dessen Datenbank und Speicher.",
+      "others": "Andere Nutzer können Ihre Dateien, Ihre Chats und das, was im Gedächtnis gespeichert ist, nicht sehen. Die einzige Ausnahme ist ein Chat, den Sie selbst per Link teilen. Apps, die Sie verbinden, sehen das, was Sie ihnen zu lesen erlauben. Wer diesen Server betreibt, hat Zugriff auf dessen Datenbank und Speicher.",
       "ratings": "Wenn Sie eine Antwort bewerten, sieht der Inhaber dieser Website die Bewertung und Ihren Kommentar, ohne Ihren Namen, Ihre Frage, die Antwort oder Ihre Dateien."
     },
     "sharing": {
       "title": "Chats, die Sie per Link teilen",
       "copy": "Mit „Teilen“ oben im Chat erstellen Sie eine Kopie des Chats, die alle mit dem Link lesen können, auch ohne Konto. Die Kopie enthält den Titel, Ihre Fragen, die Antworten und zu jeder Quelle den Namen der Datei, die Seite, den Abschnitt und die zitierten Sätze. Sie enthält nicht Ihren Namen, Ihre E-Mail-Adresse, die Datei selbst, den Rest der Textstelle oder etwas, das Sie später schreiben.",
       "link": "Der Link lässt sich nicht erraten, und Suchmaschinen werden angewiesen, die Seite nicht aufzunehmen. Aber wer den Link hat, kann ihn weitergeben.",
+      "ownDomain": "Wenn Sie eine eigene Domain verbinden, geht ihr Name an Custom Domain API oder an einen Server dieser Website mit Caddy, je nachdem, was Sie wählen. Dieser leitet Besuche weiter und holt das Zertifikat bei Let’s Encrypt. Chats, die Sie auf dieser Domain teilen, zeigen auch den Namen, das Logo und das Vorschaubild, die Sie dafür gewählt haben. All das endet, wenn Sie sie in den Einstellungen entfernen oder Ihr Konto löschen.",
       "off": "Sie können einen Link oben im Chat oder in den Einstellungen deaktivieren, dann ist die Seite sofort weg. Dasselbe gilt, wenn Sie den Chat, sein Projekt oder Ihr Konto löschen. Was jemand bereits gespeichert oder kopiert hat, lässt sich nicht zurückholen."
+    },
+    "apps": {
+      "title": "Apps, die Sie verbinden",
+      "what": "Sie können eine KI-App wie Claude oder ChatGPT verbinden oder einen Schlüssel für sie erstellen. Sie kann dann Ihre Dateien lesen und, wenn Sie das erlauben, auch Ihre Chats. Sie kann nichts ändern oder löschen und erhält weder Ihr Passwort noch Ihre E-Mail-Adresse noch das Gedächtnis.",
+      "where": "Was eine App liest, geht an das Unternehmen hinter dieser App, und dort gelten dessen Regeln. Verbinden Sie nur Apps, denen Sie Ihre Dateien anvertrauen.",
+      "stored": "Wir speichern den Namen der App, was Sie erlaubt haben, wann sie hinzugefügt und wann sie zuletzt verwendet wurde. Schlüssel und Tokens werden nur in unkenntlicher Form gespeichert. In den Einstellungen können Sie eine App trennen. Sie verliert den Zugriff dann sofort. Was sie schon gelesen hat, lässt sich nicht zurückholen."
     },
     "memory": {
       "title": "Gedächtnis",
-      "text": "Die App kann sich dauerhafte Vorlieben merken, zum Beispiel, dass Sie kurze Antworten möchten. Sie können das Gedächtnis jederzeit lesen, bearbeiten, löschen oder ausschalten. Passwörter, Schlüssel und Kartennummern werden nie darin gespeichert."
+      "text": "Die App merkt sich Zeilen über Sie, zum Beispiel, dass Sie kurze Antworten möchten, und kurze Notizen dazu, woran Sie gearbeitet haben, zum Beispiel ein Thema oder den Namen einer Datei. Die KI kann sie nach einer Antwort selbst hinzufügen. Sie sehen jede Änderung unter der Antwort und können sie rückgängig machen. Solange das Gedächtnis eingeschaltet ist, gehen Ihr Name, Ihre E-Mail-Adresse, der Name des Projekts des Chats und die Zeilen, die wichtig sein können, mit Ihren Fragen an den KI-Anbieter. Solange es ausgeschaltet ist, wird nichts davon gesendet und nichts gespeichert. Sie können das Gedächtnis jederzeit lesen, bearbeiten, löschen oder ausschalten. Passwörter, Schlüssel und Kartennummern werden nie darin gespeichert."
     },
     "deleting": {
       "title": "Löschen",
@@ -428,6 +471,54 @@
     "fair": {
       "title": "Faire Nutzung",
       "text": "Die App läuft auf kostenlosen Diensten mit gemeinsamen Limits. Deshalb hat jedes Konto ein Tageslimit. Versuchen Sie nicht, es zu umgehen oder an die Daten anderer zu gelangen."
+    }
+  },
+  "ownDomainGuide": {
+    "title": "Chats auf der eigenen Domain teilen",
+    "intro": "Verbinden Sie eine Subdomain Ihrer Domain, und Ihre geteilten Chats öffnen sich unter Ihrer Adresse, mit Ihrem Namen und Logo. Sie brauchen zwei DNS-Einträge und meist ein paar Minuten.",
+    "before": {
+      "title": "Was Sie brauchen",
+      "domain": "Eine eigene Domain und Zugang zu ihren DNS-Einstellungen. Sie verbinden eine Subdomain wie chat.example.com, nicht die ganze Domain. So bleiben Ihre Website und Ihre E-Mail, wie sie sind.",
+      "offered": "Suchen Sie „Ihre eigene Domain“ in den Einstellungen. Wenn es dort fehlt, kann das AskMyStuff, das Sie nutzen, keine Domains verbinden. Das kann bei einer Kopie so sein, die jemand auf einem eigenen Server betreibt."
+    },
+    "connect": {
+      "title": "Verbinden Sie sie",
+      "enter": "Geben Sie in den Einstellungen unter „Ihre eigene Domain“ den Namen ein, zum Beispiel chat.example.com, und drücken Sie auf „Verbinden“.",
+      "record": "Öffnen Sie die DNS-Einstellungen bei der Firma, die Ihre Domain verwaltet. Fügen Sie den CNAME-Eintrag hinzu, den die Einstellungen zeigen. Kopieren Sie Name und Wert von dort, nicht aus einer anderen Anleitung.",
+      "proof": "Fügen Sie den in den Einstellungen angezeigten TXT-Eintrag hinzu. Er beweist, dass die Domain Ihnen gehört. Lassen Sie ihn im DNS, solange Sie die Domain verwenden.",
+      "others": "Löschen Sie andere A-, AAAA- und CNAME-Einträge mit demselben Namen. Sie würden Besucher woandershin führen.",
+      "wait": "Lassen Sie die Einstellungen offen oder drücken Sie auf „Jetzt prüfen“. Wenn dort „Funktioniert“ steht, sind Sie fertig."
+    },
+    "providers": {
+      "title": "Bei Ihrem DNS-Anbieter",
+      "cloudflare": "Cloudflare: Öffnen Sie Ihre Domain, dann DNS und Records. Fügen Sie den Eintrag hinzu und stellen Sie den Proxy status auf „DNS only“, sodass die Wolke grau ist.",
+      "godaddy": "GoDaddy: Öffnen Sie Ihre Domain, dann DNS, und fügen Sie einen Eintrag hinzu. Der Name ist nur der Teil vor Ihrer Domain.",
+      "namecheap": "Namecheap: Öffnen Sie Domain List, dann Manage und Advanced DNS, und fügen Sie einen Eintrag hinzu. „Host“ ist der Name.",
+      "hostinger": "Hostinger: Öffnen Sie die DNS-Einträge Ihrer Domain. „Points to“ oder „Target“ ist der Wert.",
+      "others": "Anderswo: Die meisten wollen nur den Teil vor Ihrer Domain, zum Beispiel chat. Ein @ steht für die Domain selbst. Wenn der Punkt am Ende des Werts abgelehnt wird, lassen Sie ihn weg."
+    },
+    "share": {
+      "title": "Einen Chat teilen",
+      "address": "„Teilen“ über einem Chat bietet nun zwei Adressen an: Ihre Domain und die normale. Beide öffnen dieselbe Kopie, und „Link deaktivieren“ beendet beide.",
+      "short": "Auf Ihrer Domain können Sie einem Link einen kurzen Namen geben, zum Beispiel chat.example.com/lease. Andere können einen kurzen Namen erraten. Der lange Link lässt sich nicht erraten. Nehmen Sie ihn für alles, was nicht für jeden gedacht ist."
+    },
+    "visitors": {
+      "title": "Was Besucher sehen",
+      "page": "Den Chat mit seinen Quellen, unter dem Namen und dem Logo aus Ihren Einstellungen. Messenger zeigen Ihr Vorschaubild zusammen mit dem Link. Jede Seite endet mit „Erstellt mit AskMyStuff“ und einem Link zu dieser Website.",
+      "only": "Sonst öffnet sich auf Ihrer Domain nichts: keine Anmeldung und keine App. Die Adresse ohne Chat, zum Beispiel chat.example.com, führt zu AskMyStuff. Suchmaschinen werden angewiesen, diese Seiten nicht aufzunehmen."
+    },
+    "trouble": {
+      "title": "Wenn es nicht funktioniert",
+      "wait": "DNS-Änderungen kommen meist nach Minuten an, können aber ein bis zwei Tage dauern.",
+      "name": "Prüfen Sie den Namen des Eintrags. Viele Anbieter hängen Ihre Domain von selbst an, und aus chat.example.com wird dann chat.example.com.example.com.",
+      "proxy": "Bei Cloudflare verdeckt eine orange Wolke, wohin der Name führt. Stellen Sie sie auf „DNS only“.",
+      "caa": "Wenn HTTPS nach einer Stunde noch fehlt, suchen Sie nach CAA-Einträgen Ihrer Domain. Sie müssen letsencrypt.org erlauben.",
+      "broken": "Wenn in den Einstellungen „Funktioniert nicht mehr“ steht, wurde ein DNS-Eintrag geändert oder gelöscht. Fügen Sie ihn wieder hinzu, dann öffnen sich die Links wieder."
+    },
+    "remove": {
+      "title": "Entfernen Sie sie",
+      "press": "Drücken Sie in den Einstellungen auf „Domain entfernen“. Links auf Ihrer Domain enden sofort, und die normalen Links funktionieren weiter. Löschen Sie danach die DNS-Einträge, damit der Name nicht mehr hierher führt.",
+      "auto": "Eine Domain, die nach 7 Tagen nicht funktioniert, wird automatisch entfernt, ebenso eine, die seit 30 Tagen nicht mehr funktioniert. Auch das Löschen Ihres Kontos entfernt sie."
     }
   },
   "paper": {
@@ -638,6 +729,7 @@
     "ownTitle": "Fragen Sie Ihre eigenen Dateien",
     "ownText": "Fügen Sie eine PDF-Datei oder eine Notiz hinzu, fragen Sie in eigenen Worten und sehen Sie den Satz, aus dem jede Antwort stammt.",
     "seeHow": "So funktioniert’s",
+    "madeWith": "Erstellt mit <name></name>",
     "note": "Antworten können falsch sein. Die Nummern zeigen die Zeilen, auf die sie sich stützen. Die Dateien selbst sind nicht geteilt, ebenso wenig das, was nach dieser Kopie geschrieben wurde.",
     "busy": {
       "title": "Zu viele Besuche auf einmal",
@@ -755,6 +847,27 @@
       "check": "Antworten können falsch sein. Prüfen Sie die Quelle",
       "used": "Heute {used, number} von {limit, number} Fragen gestellt"
     },
+    "length": {
+      "label": "Länge der Antwort",
+      "short": {
+        "name": "Kurz",
+        "text": "Nur das Wichtigste, in wenigen Sätzen"
+      },
+      "normal": {
+        "name": "Normal",
+        "text": "So lang, wie die Frage es braucht"
+      },
+      "detailed": {
+        "name": "Ausführlich",
+        "text": "Jeder Punkt, mit Bedingungen und Zahlen"
+      }
+    },
+    "edit": {
+      "action": "Frage bearbeiten",
+      "label": "Ändern Sie Ihre Frage",
+      "hint": "Die Antwort darunter wird ersetzt",
+      "send": "Neu fragen"
+    },
     "voice": {
       "start": "Mikrofon verwenden",
       "stop": "Mikrofon ausschalten",
@@ -806,7 +919,28 @@
       "whole": "Die Antwort fasst diese Textstelle zusammen, deshalb ist die ganze Textstelle markiert.",
       "position": "Quelle {number, number} von {total, number}",
       "previous": "Vorherige Quelle",
-      "next": "Nächste Quelle"
+      "next": "Nächste Quelle",
+      "slide": "Folie {page, number}",
+      "slides": "Folien {from, number} bis {to, number}",
+      "row": "Zeile {row}",
+      "rows": "Zeilen {from} bis {to}",
+      "sheetAndRows": "{sheet}, {rows}"
+    },
+    "calculation": {
+      "title": "Berechnung",
+      "sum": "Summe",
+      "average": "Durchschnitt",
+      "min": "Kleinster Wert",
+      "max": "Größter Wert",
+      "count": "Anzahl der Werte",
+      "result": "Ergebnis",
+      "all": "Alle {count, number} Zahlen zeigen",
+      "question": "Aus Ihrer Frage"
+    },
+    "made": {
+      "list": "Für Sie erstellte Dateien",
+      "download": "{name} herunterladen",
+      "gone": "Wird nicht mehr aufbewahrt. Fragen Sie noch einmal danach."
     },
     "suggest": {
       "summary": "Fasse {name} zusammen",
@@ -818,6 +952,15 @@
       "webhooks": "Wie werden Webhooks signiert?"
     },
     "weak": "Stützt sich auf eine einzige Textstelle, die nur ungefähr passt. <open>Öffnen und prüfen</open>"
+  },
+  "diagram": {
+    "label": "Diagramm",
+    "drawing": "Das Diagramm wird gezeichnet",
+    "failed": "Dieses Diagramm lässt sich nicht zeichnen. Hier ist sein Code.",
+    "copy": "Mermaid-Code kopieren",
+    "copied": "Kopiert",
+    "download": "Als Bild herunterladen",
+    "enlarge": "Größer anzeigen"
   },
   "pdf": {
     "view": "Ansicht der Quelle",
@@ -879,6 +1022,98 @@
       "allOff": "Alle Links sind deaktiviert"
     }
   },
+  "ownDomain": {
+    "guide": "Anleitung Schritt für Schritt",
+    "intro": "Zeigen Sie Ihre geteilten Chats unter einer eigenen Adresse. Geben Sie eine Subdomain Ihrer Domain ein. Bereits geteilte Links funktionieren weiter.",
+    "label": "Subdomain",
+    "connect": "Verbinden",
+    "provider": {
+      "title": "Wie soll sie verbunden werden?",
+      "hosted": {
+        "name": "Custom Domain API",
+        "text": "Ein Dienst, der sich um das Zertifikat kümmert."
+      },
+      "caddy": {
+        "name": "Unser eigener Server (Caddy)",
+        "text": "Ein Server dieser Website. Er hat Platz für mehr Domains."
+      },
+      "places": "{used, number} von {limit, number} Plätzen belegt",
+      "full": "Voll: {used, number} von {limit, number} Plätzen belegt",
+      "allFull": "Im Moment sind alle Plätze belegt. Versuchen Sie es später noch einmal.",
+      "through": "Verbunden über {name}"
+    },
+    "check": "Jetzt prüfen",
+    "checked": "Zuletzt geprüft um {time}",
+    "records": "DNS-Einträge zum Hinzufügen",
+    "until": "Wenn sie bis zum {date} nicht funktioniert, wird sie automatisch entfernt.",
+    "remove": "Domain entfernen",
+    "removed": "Die Domain ist entfernt",
+    "removeTitle": "Diese Domain entfernen?",
+    "removeText": "Links auf {domain} funktionieren sofort nicht mehr. Die normalen Links Ihrer Chats funktionieren weiter. Löschen Sie auch die DNS-Einträge.",
+    "status": {
+      "waiting": "Wartet auf Ihr DNS",
+      "securing": "HTTPS wird eingerichtet",
+      "working": "Funktioniert",
+      "broken": "Funktioniert nicht mehr"
+    },
+    "about": {
+      "waiting": "Fügen Sie das Folgende bei der Firma hinzu, die Ihre Domain verwaltet. Diese Seite sieht von selbst wieder nach. Oft dauert es ein paar Minuten, manchmal einen Tag.",
+      "securing": "Ihr DNS stimmt. Das Zertifikat für diese Adresse braucht meist ein paar Minuten.",
+      "working": "Wenn Sie einen Chat teilen, können Sie einen Link auf dieser Domain wählen.",
+      "broken": "Diese Domain führt nicht mehr hierher, deshalb öffnen sich ihre Links nicht. Die normalen Links schon. Prüfen Sie die DNS-Einträge."
+    },
+    "record": {
+      "leads": "Dieser Eintrag führt Besucher hierher.",
+      "proves": "Dieser Eintrag beweist, dass die Domain Ihnen gehört.",
+      "type": "Typ",
+      "name": "Name",
+      "value": "Wert",
+      "full": "Vollständig: {name}",
+      "copyName": "Namen kopieren",
+      "copyValue": "Wert kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Ihr Browser hat das Kopieren nicht erlaubt. Markieren Sie den Text und kopieren Sie ihn."
+    },
+    "share": {
+      "address": "Welche Adresse",
+      "short": "Kurzer Name (freiwillig)",
+      "save": "Speichern",
+      "saved": "Link gespeichert",
+      "hint": "Leicht zu sagen und zu merken, aber andere können ihn erraten. Der lange Link lässt sich nicht erraten."
+    },
+    "look": {
+      "title": "So sieht es aus",
+      "text": "Das sehen alle, die einen Link auf Ihrer Domain öffnen. Die normalen Links bleiben, wie sie sind.",
+      "name": "Name oben auf der Seite",
+      "pen": "Textmarker",
+      "pens": {
+        "yellow": "Gelb",
+        "mint": "Mint",
+        "peach": "Pfirsich",
+        "blue": "Blau"
+      },
+      "save": "Aussehen speichern",
+      "saved": "Aussehen gespeichert",
+      "choose": "Bild wählen",
+      "replace": "Ersetzen",
+      "logo": {
+        "title": "Logo",
+        "text": "PNG, JPEG oder WebP, bis 2 MB",
+        "remove": "Logo entfernen"
+      },
+      "preview": {
+        "title": "Bild für die Linkvorschau",
+        "text": "Messenger zeigen es zusammen mit dem Link. Am besten passt 1200 × 630.",
+        "remove": "Bild entfernen"
+      },
+      "example": {
+        "title": "Vorschau",
+        "chat": "Wann bekomme ich meine Kaution zurück?",
+        "answer": "Innerhalb von 30 Tagen nach Ihrem Auszug.",
+        "quote": "Die Kaution wird innerhalb von 30 Tagen zurückgezahlt."
+      }
+    }
+  },
   "steps": {
     "count": "{count, plural, one {# Schritt} other {# Schritte}}",
     "ms": "{value, number} ms",
@@ -915,9 +1150,31 @@
       "running": "Wählt wichtige Textstellen aus",
       "done": "Wichtige Textstellen ausgewählt"
     },
+    "recall": {
+      "running": "Sieht im Gedächtnis nach",
+      "done": "Im Gedächtnis nachgesehen"
+    },
+    "calculate": {
+      "running": "Wird berechnet",
+      "done": "Berechnet",
+      "runningOf": "Rechnet „{column}“ über alle Zeilen",
+      "doneOf": "„{column}“ über alle Zeilen gerechnet"
+    },
+    "draw": {
+      "running": "Zeichnet ein Diagramm",
+      "done": "Diagramm gezeichnet"
+    },
+    "make": {
+      "running": "Erstellt eine Datei",
+      "done": "Datei erstellt"
+    },
     "remember": {
       "running": "Speichert im Gedächtnis",
       "done": "Im Gedächtnis gespeichert"
+    },
+    "correct": {
+      "running": "Aktualisiert das Gedächtnis",
+      "done": "Gedächtnis aktualisiert"
     },
     "forget": {
       "running": "Löscht aus dem Gedächtnis",
@@ -932,7 +1189,7 @@
     "choose": "Dateien auswählen",
     "drop": "Dateien hierher ziehen oder auswählen",
     "dropNow": "Zum Hochladen ablegen",
-    "limits": "PDF, DOCX, TXT oder MD, je bis zu 10 MB und 200 Seiten",
+    "limits": "PDF, Word, Excel, CSV, PowerPoint, Text, Markdown, HTML oder ein Foto, je bis zu 10 MB und 200 Seiten",
     "webPage": "Webseite hinzufügen",
     "webAddress": "Adresse der Seite",
     "webAdded": "Seite hinzugefügt",
@@ -985,7 +1242,29 @@
     "summary": "Zusammenfassung",
     "outline": "Gliederung",
     "noOutline": "Diese Datei hat keine Überschriften, deshalb gibt es keine Gliederung.",
-    "page": "Seite {page, number}"
+    "page": "Seite {page, number}",
+    "slideCount": "{count, plural, one {# Folie} other {# Folien}}",
+    "slides": "Folien",
+    "slide": "Folie {page, number}"
+  },
+  "inside": {
+    "pictures": "Bilder und Diagramme",
+    "picturesText": "In dieser Datei gefunden. Wenn eine Antwort eines davon nutzt, sehen Sie es neben dem Text.",
+    "waiting": "Die Bilder in dieser Datei werden angesehen. Nach dem Text können Sie schon fragen.",
+    "picture": "Bild {number, number}",
+    "diagram": "Diagramm {number, number}",
+    "larger": "Größer zeigen: {name}",
+    "download": "Bild herunterladen",
+    "source": "Quelle öffnen",
+    "gone": "Dieses Bild ist nicht mehr da. Die Datei wurde gelöscht oder neu verarbeitet.",
+    "seen": "Was eine KI darin sieht",
+    "inAnswer": "Bilder aus den Quellen",
+    "sheets": "Tabellenblätter",
+    "columns": "Spalten",
+    "rowCount": "{count, plural, one {# Zeile} other {# Zeilen}}",
+    "row": "Zeile",
+    "rowsUsed": "{count, plural, one {Die Antwort nutzt die markierte Zeile.} other {Die Antwort nutzt die # markierten Zeilen.}}",
+    "allRows": "Die Antwort nutzt diese Zeilen als Ganzes."
   },
   "projects": {
     "new": "Neues Projekt",
@@ -1014,20 +1293,54 @@
   },
   "memory": {
     "title": "Gedächtnis",
-    "intro": "Vorlieben, die in jedem Chat gelten. Sie bestimmen, wie Antworten geschrieben werden, aber nie die Fakten.",
+    "intro": "Was von einem Chat in den nächsten mitgeht. Es bestimmt, wie Antworten geschrieben werden, aber nie, was in Ihren Dateien steht.",
     "use": "Gedächtnis in Chats verwenden",
-    "on": "Neue Vorlieben, die Sie erwähnen, werden hier gespeichert",
+    "on": "Antworten können verwenden, was hier gespeichert ist",
     "off": "Solange es ausgeschaltet ist, wird nichts gespeichert oder verwendet",
-    "label": "Etwas, das sich die App merken soll",
-    "example": "Ich mag kurze Antworten",
-    "empty": "Noch nichts gespeichert. Fügen Sie oben etwas hinzu oder schreiben Sie in einem Chat „Merk dir, dass …“.",
+    "auto": {
+      "label": "Die KI darf selbst Notizen hinzufügen",
+      "on": "Nach einer Antwort kann sie eine Zeile hinzufügen oder ändern. Sie sehen jede Änderung unter der Antwort und können sie rückgängig machen.",
+      "off": "Die KI speichert nur etwas, wenn Sie darum bitten"
+    },
+    "account": "Aus Ihrem Konto kennt die KI auch Ihren Namen ({name}) und Ihre E-Mail-Adresse ({email}).",
+    "noAccount": "Solange das Gedächtnis ausgeschaltet ist, erhält die KI weder Ihren Namen noch Ihre E-Mail-Adresse.",
+    "room": "Belegter Platz",
+    "about": {
+      "title": "Über Sie",
+      "text": "Fakten und Vorlieben, die länger gelten",
+      "label": "Etwas, das sich die App merken soll",
+      "example": "Ich mag kurze Antworten",
+      "empty": "Noch nichts gespeichert. Fügen Sie oben etwas hinzu oder schreiben Sie in einem Chat „Merk dir, dass …“."
+    },
+    "work": {
+      "title": "Woran Sie gearbeitet haben",
+      "text": "Kurze Notizen zu Themen, Dateien und Entscheidungen. Ist alles voll, macht die älteste Notiz der KI Platz.",
+      "label": "Etwas, woran Sie gerade arbeiten",
+      "example": "Zwei Mietverträge für den Umzug vergleichen",
+      "empty": "Noch keine Notizen. Die KI schreibt eine, wenn es sich lohnt, auf einen Chat zurückzukommen."
+    },
+    "byYou": "Von Ihnen geschrieben, {date}",
+    "byAi": "Von der KI geschrieben, {date}",
     "edit": "Eintrag bearbeiten",
     "editThis": "Bearbeiten: {text}",
     "deleteThis": "Löschen: {text}",
     "deleteAll": "Alles löschen",
     "deleteAllTitle": "Alles im Gedächtnis löschen?",
-    "deleteAllText": "Alle gespeicherten Vorlieben werden entfernt. Ihre Dateien und Chats bleiben.",
-    "cleared": "Gedächtnis geleert"
+    "deleteAllText": "Alles, was Sie und die KI gespeichert haben, wird entfernt. Ihre Dateien und Chats bleiben.",
+    "cleared": "Gedächtnis geleert",
+    "changes": {
+      "title": "Gedächtnis aktualisiert",
+      "added": "Hinzugefügt",
+      "changed": "Geändert",
+      "removed": "Entfernt",
+      "undo": "Rückgängig",
+      "undoThis": "Rückgängig machen: {text}",
+      "undone": "Rückgängig gemacht",
+      "edited": "Seitdem bearbeitet",
+      "gone": "Nicht mehr im Gedächtnis",
+      "back": "Wieder im Gedächtnis",
+      "open": "Gedächtnis öffnen"
+    }
   },
   "settings": {
     "title": "Einstellungen",
@@ -1079,6 +1392,10 @@
     "shares": {
       "title": "Geteilte Links",
       "text": "Kopien von Chats, die alle mit dem Link lesen können"
+    },
+    "ownDomain": {
+      "title": "Ihre eigene Domain",
+      "text": "Geteilte Chats unter Ihrer Adresse, mit Ihrem Namen und Logo"
     },
     "data": {
       "title": "Ihre Daten",
@@ -1194,6 +1511,213 @@
       "google": "Weiter mit Google"
     }
   },
+  "connect": {
+    "title": "Darf {name} Ihre Dateien lesen?",
+    "signedIn": "Sie sind als {email} angemeldet.",
+    "other": "Anderes Konto verwenden",
+    "may": "Was die App darf",
+    "files": {
+      "title": "Dateien",
+      "text": "Ihre Dateien und Projekte sehen, durchsuchen und den Text lesen"
+    },
+    "chats": {
+      "title": "Chats",
+      "text": "Ihre Chats sehen, durchsuchen und die Antworten lesen"
+    },
+    "ask": {
+      "title": "Fragen",
+      "text": "AskMyStuff aus Ihren Dateien antworten lassen. Jede Frage zählt zu Ihren Fragen für den Tag"
+    },
+    "always": "Immer an",
+    "never": "Die App kann nichts ändern oder löschen. Ihr Passwort, Ihre E-Mail-Adresse und das Gedächtnis sieht sie nicht.",
+    "goes": "Was sie liest, geht an das Unternehmen hinter der App, und dort gelten dessen Regeln.",
+    "back": "Danach geht es zurück zu",
+    "thisComputer": "{place}, auf diesem Computer",
+    "named": "Den Namen „{name}“ hat sich die App selbst gegeben. Wir haben ihn nicht geprüft.",
+    "namedFrom": "Der Name „{name}“ stammt von {website}. Wir haben ihn nicht geprüft.",
+    "local": "Fahren Sie nur fort, wenn Sie das gerade selbst gestartet haben. Ein anderes Programm auf Ihrem Computer könnte denselben Namen verwenden.",
+    "allow": "Erlauben",
+    "later": "Sie können die App jederzeit in den Einstellungen unter „Verbundene Apps“ trennen.",
+    "done": "Zurück zu {name}",
+    "doneText": "Sie können diese Seite jetzt schließen.",
+    "doneAgain": "Nichts passiert? {name} öffnen",
+    "problem": "{name} kann nicht verbunden werden",
+    "problemText": "Die App hat den Zugriff auf eine Art angefragt, die nicht sicher ist oder hier nicht funktioniert. Aktualisieren Sie die App und versuchen Sie es noch einmal.",
+    "problemBack": "Zurück zu {place}",
+    "empty": "Hier gibt es nichts zu erlauben",
+    "emptyText": "Eine App öffnet diese Seite, wenn Sie sie verbinden. Die Anleitung zeigt, wie das geht.",
+    "guide": "Anleitung lesen",
+    "failed": "Das hat nicht geklappt"
+  },
+  "connections": {
+    "title": "Verbundene Apps",
+    "text": "KI-Apps und Schlüssel, die Ihre Dateien lesen können, zum Beispiel Claude oder ChatGPT",
+    "address": "Adresse für Ihre App",
+    "copy": "Adresse kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Ihr Browser hat das Kopieren nicht erlaubt. Markieren Sie den Text und kopieren Sie ihn.",
+    "guide": "So verbinden Sie Claude, ChatGPT, Cursor und andere",
+    "empty": "Noch ist keine App verbunden.",
+    "list": "Verbundene Apps und Schlüssel",
+    "app": "App",
+    "key": "Schlüssel",
+    "ending": "Schlüssel mit der Endung {hint}",
+    "files": "Dateien",
+    "chats": "Chats",
+    "ask": "Fragen",
+    "used": "Hinzugefügt am {added}. Zuletzt verwendet am {used}.",
+    "unused": "Hinzugefügt am {added}. Noch nicht verwendet.",
+    "until": "Gültig bis {date}.",
+    "over": "Abgelaufen am {date}.",
+    "disconnect": "Trennen",
+    "disconnectThis": "{name} trennen",
+    "confirm": "{name} trennen?",
+    "confirmText": "Der Zugriff endet sofort. Was schon gelesen wurde, bleibt dort.",
+    "done": "Getrennt",
+    "all": "Alle trennen",
+    "allConfirm": "Alle Apps und Schlüssel trennen?",
+    "allText": "Alle verlieren sofort den Zugriff. Um etwas davon wieder zu nutzen, müssen Sie es neu verbinden.",
+    "make": "Schlüssel erstellen",
+    "makeText": "Für Apps, die sich nicht anmelden können, und für eigene Skripte. Wer den Schlüssel hat, kann lesen, was Sie hier erlauben.",
+    "name": "Name",
+    "example": "Mein Skript",
+    "life": "Gültig für",
+    "days": "{days, number} Tage",
+    "forever": "Bis ich ihn trenne",
+    "may": "Was er darf",
+    "ready": "Kopieren Sie jetzt Ihren Schlüssel",
+    "once": "Danach können Sie ihn nicht mehr sehen. Bewahren Sie ihn so sicher auf wie ein Passwort.",
+    "yourKey": "Ihr Schlüssel",
+    "copyKey": "Schlüssel kopieren",
+    "finish": "Fertig"
+  },
+  "docs": {
+    "title": "Anleitungen",
+    "intro": "Schritt für Schritt mehr aus AskMyStuff herausholen.",
+    "ownDomain": "Verbinden Sie eine eigene Domain und teilen Sie Chats unter einer Adresse mit Ihrem Namen und Logo.",
+    "jump": "Auf dieser Seite",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "mcp": {
+      "title": "Ihre Dateien in Claude, ChatGPT und anderen Apps",
+      "intro": "AskMyStuff ist auch ein MCP-Server. Tragen Sie in Ihrer KI-App eine Adresse ein, und sie kann Ihre Dateien durchsuchen und lesen und zu jeder Angabe die Seite nennen. Sie liest nur.",
+      "card": "Verbinden Sie Claude, ChatGPT, Cursor, VS Code oder eine andere MCP-App, damit sie Ihre Dateien durchsuchen und lesen kann.",
+      "address": "Diese Adresse eintragen",
+      "does": {
+        "title": "Wofür das gut ist",
+        "text": "MCP ist ein offener Standard, mit dem KI-Apps andere Dienste nutzen. So kann die App, mit der Sie ohnehin arbeiten, in den Dateien nachsehen, die Sie hier aufbewahren. Sie könnten sie zum Beispiel bitten:",
+        "first": "„Such die Kündigungsfrist in meinem Mietvertrag und nenn mir die Seite.“",
+        "second": "„Vergleich meine beiden Versicherungsangebote Punkt für Punkt.“",
+        "third": "„Schreib Tests für diese Funktion nach den Regeln in meinem API-Handbuch.“"
+      },
+      "start": {
+        "title": "Bevor Sie anfangen",
+        "account": "Sie brauchen ein AskMyStuff-Konto mit mindestens einer Datei.",
+        "allow": "Wenn Sie eine App verbinden, öffnet sie eine Seite auf {host}. Melden Sie sich dort an, prüfen Sie, was die App lesen darf, und klicken Sie auf „Erlauben“. Geben Sie Ihr Passwort nie auf einer Seite mit einer anderen Adresse ein."
+      },
+      "claude": {
+        "title": "Claude im Web, auf dem Computer und dem Handy",
+        "open": "Öffnen Sie in Claude „Customize“ und dann „Connectors“.",
+        "add": "Klicken Sie auf „Add“ und dann auf „Add custom connector“.",
+        "enter": "Tragen Sie die Adresse ein und gehen Sie weiter. Lassen Sie die Einstellungen, die Claude erkennt, und klicken Sie auf „Add“.",
+        "connect": "Klicken Sie auf „Connect“ und erlauben Sie den Zugriff auf der Seite, die sich öffnet.",
+        "use": "Klicken Sie in einem Chat auf „+“ und schalten Sie AskMyStuff unter „Connectors“ ein.",
+        "team": "Bei einem Team- oder Enterprise-Tarif fügt zuerst ein Owner die Adresse in den Einstellungen der Organisation hinzu. Danach verbindet jede Person ihr eigenes Konto."
+      },
+      "claudeCode": {
+        "title": "Claude Code",
+        "run": "Führen Sie das einmal in einem Terminal aus:",
+        "signIn": "Starten Sie dann Claude Code, geben Sie /mcp ein, wählen Sie askmystuff und melden Sie sich an."
+      },
+      "chatgpt": {
+        "title": "ChatGPT",
+        "open": "Öffnen Sie chatgpt.com/plugins auf einem Computer.",
+        "add": "Klicken Sie auf das Plus und wählen Sie „Add custom MCP server“.",
+        "enter": "Geben Sie einen Namen ein, zum Beispiel AskMyStuff, und die Adresse. Melden Sie sich mit OAuth an.",
+        "create": "Lesen Sie die Warnung, bestätigen Sie sie und wählen Sie „Create as a plugin“.",
+        "allow": "Erlauben Sie den Zugriff auf der Seite, die sich öffnet.",
+        "plans": "OpenAI entscheidet, mit welchen Tarifen man eigene Server hinzufügen kann. Wenn Sie den Knopf nicht sehen, fehlt die Funktion in Ihrem Tarif oder Arbeitsbereich. Schlüssel nimmt ChatGPT nicht an."
+      },
+      "cursor": {
+        "title": "Cursor",
+        "file": "Schreiben Sie das in die Datei ~/.cursor/mcp.json oder in .cursor/mcp.json innerhalb eines Projekts:",
+        "signIn": "Cursor zeigt askmystuff dann in den MCP-Einstellungen und bittet Sie, sich anzumelden."
+      },
+      "vscode": {
+        "title": "VS Code",
+        "run": "Öffnen Sie die Befehlspalette, führen Sie „MCP: Add Server“ aus, wählen Sie HTTP und tragen Sie die Adresse ein. VS Code öffnet die Seite zum Anmelden.",
+        "file": "Um die Einstellung mit Ihrem Team zu teilen, schreiben Sie das in eine Datei namens .mcp.json im obersten Ordner des Projekts. Jede Person meldet sich mit ihrem eigenen Konto an:"
+      },
+      "key": {
+        "title": "Jede andere App oder ein Skript",
+        "text": "Apps, die MCP über HTTP unterstützen, brauchen nur die Adresse. Kann sich eine App nicht anmelden, geben Sie ihr einen Schlüssel.",
+        "make": "Öffnen Sie in AskMyStuff die Einstellungen, gehen Sie zu „Verbundene Apps“ und klicken Sie auf „Schlüssel erstellen“.",
+        "choose": "Wählen Sie, was der Schlüssel lesen darf und wann er endet. Kopieren Sie ihn, denn er wird nur einmal angezeigt.",
+        "header": "Tragen Sie den Schlüssel in der App als Header ein. In vielen Apps sieht die Einstellung so aus:",
+        "test": "Sie können einen Schlüssel im Terminal ausprobieren. Dieser Befehl zeigt, was der Server kann:",
+        "safe": "Ein Schlüssel ist wie ein Passwort. Speichern Sie ihn nicht in einer Datei, die andere sehen können, und trennen Sie ihn, wenn Sie ihn nicht mehr brauchen."
+      },
+      "tools": {
+        "title": "Was eine App tun kann",
+        "text": "Die App wählt den passenden Schritt selbst. Das sind alle, und jeder liest nur.",
+        "list_files": "Listet Ihre Dateien auf, mit Projekt und der Angabe, ob sie bereit sind.",
+        "list_projects": "Listet Ihre Projekte auf.",
+        "search_files": "Findet die besten Textstellen zu einer Frage, mit Datei, Seite, Abschnitt und Link.",
+        "get_outline": "Zeigt die Überschriften einer Datei und wo jeder Abschnitt beginnt.",
+        "read_pages": "Liest eine Datei von einer Seite bis zu einer anderen.",
+        "summarize_file": "Gibt eine kurze Zusammenfassung und Textstellen zum Zitieren.",
+        "compare_files": "Findet, was zwei Dateien zum selben Thema sagen.",
+        "ask": "Lässt AskMyStuff aus Ihren Dateien antworten und prüft jede Quelle. In Ihren Chats wird nichts gespeichert.",
+        "list_chats": "Listet Ihre Chats auf.",
+        "search_chats": "Findet Chats, die bestimmte Wörter enthalten.",
+        "read_chat": "Liest die Fragen, Antworten und Quellen eines Chats.",
+        "search": "Suche in der Form, die ChatGPT erwartet.",
+        "fetch": "Der Text zu einem Suchergebnis, in der Form, die ChatGPT erwartet."
+      },
+      "sees": {
+        "title": "Was eine App sehen kann und was nicht",
+        "files": "Sie sieht die Namen und den Text aller Ihrer Dateien, auch derer in Projekten.",
+        "chats": "Ihre Chats sieht sie nur, wenn Sie „Chats“ eingeschaltet lassen.",
+        "never": "Ihr Passwort, Ihre E-Mail-Adresse, das Gedächtnis und Ihre geteilten Links sieht sie nicht. Sie kann nichts hochladen, ändern oder löschen.",
+        "goes": "Was eine App liest, geht an das Unternehmen hinter dieser App, und dort gelten dessen Regeln. Verbinden Sie nur Apps, denen Sie Ihre Dateien anvertrauen."
+      },
+      "off": {
+        "title": "Eine App trennen",
+        "text": "In den Einstellungen steht unter „Verbundene Apps“ jede App und jeder Schlüssel, mit dem, was sie lesen dürfen, und wann sie zuletzt verwendet wurden. „Trennen“ wirkt sofort.",
+        "password": "Ein neues Passwort trennt alle Apps und Schlüssel. Verbinden Sie sie danach neu."
+      },
+      "limits": {
+        "title": "Grenzen",
+        "calls": "{calls, number} Schritte pro Minute, davon {searches, number} Suchen",
+        "ask": "{asks, number} Fragen pro Minute mit ask, und jede zählt zu Ihren Fragen für den Tag",
+        "connections": "{apps, number} verbundene Apps und {keys, number} Schlüssel",
+        "unused": "Eine App, die {days, number} Tage nicht verwendet wird, wird getrennt"
+      },
+      "trouble": {
+        "title": "Wenn etwas nicht funktioniert",
+        "slow": {
+          "question": "Das Verbinden schlägt fehl oder dauert sehr lange",
+          "answer": "Der Server schläft, wenn ihn niemand nutzt, und braucht bis zu einer Minute zum Aufwachen. Warten Sie einen Moment und versuchen Sie es noch einmal."
+        },
+        "again": {
+          "question": "Die App bittet Sie, sich neu anzumelden",
+          "answer": "Die Verbindung ist zu Ende. Sie wurde getrennt, Ihr Passwort wurde geändert oder sie wurde {days, number} Tage nicht verwendet. Verbinden Sie die App neu."
+        },
+        "missing": {
+          "question": "Sie findet etwas in einer Datei nicht",
+          "answer": "Prüfen Sie unter Dateien, ob die Datei bereit ist. Fragen Sie dann mit den Wörtern, die in der Datei stehen, und in ihrer Sprache."
+        },
+        "chats": {
+          "question": "Sie kann Ihre Chats nicht lesen oder keine Fragen stellen",
+          "answer": "Das war beim Verbinden ausgeschaltet. Trennen Sie die App in den Einstellungen und verbinden Sie sie neu."
+        },
+        "header": {
+          "question": "Die App meldet mit einem Schlüssel 401 oder „unauthorized“",
+          "answer": "Im Header stehen das Wort Bearer, ein Leerzeichen und dann der ganze Schlüssel. Prüfen Sie auch in den Einstellungen, ob der Schlüssel abgelaufen ist."
+        }
+      }
+    }
+  },
   "export": {
     "files": "Ihre Dateien, genau wie Sie sie hochgeladen haben, in Ordnern für Ihre Projekte",
     "chats": "Ihre Chats als lesbarer Text, mit ihren Quellen",
@@ -1229,7 +1753,7 @@
     "unauthorized": "Melden Sie sich an, um fortzufahren.",
     "bad_origin": "Diese Anfrage kam von einer unbekannten Website.",
     "invalid_request": "{field, select, email {Diese E-Mail-Adresse sieht nicht richtig aus. Prüfen Sie sie auf Tippfehler.} password {Verwenden Sie ein Passwort mit 8 bis 200 Zeichen.} name {Geben Sie einen Namen mit 1 bis 80 Zeichen ein.} other {Etwas in diesem Formular stimmt nicht. Prüfen Sie Ihre Angaben und versuchen Sie es dann noch einmal.}}",
-    "not_found": "{what, select, file {Diese Datei wurde nicht gefunden.} project {Dieses Projekt wurde nicht gefunden.} chat {Dieser Chat wurde nicht gefunden.} memory {Dieser Eintrag im Gedächtnis wurde nicht gefunden.} passage {Diese Textstelle wurde nicht gefunden.} passkey {Dieser Passkey wurde nicht gefunden.} message {Diese Nachricht wurde nicht gefunden.} other {Diese Seite wurde nicht gefunden.}}",
+    "not_found": "{what, select, file {Diese Datei wurde nicht gefunden.} project {Dieses Projekt wurde nicht gefunden.} chat {Dieser Chat wurde nicht gefunden.} memory {Dieser Eintrag im Gedächtnis wurde nicht gefunden.} passage {Diese Textstelle wurde nicht gefunden.} passkey {Dieser Passkey wurde nicht gefunden.} message {Diese Nachricht wurde nicht gefunden.} connection {Diese Verbindung wurde nicht gefunden.} other {Diese Seite wurde nicht gefunden.}}",
     "rate_limited": "{unit, select, minutes {{amount, plural, one {Zu viele Anfragen. Versuchen Sie es in # Minute noch einmal.} other {Zu viele Anfragen. Versuchen Sie es in # Minuten noch einmal.}}} other {{amount, plural, one {Zu viele Anfragen. Versuchen Sie es in # Sekunde noch einmal.} other {Zu viele Anfragen. Versuchen Sie es in # Sekunden noch einmal.}}}}",
     "email_taken": "Zu dieser E-Mail-Adresse gibt es schon ein Konto. Melden Sie sich stattdessen an.",
     "bad_credentials": "Diese E-Mail-Adresse und dieses Passwort passen nicht zusammen.",
@@ -1250,7 +1774,10 @@
     "passkey_exists": "Dieses Gerät hat schon einen Passkey für Ihr Konto.",
     "passkey_no_place": "Dieses Gerät kann keine Passkeys speichern. Richten Sie zuerst eine Displaysperre ein oder verwenden Sie Ihr Smartphone.",
     "passkey_address": "Unter dieser Adresse funktionieren Passkeys nicht.",
-    "passkey_failed": "Der Passkey hat nicht funktioniert. Versuchen Sie es noch einmal oder auf andere Weise."
+    "passkey_failed": "Der Passkey hat nicht funktioniert. Versuchen Sie es noch einmal oder auf andere Weise.",
+    "connect_unknown_app": "Diese App ist hier nicht bekannt. Entfernen Sie AskMyStuff in der App und fügen Sie es neu hinzu.",
+    "connect_bad_return": "Diese App will Sie zu einer Adresse schicken, die sie nicht angemeldet hat. Es wurde nichts verbunden.",
+    "connect_lookup": "Diese App konnte nicht geprüft werden. Versuchen Sie es in einer Minute noch einmal."
   },
   "appErrors": {
     "proof_needed": "Bestätigen Sie zuerst, dass Sie es sind.",
@@ -1276,7 +1803,7 @@
     "empty_question": "Geben Sie zuerst eine Frage ein.",
     "too_many_projects": "Sie können {limit, number} Projekte behalten. Löschen Sie zuerst eines.",
     "too_many_files": "Sie können {limit, number} Dateien behalten. Löschen Sie zuerst eine.",
-    "bad_type": "Nur PDF-, DOCX-, TXT- und MD-Dateien sind möglich.",
+    "bad_type": "Diese Art von Datei ist nicht möglich. Nehmen Sie PDF, Word, Excel, CSV, PowerPoint, Text, Markdown, HTML oder ein PNG-, JPG- oder WebP-Foto.",
     "bad_content": "Der Inhalt dieser Datei passt nicht zum Format {type}.",
     "too_large": "Diese Datei ist größer als die erlaubten {limit, number} MB.",
     "too_large_unpacked": "Diese Datei ist entpackt zu groß.",
@@ -1291,8 +1818,18 @@
     "scope_gone": "Die ausgewählten Dateien gibt es nicht mehr. Wählen Sie andere.",
     "chat_running": "Warten Sie zuerst auf die laufende Antwort in diesem Chat oder stoppen Sie sie.",
     "nothing_to_redo": "Es gibt keine Frage, die neu beantwortet werden könnte.",
+    "question_changed": "Dieser Chat hat sich geändert, seit Sie ihn geöffnet haben. Laden Sie die Seite neu.",
+    "bad_calculation": "Diese Zahlen konnten nicht bestätigt werden.",
+    "bad_diagram": "Dieses Diagramm konnte nicht gezeichnet werden.",
+    "bad_made_file": "Diese Datei konnte nicht erstellt werden.",
+    "server_busy": "Der Server ist ausgelastet. Versuchen Sie es gleich noch einmal.",
     "memory_full": "Das Gedächtnis ist voll. Löschen Sie zuerst etwas.",
     "memory_off": "Das Gedächtnis ist ausgeschaltet. Sie können es unter „Gedächtnis“ einschalten.",
+    "not_your_words": "Im Gedächtnis kann nur gespeichert werden, was Sie selbst geschrieben haben.",
+    "memory_after_file": "Nachdem eine Datei geöffnet wurde, wird nichts aus dem Gedächtnis gelöscht.",
+    "memory_undone": "Das wurde bereits rückgängig gemacht.",
+    "memory_changed": "Diese Zeile hat sich seitdem geändert. Bearbeiten Sie sie auf der Seite „Gedächtnis“.",
+    "memory_too_long": "Verwenden Sie höchstens {limit, number} Zeichen für eine Zeile im Gedächtnis.",
     "sensitive": "Passwörter, Schlüssel, Kartennummern und Ausweisnummern werden nie gespeichert.",
     "web_not_address": "Das ist keine Webadresse.",
     "web_no_scheme": "Verwenden Sie eine Adresse, die mit https:// oder http:// beginnt.",
@@ -1304,7 +1841,30 @@
     "web_status": "Die Website hat mit dem Fehler {status} geantwortet.",
     "web_too_large": "Diese Seite ist größer, als eine Datei sein darf.",
     "web_type": "Über eine Adresse können nur Webseiten sowie PDF-, TXT- und MD-Dateien hinzugefügt werden.",
-    "web_no_text": "Diese Seite enthält fast keinen lesbaren Text. Speichern Sie sie in Ihrem Browser als PDF und laden Sie sie hoch."
+    "web_no_text": "Diese Seite enthält fast keinen lesbaren Text. Speichern Sie sie in Ihrem Browser als PDF und laden Sie sie hoch.",
+    "connect_too_many": "Sie können {limit, number} Apps verbinden. Trennen Sie zuerst eine in den Einstellungen.",
+    "too_many_keys": "Sie können {limit, number} Schlüssel haben. Löschen Sie zuerst einen.",
+    "file_locked": "Diese Datei ist mit einem Passwort geschützt. Entfernen Sie das Passwort und laden Sie sie erneut hoch.",
+    "photo_damaged": "Dieses Bild ist beschädigt und lässt sich nicht öffnen.",
+    "no_operation": "Nehmen Sie eines davon: {names}.",
+    "no_table": "{name} ist keine Tabelle.",
+    "no_sheet": "Es gibt kein Tabellenblatt namens {name}. Vorhanden sind: {names}.",
+    "no_column": "Es gibt keine Spalte namens {name}. Vorhanden sind: {names}.",
+    "domain_invalid": "Geben Sie nur den Namen der Domain ein, zum Beispiel chat.example.com.",
+    "domain_not_allowed": "Dieser Name lässt sich nicht verbinden. Nehmen Sie einen, der Ihnen gehört.",
+    "needs_subdomain": "Verwenden Sie eine Subdomain wie chat.{domain}, nicht die ganze Domain.",
+    "domain_taken": "Ein anderes Konto hat diese Domain verbunden.",
+    "domain_refused": "Diese Domain ließ sich nicht verbinden. Vielleicht nutzt sie schon eine andere Website.",
+    "one_domain": "Entfernen Sie zuerst Ihre jetzige Domain.",
+    "domains_full": "Im Moment lassen sich keine weiteren Domains verbinden.",
+    "domains_down": "Der Dienst, der Domains verbindet, antwortet nicht. Versuchen Sie es in ein paar Minuten noch einmal.",
+    "domain_not_working": "Zuerst muss Ihre Domain funktionieren. Siehe Einstellungen.",
+    "short_name_invalid": "Nehmen Sie 3 bis 40 Buchstaben ohne Umlaute, Ziffern und Bindestriche. Am Anfang und am Ende darf kein Bindestrich stehen.",
+    "short_name_reserved": "Dieser Name ist reserviert. Wählen Sie einen anderen.",
+    "short_name_taken": "Ein anderer Ihrer Chats hat diesen Namen.",
+    "picture_unreadable": "Nehmen Sie ein Bild in PNG, JPEG oder WebP.",
+    "picture_too_many_pixels": "Dieses Bild ist zu groß. Nehmen Sie eines bis 4000 × 4000.",
+    "picture_too_large": "Dieses Bild ist größer als die erlaubten {limit, number} MB."
   },
   "saved": {
     "notFound": "Das habe ich in Ihren Dateien nicht gefunden.",
@@ -1337,8 +1897,28 @@
     "stepNoPassages": "Keine Textstellen",
     "stepPassagesIn": "{passages, plural, one {# Textstelle} other {# Textstellen}} in {files, plural, one {# Datei} other {# Dateien}}",
     "stepPassagesInBoth": "{count, plural, one {# Textstelle} other {# Textstellen}} in {first} und {second}",
+    "stepLines": "{count, plural, one {# Zeile} other {# Zeilen}}",
     "stepLimit": "Schrittlimit erreicht",
     "stepTimedOut": "Zeit abgelaufen",
-    "stepFailed": "Fehlgeschlagen"
+    "stepFailed": "Fehlgeschlagen",
+    "fileLocked": "Diese Datei ist mit einem Passwort geschützt. Entfernen Sie das Passwort und laden Sie sie erneut hoch.",
+    "pictureDamaged": "Dieses Bild ist beschädigt und lässt sich nicht öffnen.",
+    "excelDamaged": "Diese Excel-Datei ist beschädigt und lässt sich nicht öffnen.",
+    "tableDamaged": "Diese Tabelle ist beschädigt und lässt sich nicht lesen.",
+    "slidesDamaged": "Diese PowerPoint-Datei ist beschädigt und lässt sich nicht öffnen.",
+    "slidesTooLong": "Diese Präsentation hat {slides, number} Folien. Die Grenze liegt bei {limit, number}.",
+    "pictureTooLarge": "Dieses Bild hat zu viele Pixel. Speichern Sie eine kleinere Kopie und laden Sie diese hoch.",
+    "photoNeedsKey": "Zum Lesen von Fotos ist ein Gemini-API-Schlüssel nötig.",
+    "photoUnread": "Dieses Foto konnte gerade nicht gelesen werden. Verarbeiten Sie es später noch einmal.",
+    "formulasEmpty": "Einige Formeln in dieser Datei haben kein gespeichertes Ergebnis, deshalb sind diese Zellen hier leer. Öffnen Sie sie in Excel, speichern Sie sie und laden Sie sie erneut hoch.",
+    "rowsLeftOut": "Nur die ersten {count, number} Zeilen dieser Datei wurden gelesen. Sie hat mehr.",
+    "rowsNotSearched": "Die Suche umfasst die ersten {count, number} von {total, number} Zeilen. Summen nutzen alle.",
+    "stepSum": "Summe von {column}: {value} aus {count, plural, one {# Zeile} other {# Zeilen}}",
+    "stepAverage": "Durchschnitt von {column}: {value} aus {count, plural, one {# Zeile} other {# Zeilen}}",
+    "stepLowest": "Niedrigster Wert von {column}: {value} aus {count, plural, one {# Zeile} other {# Zeilen}}",
+    "stepHighest": "Höchster Wert von {column}: {value} aus {count, plural, one {# Zeile} other {# Zeilen}}",
+    "stepCount": "Anzahl von {column}: {value} aus {count, plural, one {# Zeile} other {# Zeilen}}",
+    "stepGroups": "{column}: {results, plural, one {# Ergebnis} other {# Ergebnisse}} aus {count, plural, one {# Zeile} other {# Zeilen}}",
+    "stepNoRows": "Keine Zeile passt"
   }
 }

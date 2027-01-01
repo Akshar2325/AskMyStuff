@@ -34,17 +34,25 @@ from app.db.models import (
     AuthenticatorApp,
     Document,
     Feedback,
+    Figure,
+    MadeFile,
+    McpConnection,
     Memory,
     Message,
+    OwnDomain,
     Passkey,
     Project,
     Share,
+    ShareLook,
+    ShareName,
     Thread,
     UsageDaily,
     User,
 )
 from app.db.session import SessionLocal
-from app.ingestion.parse import MD, TXT
+from app.domains import pictures
+from app.ingestion.parse import CSV, HTML, MD, TSV, TXT
+from app.memory.notes import changes_of
 
 router = APIRouter(tags=["account"])
 log = logging.getLogger("askmystuff")
@@ -68,9 +76,11 @@ files/      Your files, exactly as you uploaded them. The files of a project are
             its name.
 chats/      Your chats, with their sources, as text you can read. They are Markdown files, and every
             text editor opens them.
-data.json   Everything again, for programs: your account, projects, files and their summaries, chats
-            with sources, ratings and shared links, what is remembered about you, and how much you
-            used each day.
+look/       The logo and the preview picture of your shared chats, if you added them.
+data.json   Everything again, for programs: your account, projects, files with their summaries and
+            what was seen in their pictures, chats with sources, ratings, shared links and the text
+            of files made in them, your own domain, what is remembered about you, how much you used
+            each day, and which apps and keys may read your files.
 
 What is not in here: your password, because only a scrambled form of it is stored. And the search
 index, which is made from your files and is of no use without the app.
@@ -93,6 +103,10 @@ class _Contents:
     usage: list[dict]
     thread_ids: list[uuid.UUID]
     two_step: dict
+    own_domain: dict | None
+    look: ShareLook | None
+    pictures: dict[uuid.UUID, list[dict]]  # the words about them. They lie in the files themselves.
+    connections: list[dict]
     made_at: dt.datetime = field(default_factory=lambda: dt.datetime.now(dt.UTC))
 
 
@@ -101,7 +115,7 @@ async def export_account(current: CurrentUser, db: Db) -> StreamingResponse:
     user_id, workspace_id = current.user.id, current.workspace_id
     check_rate(f"export:{user_id}", PER_MINUTE)
     memories = await db.execute(
-        select(Memory.content, Memory.updated_at)
+        select(Memory.content, Memory.updated_at, Memory.kind, Memory.by_ai)
         .where(Memory.user_id == user_id)
         .order_by(Memory.updated_at)
     )
@@ -124,8 +138,20 @@ async def export_account(current: CurrentUser, db: Db) -> StreamingResponse:
                 .order_by(Document.created_at)
             )
         ),
-        memories=[{"content": text, "updated_at": at} for text, at in memories],
+        memories=[
+            {
+                "content": text,
+                "kind": kind,
+                "written_by": "AI" if by_ai else "you",
+                "updated_at": at,
+            }
+            for text, at, kind, by_ai in memories
+        ],
         two_step=await _two_step(db, user_id),
+        own_domain=await _own_domain(db, user_id),
+        look=await db.get(ShareLook, user_id),
+        pictures=await _pictures(db, workspace_id),
+        connections=await _connections(db, user_id),
         usage=[{"date": u.date, "questions": u.requests, "tokens": u.tokens} for u in usage],
         thread_ids=list(
             await db.scalars(
@@ -213,14 +239,21 @@ async def _write(contents: _Contents) -> AsyncIterator[bytes]:
                 yield part
         else:
             path = names.unique(folder, document.name, PurePath(document.storage_path).suffix)
-            text = document.mime in (TXT, MD)
+            text = document.mime in (TXT, MD, CSV, TSV, HTML)
             async for part in archive.add(path, _cut(data), document.created_at, squeeze=text):
                 yield part
         data = None  # or it would still be in memory while the next one is loaded
-        files.append(_file_out(document, path))
+        about = contents.pictures.get(document.id, [])
+        files.append(_file_out(document, path) | {"pictures": about})
+
+    for kind, ending in pictures.ENDING.items() if contents.look else ():
+        token = getattr(contents.look, kind)
+        if token and (data := await _load(pictures.key(token, kind))):
+            async for part in archive.add(f"look/{kind}.{ending}", _cut(data), now, squeeze=False):
+                yield part
 
     chats: dict[uuid.UUID, str] = {}
-    async for thread, rows, _ in _chats(contents.thread_ids):
+    async for thread, rows, *_ in _chats(contents.thread_ids):
         project = folders.get(thread.project_id)
         folder = f"{project[1]}/" if project else "chats/"
         chats[thread.id] = names.unique(folder, thread.title, ".md")
@@ -253,6 +286,46 @@ async def _two_step(db: Db, user_id: uuid.UUID) -> dict:
     }
 
 
+async def _own_domain(db: Db, user_id: uuid.UUID) -> dict | None:
+    domain = await db.scalar(select(OwnDomain).where(OwnDomain.user_id == user_id))
+    if not domain:
+        return None
+    names = await db.execute(
+        select(ShareName.name, ShareName.thread_id).where(ShareName.domain_id == domain.id)
+    )
+    return {
+        "name": domain.name,
+        "status": domain.status,
+        "created_at": domain.created_at,
+        "short_names": [{"name": name, "chat_id": chat} for name, chat in names],
+    }
+
+
+async def _pictures(db: Db, workspace_id: uuid.UUID) -> dict[uuid.UUID, list[dict]]:
+    found: dict[uuid.UUID, list[dict]] = {}
+    rows = await db.execute(
+        select(Figure.document_id, Figure.page, Figure.caption, Figure.description)
+        .join(Document, Document.id == Figure.document_id)
+        .where(Document.workspace_id == workspace_id)
+        .order_by(Figure.document_id, Figure.seq)
+    )
+    for document_id, page, caption, description in rows:
+        about = {"page": page, "caption": caption, "description": description or None}
+        found.setdefault(document_id, []).append(about)
+    return found
+
+
+async def _connections(db: Db, user_id: uuid.UUID) -> list[dict]:
+    """What may read this account over MCP, without a key or a token."""
+    c = McpConnection
+    rows = await db.execute(
+        select(c.kind, c.name, c.scopes, c.created_at, c.last_used_at, c.expires_at)
+        .where(c.user_id == user_id)
+        .order_by(c.created_at)
+    )
+    return [dict(row._mapping) for row in rows]
+
+
 async def _load(key: str) -> bytes | None:
     try:
         async with asyncio.timeout(FILE_SECONDS):
@@ -264,7 +337,9 @@ async def _load(key: str) -> bytes | None:
 
 async def _chats(
     ids: list[uuid.UUID],
-) -> AsyncIterator[tuple[Thread, list[tuple[Message, Feedback | None]], Share | None]]:
+) -> AsyncIterator[
+    tuple[Thread, list[tuple[Message, Feedback | None]], Share | None, list[MadeFile]]
+]:
     """A few at a time, and never with an open connection while the browser is slow."""
     for start in range(0, len(ids), CHATS_PER_QUERY):
         some = ids[start : start + CHATS_PER_QUERY]
@@ -274,6 +349,10 @@ async def _chats(
                 s.thread_id: s
                 for s in await db.scalars(select(Share).where(Share.thread_id.in_(some)))
             }
+            made: dict[uuid.UUID, list[MadeFile]] = {i: [] for i in some}
+            files = select(MadeFile).where(MadeFile.thread_id.in_(some))
+            for file in await db.scalars(files.order_by(MadeFile.created_at)):
+                made[file.thread_id].append(file)
             messages: dict[uuid.UUID, list] = {i: [] for i in some}
             rows = await db.execute(
                 select(Message, Feedback)
@@ -285,7 +364,7 @@ async def _chats(
                 messages[message.thread_id].append((message, feedback))
         for i in some:
             if i in threads:  # it may have been deleted meanwhile
-                yield threads[i], messages[i], shares.get(i)
+                yield threads[i], messages[i], shares.get(i), made[i]
 
 
 # --- data.json
@@ -310,7 +389,9 @@ async def _json(
             "signs_in_with_google": user.google_id is not None,
             "email_verified_at": user.email_verified_at,
             "two_step_login": contents.two_step,
+            "connected_apps_and_keys": contents.connections,
             "memory_enabled": user.memory_enabled,
+            "memory_auto": user.memory_auto,
         },
         "projects": [
             {"id": p.id, "name": p.name, "created_at": p.created_at} for p in contents.projects
@@ -318,11 +399,14 @@ async def _json(
         "files": files,
         "memories": contents.memories,
         "usage": contents.usage,
+        "own_domain": contents.own_domain,
+        "look_of_shared_chats": contents.look
+        and {"name": contents.look.name, "accent": contents.look.accent},
     }
     yield _dump(head, indent=2).removesuffix("\n}").encode()
     before = ',\n  "chats": [\n'
-    async for thread, rows, share in _chats(list(paths)):
-        chat = _chat_out(thread, paths[thread.id], rows, share)
+    async for thread, rows, share, made in _chats(list(paths)):
+        chat = _chat_out(thread, paths[thread.id], rows, share, made)
         yield (before + _dump(chat)).encode()
         before = ",\n"
     yield b"\n  ]\n}\n" if paths else b',\n  "chats": []\n}\n'
@@ -345,7 +429,11 @@ def _file_out(document: Document, path: str | None) -> dict:
 
 
 def _chat_out(
-    thread: Thread, path: str, rows: list[tuple[Message, Feedback | None]], share: Share | None
+    thread: Thread,
+    path: str,
+    rows: list[tuple[Message, Feedback | None]],
+    share: Share | None,
+    made: list[MadeFile],
 ) -> dict:
     return {
         "id": thread.id,
@@ -357,6 +445,14 @@ def _chat_out(
         "summary": thread.summary,
         "updated_at": thread.updated_at,
         "messages": [_message_out(message, feedback) for message, feedback in rows],
+        "made_files": [
+            {
+                "name": file.name,
+                "created_at": file.created_at,
+                "files": [{k: e[k] for k in ("name", "content", "sources")} for e in file.entries],
+            }
+            for file in made
+        ],
         "shared_link": share
         and {
             "url": share_url(share),
@@ -388,6 +484,10 @@ def _message_out(message: Message, feedback: Feedback | None) -> dict:
             {"tool": p["type"].removeprefix("tool-"), "input": p["input"]}
             for p in message.parts
             if p["type"].startswith("tool-")
+        ],
+        "memory_changes": [
+            {key: change.get(key) for key in ("action", "text", "old_text", "undone")}
+            for change in changes_of(message)
         ],
         "rating": feedback.rating if feedback else None,
         "comment": feedback.note if feedback else None,

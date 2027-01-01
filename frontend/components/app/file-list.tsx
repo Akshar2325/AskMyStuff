@@ -4,10 +4,11 @@ import { Folder } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { savedText } from "@/lib/api-text";
-import { fileSize } from "@/lib/files";
+import { fileSize, kindOf } from "@/lib/files";
 import { useProjects } from "@/lib/queries";
 import type { Project, StoredFile } from "@/lib/types";
 import { FileActions } from "./file-actions";
+import { FileIcon } from "./file-icon";
 import { StatusBadge, StatusLine } from "./uploads";
 
 export function FileList({
@@ -25,6 +26,7 @@ export function FileList({
     <ul className="stagger mt-8 divide-y divide-hairline border-y border-hairline">
       {uploading.map((name, index) => (
         <li key={`${name}-${index}`} className="relative flex min-h-16 items-center gap-4 py-3">
+          <FileIcon name={name} />
           <span className="min-w-0 flex-1 truncate text-ink">{name}</span>
           <StatusBadge status="uploading" />
           <span className="size-9" />
@@ -50,6 +52,7 @@ function FileRow({ file, project }: { file: StoredFile; project?: Project }) {
   const size = fileSize(t, file.size);
   return (
     <li className="relative flex min-h-16 items-center gap-4 py-3">
+      <FileIcon name={file.name} />
       <div className="min-w-0 flex-1">
         <Link
           href={`/app/files/${file.id}`}
@@ -63,7 +66,12 @@ function FileRow({ file, project }: { file: StoredFile; project?: Project }) {
               {savedText(words, file.error)}
             </span>
           ) : file.pages ? (
-            t("details", { pages: t("pageCount", { count: file.pages }), size })
+            t("details", {
+              pages: t(kindOf(file.name) === "slides" ? "slideCount" : "pageCount", {
+                count: file.pages,
+              }),
+              size,
+            })
           ) : (
             size
           )}

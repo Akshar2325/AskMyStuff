@@ -1,6 +1,7 @@
 import Markdown, { type Components } from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
+import { Diagram } from "@/components/diagram";
 import { linkCitations } from "@/lib/citations";
 import type { Citation } from "@/lib/types";
 
@@ -12,7 +13,8 @@ export const CHIP =
 
 /**
  * An answer as Markdown, with nothing in it that runs or loads. The app and the public page of a
- * shared chat both use it. It has no state and no hooks, so a server can render it too.
+ * shared chat both use it. It has no state and no hooks, so a server can render it too. Only a diagram
+ * waits for the browser.
  */
 export function AnswerText({
   text,
@@ -29,6 +31,8 @@ export function AnswerText({
   const components: Components = {
     a({ href, children }) {
       if (href?.startsWith("#cite-")) return chip(href.slice("#cite-".length), children);
+      // The API leaves out addresses that are in no file, but only once the answer is complete.
+      if (live) return children;
       return (
         <a href={href} target="_blank" rel="noopener noreferrer nofollow">
           {children}
@@ -37,6 +41,14 @@ export function AnswerText({
     },
     // An image address could carry private text to another server, so images are never loaded.
     img: () => null,
+    pre({ node, children }) {
+      const code = node?.children[0];
+      const drawn =
+        code?.type === "element" && `${code.properties.className}`.includes("language-mermaid");
+      if (!drawn || live) return <pre>{children}</pre>;
+      const [text] = code.children;
+      return <Diagram source={text?.type === "text" ? text.value : ""} />;
+    },
     table: ({ children }) => (
       <div className="overflow-x-auto">
         <table>{children}</table>

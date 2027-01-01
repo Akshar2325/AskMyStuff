@@ -15,6 +15,10 @@ import { citationPlace, plainText } from "@/lib/citations";
 import { useAction, useFollowUps } from "@/lib/queries";
 import type { AnswerData, ChatMessage, Citation, Rating } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Calculations } from "./calculation";
+import { MadeFiles } from "./made-files";
+import { MemoryChanges } from "./memory-changes";
+import { AnswerFigures } from "./figures";
 import { Sources } from "./sources";
 import { ToolActivity } from "./tool-activity";
 import { WeakSource } from "./weak-source";
@@ -130,12 +134,20 @@ export const AssistantMessage = memo(function AssistantMessage({
         live && !waiting && <Reading />
       )}
       {waiting && <Waiting />}
+      <Calculations
+        steps={toolSteps(message)}
+        citations={answer?.citations ?? []}
+        onOpen={onOpen}
+      />
+      <MadeFiles files={answer?.files ?? []} />
+      {answer && <AnswerFigures citations={answer.citations} onOpen={onOpen} />}
       {answer && answer.citations.length > 0 && (
         <Sources citations={answer.citations} openChunk={openChunk} onOpen={onOpen} />
       )}
       {answer && <WeakSource citations={answer.citations} onOpen={onOpen} />}
       {failed && !live && <Failed text={savedText(words, failed.message)} onRetry={onRegenerate} />}
       {!live && text && <Actions answer={answer} text={text} onRegenerate={onRegenerate} />}
+      {!live && <MemoryChanges message={message} newest={!!onRegenerate} />}
     </article>
   );
 });

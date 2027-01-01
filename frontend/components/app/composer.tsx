@@ -7,9 +7,11 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuTrigger } from "@/components/ui/menu";
 import { Tip } from "@/components/ui/misc";
+import { PICKER } from "@/lib/files";
 import { useAccount, useFiles, useUpload, useUploading, useUsage } from "@/lib/queries";
 import type { StoredFile } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { LengthPicker } from "./length-picker";
 import { ModelPicker } from "./model-picker";
 import { StatusBadge } from "./uploads";
 import { nearLimit } from "./usage";
@@ -90,7 +92,7 @@ export function Composer(props: ComposerProps) {
             type="file"
             multiple
             hidden
-            accept=".pdf,.docx,.txt,.md"
+            accept={PICKER}
             aria-label={t("addHere")}
             onChange={async (event) => {
               const chosen = [...(event.target.files ?? [])];
@@ -116,6 +118,7 @@ export function Composer(props: ComposerProps) {
             all={t(projectId ? "allInProject" : "allFiles")}
           />
           <span className="flex-1" />
+          <LengthPicker />
           <ModelPicker />
           <VoiceButton text={text} onText={onText} />
           {busy && onStop ? (

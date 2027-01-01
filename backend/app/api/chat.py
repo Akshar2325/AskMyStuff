@@ -24,22 +24,24 @@ from pydantic_ai.ui.vercel_ai.response_types import (
     TextDeltaChunk,
     TextStartChunk,
 )
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.agent import agent
 from app.agent.deps import ChatDeps
-from app.agent.grounding import REFUSAL, check_citations, is_ungrounded, strip_markers
+from app.agent.grounding import strip_markers
 from app.agent.models import ask_utility, chat_model, explain_failure
+from app.agent.settle import settle
 from app.api.deps import CurrentUser, Db
 from app.api.threads import answer_data, chat_scope, own_document_ids, own_thread
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.logging import event
 from app.core.ratelimit import check_rate
-from app.db.models import Message, Thread, ToolCall, UsageDaily
+from app.db.models import MadeFile, Message, Project, Thread, ToolCall, UsageDaily
 from app.db.session import SessionLocal
+from app.memory import notes
 from app.memory import service as memory
 from app.rag import follow_ups
 from app.rag.embed import get_embedder
@@ -60,10 +62,13 @@ _active_turns: dict[uuid.UUID, "_Turn"] = {}
 
 class ChatRequest(BaseModel):
     thread_id: uuid.UUID
-    trigger: Literal["submit-message", "regenerate-message"] = "submit-message"
+    trigger: Literal["submit-message", "regenerate-message", "edit-message"] = "submit-message"
     text: str = Field(default="", max_length=4000)
+    # For an edit: the question as the user saw it, so that no newer one is replaced by mistake.
+    before: str | None = Field(default=None, max_length=4000)
     document_ids: list[uuid.UUID] = []
     model: str | None = Field(default=None, max_length=100)  # one of chat_models() in the account
+    length: Literal["short", "normal", "detailed"] = "normal"
 
 
 class _EventStream(VercelAIEventStream):
@@ -79,11 +84,12 @@ class _Adapter(VercelAIAdapter):
         return _EventStream(self.run_input, accept=self.accept, sdk_version=self.sdk_version)
 
 
-def _later(work) -> None:
+def _later(work) -> asyncio.Task:
     """Run after the reply. The set keeps a reference so the task is not dropped halfway."""
     task = asyncio.create_task(work)
     _background.add(task)
     task.add_done_callback(_background.discard)
+    return task
 
 
 async def background_done() -> None:
@@ -107,7 +113,7 @@ async def stop_active_turns() -> None:
     await asyncio.gather(*tasks, return_exceptions=True)
 
 
-async def _check_daily_limit(db: AsyncSession, user_id: uuid.UUID) -> None:
+async def check_daily_limit(db: AsyncSession, user_id: uuid.UUID) -> None:
     settings = get_settings()
     used = await db.get(UsageDaily, (user_id, dt.datetime.now(dt.UTC).date()))
     if used and (
@@ -118,7 +124,7 @@ async def _check_daily_limit(db: AsyncSession, user_id: uuid.UUID) -> None:
         )
 
 
-async def _count_usage(db: AsyncSession, user_id: uuid.UUID, requests: int, tokens: int) -> None:
+async def count_usage(db: AsyncSession, user_id: uuid.UUID, requests: int, tokens: int) -> None:
     today = dt.datetime.now(dt.UTC).date()
     row = insert(UsageDaily).values(user_id=user_id, date=today, requests=requests, tokens=tokens)
     await db.execute(
@@ -133,12 +139,18 @@ async def _count_usage(db: AsyncSession, user_id: uuid.UUID, requests: int, toke
 
 
 async def _question(db: AsyncSession, thread: Thread, body: ChatRequest) -> Message:
-    """Store the new question, or for a regenerate drop the last answer and reuse its question."""
+    """Store the new question. To answer again, drop the last answer and keep its question, in new
+    words after an edit."""
     last = await db.scalar(
         select(Message).where(Message.thread_id == thread.id).order_by(Message.seq.desc()).limit(1)
     )
-    if body.trigger == "regenerate-message":
+    if body.trigger != "regenerate-message" and not body.text.strip():
+        raise AppError(422, "empty_question", "Type a question first.")
+    if body.trigger != "submit-message":
         if last and last.role == "assistant":
+            made = [p["data"]["id"] for p in last.parts if p["type"] == "data-file"]
+            await db.execute(delete(MadeFile).where(MadeFile.id.in_(made)))
+            await notes.take_back(db, last)
             await db.delete(last)
             await db.flush()
             last = await db.scalar(
@@ -149,9 +161,12 @@ async def _question(db: AsyncSession, thread: Thread, body: ChatRequest) -> Mess
             )
         if not last or last.role != "user":
             raise AppError(409, "nothing_to_redo", "There is no question to answer again.")
+        if body.trigger == "edit-message":
+            if body.before is not None and body.before != message_text(last):
+                message = "This chat has changed since you opened it. Load the page again."
+                raise AppError(409, "question_changed", message)
+            last.parts = [{"type": "text", "text": body.text.strip()}]
         return last
-    if not body.text.strip():
-        raise AppError(422, "empty_question", "Type a question first.")
     question = Message(
         thread_id=thread.id,
         seq=(last.seq + 1) if last else 1,
@@ -189,7 +204,7 @@ async def chat(body: ChatRequest, request: Request, current: CurrentUser, db: Db
     settings = get_settings()
     user = current.user
     check_rate(f"chat:{user.id}", settings.chat_per_minute)
-    await _check_daily_limit(db, user.id)
+    await check_daily_limit(db, user.id)
     thread = await own_thread(db, current, body.thread_id, lock=True)
     if thread.id in _active_turns:
         raise AppError(409, "chat_running", "Wait for this chat's current answer or stop it first.")
@@ -200,7 +215,7 @@ async def chat(body: ChatRequest, request: Request, current: CurrentUser, db: Db
         raise AppError(409, "scope_gone", "The files you selected are gone. Pick others.")
     question = await _question(db, thread, body)
     thread.updated_at = func.now()
-    await _count_usage(db, user.id, requests=1, tokens=0)
+    await count_usage(db, user.id, requests=1, tokens=0)
     scope = await chat_scope(db, thread)
     await db.flush()
     text = message_text(question)
@@ -210,8 +225,17 @@ async def chat(body: ChatRequest, request: Request, current: CurrentUser, db: Db
         embedder=get_embedder(),
         scope=scope,
         memory_enabled=user.memory_enabled,
+        length=body.length,
+        question=text,
+        memory_auto=user.memory_auto,
         message_id=question.id,
+        thread_id=thread.id,
     )
+    if user.memory_enabled:
+        project = await db.get(Project, thread.project_id) if thread.project_id else None
+        deps.account = memory.account_basics(
+            user, project and project.name, request.cookies.get("NEXT_LOCALE")
+        )
     adapter = _Adapter(
         agent=agent,
         run_input=SubmitMessage(
@@ -276,11 +300,7 @@ async def suggest_follow_ups(thread_id: uuid.UUID, current: CurrentUser, db: Db)
         db, current.workspace_id, scope, last, [message_text(m) for m in asked]
     )
     # The answer may have been replaced or deleted while the questions were written.
-    await db.execute(
-        update(Message)
-        .where(Message.id == last.id)
-        .values(parts=[*last.parts, {"type": follow_ups.PART, "data": questions}])
-    )
+    await notes.add_part(db, last.id, {"type": follow_ups.PART, "data": questions})
     await db.commit()
     return questions
 
@@ -301,6 +321,7 @@ class _Turn:
         self.deps = deps
         self.adapter = adapter
         self.model = model  # what the user chose. The message keeps the one that answered.
+        self.question = ""
         self.text = ""
         self.started = time.perf_counter()
         self.saved = False
@@ -340,14 +361,16 @@ class _Turn:
     async def run(
         self, question: str, history: list[ModelMessage], instructions: str | None
     ) -> None:
+        self.question = question
         try:
             async with asyncio.timeout(TURN_TIMEOUT):
                 if self.deps.memory_enabled:
                     try:
                         async with SessionLocal() as db:
-                            self.deps.memories = await memory.relevant(
+                            for line in await memory.relevant(
                                 db, self.deps.embedder, self.deps.user_id, question
-                            )
+                            ):
+                                self.deps.in_prompt.append(self.deps.add_memory(line))
                     except Exception:
                         log.exception("memory lookup failed")
                 events = self.adapter.run_stream(
@@ -396,6 +419,8 @@ class _Turn:
         models = [m.model_name for m in result.new_messages() if isinstance(m, ModelResponse)]
         message = await self.save(models[-1], usage.input_tokens, usage.output_tokens)
         _later(self.follow_up())
+        note = notes.write(self.deps, self.question, message)
+        notes.follow(message.id, _later(note))
         # The checked text goes along, because it can differ from the words that were streamed.
         data = answer_data(message) | {"text": message_text(message)}
         yield DataChunk(type="data-answer", data=data)
@@ -403,12 +428,12 @@ class _Turn:
     async def save(
         self, model: str | None, tokens_in: int | None, tokens_out: int | None
     ) -> Message:
-        text, citations = check_citations(self.text, self.deps.sources)
-        if is_ungrounded(text, citations, {run.name for run in self.deps.runs}):
+        text, citations, replaced = settle(self.text, self.deps)
+        if replaced:
             event("ungrounded answer replaced", model=model)
-            text = REFUSAL
         failure = self.failure or (None if text else "This answer came back empty. Try again.")
         ending = [{"type": "text", "text": text}] if text else []
+        ending += [{"type": "data-file", "data": file} for file in self.deps.files]
         if failure:
             ending.append({"type": "data-failed", "data": {"message": failure}})
         steps = [
@@ -439,7 +464,7 @@ class _Turn:
             thread_id=self.thread_id,
             seq=self.seq,
             role="assistant",
-            parts=[*steps, *details, *ending],
+            parts=[*steps, *details, *ending, *notes.part_of(self.deps.changes)],
             citations=citations,
             model=model,
             tokens_in=tokens_in,
@@ -461,7 +486,7 @@ class _Turn:
                     )
                     for run in self.deps.runs
                 )
-                await _count_usage(
+                await count_usage(
                     db, self.deps.user_id, requests=0, tokens=(tokens_in or 0) + (tokens_out or 0)
                 )
                 await db.commit()
@@ -478,7 +503,7 @@ class _Turn:
         return message
 
     async def follow_up(self) -> None:
-        """Memory, title and rolling summary. None of these may delay or break the reply."""
+        """Title and rolling summary. None of these may delay or break the reply."""
         try:
             async with SessionLocal() as db:
                 question = await db.scalar(
@@ -489,11 +514,6 @@ class _Turn:
                 if question is None:
                     return
                 text = message_text(question)
-                saved_already = any(run.name == "save_memory" for run in self.deps.runs)
-                if self.deps.memory_enabled and not saved_already:
-                    await memory.extract(
-                        db, self.deps.embedder, self.deps.user_id, text, question.id
-                    )
                 if self.seq == 2:
                     await _set_title(db, self.thread_id, text)
                 await _update_summary(db, self.thread_id, self.seq)

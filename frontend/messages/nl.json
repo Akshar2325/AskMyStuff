@@ -38,7 +38,7 @@
   "meta": {
     "site": {
       "title": "AskMyStuff: antwoord uit uw bestanden, met bewijs",
-      "description": "Upload PDF’s, Word-bestanden en notities en stel uw vragen. Elk antwoord komt alleen uit uw bestanden en linkt naar de exacte passage."
+      "description": "Upload PDF’s, Word, Excel, dia’s of foto’s en stel uw vragen. Elk antwoord komt alleen uit uw bestanden en linkt naar de exacte passage."
     },
     "tour": {
       "title": "Schermafbeeldingen en logo",
@@ -51,6 +51,18 @@
     "terms": {
       "title": "Voorwaarden",
       "description": "Duidelijke regels voor het gebruik van AskMyStuff: uw bestanden, de antwoorden en redelijk gebruik."
+    },
+    "guides": {
+      "title": "Handleidingen",
+      "description": "Stap-voor-stap-handleidingen voor AskMyStuff: koppel Claude, ChatGPT, Cursor en andere apps aan uw bestanden."
+    },
+    "mcp": {
+      "title": "MCP-server: uw bestanden in Claude, ChatGPT en Cursor",
+      "description": "Koppel AskMyStuff aan Claude, ChatGPT, Cursor, VS Code of een andere MCP-app. Die doorzoekt en leest uw bestanden, verandert niets en noemt bij elk feit de pagina."
+    },
+    "ownDomain": {
+      "title": "Uw eigen domein voor gedeelde chats",
+      "description": "Koppel een subdomein van uw eigen domein met twee DNS-records en deel chats op uw eigen adres, met uw naam en logo."
     },
     "signIn": {
       "title": "Inloggen",
@@ -66,6 +78,7 @@
     "forgotPassword": "Wachtwoord opnieuw instellen",
     "resetPassword": "Kies een nieuw wachtwoord",
     "onboarding": "Aan de slag",
+    "connect": "App koppelen",
     "app": "Uw bestanden",
     "notFound": "Pagina niet gevonden",
     "shortcuts": {
@@ -78,10 +91,11 @@
       "onlyFiles": "Antwoordt alleen uit geüploade bestanden",
       "exactPassage": "Linkt elke bewering aan de exacte passage",
       "saysNo": "Zegt het eerlijk als de bestanden een vraag niet beantwoorden",
-      "formats": "Leest PDF-, DOCX-, TXT- en MD-bestanden",
+      "formats": "Leest PDF-, Word-, Excel-, CSV-, PowerPoint-, tekst-, Markdown- en HTML-bestanden, en PNG-, JPG- en WebP-foto’s",
       "projects": "Projecten die de bestanden over één onderwerp apart houden",
       "sharing": "Deelt een chat via een link, alleen-lezen en met de bronnen, tot u de link uitzet",
-      "export": "Bewaart al uw gegevens als één ZIP-bestand"
+      "export": "Bewaart al uw gegevens als één ZIP-bestand",
+      "apps": "Werkt als MCP-server voor Claude, ChatGPT, Cursor en andere AI-apps, die alleen kunnen lezen"
     }
   },
   "markdown": {
@@ -93,7 +107,7 @@
     "createAccount": "Account maken",
     "signIn": "Inloggen",
     "madeBy": "Gemaakt door {maker}.",
-    "about": "AskMyStuff is een web-app. De app zoekt niet op internet en zegt het eerlijk als de bestanden een vraag niet beantwoorden. De app leest PDF-, DOCX-, TXT- en MD-bestanden tot 10 MB en 200 pagina’s. Voor het gebruik is een account nodig, en alles onder {address} is alleen toegankelijk voor dat account. De app is gemaakt door {maker}.",
+    "about": "AskMyStuff is een web-app. De app zoekt niet op internet en zegt het eerlijk als de bestanden een vraag niet beantwoorden. De app leest PDF-, Word-, Excel-, CSV-, PowerPoint-, tekst-, Markdown- en HTML-bestanden en foto’s tot 10 MB en 200 pagina’s. Voor het gebruik is een account nodig, en alles onder {address} is alleen toegankelijk voor dat account. De app is gemaakt door {maker}.",
     "pages": "Pagina’s",
     "home": "Startpagina",
     "homeAbout": "wat de app doet, hoe het werkt en veelgestelde vragen",
@@ -103,6 +117,11 @@
     "privacyAbout": "wat er wordt bewaard, wat er naar een AI-aanbieder gaat en hoe u het verwijdert",
     "terms": "Voorwaarden",
     "termsAbout": "regels voor het gebruik van de app",
+    "guides": "Handleidingen",
+    "mcp": "MCP-server",
+    "mcpAbout": "hoe u Claude, ChatGPT, Cursor, VS Code en andere apps aan uw bestanden koppelt en wat ze dan kunnen",
+    "ownDomain": "Uw eigen domein",
+    "ownDomainAbout": "hoe u chats deelt op een eigen adres",
     "optional": "Optioneel",
     "allPages": "Alle pagina’s in één bestand"
   },
@@ -132,6 +151,7 @@
     "inside": "Wat erin zit",
     "tour": "Rondleiding",
     "questions": "Vragen",
+    "guides": "Handleidingen",
     "yourFiles": "Uw bestanden",
     "createAccount": "Account maken",
     "signIn": "Inloggen",
@@ -162,7 +182,7 @@
   },
   "landing": {
     "title": "Vraag het uw bestanden. Het bewijs staat erbij.",
-    "text": "Upload PDF’s, Word-bestanden en notities en stel uw vraag in gewone woorden. AskMyStuff antwoordt alleen uit wat u hebt geüpload en brengt u naar de exacte zin.",
+    "text": "Upload PDF’s, Word- en Excel-bestanden, dia’s of foto’s en stel uw vraag in gewone woorden. AskMyStuff antwoordt alleen uit wat u hebt geüpload en brengt u naar de exacte zin.",
     "upload": "Upload uw eerste bestand",
     "seeHow": "Bekijk hoe het werkt",
     "ask": {
@@ -177,7 +197,7 @@
       "title": "Van een bestand dat u nooit uitlas naar een helder antwoord",
       "add": {
         "title": "Voeg een bestand toe",
-        "text": "Sleep er een PDF, Word-bestand, tekstbestand of Markdown-notitie in. U kunt er altijd meer toevoegen, ook midden in een chat."
+        "text": "Sleep er een PDF, een Word- of Excel-bestand, dia’s, een foto of een notitie in. U kunt er altijd meer toevoegen, ook midden in een chat."
       },
       "split": {
         "title": "Het worden passages",
@@ -234,7 +254,7 @@
     },
     "memory": {
       "title": "De app onthoudt hoe u antwoorden wilt, niet wat erin staat",
-      "text": "Uw voorkeuren gelden in elke chat. Ze veranderen de toon en de vorm. De feiten komen nog steeds uit uw bestanden.",
+      "text": "Uw voorkeuren en korte notities over uw werk gelden in elke chat. U ziet elke wijziging en kunt die ongedaan maken. De feiten komen nog steeds uit uw bestanden.",
       "label": "Geheugen",
       "preference": "Wil graag korte antwoorden",
       "short": "24 uur van tevoren, schriftelijk.",
@@ -286,7 +306,7 @@
       "text": "In dit project staan bestanden over een appartement. Een vraag over een API krijgt geen verzonnen antwoord."
     },
     "files": {
-      "title": "PDF, Word, tekst en Markdown in één lijst",
+      "title": "Alle soorten bestanden in één lijst",
       "text": "Voeg bestanden of een webpagina toe. Bij elk bestand ziet u wanneer het klaar is en bij welk project het hoort."
     },
     "projects": {
@@ -332,7 +352,7 @@
     },
     "files": {
       "question": "Welke bestanden kan ik uploaden?",
-      "answer": "PDF, DOCX, TXT, MD en openbare webpagina’s. Een bestand mag maximaal 10 MB groot zijn en 200 pagina’s tellen, en u kunt 20 bestanden tegelijk bewaren. Gescande PDF’s werken als de server een Gemini-API-sleutel heeft."
+      "answer": "PDF, Word (DOCX), Excel (XLSX en XLS), CSV en TSV, PowerPoint (PPTX), TXT-, MD- en HTML-bestanden, PNG-, JPG- en WebP-foto’s en openbare webpagina’s. Een bestand mag maximaal 10 MB groot zijn en 200 pagina’s tellen, en u kunt 20 bestanden tegelijk bewaren. Een totaal over een spreadsheet gebruikt alle gelezen rijen, niet alleen de rijen die een zoekopdracht vindt, en antwoorden kunnen afbeeldingen en diagrammen uit uw bestanden tonen. Foto’s en gescande PDF’s werken als de server een Gemini-API-sleutel heeft."
     },
     "topics": {
       "question": "Kan ik onderwerpen gescheiden houden?",
@@ -341,6 +361,10 @@
     "wrong": {
       "question": "Kan een antwoord toch fout zijn?",
       "answer": "Ja. AskMyStuff kan een passage verkeerd lezen of over het hoofd zien. Daarom linkt elke bewering naar de bron: open de bron en u ziet de zin gemarkeerd op de echte pagina van uw PDF. Als een antwoord een passage in andere woorden samenvat, is in plaats daarvan de hele passage gemarkeerd."
+    },
+    "memory": {
+      "question": "Wat onthoudt de app over mij?",
+      "answer": "Uw naam en e-mailadres, hoe u antwoorden wilt, en korte notities over waaraan u hebt gewerkt. De AI kan na een antwoord een notitie toevoegen, en die kunt u daar meteen ongedaan maken. Alles staat op de pagina “Geheugen”, waar u het kunt bewerken, verwijderen of het geheugen kunt uitzetten."
     },
     "who": {
       "question": "Wie kan mijn bestanden zien?",
@@ -354,9 +378,21 @@
       "question": "Kan ik een chat aan iemand anders laten zien?",
       "answer": "Ja. Met “Delen” boven een chat maakt u een link naar een alleen-lezen kopie met de bronnen. Anderen zien uw vragen, de antwoorden, de namen van de bestanden en de geciteerde regels, maar nooit uw naam of de bestanden zelf. U kunt de link op elk moment uitzetten."
     },
+    "ownDomain": {
+      "question": "Kunnen gedeelde chats op mijn eigen domein openen?",
+      "answer": "Ja, als “Uw eigen domein” in uw Instellingen staat. Koppel een subdomein van uw eigen domein met twee DNS-records, en kies een naam, een logo en een voorbeeldafbeelding. Elk van deze pagina’s eindigt met een link naar AskMyStuff, en de gewone links blijven werken."
+    },
     "export": {
       "question": "Kan ik mijn gegevens meenemen?",
       "answer": "Ja. Met één knop in Instellingen bewaart u alles als ZIP-bestand: uw bestanden zoals u ze hebt geüpload, uw chats met hun bronnen, en alles nog eens als gegevens voor andere programma’s."
+    },
+    "apps": {
+      "question": "Kunnen Claude, ChatGPT of Cursor mijn bestanden gebruiken?",
+      "answer": "Ja, als u ze zelf koppelt. AskMyStuff is ook een MCP-server. Deze apps kunnen uw bestanden dus doorzoeken en lezen, en bij elk feit de pagina noemen. Ze kunnen alleen lezen. U kiest of ze uw chats mogen zien en u kunt ze altijd ontkoppelen. Onder ‘Handleidingen’ onderaan deze pagina staat hoe."
+    },
+    "make": {
+      "question": "Kan het rekenen, diagrammen tekenen en bestanden maken?",
+      "answer": "Ja, met wat er in uw bestanden staat. Het telt getallen precies op en laat zien waar elk getal staat. Het tekent diagrammen van een proces of een structuur. En het maakt een PDF-, Word-, Markdown-, tekst-, CSV- of Excel-bestand, of een ZIP met meerdere bestanden, met de bronnen aan het einde."
     },
     "web": {
       "question": "Zoekt AskMyStuff op internet?",
@@ -372,13 +408,13 @@
     "intro": "Kort gezegd: uw bestanden worden gebruikt om uw vragen te beantwoorden, en een AI-aanbieder ziet de delen die daarvoor nodig zijn.",
     "stored": {
       "title": "Wat er wordt bewaard",
-      "account": "Uw naam, uw e-mailadres en een onleesbaar gemaakte vorm van uw wachtwoord. Als u inlogt met Google, uw Google-accountnummer in plaats van een wachtwoord. De bestanden die u uploadt, de passages die daarvan zijn gemaakt, uw chats en alles wat in het geheugen is opgeslagen.",
+      "account": "Uw naam, uw e-mailadres en een onleesbaar gemaakte vorm van uw wachtwoord. Als u inlogt met Google, uw Google-accountnummer in plaats van een wachtwoord. De bestanden die u uploadt, de passages en afbeeldingen die daaruit zijn gehaald, uw chats en alles wat in het geheugen is opgeslagen.",
       "twoStep": "Als u verificatie in twee stappen aanzet: de openbare helft van elke passkey, de sleutel van uw authenticator-app in versleutelde vorm en uw back-upcodes in onleesbaar gemaakte vorm. Uw vingerafdruk en uw gezicht verlaten nooit uw apparaat.",
       "browser": "Eén cookie houdt u ingelogd en een andere onthoudt uw taal. Uw lichte of donkere thema wordt in uw browser onthouden. Er is geen reclame en geen tracking."
     },
     "leaves": {
       "title": "Wat de server verlaat",
-      "provider": "Om een vraag te beantwoorden, gaan de vraag en de passages die ervoor nodig zijn naar een AI-aanbieder: Google Gemini, of Groq als Gemini niet beschikbaar is. Als een bestand wordt geïndexeerd, gaat de tekst ervan ook naar Gemini.",
+      "provider": "Om een vraag te beantwoorden, gaan de vraag en de passages die ervoor nodig zijn naar een AI-aanbieder: Google Gemini, of Groq als Gemini niet beschikbaar is. Als een bestand wordt geïndexeerd, gaat de tekst ervan ook naar Gemini, net als foto’s, gescande pagina’s en de afbeeldingen erin, om ze te lezen en te beschrijven.",
       "deepseek": "Als u in een chat DeepSeek kiest, gaan de vraag, de recente berichten en de passages naar MegaSeek.dev, een dienst die dit model draait en eigen regels heeft voor wat hij ontvangt. Als dat mislukt, antwoordt Gemini in plaats daarvan.",
       "freeTier": "In de gratis versie van Gemini kan Google die inhoud gebruiken om zijn producten te verbeteren, en mensen bij Google kunnen de inhoud lezen. Upload geen privédocumenten, vertrouwelijke documenten of documenten van klanten zolang de app op de gratis versie draait.",
       "microphone": "Als u de microfoonknop gebruikt, zet uw browser de spraak om in tekst. Chrome en sommige andere browsers sturen het geluid daarvoor naar hun maker. Het komt nooit op deze server.",
@@ -387,18 +423,25 @@
     },
     "who": {
       "title": "Wie het kan zien",
-      "others": "Andere gebruikers kunnen uw bestanden, uw chats en wat er in het geheugen staat niet zien. De enige uitzondering is een chat die u zelf via een link deelt. Wie deze server beheert, kan bij de database en de opslag ervan.",
+      "others": "Andere gebruikers kunnen uw bestanden, uw chats en wat er in het geheugen staat niet zien. De enige uitzondering is een chat die u zelf via een link deelt. Apps die u koppelt, zien wat u ze laat lezen. Wie deze server beheert, kan bij de database en de opslag ervan.",
       "ratings": "Als u een antwoord beoordeelt, ziet de eigenaar van deze website de beoordeling en uw opmerking, zonder uw naam, uw vraag, het antwoord of uw bestanden."
     },
     "sharing": {
       "title": "Chats die u via een link deelt",
       "copy": "Met “Delen” boven een chat maakt u er een kopie van die iedereen met de link kan lezen, ook zonder account. In de kopie staan de titel, uw vragen, de antwoorden en voor elke bron de naam van het bestand, de pagina, de sectie en de geciteerde zinnen. Uw naam, uw e-mailadres, het bestand zelf, de rest van de passage en wat u later schrijft, staan er niet in.",
       "link": "De link is niet te raden en zoekmachines krijgen de instructie de pagina niet op te nemen. Maar wie de link heeft, kan die doorgeven.",
+      "ownDomain": "Als u een eigen domein koppelt, gaat de naam ervan naar Custom Domain API of naar een server van deze website met Caddy, afhankelijk van uw keuze. Die stuurt bezoeken door en haalt het certificaat bij Let’s Encrypt. Chats die u op dat domein deelt, tonen ook de naam, het logo en de voorbeeldafbeelding die u ervoor hebt gekozen. Dit alles eindigt wanneer u ze in Instellingen verwijdert of uw account verwijdert.",
       "off": "U kunt een link uitzetten boven de chat of in Instellingen, en dan is de pagina meteen weg. Hetzelfde gebeurt als u de chat, het project ervan of uw account verwijdert. Wat iemand al heeft opgeslagen of gekopieerd, is niet terug te halen."
+    },
+    "apps": {
+      "title": "Apps die u koppelt",
+      "what": "U kunt een AI-app zoals Claude of ChatGPT koppelen, of er een sleutel voor maken. Die kan dan uw bestanden lezen, en ook uw chats als u dat toestaat. De app kan niets veranderen of verwijderen en krijgt uw wachtwoord, uw e-mailadres en het geheugen niet.",
+      "where": "Wat een app leest, gaat naar het bedrijf achter die app, en daar gelten de regels van dat bedrijf. Koppel alleen apps waaraan u uw bestanden toevertrouwt.",
+      "stored": "We bewaren de naam van de app, wat u hebt toegestaan, en wanneer de app is toegevoegd en voor het laatst is gebruikt. Sleutels en tokens worden alleen onherkenbaar opgeslagen. In Instellingen kunt u een app ontkoppelen. Die verliest dan meteen de toegang. Wat al gelezen is, kan niet worden teruggehaald."
     },
     "memory": {
       "title": "Geheugen",
-      "text": "De app kan blijvende voorkeuren onthouden, bijvoorbeeld dat u korte antwoorden wilt. U kunt het geheugen op elk moment lezen, bewerken, verwijderen of uitzetten. Wachtwoorden, sleutels en kaartnummers worden er nooit in opgeslagen."
+      "text": "De app bewaart regels over u, bijvoorbeeld dat u korte antwoorden wilt, en korte notities over waaraan u hebt gewerkt, zoals een onderwerp of de naam van een bestand. De AI kan die na een antwoord zelf toevoegen. U ziet elke wijziging onder het antwoord en kunt die ongedaan maken. Zolang het geheugen aan staat, gaan uw naam, uw e-mailadres, de naam van het project van de chat en de regels die van belang kunnen zijn met uw vragen mee naar de AI-aanbieder. Zolang het uit staat, wordt hiervan niets verstuurd en niets opgeslagen. U kunt het geheugen op elk moment lezen, bewerken, verwijderen of uitzetten. Wachtwoorden, sleutels en kaartnummers worden er nooit in opgeslagen."
     },
     "deleting": {
       "title": "Verwijderen",
@@ -428,6 +471,54 @@
     "fair": {
       "title": "Redelijk gebruik",
       "text": "De app draait op gratis diensten met gedeelde limieten, daarom heeft elk account een daglimiet. Probeer die niet te omzeilen en probeer niet bij de gegevens van anderen te komen."
+    }
+  },
+  "ownDomainGuide": {
+    "title": "Chats delen op uw eigen domein",
+    "intro": "Koppel een subdomein van uw eigen domein, en uw gedeelde chats openen op uw adres, met uw naam en logo. Er zijn twee DNS-records voor nodig en meestal een paar minuten.",
+    "before": {
+      "title": "Wat u nodig hebt",
+      "domain": "Een eigen domein en toegang tot de DNS-instellingen ervan. U koppelt een subdomein zoals chat.example.com, niet het hele domein. Zo blijven uw website en uw e-mail zoals ze zijn.",
+      "offered": "Zoek “Uw eigen domein” in Instellingen. Staat het er niet, dan kan de AskMyStuff die u gebruikt geen domeinen koppelen. Dat kan zo zijn bij een kopie die iemand op een eigen server draait."
+    },
+    "connect": {
+      "title": "Koppel het",
+      "enter": "Vul in Instellingen onder “Uw eigen domein” de naam in, zoals chat.example.com, en druk op “Koppelen”.",
+      "record": "Open de DNS-instellingen bij het bedrijf dat uw domein beheert. Voeg het CNAME-record toe dat Instellingen toont. Kopieer de naam en de waarde daar, niet uit een andere handleiding.",
+      "proof": "Voeg het TXT-record uit Instellingen toe. Het bewijst dat het domein van u is. Laat het in DNS staan zolang u het domein gebruikt.",
+      "others": "Verwijder andere A-, AAAA- en CNAME-records met dezelfde naam. Die zouden bezoekers ergens anders heen leiden.",
+      "wait": "Laat Instellingen open, of druk op “Nu controleren”. Als er “Werkt” staat, bent u klaar."
+    },
+    "providers": {
+      "title": "Bij uw DNS-aanbieder",
+      "cloudflare": "Cloudflare: open uw domein, dan DNS en Records. Voeg het record toe en zet de proxy status op “DNS only”, zodat de wolk grijs is.",
+      "godaddy": "GoDaddy: open uw domein, dan DNS, en voeg een record toe. De naam is alleen het deel vóór uw domein.",
+      "namecheap": "Namecheap: open Domain List, dan Manage en Advanced DNS, en voeg een record toe. “Host” is de naam.",
+      "hostinger": "Hostinger: open de DNS-records van uw domein. “Points to” of “Target” is de waarde.",
+      "others": "Elders: de meeste willen alleen het deel vóór uw domein, zoals chat. Een @ staat voor het domein zelf. Wordt de punt aan het einde van de waarde geweigerd, laat die dan weg."
+    },
+    "share": {
+      "title": "Deel een chat",
+      "address": "“Delen” boven een chat biedt nu twee adressen: uw domein en het gewone. Beide openen dezelfde kopie, en “Link uitzetten” beëindigt ze allebei.",
+      "short": "Op uw domein kunt u een link een korte naam geven, zoals chat.example.com/lease. Anderen kunnen een korte naam raden. De lange link is niet te raden, dus gebruik die voor alles wat niet voor iedereen is."
+    },
+    "visitors": {
+      "title": "Wat bezoekers zien",
+      "page": "De chat met de bronnen, onder de naam en het logo die u in Instellingen koos. Berichtenapps tonen uw voorbeeldafbeelding bij de link. Elke pagina eindigt met “Gemaakt met AskMyStuff” en een link naar deze website.",
+      "only": "Verder opent er niets op uw domein: geen inlogpagina en geen app. Het adres zonder chat, zoals chat.example.com, leidt naar AskMyStuff. Zoekmachines krijgen de instructie deze pagina’s niet op te nemen."
+    },
+    "trouble": {
+      "title": "Als het niet werkt",
+      "wait": "DNS-wijzigingen komen meestal binnen enkele minuten aan, maar het kan een dag of twee duren.",
+      "name": "Controleer de naam van het record. Veel aanbieders voegen uw domein vanzelf toe, en dan wordt chat.example.com chat.example.com.example.com.",
+      "proxy": "Bij Cloudflare verbergt een oranje wolk waar de naam heen leidt. Zet die op “DNS only”.",
+      "caa": "Is HTTPS er na een uur nog niet, kijk dan of uw domein CAA-records heeft. Die moeten letsencrypt.org toestaan.",
+      "broken": "Staat er in Instellingen “Werkt niet meer”, dan is een DNS-record gewijzigd of verwijderd. Voeg het weer toe, en de links openen weer."
+    },
+    "remove": {
+      "title": "Verwijder het",
+      "press": "Druk op “Domein verwijderen” in Instellingen. Links op uw domein stoppen meteen, en de gewone links blijven werken. Verwijder daarna de DNS-records, zodat de naam niet meer hierheen leidt.",
+      "auto": "Een domein dat na 7 dagen niet werkt, wordt vanzelf verwijderd, en ook een domein dat al 30 dagen niet werkt. Als u uw account verwijdert, verdwijnt het ook."
     }
   },
   "paper": {
@@ -638,6 +729,7 @@
     "ownTitle": "Vraag het uw eigen bestanden",
     "ownText": "Voeg een PDF of een notitie toe, stel uw vraag in gewone woorden en zie uit welke zin elk antwoord komt.",
     "seeHow": "Bekijk hoe het werkt",
+    "madeWith": "Gemaakt met <name></name>",
     "note": "Antwoorden kunnen fout zijn. De nummers tonen de regels waarop ze steunen. De bestanden zelf zijn niet gedeeld, en ook niets wat na deze kopie is geschreven.",
     "busy": {
       "title": "Te veel bezoeken tegelijk",
@@ -755,6 +847,27 @@
       "check": "Antwoorden kunnen fout zijn. Controleer de bron",
       "used": "Vandaag {used, number} van {limit, number} vragen gesteld"
     },
+    "length": {
+      "label": "Lengte van het antwoord",
+      "short": {
+        "name": "Kort",
+        "text": "Alleen de kern, in een paar zinnen"
+      },
+      "normal": {
+        "name": "Normaal",
+        "text": "Zo lang als de vraag nodig heeft"
+      },
+      "detailed": {
+        "name": "Uitgebreid",
+        "text": "Elk punt, met voorwaarden en getallen"
+      }
+    },
+    "edit": {
+      "action": "Vraag bewerken",
+      "label": "Pas uw vraag aan",
+      "hint": "Het antwoord hieronder wordt vervangen",
+      "send": "Opnieuw vragen"
+    },
     "voice": {
       "start": "Microfoon gebruiken",
       "stop": "Microfoon uitzetten",
@@ -806,7 +919,28 @@
       "whole": "Het antwoord vat deze passage samen, daarom is de hele passage gemarkeerd.",
       "position": "Bron {number, number} van {total, number}",
       "previous": "Vorige bron",
-      "next": "Volgende bron"
+      "next": "Volgende bron",
+      "slide": "Dia {page, number}",
+      "slides": "Dia’s {from, number} tot {to, number}",
+      "row": "Rij {row}",
+      "rows": "Rijen {from} tot {to}",
+      "sheetAndRows": "{sheet}, {rows}"
+    },
+    "calculation": {
+      "title": "Berekening",
+      "sum": "Totaal",
+      "average": "Gemiddelde",
+      "min": "Kleinste",
+      "max": "Grootste",
+      "count": "Aantal waarden",
+      "result": "Resultaat",
+      "all": "Alle {count, number} getallen tonen",
+      "question": "Uit uw vraag"
+    },
+    "made": {
+      "list": "Voor u gemaakte bestanden",
+      "download": "{name} downloaden",
+      "gone": "Wordt niet meer bewaard. Vraag er opnieuw om."
     },
     "suggest": {
       "summary": "Vat {name} samen",
@@ -818,6 +952,15 @@
       "webhooks": "Hoe worden webhooks ondertekend?"
     },
     "weak": "Gebaseerd op één passage die maar ongeveer past. <open>Open en controleer</open>"
+  },
+  "diagram": {
+    "label": "Diagram",
+    "drawing": "Het diagram wordt getekend",
+    "failed": "Dit diagram kan niet worden getekend. Hier is de code.",
+    "copy": "Mermaid-code kopiëren",
+    "copied": "Gekopieerd",
+    "download": "Als afbeelding downloaden",
+    "enlarge": "Groter tonen"
   },
   "pdf": {
     "view": "Weergave van de bron",
@@ -879,6 +1022,98 @@
       "allOff": "Alle links staan uit"
     }
   },
+  "ownDomain": {
+    "guide": "Stap voor stap",
+    "intro": "Toon uw gedeelde chats op een eigen adres. Vul een subdomein van uw eigen domein in. Links die u al deelde, blijven werken.",
+    "label": "Subdomein",
+    "connect": "Koppelen",
+    "provider": {
+      "title": "Hoe moet het worden gekoppeld?",
+      "hosted": {
+        "name": "Custom Domain API",
+        "text": "Een dienst die voor het certificaat zorgt."
+      },
+      "caddy": {
+        "name": "Onze eigen server (Caddy)",
+        "text": "Een server van deze website. Die heeft plaats voor meer domeinen."
+      },
+      "places": "{used, number} van {limit, number} plaatsen bezet",
+      "full": "Vol: {used, number} van {limit, number} plaatsen bezet",
+      "allFull": "Alle plaatsen zijn nu bezet. Probeer het later opnieuw.",
+      "through": "Gekoppeld via {name}"
+    },
+    "check": "Nu controleren",
+    "checked": "Laatst gecontroleerd om {time}",
+    "records": "DNS-records om toe te voegen",
+    "until": "Als het op {date} nog niet werkt, wordt het vanzelf verwijderd.",
+    "remove": "Domein verwijderen",
+    "removed": "Het domein is verwijderd",
+    "removeTitle": "Dit domein verwijderen?",
+    "removeText": "Links op {domain} werken meteen niet meer. De gewone links van uw chats blijven werken. Verwijder ook de DNS-records.",
+    "status": {
+      "waiting": "Wacht op uw DNS",
+      "securing": "HTTPS wordt ingesteld",
+      "working": "Werkt",
+      "broken": "Werkt niet meer"
+    },
+    "about": {
+      "waiting": "Voeg het onderstaande toe bij het bedrijf dat uw domein beheert. Deze pagina kijkt vanzelf opnieuw. Vaak duurt het een paar minuten, soms een dag.",
+      "securing": "Uw DNS klopt. Het certificaat voor dit adres duurt meestal een paar minuten.",
+      "working": "Als u een chat deelt, kunt u een link op dit domein kiezen.",
+      "broken": "Dit domein leidt niet meer hierheen, dus de links erop openen niet. De gewone links wel. Controleer de DNS-records."
+    },
+    "record": {
+      "leads": "Dit record leidt bezoekers hierheen.",
+      "proves": "Dit record bewijst dat het domein van u is.",
+      "type": "Type",
+      "name": "Naam",
+      "value": "Waarde",
+      "full": "Voluit: {name}",
+      "copyName": "Naam kopiëren",
+      "copyValue": "Waarde kopiëren",
+      "copied": "Gekopieerd",
+      "copyFailed": "Uw browser stond kopiëren niet toe. Selecteer de tekst en kopieer die."
+    },
+    "share": {
+      "address": "Welk adres",
+      "short": "Korte naam (niet verplicht)",
+      "save": "Opslaan",
+      "saved": "Link opgeslagen",
+      "hint": "Makkelijk te zeggen en te onthouden, maar anderen kunnen hem raden. De lange link is niet te raden."
+    },
+    "look": {
+      "title": "Hoe het eruitziet",
+      "text": "Iedereen die een link op uw domein opent, ziet dit. De gewone links blijven zoals ze zijn.",
+      "name": "Naam bovenaan",
+      "pen": "Markeerstift",
+      "pens": {
+        "yellow": "Geel",
+        "mint": "Mint",
+        "peach": "Perzik",
+        "blue": "Blauw"
+      },
+      "save": "Uiterlijk opslaan",
+      "saved": "Uiterlijk opgeslagen",
+      "choose": "Afbeelding kiezen",
+      "replace": "Vervangen",
+      "logo": {
+        "title": "Logo",
+        "text": "PNG, JPEG of WebP, tot 2 MB",
+        "remove": "Logo verwijderen"
+      },
+      "preview": {
+        "title": "Afbeelding voor linkvoorbeelden",
+        "text": "Berichtenapps tonen die bij de link. 1200 × 630 past het best.",
+        "remove": "Afbeelding verwijderen"
+      },
+      "example": {
+        "title": "Voorbeeld",
+        "chat": "Wanneer krijg ik mijn borg terug?",
+        "answer": "Binnen 30 dagen nadat u bent verhuisd.",
+        "quote": "De borg wordt binnen 30 dagen terugbetaald."
+      }
+    }
+  },
   "steps": {
     "count": "{count, plural, one {# stap} other {# stappen}}",
     "ms": "{value, number} ms",
@@ -915,9 +1150,31 @@
       "running": "Kiest belangrijke passages",
       "done": "Belangrijke passages gekozen"
     },
+    "recall": {
+      "running": "Kijkt in het geheugen",
+      "done": "In het geheugen gekeken"
+    },
+    "calculate": {
+      "running": "Aan het rekenen",
+      "done": "Berekend",
+      "runningOf": "Rekent met alle rijen van “{column}”",
+      "doneOf": "Gerekend met alle rijen van “{column}”"
+    },
+    "draw": {
+      "running": "Tekent een diagram",
+      "done": "Diagram getekend"
+    },
+    "make": {
+      "running": "Maakt een bestand",
+      "done": "Bestand gemaakt"
+    },
     "remember": {
       "running": "Slaat op in het geheugen",
       "done": "Opgeslagen in het geheugen"
+    },
+    "correct": {
+      "running": "Werkt het geheugen bij",
+      "done": "Geheugen bijgewerkt"
     },
     "forget": {
       "running": "Haalt iets uit het geheugen",
@@ -932,7 +1189,7 @@
     "choose": "Bestanden kiezen",
     "drop": "Sleep bestanden hierheen of kies ze",
     "dropNow": "Laat los om te uploaden",
-    "limits": "PDF, DOCX, TXT of MD, elk maximaal 10 MB en 200 pagina’s",
+    "limits": "PDF, Word, Excel, CSV, PowerPoint, tekst, Markdown, HTML of een foto, elk maximaal 10 MB en 200 pagina’s",
     "webPage": "Webpagina toevoegen",
     "webAddress": "Adres van de pagina",
     "webAdded": "Pagina toegevoegd",
@@ -985,7 +1242,29 @@
     "summary": "Samenvatting",
     "outline": "Inhoudsopgave",
     "noOutline": "Dit bestand heeft geen koppen, dus er is geen inhoudsopgave.",
-    "page": "Pagina {page, number}"
+    "page": "Pagina {page, number}",
+    "slideCount": "{count, plural, one {# dia} other {# dia’s}}",
+    "slides": "Dia’s",
+    "slide": "Dia {page, number}"
+  },
+  "inside": {
+    "pictures": "Afbeeldingen en diagrammen",
+    "picturesText": "Gevonden in dit bestand. Als een antwoord er een gebruikt, ziet u die naast de tekst.",
+    "waiting": "De afbeeldingen in dit bestand worden bekeken. Over de tekst kunt u al vragen stellen.",
+    "picture": "Afbeelding {number, number}",
+    "diagram": "Diagram {number, number}",
+    "larger": "Groter tonen: {name}",
+    "download": "Afbeelding downloaden",
+    "source": "Bron openen",
+    "gone": "Deze afbeelding is er niet meer. Het bestand is verwijderd of opnieuw verwerkt.",
+    "seen": "Wat een AI erin ziet",
+    "inAnswer": "Afbeeldingen uit de bronnen",
+    "sheets": "Werkbladen",
+    "columns": "Kolommen",
+    "rowCount": "{count, plural, one {# rij} other {# rijen}}",
+    "row": "Rij",
+    "rowsUsed": "{count, plural, one {Het antwoord gebruikt de gemarkeerde rij.} other {Het antwoord gebruikt de # gemarkeerde rijen.}}",
+    "allRows": "Het antwoord gebruikt deze rijen als geheel."
   },
   "projects": {
     "new": "Nieuw project",
@@ -1014,20 +1293,54 @@
   },
   "memory": {
     "title": "Geheugen",
-    "intro": "Voorkeuren die in elke chat gelden. Ze bepalen hoe antwoorden worden geschreven, nooit wat de feiten zijn.",
+    "intro": "Wat van de ene chat naar de volgende meegaat. Het bepaalt hoe antwoorden worden geschreven, nooit wat er in uw bestanden staat.",
     "use": "Geheugen gebruiken in chats",
-    "on": "Nieuwe voorkeuren die u noemt, worden hier opgeslagen",
+    "on": "Antwoorden kunnen gebruiken wat hier is opgeslagen",
     "off": "Zolang dit uit staat, wordt er niets opgeslagen of gebruikt",
-    "label": "Iets om te onthouden",
-    "example": "Ik wil korte antwoorden",
-    "empty": "Nog niets opgeslagen. Voeg hierboven iets toe of zeg in een chat “onthoud dat …”.",
+    "auto": {
+      "label": "De AI mag zelf notities toevoegen",
+      "on": "Na een antwoord kan de AI een regel toevoegen of bijwerken. U ziet elke wijziging onder het antwoord en kunt die ongedaan maken.",
+      "off": "De AI slaat alleen iets op als u erom vraagt"
+    },
+    "account": "Uit uw account kent de AI ook uw naam ({name}) en uw e-mailadres ({email}).",
+    "noAccount": "Zolang het geheugen uit staat, krijgt de AI uw naam en e-mailadres niet.",
+    "room": "Gebruikte ruimte",
+    "about": {
+      "title": "Over u",
+      "text": "Feiten en voorkeuren die blijven gelden",
+      "label": "Iets om te onthouden",
+      "example": "Ik wil korte antwoorden",
+      "empty": "Nog niets opgeslagen. Voeg hierboven iets toe of zeg in een chat “onthoud dat …”."
+    },
+    "work": {
+      "title": "Waaraan u hebt gewerkt",
+      "text": "Korte notities over onderwerpen, bestanden en beslissingen. Als het vol is, maakt de oudste notitie van de AI plaats.",
+      "label": "Iets waaraan u werkt",
+      "example": "Twee huurcontracten vergelijken voor de verhuizing",
+      "empty": "Nog geen notities. De AI schrijft er een als een chat het waard is om op terug te komen."
+    },
+    "byYou": "Geschreven door u, {date}",
+    "byAi": "Geschreven door de AI, {date}",
     "edit": "Geheugen bewerken",
     "editThis": "Bewerken: {text}",
     "deleteThis": "Verwijderen: {text}",
     "deleteAll": "Alles verwijderen",
     "deleteAllTitle": "Alles in het geheugen verwijderen?",
-    "deleteAllText": "Alle opgeslagen voorkeuren worden verwijderd. Uw bestanden en chats blijven.",
-    "cleared": "Geheugen gewist"
+    "deleteAllText": "Alles wat u en de AI hebben opgeslagen, wordt verwijderd. Uw bestanden en chats blijven.",
+    "cleared": "Geheugen gewist",
+    "changes": {
+      "title": "Geheugen bijgewerkt",
+      "added": "Toegevoegd",
+      "changed": "Gewijzigd",
+      "removed": "Verwijderd",
+      "undo": "Ongedaan maken",
+      "undoThis": "Ongedaan maken: {text}",
+      "undone": "Ongedaan gemaakt",
+      "edited": "Sindsdien bewerkt",
+      "gone": "Niet meer in het geheugen",
+      "back": "Weer in het geheugen",
+      "open": "Geheugen openen"
+    }
   },
   "settings": {
     "title": "Instellingen",
@@ -1079,6 +1392,10 @@
     "shares": {
       "title": "Gedeelde links",
       "text": "Kopieën van chats die iedereen met de link kan lezen"
+    },
+    "ownDomain": {
+      "title": "Uw eigen domein",
+      "text": "Gedeelde chats op uw adres, met uw naam en logo"
     },
     "data": {
       "title": "Uw gegevens",
@@ -1194,6 +1511,213 @@
       "google": "Doorgaan met Google"
     }
   },
+  "connect": {
+    "title": "Mag {name} uw bestanden lezen?",
+    "signedIn": "U bent ingelogd als {email}.",
+    "other": "Ander account gebruiken",
+    "may": "Wat de app mag",
+    "files": {
+      "title": "Bestanden",
+      "text": "Uw bestanden en projecten zien, doorzoeken en de tekst lezen"
+    },
+    "chats": {
+      "title": "Chats",
+      "text": "Uw chats zien, doorzoeken en de antwoorden lezen"
+    },
+    "ask": {
+      "title": "Vragen",
+      "text": "AskMyStuff laten antwoorden uit uw bestanden. Elke vraag telt mee als een van uw vragen voor de dag"
+    },
+    "always": "Altijd aan",
+    "never": "De app kan niets veranderen of verwijderen en ziet uw wachtwoord, uw e-mailadres en het geheugen niet.",
+    "goes": "Wat de app leest, gaat naar het bedrijf erachter, en daar gelten de regels van dat bedrijf.",
+    "back": "Daarna gaat u terug naar",
+    "thisComputer": "{place}, op deze computer",
+    "named": "De app heeft de naam ‘{name}’ zelf gekozen. We hebben die niet gecontroleerd.",
+    "namedFrom": "De naam ‘{name}’ komt van {website}. We hebben die niet gecontroleerd.",
+    "local": "Ga alleen verder als u dit net zelf hebt gestart. Een ander programma op uw computer kan dezelfde naam gebruiken.",
+    "allow": "Toestaan",
+    "later": "U kunt de app altijd ontkoppelen in Instellingen, onder ‘Gekoppelde apps’.",
+    "done": "Ga terug naar {name}",
+    "doneText": "U kunt deze pagina nu sluiten.",
+    "doneAgain": "Gebeurt er niets? Open {name}",
+    "problem": "{name} kan niet worden gekoppeld",
+    "problemText": "De app vroeg toegang op een manier die niet veilig is of hier niet werkt. Werk de app bij en probeer het opnieuw.",
+    "problemBack": "Terug naar {place}",
+    "empty": "Er is niets om toe te staan",
+    "emptyText": "Een app opent deze pagina als u hem koppelt. In de handleiding staat hoe.",
+    "guide": "Handleiding lezen",
+    "failed": "Dat is niet gelukt"
+  },
+  "connections": {
+    "title": "Gekoppelde apps",
+    "text": "AI-apps en sleutels die uw bestanden kunnen lezen, zoals Claude of ChatGPT",
+    "address": "Adres voor uw app",
+    "copy": "Adres kopiëren",
+    "copied": "Gekopieerd",
+    "copyFailed": "Uw browser stond kopiëren niet toe. Selecteer de tekst en kopieer die.",
+    "guide": "Zo koppelt u Claude, ChatGPT, Cursor en andere apps",
+    "empty": "Er is nog geen app gekoppeld.",
+    "list": "Gekoppelde apps en sleutels",
+    "app": "App",
+    "key": "Sleutel",
+    "ending": "Sleutel die eindigt op {hint}",
+    "files": "Bestanden",
+    "chats": "Chats",
+    "ask": "Vragen",
+    "used": "Toegevoegd op {added}. Laatst gebruikt op {used}.",
+    "unused": "Toegevoegd op {added}. Nog niet gebruikt.",
+    "until": "Werkt tot {date}.",
+    "over": "Verlopen op {date}.",
+    "disconnect": "Ontkoppelen",
+    "disconnectThis": "{name} ontkoppelen",
+    "confirm": "{name} ontkoppelen?",
+    "confirmText": "De toegang stopt meteen. Wat al gelezen is, blijft daar.",
+    "done": "Ontkoppeld",
+    "all": "Alles ontkoppelen",
+    "allConfirm": "Alle apps en sleutels ontkoppelen?",
+    "allText": "Ze verliezen allemaal meteen de toegang. Om er een weer te gebruiken, moet u die opnieuw koppelen.",
+    "make": "Sleutel maken",
+    "makeText": "Voor apps die niet kunnen inloggen en voor uw eigen scripts. Wie de sleutel heeft, kan lezen wat u hier toestaat.",
+    "name": "Naam",
+    "example": "Mijn script",
+    "life": "Werkt",
+    "days": "{days, number} dagen",
+    "forever": "Tot ik hem ontkoppel",
+    "may": "Wat de sleutel mag",
+    "ready": "Kopieer nu uw sleutel",
+    "once": "Hierna kunt u hem niet meer zien. Bewaar hem zo veilig als een wachtwoord.",
+    "yourKey": "Uw sleutel",
+    "copyKey": "Sleutel kopiëren",
+    "finish": "Klaar"
+  },
+  "docs": {
+    "title": "Handleidingen",
+    "intro": "Stap voor stap meer uit AskMyStuff halen.",
+    "ownDomain": "Koppel een eigen domein en deel chats op een adres met uw eigen naam en logo.",
+    "jump": "Op deze pagina",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "mcp": {
+      "title": "Uw bestanden in Claude, ChatGPT en andere apps",
+      "intro": "AskMyStuff is ook een MCP-server. Vul één adres in uw AI-app in, en die kan uw bestanden doorzoeken en lezen, en bij elk feit de pagina noemen. De app leest alleen.",
+      "card": "Koppel Claude, ChatGPT, Cursor, VS Code of een andere MCP-app, zodat die uw bestanden kan doorzoeken en lezen.",
+      "address": "Het adres om in te vullen",
+      "does": {
+        "title": "Waar het goed voor is",
+        "text": "MCP is een open standaard waarmee AI-apps andere diensten gebruiken. Zo kan de app waarin u al werkt iets opzoeken in de bestanden die u hier bewaart. U kunt bijvoorbeeld vragen:",
+        "first": "‘Zoek de opzegtermijn in mijn huurcontract en noem de pagina.’",
+        "second": "‘Vergelijk mijn twee verzekeringsoffertes punt voor punt.’",
+        "third": "‘Schrijf tests voor deze functie volgens de regels in mijn API-handboek.’"
+      },
+      "start": {
+        "title": "Voordat u begint",
+        "account": "U hebt een AskMyStuff-account met ten minste één bestand nodig.",
+        "allow": "Als u een app koppelt, opent die een pagina op {host}. Log daar in, controleer wat de app mag lezen en druk op ‘Toestaan’. Typ uw wachtwoord nooit op een pagina met een ander adres."
+      },
+      "claude": {
+        "title": "Claude op het web, de computer en de telefoon",
+        "open": "Open in Claude ‘Customize’ en dan ‘Connectors’.",
+        "add": "Druk op ‘Add’ en dan op ‘Add custom connector’.",
+        "enter": "Vul het adres in en ga verder. Laat de instellingen die Claude herkent staan en druk op ‘Add’.",
+        "connect": "Druk op ‘Connect’ en sta het toe op de pagina die opent.",
+        "use": "Druk in een chat op ‘+’ en zet AskMyStuff aan onder ‘Connectors’.",
+        "team": "Bij een Team- of Enterprise-abonnement voegt eerst een owner het adres toe in de instellingen van de organisatie. Daarna koppelt iedereen zijn eigen account."
+      },
+      "claudeCode": {
+        "title": "Claude Code",
+        "run": "Voer dit één keer uit in een terminal:",
+        "signIn": "Start daarna Claude Code, typ /mcp, kies askmystuff en log in."
+      },
+      "chatgpt": {
+        "title": "ChatGPT",
+        "open": "Open chatgpt.com/plugins op een computer.",
+        "add": "Druk op de plusknop en kies ‘Add custom MCP server’.",
+        "enter": "Vul een naam in, zoals AskMyStuff, en het adres. Log in met OAuth.",
+        "create": "Lees de waarschuwing, bevestig die en kies ‘Create as a plugin’.",
+        "allow": "Sta het toe op de pagina die opent.",
+        "plans": "OpenAI bepaalt met welke abonnementen u een eigen server kunt toevoegen. Ziet u de knop niet, dan heeft uw abonnement of werkruimte die niet. ChatGPT accepteert geen sleutels."
+      },
+      "cursor": {
+        "title": "Cursor",
+        "file": "Zet dit in het bestand ~/.cursor/mcp.json, of in .cursor/mcp.json binnen één project:",
+        "signIn": "Cursor toont askmystuff dan in de MCP-instellingen en vraagt u om in te loggen."
+      },
+      "vscode": {
+        "title": "VS Code",
+        "run": "Open het opdrachtenpalet, voer ‘MCP: Add Server’ uit, kies HTTP en vul het adres in. VS Code opent de pagina om in te loggen.",
+        "file": "Wilt u de instelling met uw team delen, zet dit dan in een bestand met de naam .mcp.json in de bovenste map van het project. Iedereen logt in met zijn eigen account:"
+      },
+      "key": {
+        "title": "Elke andere app, of een script",
+        "text": "Apps die MCP via HTTP ondersteunen, hebben alleen het adres nodig. Kan een app niet inloggen, geef die dan een sleutel.",
+        "make": "Open Instellingen in AskMyStuff, ga naar ‘Gekoppelde apps’ en druk op ‘Sleutel maken’.",
+        "choose": "Kies wat de sleutel mag lezen en wanneer die stopt. Kopieer de sleutel, want u ziet hem maar één keer.",
+        "header": "Voeg de sleutel in de app toe als header. In veel apps ziet de instelling er zo uit:",
+        "test": "U kunt een sleutel uitproberen in een terminal. Dit toont wat de server kan:",
+        "safe": "Een sleutel is als een wachtwoord. Zet hem niet in een bestand dat anderen kunnen zien, en ontkoppel hem als u hem niet meer nodig hebt."
+      },
+      "tools": {
+        "title": "Wat een app kan doen",
+        "text": "De app kiest zelf de juiste stap. Dit zijn ze allemaal, en elke stap leest alleen.",
+        "list_files": "Toont uw bestanden met hun project en of ze klaar zijn.",
+        "list_projects": "Toont uw projecten.",
+        "search_files": "Vindt de beste passages bij een vraag, met bestand, pagina, sectie en een link.",
+        "get_outline": "Toont de koppen van een bestand en waar elke sectie begint.",
+        "read_pages": "Leest een bestand van de ene pagina tot de andere.",
+        "summarize_file": "Geeft een korte samenvatting en passages om naar te verwijzen.",
+        "compare_files": "Vindt wat twee bestanden over hetzelfde onderwerp zeggen.",
+        "ask": "Laat AskMyStuff antwoorden uit uw bestanden en controleert elke bron. Er wordt niets in uw chats bewaard.",
+        "list_chats": "Toont uw chats.",
+        "search_chats": "Vindt chats met bepaalde woorden.",
+        "read_chat": "Leest de vragen, antwoorden en bronnen van een chat.",
+        "search": "Zoeken in de vorm die ChatGPT verwacht.",
+        "fetch": "De tekst bij een zoekresultaat, in de vorm die ChatGPT verwacht."
+      },
+      "sees": {
+        "title": "Wat een app wel en niet kan zien",
+        "files": "De app ziet de namen en de tekst van al uw bestanden, ook van die in projecten.",
+        "chats": "Uw chats ziet de app alleen als u ‘Chats’ aan laat staan.",
+        "never": "Uw wachtwoord, uw e-mailadres, het geheugen en uw gedeelde links ziet de app niet. De app kan niets uploaden, veranderen of verwijderen.",
+        "goes": "Wat een app leest, gaat naar het bedrijf achter die app, en daar gelten de regels van dat bedrijf. Koppel alleen apps waaraan u uw bestanden toevertrouwt."
+      },
+      "off": {
+        "title": "Een app ontkoppelen",
+        "text": "Instellingen toont elke app en sleutel onder ‘Gekoppelde apps’, met wat die mag lezen en wanneer die voor het laatst is gebruikt. ‘Ontkoppelen’ werkt meteen.",
+        "password": "Een nieuw wachtwoord ontkoppelt alle apps en sleutels. Koppel ze daarna opnieuw."
+      },
+      "limits": {
+        "title": "Limieten",
+        "calls": "{calls, number} stappen per minuut, waarvan {searches, number} zoekopdrachten",
+        "ask": "{asks, number} vragen per minuut met ask, en elke vraag telt mee als een van uw vragen voor de dag",
+        "connections": "{apps, number} gekoppelde apps en {keys, number} sleutels",
+        "unused": "Een app die {days, number} dagen niet wordt gebruikt, wordt ontkoppeld"
+      },
+      "trouble": {
+        "title": "Als iets niet werkt",
+        "slow": {
+          "question": "Koppelen mislukt of duurt heel lang",
+          "answer": "De server slaapt als niemand hem gebruikt en heeft tot een minuut nodig om wakker te worden. Wacht even en probeer het opnieuw."
+        },
+        "again": {
+          "question": "De app vraagt u om opnieuw in te loggen",
+          "answer": "De koppeling is gestopt. De app is ontkoppeld, uw wachtwoord is veranderd of de app is {days, number} dagen niet gebruikt. Koppel de app opnieuw."
+        },
+        "missing": {
+          "question": "De app vindt iets in een bestand niet",
+          "answer": "Controleer onder Bestanden of het bestand klaar is. Vraag het daarna met de woorden uit het bestand, in de taal ervan."
+        },
+        "chats": {
+          "question": "De app kan uw chats niet lezen of geen vragen stellen",
+          "answer": "Dat stond uit toen u de app koppelde. Ontkoppel de app in Instellingen en koppel hem opnieuw."
+        },
+        "header": {
+          "question": "De app meldt 401 of ‘unauthorized’ met een sleutel",
+          "answer": "In de header staan het woord Bearer, een spatie en dan de hele sleutel. Controleer ook in Instellingen of de sleutel niet is verlopen."
+        }
+      }
+    }
+  },
   "export": {
     "files": "Uw bestanden, precies zoals u ze hebt geüpload, in mappen voor uw projecten",
     "chats": "Uw chats als leesbare tekst, met hun bronnen",
@@ -1229,7 +1753,7 @@
     "unauthorized": "Log in om door te gaan.",
     "bad_origin": "Dit verzoek kwam van een onbekende website.",
     "invalid_request": "{field, select, email {Dit e-mailadres lijkt niet te kloppen. Controleer het op typefouten.} password {Gebruik een wachtwoord van 8 tot 200 tekens.} name {Vul een naam in van 1 tot 80 tekens.} other {Er klopt iets niet in dit formulier. Controleer het en probeer het opnieuw.}}",
-    "not_found": "{what, select, file {Dit bestand is niet gevonden.} project {Dit project is niet gevonden.} chat {Deze chat is niet gevonden.} memory {Dit is niet in het geheugen gevonden.} passage {Deze passage is niet gevonden.} passkey {Deze passkey is niet gevonden.} message {Dit bericht is niet gevonden.} other {Deze pagina is niet gevonden.}}",
+    "not_found": "{what, select, file {Dit bestand is niet gevonden.} project {Dit project is niet gevonden.} chat {Deze chat is niet gevonden.} memory {Dit is niet in het geheugen gevonden.} passage {Deze passage is niet gevonden.} passkey {Deze passkey is niet gevonden.} message {Dit bericht is niet gevonden.} connection {Deze koppeling is niet gevonden.} other {Deze pagina is niet gevonden.}}",
     "rate_limited": "{unit, select, minutes {{amount, plural, one {Te veel verzoeken. Probeer het over # minuut opnieuw.} other {Te veel verzoeken. Probeer het over # minuten opnieuw.}}} other {{amount, plural, one {Te veel verzoeken. Probeer het over # seconde opnieuw.} other {Te veel verzoeken. Probeer het over # seconden opnieuw.}}}}",
     "email_taken": "Er is al een account met dit e-mailadres. Log daarmee in.",
     "bad_credentials": "Dit e-mailadres en dit wachtwoord horen niet bij elkaar.",
@@ -1250,7 +1774,10 @@
     "passkey_exists": "Dit apparaat heeft al een passkey voor uw account.",
     "passkey_no_place": "Dit apparaat kan geen passkeys bewaren. Stel eerst een schermvergrendeling in of gebruik uw telefoon.",
     "passkey_address": "Passkeys werken niet op dit adres.",
-    "passkey_failed": "De passkey werkte niet. Probeer het opnieuw of op een andere manier."
+    "passkey_failed": "De passkey werkte niet. Probeer het opnieuw of op een andere manier.",
+    "connect_unknown_app": "Deze app is hier niet bekend. Verwijder AskMyStuff in de app en voeg het opnieuw toe.",
+    "connect_bad_return": "Deze app wil u naar een adres sturen dat niet is aangemeld. Er is niets gekoppeld.",
+    "connect_lookup": "Deze app kon niet worden opgezocht. Probeer het over een minuut opnieuw."
   },
   "appErrors": {
     "proof_needed": "Bevestig eerst dat u het bent.",
@@ -1276,7 +1803,7 @@
     "empty_question": "Typ eerst een vraag.",
     "too_many_projects": "U kunt {limit, number} projecten bewaren. Verwijder er eerst een.",
     "too_many_files": "U kunt {limit, number} bestanden bewaren. Verwijder er eerst een.",
-    "bad_type": "Alleen PDF-, DOCX-, TXT- en MD-bestanden werken.",
+    "bad_type": "Dit soort bestand werkt niet. Gebruik PDF, Word, Excel, CSV, PowerPoint, tekst, Markdown, HTML of een PNG-, JPG- of WebP-foto.",
     "bad_content": "De inhoud van dit bestand past niet bij het formaat {type}.",
     "too_large": "Dit bestand is groter dan de limiet van {limit, number} MB.",
     "too_large_unpacked": "Dit bestand is uitgepakt te groot.",
@@ -1291,8 +1818,18 @@
     "scope_gone": "De bestanden die u hebt gekozen, zijn er niet meer. Kies andere.",
     "chat_running": "Wacht op het huidige antwoord in deze chat of stop het eerst.",
     "nothing_to_redo": "Er is geen vraag om opnieuw te beantwoorden.",
+    "question_changed": "Deze chat is veranderd sinds u hem opende. Laad de pagina opnieuw.",
+    "bad_calculation": "Deze getallen konden niet worden bevestigd.",
+    "bad_diagram": "Dit diagram kon niet worden getekend.",
+    "bad_made_file": "Dit bestand kon niet worden gemaakt.",
+    "server_busy": "De server is bezet. Probeer het zo opnieuw.",
     "memory_full": "Het geheugen is vol. Verwijder eerst iets.",
     "memory_off": "Het geheugen staat uit. U kunt het aanzetten bij “Geheugen”.",
+    "not_your_words": "Alleen wat u zelf hebt geschreven, kan in het geheugen worden opgeslagen.",
+    "memory_after_file": "Nadat een bestand is geopend, wordt er niets uit het geheugen verwijderd.",
+    "memory_undone": "Dit is al ongedaan gemaakt.",
+    "memory_changed": "Deze regel is sindsdien gewijzigd. Bewerk hem op de pagina “Geheugen”.",
+    "memory_too_long": "Gebruik hoogstens {limit, number} tekens voor één regel in het geheugen.",
     "sensitive": "Wachtwoorden, sleutels, kaartnummers en identiteitsnummers worden nooit opgeslagen.",
     "web_not_address": "Dit is geen webadres.",
     "web_no_scheme": "Gebruik een adres dat begint met https:// of http://.",
@@ -1304,7 +1841,30 @@
     "web_status": "De website antwoordde met fout {status}.",
     "web_too_large": "Deze pagina is groter dan een bestand mag zijn.",
     "web_type": "Via een adres kunt u alleen webpagina’s en PDF-, TXT- en MD-bestanden toevoegen.",
-    "web_no_text": "Deze pagina heeft bijna geen tekst om te lezen. Sla de pagina in uw browser op als PDF en upload die."
+    "web_no_text": "Deze pagina heeft bijna geen tekst om te lezen. Sla de pagina in uw browser op als PDF en upload die.",
+    "connect_too_many": "U kunt {limit, number} apps koppelen. Ontkoppel er eerst een in Instellingen.",
+    "too_many_keys": "U kunt {limit, number} sleutels hebben. Verwijder er eerst een.",
+    "file_locked": "Dit bestand is beveiligd met een wachtwoord. Verwijder het wachtwoord en upload het opnieuw.",
+    "photo_damaged": "Deze afbeelding is beschadigd en kan niet worden geopend.",
+    "no_operation": "Gebruik een van deze: {names}.",
+    "no_table": "{name} is geen tabel.",
+    "no_sheet": "Er is geen werkblad met de naam {name}. Deze zijn er: {names}.",
+    "no_column": "Er is geen kolom met de naam {name}. Deze zijn er: {names}.",
+    "domain_invalid": "Vul alleen de naam van het domein in, zoals chat.example.com.",
+    "domain_not_allowed": "Deze naam kan niet worden gekoppeld. Gebruik er een die van u is.",
+    "needs_subdomain": "Gebruik een subdomein, zoals chat.{domain}, niet het hele domein.",
+    "domain_taken": "Een ander account heeft dit domein gekoppeld.",
+    "domain_refused": "Dit domein kon niet worden gekoppeld. Misschien gebruikt een andere website het al.",
+    "one_domain": "Verwijder eerst uw huidige domein.",
+    "domains_full": "Er kunnen nu geen domeinen meer worden gekoppeld.",
+    "domains_down": "De dienst die domeinen koppelt, antwoordt niet. Probeer het over een paar minuten opnieuw.",
+    "domain_not_working": "Uw domein moet eerst werken. Zie Instellingen.",
+    "short_name_invalid": "Gebruik 3 tot 40 letters, cijfers en koppeltekens. Aan het begin en het einde mag geen koppelteken staan.",
+    "short_name_reserved": "Deze naam is gereserveerd. Kies een andere.",
+    "short_name_taken": "Een andere chat van u heeft deze naam.",
+    "picture_unreadable": "Gebruik een afbeelding in PNG, JPEG of WebP.",
+    "picture_too_many_pixels": "Deze afbeelding is te groot. Gebruik er een tot 4000 × 4000.",
+    "picture_too_large": "Deze afbeelding is groter dan de limiet van {limit, number} MB."
   },
   "saved": {
     "notFound": "Ik heb dit niet gevonden in uw bestanden.",
@@ -1337,8 +1897,28 @@
     "stepNoPassages": "Geen passages",
     "stepPassagesIn": "{passages, plural, one {# passage} other {# passages}} in {files, plural, one {# bestand} other {# bestanden}}",
     "stepPassagesInBoth": "{count, plural, one {# passage} other {# passages}} in {first} en {second}",
+    "stepLines": "{count, plural, one {# regel} other {# regels}}",
     "stepLimit": "Maximaal aantal stappen bereikt",
     "stepTimedOut": "Tijd verstreken",
-    "stepFailed": "Mislukt"
+    "stepFailed": "Mislukt",
+    "fileLocked": "Dit bestand is beveiligd met een wachtwoord. Verwijder het wachtwoord en upload het opnieuw.",
+    "pictureDamaged": "Deze afbeelding is beschadigd en kan niet worden geopend.",
+    "excelDamaged": "Dit Excel-bestand is beschadigd en kan niet worden geopend.",
+    "tableDamaged": "Deze tabel is beschadigd en kan niet worden gelezen.",
+    "slidesDamaged": "Dit PowerPoint-bestand is beschadigd en kan niet worden geopend.",
+    "slidesTooLong": "Deze presentatie heeft {slides, number} dia’s. De limiet is {limit, number}.",
+    "pictureTooLarge": "Deze afbeelding heeft te veel pixels. Sla een kleinere kopie op en upload die.",
+    "photoNeedsKey": "Voor het lezen van foto’s is een Gemini-API-sleutel nodig.",
+    "photoUnread": "Deze foto kon nu niet worden gelezen. Verwerk hem later opnieuw.",
+    "formulasEmpty": "Sommige formules in dit bestand hebben geen opgeslagen resultaat, dus die cellen zijn hier leeg. Open het in Excel, sla het op en upload het opnieuw.",
+    "rowsLeftOut": "Alleen de eerste {count, number} rijen van dit bestand zijn gelezen. Er zijn er meer.",
+    "rowsNotSearched": "Zoeken gaat over de eerste {count, number} van {total, number} rijen. Totalen gebruiken ze allemaal.",
+    "stepSum": "Som van {column}: {value} uit {count, plural, one {# rij} other {# rijen}}",
+    "stepAverage": "Gemiddelde van {column}: {value} uit {count, plural, one {# rij} other {# rijen}}",
+    "stepLowest": "Laagste waarde van {column}: {value} uit {count, plural, one {# rij} other {# rijen}}",
+    "stepHighest": "Hoogste waarde van {column}: {value} uit {count, plural, one {# rij} other {# rijen}}",
+    "stepCount": "Aantal van {column}: {value} uit {count, plural, one {# rij} other {# rijen}}",
+    "stepGroups": "{column}: {results, plural, one {# resultaat} other {# resultaten}} uit {count, plural, one {# rij} other {# rijen}}",
+    "stepNoRows": "Geen rij past"
   }
 }

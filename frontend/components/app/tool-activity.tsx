@@ -2,14 +2,18 @@
 
 import {
   Brain,
+  Calculator,
   ChevronDown,
   CircleAlert,
   Columns2,
+  FilePlus2,
   FileText,
   Files,
   ListTree,
   Search,
+  Sigma,
   TextQuote,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -26,8 +30,14 @@ const ICONS: Record<string, LucideIcon> = {
   read_pages: FileText,
   summarize_document: TextQuote,
   compare_documents: Columns2,
+  calculate: Calculator,
+  draw_diagram: Workflow,
+  create_files: FilePlus2,
+  read_memory: Brain,
   save_memory: Brain,
+  update_memory: Brain,
   forget_memory: Brain,
+  calculate_table: Sigma,
 };
 
 /** One quiet line that opens to show each tool call, its input, result and time. */

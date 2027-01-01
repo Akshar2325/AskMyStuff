@@ -7,6 +7,7 @@ redirect is checked again.
 
 import asyncio
 import ipaddress
+import json
 import re
 import socket
 from dataclasses import dataclass
@@ -19,6 +20,7 @@ from app.core.config import get_settings
 from app.core.errors import AppError, Values
 
 TIMEOUT = 25
+JSON_TIMEOUT = 5
 MAX_REDIRECTS = 4
 MIN_TEXT = 200
 PORTS = {"http": 80, "https": 443}
@@ -70,8 +72,33 @@ async def fetch(url: str) -> WebFile:
     raise _refuse("web_moves", "This address keeps sending visitors somewhere else.")
 
 
-async def _get(client: httpx.AsyncClient, url: str) -> WebFile | str:
-    """The page as a file, or the next address when it moved."""
+async def fetch_json(url: str, max_bytes: int = 50_000) -> dict:
+    """A small public JSON document, with the same checks. It may not move somewhere else."""
+    refused = _refuse("web_no_answer", "This website did not answer. Try again later.")
+    try:
+        async with asyncio.timeout(JSON_TIMEOUT), _client() as client:
+            host, target = await _checked(url)
+            headers = {"Host": host, "User-Agent": "AskMyStuff", "Accept": "application/json"}
+            async with client.stream(
+                "GET", target, headers=headers, extensions={"sni_hostname": host}
+            ) as response:
+                if response.status_code != 200:
+                    raise refused
+                data = bytearray()
+                async for part in response.aiter_bytes():
+                    data += part
+                    if len(data) > max_bytes:
+                        raise refused
+        found = json.loads(data)
+    except (TimeoutError, httpx.HTTPError, ValueError, RecursionError):
+        raise refused from None
+    if not isinstance(found, dict):
+        raise refused
+    return found
+
+
+async def _checked(url: str) -> tuple[str, httpx.URL]:
+    """The host, and the address to connect to instead of it: one that was just checked."""
     try:
         parts = urlsplit(url)
         host, port = parts.hostname, parts.port or PORTS.get(parts.scheme)
@@ -89,6 +116,12 @@ async def _get(client: httpx.AsyncClient, url: str) -> WebFile | str:
         port=port,
         raw_path=httpx.URL(url).raw_path,
     )
+    return host, target
+
+
+async def _get(client: httpx.AsyncClient, url: str) -> WebFile | str:
+    """The page as a file, or the next address when it moved."""
+    host, target = await _checked(url)
     headers = {
         "Host": host,
         "User-Agent": "AskMyStuff",
@@ -147,6 +180,12 @@ def _decode(data: bytes, charset: str | None) -> str:
         return data.decode(charset or "utf-8", errors="replace").replace("\x00", "")
     except LookupError:
         return data.decode("utf-8", errors="replace").replace("\x00", "")
+
+
+def read_html(data: bytes) -> str:
+    """An uploaded web page as Markdown. What it links to is never loaded."""
+    title, text = to_markdown(_decode(data, None))
+    return f"# {title}\n\n{text}" if title else text
 
 
 def _clean(name: str) -> str:

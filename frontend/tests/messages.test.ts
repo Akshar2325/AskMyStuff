@@ -56,9 +56,24 @@ describe.each(LANGUAGE_CODES)("messages/%s.json", (language) => {
     const text = new Map(texts);
     for (const [button, ...places] of [
       ["share.action", "share.list.empty", "privacy.sharing.copy", "questions.sharing.answer"],
+      ["share.action", "ownDomainGuide.share.address"],
+      ["share.turnOff", "ownDomainGuide.share.address"],
+      ["settings.ownDomain.title", "questions.ownDomain.answer"],
+      ["settings.ownDomain.title", "ownDomainGuide.before.offered", "ownDomainGuide.connect.enter"],
+      ["ownDomain.connect", "ownDomainGuide.connect.enter"],
+      ["ownDomain.check", "ownDomainGuide.connect.wait"],
+      ["ownDomain.status.working", "ownDomainGuide.connect.wait"],
+      ["ownDomain.status.broken", "ownDomainGuide.trouble.broken"],
+      ["ownDomain.remove", "ownDomainGuide.remove.press"],
       ["export.action", "privacy.export.text"],
       ["install.action", "questions.app.answer"],
       ["files.again", "settings.ai.offline"],
+      ["connections.title", "connect.later", "docs.mcp.key.make", "docs.mcp.off.text"],
+      ["connections.make", "docs.mcp.key.make"],
+      ["connections.disconnect", "docs.mcp.off.text"],
+      ["connect.allow", "docs.mcp.start.allow"],
+      ["connect.chats.title", "docs.mcp.sees.chats"],
+      ["footer.guides", "questions.apps.answer"],
     ])
       for (const place of places) expect(text.get(place), place).toContain(text.get(button));
   });

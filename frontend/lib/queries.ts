@@ -16,6 +16,7 @@ import {
   ApiError,
   downloadData,
   downloadFile,
+  savePicture,
   uploadFile,
   type Upload,
 } from "./api";
@@ -23,18 +24,26 @@ import { useErrorText } from "./api-text";
 import { rejection } from "./files";
 import { rememberName } from "./known-name";
 import type {
+  DomainProvider,
   Account,
+  Connections,
+  ConnectWish,
   EmailCheck,
   FeedbackReport,
   FileDetail,
   FoundChat,
+  LookPicture,
   Memory,
+  MemoryChange,
+  OwnDomain,
+  OwnDomainSettings,
   OwnShare,
   Passage,
   Project,
   SecondStep,
   Security,
   Share,
+  ShareLook,
   StoredFile,
   Thread,
   ThreadSummary,
@@ -84,7 +93,8 @@ export const useFile = (id: string) =>
   useQuery({
     queryKey: keys.file(id),
     queryFn: () => api<FileDetail>(`/documents/${id}`),
-    refetchInterval: (query) => (query.state.data && isWorking(query.state.data) ? 1200 : false),
+    refetchInterval: ({ state: { data } }) =>
+      data && isWorking(data) ? 1200 : data?.figures_waiting ? 4000 : false,
   });
 
 export const useThreads = () =>
@@ -323,3 +333,143 @@ export function useTurnOffAllShares() {
     done: t("allOff"),
   });
 }
+
+const OWN_DOMAIN = ["own-domain"];
+const saveOwn = (client: QueryClient, found: Partial<OwnDomainSettings>) =>
+  client.setQueryData<OwnDomainSettings>(OWN_DOMAIN, (before) => before && { ...before, ...found });
+
+export const useOwnDomain = () =>
+  useQuery({ queryKey: OWN_DOMAIN, queryFn: () => api<OwnDomainSettings>("/own-domain") });
+
+export function useConnectDomain() {
+  return useAction(
+    async (body: { name: string; provider: DomainProvider["id"] }, client) => {
+      const domain = await api<OwnDomain>("/own-domain", { method: "POST", body });
+      saveOwn(client, { domain });
+    },
+    { refresh: [OWN_DOMAIN] }, // the places have changed, also when someone else was faster
+  );
+}
+
+/** Looks at once and then again and again until the domain works, while someone has the page open.
+ *  DNS often needs a few minutes. After five of them it looks less often. */
+export function useDomainCheck({ name, status }: OwnDomain) {
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: [...OWN_DOMAIN, "check", name],
+    queryFn: async () => {
+      const domain = await api<OwnDomain>("/own-domain/check", { method: "POST" }).catch(
+        (error) => {
+          // Taken off meanwhile, on another device or because it never worked.
+          if (error instanceof ApiError && error.status === 404) saveOwn(client, { domain: null });
+          throw error;
+        },
+      );
+      saveOwn(client, { domain });
+      if (domain.status !== status) client.invalidateQueries({ queryKey: SHARES });
+      return domain;
+    },
+    refetchInterval: ({ state }) =>
+      status === "working" ? false : state.dataUpdateCount < 20 ? 15_000 : 60_000,
+    retry: false,
+  });
+}
+
+export function useRemoveDomain(done: string) {
+  return useAction(
+    async (_: void, client) => {
+      await api("/own-domain", { method: "DELETE" });
+      saveOwn(client, { domain: null });
+    },
+    { refresh: [SHARES], done },
+  );
+}
+
+export const useSaveLook = (done: string) =>
+  useAction(
+    async (body: Pick<ShareLook, "name" | "accent">, client) =>
+      saveOwn(client, {
+        look: await api<ShareLook>("/own-domain/look", { method: "PUT", body }),
+      }),
+    { done },
+  );
+
+/** Null takes the picture away. */
+export const useLookPicture = (kind: LookPicture) =>
+  useAction(async (file: File | null, client) =>
+    saveOwn(client, {
+      look: file
+        ? await savePicture(kind, file)
+        : await api<ShareLook>(`/own-domain/pictures/${kind}`, { method: "DELETE" }),
+    }),
+  );
+
+/** A short name for the link on the own domain. An empty one takes it away. */
+export const useNameShare = (threadId: string, done: string) =>
+  useAction(
+    async (name: string, client) => {
+      const path = `/threads/${threadId}/share/name`;
+      const share = await api<OwnShare>(path, { method: "PUT", body: { name } });
+      client.setQueryData([...SHARES, threadId], share);
+    },
+    { refresh: [SHARES], done },
+  );
+
+const memoryChanges = (messageId: string | null) => ["memory-changes", messageId];
+
+/** What an answer did to memory. The API waits for the note that is written after the answer. */
+export function useMemoryChanges(messageId: string | null, enabled: boolean) {
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: memoryChanges(messageId),
+    queryFn: async () => {
+      const changes = await api<MemoryChange[]>(`/messages/${messageId}/memory`);
+      if (changes.length) void client.invalidateQueries({ queryKey: keys.memories });
+      return changes;
+    },
+    enabled: enabled && messageId !== null,
+    staleTime: Infinity,
+    retry: false,
+  });
+}
+
+/** Puts one line back as it was before the answer. */
+export const useUndoMemory = (messageId: string) =>
+  useAction(
+    async (index: number, client) => {
+      const path = `/messages/${messageId}/memory/${index}/undo`;
+      const changes = await api<MemoryChange[]>(path, { method: "POST" });
+      client.setQueryData(memoryChanges(messageId), changes);
+    },
+    { refresh: [keys.memories] },
+  );
+export const CONNECTIONS = ["connections"];
+
+/** Apps and keys that may read this account over MCP. */
+export const useConnections = () =>
+  useQuery({ queryKey: CONNECTIONS, queryFn: () => api<Connections>("/connections") });
+
+export function useDisconnect() {
+  const t = useTranslations("connections");
+  return useAction((id: string) => api(`/connections/${id}`, { method: "DELETE" }), {
+    refresh: [CONNECTIONS],
+    done: t("done"),
+  });
+}
+
+export function useDisconnectAll() {
+  const t = useTranslations("connections");
+  return useAction(() => api("/connections", { method: "DELETE" }), {
+    refresh: [CONNECTIONS],
+    done: t("done"),
+  });
+}
+
+/** What an app asks for. `wish` is the query that the app put into the address of /connect. */
+export const useConnectWish = (wish: string) =>
+  useQuery({
+    queryKey: ["connect", wish],
+    queryFn: () => api<ConnectWish>(`/connect/request?${wish}`),
+    enabled: wish !== "",
+    staleTime: Infinity,
+  });

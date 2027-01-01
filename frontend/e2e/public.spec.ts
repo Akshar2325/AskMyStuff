@@ -10,6 +10,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       "/sign-in",
       "/sign-up",
       "/forgot-password",
+      "/docs/own-domain",
       "/privacy",
       "/terms",
       "/no/such/page",
@@ -264,7 +265,7 @@ test.describe("the 404 page", () => {
 });
 
 test("search engines find what they need", async ({ page, request }) => {
-  for (const path of ["/", "/tour", "/privacy", "/terms"]) {
+  for (const path of ["/", "/tour", "/docs/own-domain", "/privacy", "/terms"]) {
     await page.goto(path);
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
     expect(new URL(canonical!).pathname).toBe(path);
@@ -282,7 +283,7 @@ test("search engines find what they need", async ({ page, request }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Sitemap:");
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap.match(/<loc>/g)).toHaveLength(6);
+  expect(sitemap.match(/<loc>/g)).toHaveLength(9);
   await page.goto("/forgot-password");
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
 });

@@ -45,6 +45,7 @@ send to improve its products, so keep private documents out.
 | Change the website | [Work on the website](frontend/docs/guide/develop.md) |
 | Connect Gemini, Supabase, Google sign-in or email | [Connect your keys](backend/docs/guide/connect-keys.md) |
 | Put it online | [The API](backend/docs/guide/deploy.md), then [the website](frontend/docs/guide/deploy.md) |
+| Let people use their own domains for shared chats | [Custom Domain API](backend/docs/guide/connect-keys.md#custom-domain-api-for-peoples-own-domains), or [a server with Caddy](deploy/caddy/README.md) |
 | Know what each feature does | [Backend docs](backend/docs/README.md) and [frontend docs](frontend/docs/README.md) |
 | Fix a problem | [The API](backend/docs/guide/troubleshooting.md) or [the website](frontend/docs/guide/troubleshooting.md) |
 | Let an AI agent work on it | [AGENTS.md](AGENTS.md) |

@@ -3,14 +3,14 @@
 - **Email and password.** Passwords are stored scrambled (Argon2) and need at least 8 characters.
 - **Google**, once its keys are set. See [Connect your keys](../guide/connect-keys.md#google-sign-in).
 - **Verifying the email.** After sign-up an email brings a 6-digit code and a button. See below.
-- **Forgot password** sends a link that works for one hour. Using it signs you out everywhere, and an
-  email tells you that the password was changed.
+- **Forgot password** sends a link that works for one hour. Using it signs you out everywhere and disconnects
+  all apps and keys, and an email tells you that the password was changed.
 - **Sign-in lasts 30 days** in one cookie that scripts cannot read.
 - **Two-step login**, in Settings under Security. See below.
 - **Delete account** in Settings removes files, chats, projects, shared links and memory at once. People with a
   password must type it. People who use Google only confirm.
 - **Download my data** in Settings saves everything as one ZIP: the files as they were uploaded, every
-  chat as Markdown, and `data.json` with the account, projects, file summaries, chats, memories and daily
+  chat as Markdown, and `data.json` with the account, projects, file summaries, chats, memory and daily
   usage. Never a password, a session or the search index.
 
 **How the ZIP is made:** it is written while it is sent, so the server holds one file at a time and
@@ -132,12 +132,13 @@ are removed with the old password. With a mail server such an account has none.
 
 ## "This wasn't me"
 
-Every change to two-step login, a used backup code and a new password send an email with this button. It
+Every change to two-step login, a used backup code, a new password, a connected app and a new key send an email with this button. It
 works once, for 3 days after the email went out. The page behind it asks for one more press, because mail
 scanners open links. Then
 
 - every passkey and app that was added at the time of that change or later is removed,
-- all backup codes, sessions, reset links and begun sign-ins end, and the old password stops working at once,
+- all backup codes, sessions, reset links, begun sign-ins, connected apps and keys end, and the old password
+  stops working at once,
 - the person chooses a new password, and signs in with it.
 
 Methods from before the change stay. The button only proves that someone reads the mailbox, and that must

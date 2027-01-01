@@ -5,6 +5,8 @@ export type Account = {
   email: string;
   name: string;
   memory_enabled: boolean;
+  /** The AI may add a note by itself after an answer. */
+  memory_auto: boolean;
   onboarded: boolean;
   /** False for people who only sign in with Google. */
   has_password: boolean;
@@ -37,12 +39,18 @@ export type OutlineNode = {
   page_start: number;
   page_end: number;
   children: OutlineNode[];
+  /** Only for the sheets of a table. */
+  columns?: string[];
+  rows?: number;
 };
 
 export type FileDetail = StoredFile & {
   outline: OutlineNode[];
   passages: number;
   summary: string | null;
+  figures: FileFigure[];
+  /** True while pictures are still being looked at. The text of the file is ready before that. */
+  figures_waiting: boolean;
 };
 
 export type Citation = {
@@ -58,6 +66,10 @@ export type Citation = {
   quotes: string[];
   /** True for the only source of an answer if it hardly matches it. Missing in older answers. */
   weak?: boolean;
+  /** Set when the source is a picture in the file, or a photo. */
+  figure?: Figure;
+  /** The rows that a total used, when it did not use every row of the passage. */
+  rows?: number[];
 };
 
 export type Passage = {
@@ -70,6 +82,9 @@ export type Passage = {
   content: string;
   before: string | null;
   after: string | null;
+  /** The rows of a sheet, one for each line of the content. */
+  table: PassageTable | null;
+  figure: Figure | null;
 };
 
 export type Rating = "up" | "down" | null;
@@ -82,6 +97,7 @@ export type AnswerData = {
   model: string | null;
   latencyMs: number | null;
   rating: Rating;
+  files: MadeFile[];
 };
 
 export type ToolData = {
@@ -102,6 +118,8 @@ export type ChatMessage = UIMessage<
     failed: FailedData;
     waiting: object;
     "follow-ups": string[];
+    file: MadeFile;
+    memory: MemoryChange[];
   }
 >;
 
@@ -143,7 +161,15 @@ export type FeedbackReport = {
   }[];
 };
 
-export type Memory = { id: string; content: string; updated_at: string };
+export type Memory = {
+  id: string;
+  /** About the person, or a short note of what was worked on. */
+  kind: "about" | "work";
+  content: string;
+  /** False once the person has written or edited it. */
+  by_ai: boolean;
+  updated_at: string;
+};
 
 /** An account that waits for its email check, and when it may ask for the next email. */
 export type EmailCheck = {
@@ -187,6 +213,8 @@ export type Share = {
   created_at: string;
   /** When the copy behind the link was made. */
   updated_at: string;
+  /** The same chat on the owner's domain, while that works. */
+  own: { host: string; url: string; name: string | null } | null;
 };
 
 /** Outdated when the chat has changed since the copy was made. */
@@ -197,7 +225,13 @@ export type SharedMessage =
   { role: "user"; text: string } | { role: "assistant"; text: string; sources: SharedSource[] };
 
 /** What everyone with the link gets. */
-export type SharedChat = { title: string; shared_at: string; messages: SharedMessage[] };
+export type SharedChat = {
+  title: string;
+  shared_at: string;
+  messages: SharedMessage[];
+  /** Only on the domain of its owner. */
+  look?: ShareLook;
+};
 
 /** Whoever may choose a new password without the old one, after a backup code or "This wasn't me". */
 export type NewPasswordCheck = {
@@ -205,4 +239,119 @@ export type NewPasswordCheck = {
   signs_in: boolean;
   /** Changes from before the one that was taken back, whose emails still have a working button. */
   older_changes: number;
+};
+
+export const ACCENTS = ["yellow", "mint", "peach", "blue"] as const;
+export type Accent = (typeof ACCENTS)[number];
+
+/** How shared chats look on the domain of their owner. The pictures are paths on this website. */
+export type ShareLook = {
+  name: string | null;
+  /** The colour of the highlighter. */
+  accent: Accent;
+  logo: string | null;
+  preview: string | null;
+};
+export type LookPicture = "logo" | "preview";
+
+export type DnsRecord = {
+  type: "A" | "AAAA" | "CNAME" | "TXT";
+  /** Only the part before the domain, or "@" for the domain itself. */
+  host: string;
+  name: string;
+  value: string;
+  found: boolean;
+};
+
+/** A way to connect a domain: Custom Domain API, or a server of this website with Caddy. */
+export type DomainProvider = { id: "hosted" | "caddy"; used: number; limit: number };
+
+export type OwnDomain = {
+  name: string;
+  provider: DomainProvider["id"];
+  /** "securing": DNS is right, and the certificate is being made. "broken": it worked before. */
+  status: "waiting" | "securing" | "working" | "broken";
+  records: DnsRecord[];
+  checked_at: string;
+  /** When it is taken off by itself, if it does not start to work. */
+  kept_until: string | null;
+};
+
+export type OwnDomainSettings = {
+  /** False when this server cannot connect domains. */
+  offered: boolean;
+  domain: OwnDomain | null;
+  /** The ways that are on. */
+  providers: DomainProvider[];
+  look: ShareLook;
+};
+
+/** A file the AI made in a chat. `contains` has the names of the files in a ZIP. */
+export type MadeFile = {
+  id: string;
+  name: string;
+  size: number;
+  contains: string[];
+  /** True for one that made room for newer files. */
+  gone?: boolean;
+};
+/** One line that the AI added, changed or removed while answering, or right after it. */
+export type MemoryChange = {
+  action: "added" | "changed" | "removed";
+  /** The id of the line in memory. */
+  id: string;
+  kind: Memory["kind"];
+  text: string | null;
+  old_text: string | null;
+  undone?: boolean;
+};
+
+/** A picture or a diagram inside a file. One that is text has no size and no image. */
+export type Figure = {
+  id: string;
+  width: number | null;
+  height: number | null;
+  caption: string | null;
+  mermaid?: string;
+};
+export type FileFigure = Figure & { page: number | null; description: string | null };
+
+export type PassageTable = {
+  /** Null for the rows above the names of the columns. */
+  header: string[] | null;
+  rows: { number: number; cells: string[] }[];
+};
+
+/** What an app or a key may do over MCP. */
+export type McpScope = "files:read" | "chats:read" | "ask";
+
+export type Connection = {
+  id: string;
+  kind: "app" | "key";
+  name: string;
+  /** Where an app was sent back to, such as claude.ai. Empty for a key. */
+  place: string | null;
+  scopes: McpScope[];
+  /** The last characters of a key. */
+  hint: string | null;
+  created_at: string;
+  last_used_at: string | null;
+  /** Only for a key. An app stays connected as long as it is used. */
+  expires_at: string | null;
+};
+
+export type Connections = { url: string; max_keys: number; connections: Connection[] };
+
+/** An app that asks for access. */
+export type ConnectWish = {
+  /** What the app calls itself. */
+  name: string;
+  /** The site its description comes from, or null if it only told us. */
+  website: string | null;
+  place: string;
+  on_this_computer: boolean;
+  scopes: McpScope[];
+  /** Set when the app asked in a way that is refused. `back` then leads to it with the reason. */
+  problem: string | null;
+  back: string | null;
 };

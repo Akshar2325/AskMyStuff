@@ -18,12 +18,24 @@ from app.api.deps import (
     limit_visitor,
 )
 from app.api.email_check import free_address, start_check
+from app.api.own_domain import delete_pictures
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.mail import keep_trying, send_reset_link
 from app.core.ratelimit import check_rate, seconds_left
 from app.core.security import hash_password, hash_token, new_token, verify_password
-from app.db.models import AuthSession, Document, PasswordReset, User, Workspace
+from app.db.models import (
+    AuthSession,
+    Document,
+    McpCode,
+    McpConnection,
+    PasswordReset,
+    Thread,
+    User,
+    Workspace,
+)
+from app.domains import service as own_domains
+from app.ingestion.figure_jobs import stored_paths
 from app.two_step import service as two_step
 
 router = APIRouter(tags=["auth"])
@@ -71,6 +83,7 @@ class Reset(BaseModel):
 class AccountUpdate(BaseModel):
     name: Name | None = None
     memory_enabled: bool | None = None
+    memory_auto: bool | None = None
     onboarded: bool | None = None
 
 
@@ -84,6 +97,7 @@ def account_out(user: User) -> dict:
         "email": user.email,
         "name": user.name,
         "memory_enabled": user.memory_enabled,
+        "memory_auto": user.memory_auto,
         "onboarded": user.onboarded,
         "has_password": user.password_hash is not None,
         "ai_mode": get_settings().ai_mode,
@@ -166,9 +180,10 @@ async def use_reset(db: Db, token: str) -> tuple[User, bool] | None:
 
 async def save_new_password(db: Db, user: User, password: str) -> None:
     user.password_hash = hash_password(password)
-    # Sign out everywhere: the old password may be known to someone else.
-    await db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
-    await db.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
+    # Sign out everywhere: the old password may be known to someone else. They may also have
+    # connected an app or made a key.
+    for table in (AuthSession, PasswordReset, McpConnection, McpCode):
+        await db.execute(delete(table).where(table.user_id == user.id))
     await two_step.password_changed(db, user.id)
     await two_step.save(db, user, "password_changed")
 
@@ -282,11 +297,16 @@ async def update_account(body: AccountUpdate, current: CurrentUser, db: Db) -> d
 
 
 async def _delete_files(db: Db, current: Current) -> None:
-    paths = await db.scalars(
-        select(Document.storage_path).where(Document.workspace_id == current.workspace_id)
+    rows = await db.execute(
+        select(Document.id, Document.storage_path).where(
+            Document.workspace_id == current.workspace_id
+        )
     )
-    for path in paths:
+    documents = rows.all()
+    pictures = await stored_paths(db, *(document_id for document_id, _ in documents))
+    for path in [*(path for _, path in documents), *pictures]:
         await storage.delete(path)
+    await delete_pictures(db, current.user.id)
 
 
 @router.delete("/account", status_code=204)
@@ -297,6 +317,11 @@ async def delete_account(
     if has_password and not verify_password(body.password, current.user.password_hash):
         raise AppError(403, "wrong_password", "That password is not right.")
     await _delete_files(db, current)
+    # The chats first, in the order in which a note after an answer locks them: chat, then person.
+    # The other way round, each could wait for the other.
+    own = select(Thread.id).where(Thread.workspace_id == current.workspace_id)
+    await db.execute(own.order_by(Thread.id).with_for_update())
     await db.delete(current.user)  # everything else goes with it
     await db.commit()
+    own_domains.wake()  # a domain of this account has to be taken off the provider too
     response.delete_cookie(COOKIE)

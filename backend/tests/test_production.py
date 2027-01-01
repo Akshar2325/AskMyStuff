@@ -126,6 +126,9 @@ async def test_google_comes_back_to_our_own_pages_only(browser, google_keys, fak
     fake_web(google_says())
     for asked, given in {
         "/app/settings#security": "/app/settings#security",
+        "/connect?client_id=x&state=y": "/connect?client_id=x&state=y",
+        "/connected": "/app",
+        f"/connect?state={'x' * 4000}": "/app",  # too long for a cookie
         "/hi//evil.example": "/app",
         "//evil.example": "/app",
         "/app@evil.example": "/app",

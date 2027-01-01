@@ -58,6 +58,8 @@ class User(Base):
     password_hash: Mapped[str | None]  # empty for people who sign in with Google
     google_id: Mapped[str | None] = mapped_column(unique=True)
     memory_enabled: Mapped[bool] = mapped_column(server_default="true", default=True)
+    # The AI may add a note by itself after an answer.
+    memory_auto: Mapped[bool] = mapped_column(server_default="true", default=True)
     onboarded: Mapped[bool] = mapped_column(server_default="false", default=False)
     # When the person proved that the address is theirs. Empty for older accounts and for people who
     # were never asked because no email could be sent.
@@ -193,7 +195,8 @@ class Document(Base):
     sha256: Mapped[str | None]
     storage_path: Mapped[str]
     pages: Mapped[int | None]
-    # False for DOCX, TXT and MD: their "pages" are internal parts, never shown as page numbers.
+    # False for DOCX, TXT, MD and tables: their "pages" are internal parts or rows, never shown as
+    # page numbers.
     paged: Mapped[bool] = mapped_column(server_default="true", default=True)
     status: Mapped[str] = mapped_column(server_default="uploaded", default="uploaded")
     error: Mapped[str | None]
@@ -226,6 +229,41 @@ class Chunk(Base):
     )
     embedding: Mapped[list[float]] = mapped_column(HALFVEC(EMBED_DIM))
     embed_model: Mapped[str]
+    # Set when this is about a picture: its id, size and caption, as `figure_out` makes them.
+    figure: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+
+
+class TablePart(Base):
+    """Some rows of a spreadsheet as they were read, for totals over all of them."""
+
+    __tablename__ = "table_parts"
+    id: Mapped[uuid.UUID] = _pk()
+    document_id: Mapped[uuid.UUID] = _fk("documents.id")
+    seq: Mapped[int]
+    sheet: Mapped[str]  # empty for CSV
+    header: Mapped[list | None] = mapped_column(JSONB(none_as_null=True))  # null above the header
+    first_row: Mapped[int]
+    last_row: Mapped[int]
+    rows: Mapped[list] = mapped_column(JSONB)  # [number, [cell, ...]]. See ingestion/tables.py
+
+
+class Figure(Base):
+    """A picture or a diagram inside a file, or an uploaded photo."""
+
+    __tablename__ = "figures"
+    id: Mapped[uuid.UUID] = _pk()
+    document_id: Mapped[uuid.UUID] = _fk("documents.id")
+    seq: Mapped[int]
+    page: Mapped[int | None]
+    caption: Mapped[str | None]
+    around: Mapped[str] = mapped_column(server_default="", default="")  # words near it
+    # What an AI sees in it. Null until it was asked, and empty when there is nothing to say.
+    description: Mapped[str | None]
+    width: Mapped[int | None]
+    height: Mapped[int | None]
+    size: Mapped[int] = mapped_column(server_default="0", default=0)
+    storage_path: Mapped[str | None]  # null for a diagram that is text
+    mermaid: Mapped[str | None]
 
 
 class DocTree(Base):
@@ -238,6 +276,7 @@ class Job(Base):
     __tablename__ = "jobs"
     id: Mapped[uuid.UUID] = _pk()
     document_id: Mapped[uuid.UUID] = _fk("documents.id")
+    # "ingest" reads a file, "figures" takes out its pictures, "describe" asks an AI about them.
     type: Mapped[str] = mapped_column(server_default="ingest", default="ingest")
     status: Mapped[str] = mapped_column(server_default="queued", default="queued", index=True)
     attempts: Mapped[int] = mapped_column(server_default="0", default=0)
@@ -276,6 +315,18 @@ class Message(Base):
     created_at: Mapped[dt.datetime] = _now()
 
 
+class MadeFile(Base):
+    """A file the AI made in a chat, or several as one ZIP. Only its text is kept: app/making/."""
+
+    __tablename__ = "made_files"
+    id: Mapped[uuid.UUID] = _pk()
+    thread_id: Mapped[uuid.UUID] = _fk("threads.id")
+    name: Mapped[str]
+    entries: Mapped[list] = mapped_column(JSONB)
+    size: Mapped[int]
+    created_at: Mapped[dt.datetime] = _now()
+
+
 class ToolCall(Base):
     __tablename__ = "tool_calls"
     id: Mapped[uuid.UUID] = _pk()
@@ -291,7 +342,13 @@ class Memory(Base):
     __tablename__ = "memories"
     id: Mapped[uuid.UUID] = _pk()
     user_id: Mapped[uuid.UUID] = _fk("users.id")
+    # "about" the person, or a short note of what was worked on ("work").
+    kind: Mapped[str] = mapped_column(server_default="about", default="about")
     content: Mapped[str]
+    # False once the person has written or edited it.
+    by_ai: Mapped[bool] = mapped_column(server_default="false", default=False)
+    # The chat a note of the AI is about. The note goes when the chat goes.
+    thread_id: Mapped[uuid.UUID | None] = _fk("threads.id")
     embedding: Mapped[list[float]] = mapped_column(HALFVEC(EMBED_DIM))
     embed_model: Mapped[str]
     source_message_id: Mapped[uuid.UUID | None] = mapped_column(
@@ -327,3 +384,114 @@ class Share(Base):
     messages: Mapped[list] = mapped_column(JSONB)
     created_at: Mapped[dt.datetime] = _now()
     updated_at: Mapped[dt.datetime] = _now()  # when the copy was made
+
+
+class OwnDomain(Base):
+    """A domain that someone connected for their shared chats, as it is attached at the provider.
+
+    The one table that outlives its owner: the domain must be taken off the provider, which may
+    not answer at that moment. A row without an owner waits for that, and is never served.
+    """
+
+    __tablename__ = "own_domains"
+    id: Mapped[uuid.UUID] = _pk()
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), unique=True
+    )
+    name: Mapped[str] = mapped_column(unique=True)  # lower case, and ASCII ("xn--…")
+    # waiting for DNS, securing (HTTPS is being set up), working, or broken after it once worked
+    status: Mapped[str] = mapped_column(server_default="waiting", default="waiting")
+    # What to add at the DNS provider: type, host, name, value, found
+    records: Mapped[list] = mapped_column(JSONB, server_default="[]", default=list)
+    # "hosted" for Custom Domain API, "caddy" for our own server. Counting these rows says how many
+    # places are left, so a restart changes nothing about it.
+    provider: Mapped[str] = mapped_column(server_default="hosted", default="hosted")
+    provider_id: Mapped[str | None] = mapped_column(unique=True)
+    # True while the TXT record is there. Only then Caddy may get a certificate.
+    proven: Mapped[bool] = mapped_column(server_default="false", default=False)
+    created_at: Mapped[dt.datetime] = _now()
+    changed_at: Mapped[dt.datetime] = _now()  # when the status last changed
+    checked_at: Mapped[dt.datetime] = _now()
+    worked_at: Mapped[dt.datetime | None]  # the first time
+
+
+class ShareName(Base):
+    """A short name for a shared chat, on the domain of its owner."""
+
+    __tablename__ = "share_names"
+    __table_args__ = (UniqueConstraint("domain_id", "name"),)
+    thread_id: Mapped[uuid.UUID] = _fk("shares.thread_id", index=False, primary_key=True)
+    domain_id: Mapped[uuid.UUID] = _fk("own_domains.id", index=False)
+    name: Mapped[str]
+
+
+class ShareLook(Base):
+    """How the shared chats of someone look on their own domain. Everyone with a link sees it."""
+
+    __tablename__ = "share_looks"
+    user_id: Mapped[uuid.UUID] = _fk("users.id", index=False, primary_key=True)
+    name: Mapped[str | None]
+    accent: Mapped[str] = mapped_column(server_default="yellow", default="yellow")
+    # The random part of each picture's address, which is also its name in the storage.
+    logo: Mapped[str | None] = mapped_column(unique=True)
+    preview: Mapped[str | None] = mapped_column(unique=True)
+
+
+class McpClient(Base):
+    """An app that registered itself at the MCP server. The name is what the app calls itself."""
+
+    __tablename__ = "mcp_clients"
+    id: Mapped[str] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    redirect_uris: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    created_at: Mapped[dt.datetime] = _now()
+    # Empty until someone allows it. Those are removed after a day.
+    used_at: Mapped[dt.datetime | None]
+
+
+class McpConnection(Base):
+    """What may read someone's files over MCP: an app they allowed, or a key they made."""
+
+    __tablename__ = "mcp_connections"
+    id: Mapped[uuid.UUID] = _pk()
+    user_id: Mapped[uuid.UUID] = _fk("users.id")
+    kind: Mapped[str]  # "app" or "key"
+    name: Mapped[str]
+    client_id: Mapped[str | None]  # empty for a key
+    place: Mapped[str | None]  # where the app was sent back to, such as claude.ai
+    scopes: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    # Of the key, or of the part that all refresh tokens of the app share.
+    secret_hash: Mapped[str] = mapped_column(unique=True)
+    hint: Mapped[str | None]  # the last characters of a key, to tell keys apart
+    created_at: Mapped[dt.datetime] = _now()
+    last_used_at: Mapped[dt.datetime | None]
+    expires_at: Mapped[dt.datetime | None]
+
+
+class McpToken(Base):
+    """An access or refresh token of a connected app."""
+
+    __tablename__ = "mcp_tokens"
+    token_hash: Mapped[str] = mapped_column(primary_key=True)
+    connection_id: Mapped[uuid.UUID] = _fk("mcp_connections.id")
+    kind: Mapped[str]  # "access" or "refresh"
+    expires_at: Mapped[dt.datetime]
+    # When a refresh token was exchanged. For a moment it still works, for an answer that got lost.
+    used_at: Mapped[dt.datetime | None]
+
+
+class McpCode(Base):
+    """The code an app gets when someone allows it, and exchanges once for its tokens."""
+
+    __tablename__ = "mcp_codes"
+    code_hash: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[uuid.UUID] = _fk("users.id")
+    client_id: Mapped[str]
+    client_name: Mapped[str]
+    place: Mapped[str]
+    redirect_uri: Mapped[str]
+    challenge: Mapped[str]
+    scopes: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    expires_at: Mapped[dt.datetime]
+    # Set by the first exchange, so a second one can end what the first one got.
+    connection_id: Mapped[uuid.UUID | None] = _fk("mcp_connections.id")

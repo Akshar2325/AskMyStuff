@@ -38,7 +38,7 @@
   "meta": {
     "site": {
       "title": "AskMyStuff: pergunte aos seus arquivos e veja a linha exata",
-      "description": "Envie PDFs, arquivos do Word e anotações e faça perguntas. Cada resposta vem só dos seus arquivos e leva ao trecho exato."
+      "description": "Envie PDFs, arquivos do Word e do Excel, slides ou fotos e faça perguntas. Cada resposta vem só dos seus arquivos e leva ao trecho exato."
     },
     "tour": {
       "title": "Capturas de tela e logotipo",
@@ -51,6 +51,18 @@
     "terms": {
       "title": "Termos",
       "description": "Regras simples para usar o AskMyStuff: seus arquivos, as respostas e o uso justo."
+    },
+    "guides": {
+      "title": "Guias",
+      "description": "Guias passo a passo do AskMyStuff: conecte Claude, ChatGPT, Cursor e outros apps aos seus arquivos."
+    },
+    "mcp": {
+      "title": "Servidor MCP: seus arquivos no Claude, ChatGPT e Cursor",
+      "description": "Conecte o AskMyStuff ao Claude, ChatGPT, Cursor, VS Code ou qualquer app MCP. Ele busca e lê nos seus arquivos, sem mudar nada, e informa a página de cada fato."
+    },
+    "ownDomain": {
+      "title": "Seu próprio domínio para chats compartilhados",
+      "description": "Conecte um subdomínio do seu domínio com dois registros DNS e compartilhe chats no seu endereço, com seu nome e logotipo."
     },
     "signIn": {
       "title": "Entrar",
@@ -66,6 +78,7 @@
     "forgotPassword": "Redefina sua senha",
     "resetPassword": "Escolha uma nova senha",
     "onboarding": "Primeiros passos",
+    "connect": "Conectar um app",
     "app": "Seus arquivos",
     "notFound": "Página não encontrada",
     "shortcuts": {
@@ -78,10 +91,11 @@
       "onlyFiles": "Responde só com base nos arquivos enviados",
       "exactPassage": "Liga cada afirmação ao trecho exato",
       "saysNo": "Avisa quando os arquivos não respondem a uma pergunta",
-      "formats": "Lê arquivos PDF, DOCX, TXT e MD",
+      "formats": "Lê arquivos PDF, Word, Excel, CSV, PowerPoint, de texto, Markdown e HTML, e fotos PNG, JPG e WebP",
       "projects": "Projetos que mantêm separados os arquivos de cada assunto",
       "sharing": "Compartilha uma conversa por link, somente para leitura e com as fontes, até você desativar o link",
-      "export": "Salva todos os seus dados em um único arquivo ZIP"
+      "export": "Salva todos os seus dados em um único arquivo ZIP",
+      "apps": "Funciona como servidor MCP somente leitura para Claude, ChatGPT, Cursor e outros apps de IA"
     }
   },
   "markdown": {
@@ -93,7 +107,7 @@
     "createAccount": "Criar uma conta",
     "signIn": "Entrar",
     "madeBy": "Feito por {maker}.",
-    "about": "O AskMyStuff é um aplicativo da web. Ele não pesquisa na web e avisa quando os arquivos do usuário não respondem a uma pergunta. Lê arquivos PDF, DOCX, TXT e MD de até 10 MB e 200 páginas. É preciso ter uma conta para usá-lo, e tudo o que está em {address} é privado dessa conta. Foi feito por {maker}.",
+    "about": "O AskMyStuff é um aplicativo da web. Ele não pesquisa na web e avisa quando os arquivos do usuário não respondem a uma pergunta. Lê arquivos PDF, Word, Excel, CSV, PowerPoint, de texto, Markdown e HTML e fotos de até 10 MB e 200 páginas. É preciso ter uma conta para usá-lo, e tudo o que está em {address} é privado dessa conta. Foi feito por {maker}.",
     "pages": "Páginas",
     "home": "Início",
     "homeAbout": "o que ele faz, como funciona e perguntas comuns",
@@ -103,6 +117,11 @@
     "privacyAbout": "o que é guardado, o que vai para um provedor de IA e como excluir",
     "terms": "Termos",
     "termsAbout": "regras para usar o app",
+    "guides": "Guias",
+    "mcp": "Servidor MCP",
+    "mcpAbout": "como conectar Claude, ChatGPT, Cursor, VS Code e outros apps aos seus arquivos e o que eles podem fazer",
+    "ownDomain": "Seu próprio domínio",
+    "ownDomainAbout": "como compartilhar chats em um endereço seu",
     "optional": "Opcional",
     "allPages": "Todas as páginas em um só arquivo"
   },
@@ -132,6 +151,7 @@
     "inside": "Recursos",
     "tour": "Tour",
     "questions": "Perguntas",
+    "guides": "Guias",
     "yourFiles": "Seus arquivos",
     "createAccount": "Criar conta",
     "signIn": "Entrar",
@@ -162,7 +182,7 @@
   },
   "landing": {
     "title": "Pergunte aos seus arquivos. Veja a linha que comprova.",
-    "text": "Envie PDFs, arquivos do Word e anotações e pergunte com suas próprias palavras. O AskMyStuff responde só com base no que você enviou e leva você até a frase exata.",
+    "text": "Envie PDFs, arquivos do Word e do Excel, slides ou fotos e pergunte com suas próprias palavras. O AskMyStuff responde só com base no que você enviou e leva você até a frase exata.",
     "upload": "Enviar seu primeiro arquivo",
     "seeHow": "Ver como funciona",
     "ask": {
@@ -177,7 +197,7 @@
       "title": "Do arquivo que você nunca terminou de ler a uma resposta direta",
       "add": {
         "title": "Adicione um arquivo",
-        "text": "Solte um PDF, um arquivo do Word, um arquivo de texto ou uma nota em Markdown. Você pode adicionar mais quando quiser, até no meio de uma conversa."
+        "text": "Solte um PDF, um arquivo do Word ou do Excel, slides, uma foto ou uma nota. Você pode adicionar mais quando quiser, até no meio de uma conversa."
       },
       "split": {
         "title": "Ele vira trechos",
@@ -234,7 +254,7 @@
     },
     "memory": {
       "title": "Ele lembra como você gosta das respostas, não o que dizer",
-      "text": "Suas preferências valem para todas as conversas. Elas mudam o tom e o formato. Os fatos continuam vindo dos seus arquivos.",
+      "text": "Suas preferências e notas curtas sobre o seu trabalho valem para todas as conversas. Você vê cada mudança e pode desfazê-la. Os fatos continuam vindo dos seus arquivos.",
       "label": "Memória",
       "preference": "Prefere respostas curtas",
       "short": "24 horas de aviso por escrito.",
@@ -286,7 +306,7 @@
       "text": "Este projeto tem arquivos sobre um apartamento. Uma pergunta sobre uma API não recebe uma resposta inventada."
     },
     "files": {
-      "title": "PDF, Word, texto e Markdown em uma só lista",
+      "title": "Todos os tipos de arquivo em uma só lista",
       "text": "Solte arquivos ou adicione uma página da web. Cada arquivo mostra quando está pronto e a que projeto pertence."
     },
     "projects": {
@@ -332,7 +352,7 @@
     },
     "files": {
       "question": "Quais arquivos posso enviar?",
-      "answer": "PDF, DOCX, TXT, MD e páginas públicas da web. Um arquivo pode ter até 10 MB e 200 páginas, e você pode manter 20 arquivos por vez. PDFs digitalizados funcionam quando o servidor tem uma chave de API do Gemini."
+      "answer": "Arquivos PDF, Word (DOCX), Excel (XLSX e XLS), CSV e TSV, PowerPoint (PPTX), TXT, MD e HTML, fotos PNG, JPG e WebP, e páginas públicas da web. Um arquivo pode ter até 10 MB e 200 páginas, e você pode manter 20 arquivos por vez. O total de uma planilha usa todas as linhas lidas, e não só as que uma busca encontra, e as respostas podem mostrar imagens e diagramas dos seus arquivos. Fotos e PDFs digitalizados funcionam quando o servidor tem uma chave de API do Gemini."
     },
     "topics": {
       "question": "Posso separar os assuntos?",
@@ -341,6 +361,10 @@
     "wrong": {
       "question": "Mesmo assim ele pode errar?",
       "answer": "Sim. Ele pode entender mal um trecho ou deixar um passar. É por isso que cada afirmação leva à sua fonte: abra a citação e você verá a frase destacada na página real do seu PDF. Se uma resposta resume um trecho com outras palavras, o trecho inteiro é marcado."
+    },
+    "memory": {
+      "question": "O que ele lembra sobre mim?",
+      "answer": "Seu nome e e-mail, como você gosta das respostas e notas curtas sobre o que você fez. A IA pode adicionar uma nota depois de uma resposta, e você pode desfazê-la ali mesmo. Tudo está na página Memória, onde você pode editar, excluir ou desativar a memória."
     },
     "who": {
       "question": "Quem pode ver meus arquivos?",
@@ -354,9 +378,21 @@
       "question": "Posso mostrar uma conversa para outra pessoa?",
       "answer": "Sim. “Compartilhar”, acima de uma conversa, cria um link para uma cópia somente leitura com as fontes. As pessoas veem suas perguntas, as respostas, os nomes dos arquivos e as linhas citadas, mas nunca seu nome nem os próprios arquivos. Você pode desativar o link a qualquer momento."
     },
+    "ownDomain": {
+      "question": "Os chats compartilhados podem abrir no meu próprio domínio?",
+      "answer": "Sim, se “Seu próprio domínio” aparecer nas suas Configurações. Conecte um subdomínio do seu domínio com dois registros DNS e escolha um nome, um logotipo e uma imagem de prévia. Cada uma dessas páginas termina com um link para o AskMyStuff, e os links normais continuam funcionando."
+    },
     "export": {
       "question": "Posso levar meus dados comigo?",
       "answer": "Sim. Um botão em Configurações salva tudo em um arquivo ZIP: seus arquivos como você os enviou, suas conversas com as fontes e tudo isso de novo como dados para outros programas."
+    },
+    "apps": {
+      "question": "O Claude, o ChatGPT ou o Cursor podem usar meus arquivos?",
+      "answer": "Sim, se você mesmo os conectar. O AskMyStuff também é um servidor MCP, então esses apps podem buscar e ler nos seus arquivos e informar a página de cada fato. Eles só podem ler. Você escolhe se podem ver suas conversas e pode desconectá-los quando quiser. Em “Guias”, no fim desta página, está como fazer."
+    },
+    "make": {
+      "question": "Ele faz contas, desenha diagramas e cria arquivos?",
+      "answer": "Sim, com o que está nos seus arquivos. Ele soma números com exatidão e mostra onde está cada um. Desenha diagramas de um processo ou de uma estrutura. E cria um arquivo PDF, Word, Markdown, de texto, CSV ou Excel, ou um ZIP com vários, com as fontes no final."
     },
     "web": {
       "question": "Ele pesquisa na web?",
@@ -372,13 +408,13 @@
     "intro": "Em resumo: seus arquivos são usados para responder às suas perguntas, e um provedor de IA vê as partes de que precisa.",
     "stored": {
       "title": "O que é guardado",
-      "account": "Seu nome, seu e-mail e uma versão embaralhada da sua senha. Se você entra com o Google, o número da sua Conta do Google em vez de uma senha. Os arquivos que você envia, os trechos feitos a partir deles, suas conversas e tudo o que é salvo na memória.",
+      "account": "Seu nome, seu e-mail e uma versão embaralhada da sua senha. Se você entra com o Google, o número da sua Conta do Google em vez de uma senha. Os arquivos que você envia, os trechos e as imagens extraídos deles, suas conversas e tudo o que é salvo na memória.",
       "twoStep": "Se você ativa a verificação em duas etapas: a metade pública de cada chave de acesso, a chave do seu app autenticador em forma criptografada e seus códigos de backup em forma embaralhada. Sua impressão digital e seu rosto nunca saem do seu dispositivo.",
       "browser": "Um cookie mantém sua sessão aberta, e outro lembra seu idioma. O tema claro ou escuro é lembrado no seu navegador. Não há publicidade nem rastreamento."
     },
     "leaves": {
       "title": "O que sai do servidor",
-      "provider": "Para responder a uma pergunta, a pergunta e os trechos necessários vão para um provedor de IA: o Google Gemini, ou o Groq quando o Gemini não está disponível. Quando um arquivo é indexado, o texto dele também vai para o Gemini.",
+      "provider": "Para responder a uma pergunta, a pergunta e os trechos necessários vão para um provedor de IA: o Google Gemini, ou o Groq quando o Gemini não está disponível. Quando um arquivo é indexado, o texto dele também vai para o Gemini, assim como fotos, páginas digitalizadas e as imagens dentro dele, para serem lidas e descritas.",
       "deepseek": "Se você escolher o DeepSeek em uma conversa, a pergunta, as mensagens recentes e os trechos vão para o MegaSeek.dev, um serviço que executa esse modelo e tem regras próprias para o que recebe. Se ele falhar, o Gemini responde no lugar.",
       "freeTier": "No plano gratuito do Gemini, o Google pode usar esse conteúdo para melhorar seus produtos, e pessoas do Google podem lê-lo. Não envie documentos particulares, confidenciais nem de clientes enquanto o app funcionar no plano gratuito.",
       "microphone": "Se você usa o botão do microfone, seu navegador transforma a fala em texto. O Chrome e alguns outros enviam o som para o fabricante para fazer isso. O som nunca chega a este servidor.",
@@ -387,18 +423,25 @@
     },
     "who": {
       "title": "Quem pode ver",
-      "others": "Outros usuários não podem ver seus arquivos, suas conversas nem sua memória. A única exceção é uma conversa que você compartilha por link por conta própria. Quem administra este servidor tem acesso ao banco de dados e ao armazenamento dele.",
+      "others": "Outros usuários não podem ver seus arquivos, suas conversas nem sua memória. A única exceção é uma conversa que você compartilha por link por conta própria. Os apps que você conecta veem o que você permite que leiam. Quem administra este servidor tem acesso ao banco de dados e ao armazenamento dele.",
       "ratings": "Quando você avalia uma resposta, o dono deste site vê a avaliação e o seu comentário, sem seu nome, sua pergunta, a resposta nem seus arquivos."
     },
     "sharing": {
       "title": "Conversas que você compartilha por link",
       "copy": "“Compartilhar”, acima de uma conversa, faz uma cópia dela que qualquer pessoa com o link pode ler, sem ter uma conta. A cópia tem o título, suas perguntas, as respostas e, para cada fonte, o nome do arquivo, a página, a seção e as frases citadas. Ela não tem seu nome, seu e-mail, o próprio arquivo, o resto do trecho nem nada do que você escrever depois.",
       "link": "O link não pode ser adivinhado, e os mecanismos de busca são instruídos a não listar a página. Mas quem tem o link pode passá-lo adiante.",
+      "ownDomain": "Se você conectar um domínio próprio, o nome dele vai para o Custom Domain API ou para um servidor deste site com Caddy, conforme a sua escolha. Ele encaminha as visitas e obtém o certificado da Let’s Encrypt. Os chats que você compartilha nesse domínio também mostram o nome, o logotipo e a imagem de prévia que você escolheu para eles. Tudo isso termina quando você os remove em Configurações ou exclui sua conta.",
       "off": "Você pode desativar um link acima da conversa ou em Configurações, e a página some na hora. Excluir a conversa, o projeto dela ou a sua conta faz o mesmo. O que alguém já salvou ou copiou não pode ser recolhido."
+    },
+    "apps": {
+      "title": "Apps que você conecta",
+      "what": "Você pode conectar um app de IA, como o Claude ou o ChatGPT, ou criar uma chave para ele. Assim ele pode ler seus arquivos e, se você permitir, suas conversas. Ele não pode mudar nem excluir nada e não recebe sua senha, seu e-mail nem sua memória.",
+      "where": "O que um app lê vai para a empresa por trás dele, e lá valem as regras dessa empresa. Conecte só apps em que você confia para ver seus arquivos.",
+      "stored": "Guardamos o nome do app, o que você permitiu, quando ele foi adicionado e quando foi usado pela última vez. Chaves e tokens são guardados só de forma embaralhada. Você pode desconectar um app nas Configurações, e ele perde o acesso na hora. O que ele já leu não pode ser recolhido."
     },
     "memory": {
       "title": "Memória",
-      "text": "O app pode lembrar preferências duradouras, como querer respostas curtas. Você pode ler, editar, excluir ou desativar a memória a qualquer momento. Senhas, chaves e números de cartão nunca são salvos nela."
+      "text": "O app guarda linhas sobre você, como querer respostas curtas, e notas curtas sobre o que você fez, como um tema ou o nome de um arquivo. A IA pode adicioná-las sozinha depois de uma resposta. Você vê cada mudança abaixo da resposta e pode desfazê-la. Enquanto a memória está ativada, seu nome, seu e-mail, o nome do projeto da conversa e as linhas que podem importar vão para o provedor de IA com as suas perguntas. Enquanto ela está desativada, nada disso é enviado e nada é salvo. Você pode ler, editar, excluir ou desativar a memória a qualquer momento. Senhas, chaves e números de cartão nunca são salvos nela."
     },
     "deleting": {
       "title": "Exclusão",
@@ -428,6 +471,54 @@
     "fair": {
       "title": "Uso justo",
       "text": "O app funciona com serviços gratuitos que têm limites compartilhados, por isso cada conta tem um limite diário. Não tente burlá-lo nem acessar os dados de outras pessoas."
+    }
+  },
+  "ownDomainGuide": {
+    "title": "Compartilhe chats no seu próprio domínio",
+    "intro": "Conecte um subdomínio do seu domínio, e seus chats compartilhados abrem no seu endereço, com seu nome e logotipo. São precisos dois registros DNS e, em geral, alguns minutos.",
+    "before": {
+      "title": "O que você precisa",
+      "domain": "Um domínio seu e acesso às configurações de DNS dele. Você conecta um subdomínio como chat.example.com, e não o domínio inteiro, então seu site e seu e-mail ficam como estão.",
+      "offered": "Procure “Seu próprio domínio” em Configurações. Se não estiver lá, o AskMyStuff que você usa não pode conectar domínios. Isso pode acontecer em uma cópia que alguém mantém no próprio servidor."
+    },
+    "connect": {
+      "title": "Conecte",
+      "enter": "Em Configurações, em “Seu próprio domínio”, digite o nome, como chat.example.com, e pressione “Conectar”.",
+      "record": "Abra as configurações de DNS na empresa que administra seu domínio. Adicione o registro CNAME que as Configurações mostram. Copie o nome e o valor de lá, não de outro guia.",
+      "proof": "Adicione o registro TXT mostrado nas Configurações. Ele prova que o domínio é seu. Mantenha-o no DNS enquanto usar o domínio.",
+      "others": "Exclua outros registros A, AAAA e CNAME com o mesmo nome. Eles levariam os visitantes para outro lugar.",
+      "wait": "Deixe as Configurações abertas ou pressione “Verificar agora”. Quando aparecer “Funcionando”, está pronto."
+    },
+    "providers": {
+      "title": "No seu provedor de DNS",
+      "cloudflare": "Cloudflare: abra seu domínio, depois DNS e Records. Adicione o registro e coloque o proxy status em “DNS only”, para que a nuvem fique cinza.",
+      "godaddy": "GoDaddy: abra seu domínio, depois DNS, e adicione um registro. O nome é só a parte antes do seu domínio.",
+      "namecheap": "Namecheap: abra Domain List, depois Manage e Advanced DNS, e adicione um registro. “Host” é o nome.",
+      "hostinger": "Hostinger: abra os registros DNS do seu domínio. “Points to” ou “Target” é o valor.",
+      "others": "Em outros lugares: a maioria pede só a parte antes do seu domínio, como chat. Um @ representa o próprio domínio. Se o ponto no final do valor for recusado, deixe-o de fora."
+    },
+    "share": {
+      "title": "Compartilhe um chat",
+      "address": "“Compartilhar”, acima de um chat, agora oferece dois endereços: o seu domínio e o normal. Os dois abrem a mesma cópia, e “Desativar link” encerra os dois.",
+      "short": "No seu domínio, você pode dar a um link um nome curto, como chat.example.com/lease. Outros podem adivinhar um nome curto. O link longo não pode ser adivinhado, então use esse para tudo o que não for para todos."
+    },
+    "visitors": {
+      "title": "O que os visitantes veem",
+      "page": "O chat com suas fontes, sob o nome e o logotipo que você escolheu em Configurações. Os aplicativos de mensagem mostram sua imagem de prévia com o link. Cada página termina com “Feito com AskMyStuff” e um link para este site.",
+      "only": "Nada mais abre no seu domínio: nem o login, nem o aplicativo. O endereço sem um chat, como chat.example.com, leva ao AskMyStuff. Os mecanismos de busca são instruídos a não listar estas páginas."
+    },
+    "trouble": {
+      "title": "Se não funcionar",
+      "wait": "As mudanças de DNS costumam chegar em minutos, mas podem levar um ou dois dias.",
+      "name": "Confira o nome do registro. Muitos provedores acrescentam seu domínio sozinhos, e então chat.example.com vira chat.example.com.example.com.",
+      "proxy": "No Cloudflare, uma nuvem laranja esconde para onde o nome leva. Mude para “DNS only”.",
+      "caa": "Se o HTTPS não aparecer depois de uma hora, procure registros CAA do seu domínio. Eles precisam permitir letsencrypt.org.",
+      "broken": "Se as Configurações disserem “Não funciona mais”, um registro DNS foi alterado ou excluído. Adicione-o de novo, e os links voltam a abrir."
+    },
+    "remove": {
+      "title": "Remova",
+      "press": "Pressione “Remover domínio” em Configurações. Os links no seu domínio param na hora, e os links normais continuam funcionando. Depois exclua os registros DNS, para que o nome não leve mais para cá.",
+      "auto": "Um domínio que não funciona em 7 dias é removido automaticamente, assim como um que não funciona há 30 dias. Excluir sua conta também o remove."
     }
   },
   "paper": {
@@ -638,6 +729,7 @@
     "ownTitle": "Pergunte aos seus próprios arquivos",
     "ownText": "Adicione um PDF ou uma anotação, pergunte com suas próprias palavras e veja a frase de onde vem cada resposta.",
     "seeHow": "Ver como funciona",
+    "madeWith": "Feito com <name></name>",
     "note": "As respostas podem estar erradas. Os números mostram as linhas em que elas se baseiam. Os arquivos em si não são compartilhados, nem nada do que foi escrito depois que esta cópia foi feita.",
     "busy": {
       "title": "Visitas demais ao mesmo tempo",
@@ -755,6 +847,27 @@
       "check": "As respostas podem estar erradas. Abra uma fonte para conferir",
       "used": "{used, number} de {limit, number} perguntas usadas hoje"
     },
+    "length": {
+      "label": "Tamanho da resposta",
+      "short": {
+        "name": "Curta",
+        "text": "Só o essencial, em poucas frases"
+      },
+      "normal": {
+        "name": "Normal",
+        "text": "Tão longa quanto a pergunta pede"
+      },
+      "detailed": {
+        "name": "Detalhada",
+        "text": "Todos os pontos, com condições e números"
+      }
+    },
+    "edit": {
+      "action": "Editar pergunta",
+      "label": "Altere sua pergunta",
+      "hint": "A resposta abaixo será substituída",
+      "send": "Perguntar de novo"
+    },
     "voice": {
       "start": "Usar o microfone",
       "stop": "Parar o microfone",
@@ -806,7 +919,28 @@
       "whole": "A resposta resume este trecho, por isso ele está marcado por inteiro.",
       "position": "Fonte {number, number} de {total, number}",
       "previous": "Fonte anterior",
-      "next": "Próxima fonte"
+      "next": "Próxima fonte",
+      "slide": "Slide {page, number}",
+      "slides": "Slides {from, number} a {to, number}",
+      "row": "Linha {row}",
+      "rows": "Linhas {from} a {to}",
+      "sheetAndRows": "{sheet}, {rows}"
+    },
+    "calculation": {
+      "title": "Cálculo",
+      "sum": "Total",
+      "average": "Média",
+      "min": "Menor",
+      "max": "Maior",
+      "count": "Quantidade de valores",
+      "result": "Resultado",
+      "all": "Mostrar todos os {count, number} números",
+      "question": "Da sua pergunta"
+    },
+    "made": {
+      "list": "Arquivos criados para você",
+      "download": "Baixar {name}",
+      "gone": "Não está mais guardado. Peça de novo."
     },
     "suggest": {
       "summary": "Resuma {name}",
@@ -818,6 +952,15 @@
       "webhooks": "Como os webhooks são assinados?"
     },
     "weak": "Baseada em um único trecho, que corresponde só em parte. <open>Abra para conferir</open>"
+  },
+  "diagram": {
+    "label": "Diagrama",
+    "drawing": "Desenhando o diagrama",
+    "failed": "Não é possível desenhar este diagrama. Aqui está o código.",
+    "copy": "Copiar o código Mermaid",
+    "copied": "Copiado",
+    "download": "Baixar como imagem",
+    "enlarge": "Ver maior"
   },
   "pdf": {
     "view": "Como mostrar a fonte",
@@ -879,6 +1022,98 @@
       "allOff": "Links desativados"
     }
   },
+  "ownDomain": {
+    "guide": "Guia passo a passo",
+    "intro": "Mostre seus chats compartilhados em um endereço seu. Digite um subdomínio do seu domínio. Os links que você já compartilhou continuam funcionando.",
+    "label": "Subdomínio",
+    "connect": "Conectar",
+    "provider": {
+      "title": "Como ele deve ser conectado?",
+      "hosted": {
+        "name": "Custom Domain API",
+        "text": "Um serviço que cuida do certificado."
+      },
+      "caddy": {
+        "name": "Nosso próprio servidor (Caddy)",
+        "text": "Um servidor deste site. Tem espaço para mais domínios."
+      },
+      "places": "{used, number} de {limit, number} vagas ocupadas",
+      "full": "Cheio: {used, number} de {limit, number} vagas ocupadas",
+      "allFull": "Todas as vagas estão ocupadas agora. Tente de novo mais tarde.",
+      "through": "Conectado por {name}"
+    },
+    "check": "Verificar agora",
+    "checked": "Última verificação às {time}",
+    "records": "Registros DNS para adicionar",
+    "until": "Se não funcionar até {date}, ele será removido automaticamente.",
+    "remove": "Remover domínio",
+    "removed": "O domínio foi removido",
+    "removeTitle": "Remover este domínio?",
+    "removeText": "Os links em {domain} param de funcionar na hora. Os links normais dos seus chats continuam funcionando. Exclua também os registros DNS.",
+    "status": {
+      "waiting": "Aguardando seu DNS",
+      "securing": "Preparando o HTTPS",
+      "working": "Funcionando",
+      "broken": "Não funciona mais"
+    },
+    "about": {
+      "waiting": "Adicione o que está abaixo na empresa que administra seu domínio. Esta página verifica de novo sozinha. Costuma levar alguns minutos e, às vezes, um dia.",
+      "securing": "Seu DNS está certo. O certificado deste endereço costuma levar alguns minutos.",
+      "working": "Ao compartilhar um chat, você pode escolher um link neste domínio.",
+      "broken": "Este domínio não leva mais para cá, então os links dele não abrem. Os links normais abrem. Confira os registros DNS."
+    },
+    "record": {
+      "leads": "Este registro traz os visitantes para cá.",
+      "proves": "Este registro prova que o domínio é seu.",
+      "type": "Tipo",
+      "name": "Nome",
+      "value": "Valor",
+      "full": "Completo: {name}",
+      "copyName": "Copiar nome",
+      "copyValue": "Copiar valor",
+      "copied": "Copiado",
+      "copyFailed": "Seu navegador não permitiu copiar. Selecione o texto e copie."
+    },
+    "share": {
+      "address": "Endereço a usar",
+      "short": "Nome curto (opcional)",
+      "save": "Salvar",
+      "saved": "Link salvo",
+      "hint": "Fácil de dizer e de lembrar, mas outros podem adivinhá-lo. O link longo não pode ser adivinhado."
+    },
+    "look": {
+      "title": "Como fica",
+      "text": "Todos que abrem um link no seu domínio veem isto. Os links normais ficam como estão.",
+      "name": "Nome no topo",
+      "pen": "Marca-texto",
+      "pens": {
+        "yellow": "Amarelo",
+        "mint": "Menta",
+        "peach": "Pêssego",
+        "blue": "Azul"
+      },
+      "save": "Salvar aparência",
+      "saved": "Aparência salva",
+      "choose": "Escolher imagem",
+      "replace": "Trocar",
+      "logo": {
+        "title": "Logotipo",
+        "text": "PNG, JPEG ou WebP, até 2 MB",
+        "remove": "Remover logotipo"
+      },
+      "preview": {
+        "title": "Imagem para a prévia do link",
+        "text": "Os aplicativos de mensagem a mostram com o link. O ideal é 1200 × 630.",
+        "remove": "Remover imagem"
+      },
+      "example": {
+        "title": "Prévia",
+        "chat": "Quando recebo meu depósito de volta?",
+        "answer": "Em até 30 dias depois da sua saída.",
+        "quote": "O depósito é devolvido em até 30 dias."
+      }
+    }
+  },
   "steps": {
     "count": "{count, plural, one {# etapa} many {# de etapas} other {# etapas}}",
     "ms": "{value, number} ms",
@@ -915,9 +1150,31 @@
       "running": "Escolhendo os trechos principais",
       "done": "Trechos principais escolhidos"
     },
+    "recall": {
+      "running": "Consultando a memória",
+      "done": "Memória consultada"
+    },
+    "calculate": {
+      "running": "Calculando",
+      "done": "Calculado",
+      "runningOf": "Calculando “{column}” com todas as linhas",
+      "doneOf": "Calculou “{column}” com todas as linhas"
+    },
+    "draw": {
+      "running": "Desenhando um diagrama",
+      "done": "Diagrama desenhado"
+    },
+    "make": {
+      "running": "Criando um arquivo",
+      "done": "Arquivo criado"
+    },
     "remember": {
       "running": "Salvando na memória",
       "done": "Salvo na memória"
+    },
+    "correct": {
+      "running": "Atualizando a memória",
+      "done": "Memória atualizada"
     },
     "forget": {
       "running": "Removendo da memória",
@@ -932,7 +1189,7 @@
     "choose": "Escolher arquivos",
     "drop": "Solte arquivos aqui ou escolha-os",
     "dropNow": "Solte para enviar",
-    "limits": "PDF, DOCX, TXT ou MD, com até 10 MB e 200 páginas cada",
+    "limits": "PDF, Word, Excel, CSV, PowerPoint, texto, Markdown, HTML ou uma foto, com até 10 MB e 200 páginas cada",
     "webPage": "Adicionar página da web",
     "webAddress": "Endereço da página",
     "webAdded": "Página adicionada",
@@ -985,7 +1242,29 @@
     "summary": "Resumo",
     "outline": "Estrutura",
     "noOutline": "Este arquivo não tem títulos, então não há estrutura.",
-    "page": "Página {page, number}"
+    "page": "Página {page, number}",
+    "slideCount": "{count, plural, one {# slide} other {# slides}}",
+    "slides": "Slides",
+    "slide": "Slide {page, number}"
+  },
+  "inside": {
+    "pictures": "Imagens e diagramas",
+    "picturesText": "Encontrados neste arquivo. Quando uma resposta usa um deles, ele aparece junto ao texto.",
+    "waiting": "Olhando as imagens deste arquivo. Você já pode perguntar sobre o texto.",
+    "picture": "Imagem {number, number}",
+    "diagram": "Diagrama {number, number}",
+    "larger": "Ver maior: {name}",
+    "download": "Baixar imagem",
+    "source": "Abrir a fonte",
+    "gone": "Esta imagem não está mais aqui. O arquivo foi excluído ou processado de novo.",
+    "seen": "O que uma IA vê nela",
+    "inAnswer": "Imagens das fontes",
+    "sheets": "Planilhas",
+    "columns": "Colunas",
+    "rowCount": "{count, plural, one {# linha} other {# linhas}}",
+    "row": "Linha",
+    "rowsUsed": "{count, plural, one {A resposta usa a linha marcada.} other {A resposta usa as # linhas marcadas.}}",
+    "allRows": "A resposta usa todas estas linhas em conjunto."
   },
   "projects": {
     "new": "Novo projeto",
@@ -1014,20 +1293,54 @@
   },
   "memory": {
     "title": "Memória",
-    "intro": "Preferências que valem para todas as conversas. Elas influenciam como as respostas são escritas, nunca quais são os fatos.",
+    "intro": "O que passa de uma conversa para a outra. Influencia como as respostas são escritas, nunca o que seus arquivos dizem.",
     "use": "Usar a memória nas conversas",
-    "on": "As novas preferências que você mencionar são salvas aqui",
+    "on": "As respostas podem usar o que está salvo aqui",
     "off": "Nada é salvo nem usado enquanto ela está desativada",
-    "label": "Algo para lembrar",
-    "example": "Prefiro respostas curtas",
-    "empty": "Nada salvo ainda. Adicione algo acima ou diga “lembre que…” em uma conversa.",
+    "auto": {
+      "label": "Deixar a IA adicionar notas sozinha",
+      "on": "Depois de uma resposta, ela pode adicionar ou atualizar uma linha. Você vê cada mudança abaixo da resposta e pode desfazê-la.",
+      "off": "A IA só salva algo quando você pede"
+    },
+    "account": "Pela sua conta, a IA também sabe seu nome ({name}) e seu e-mail ({email}).",
+    "noAccount": "A IA não recebe seu nome nem seu e-mail enquanto a memória está desativada.",
+    "room": "Espaço usado",
+    "about": {
+      "title": "Sobre você",
+      "text": "Fatos e preferências que duram",
+      "label": "Algo para lembrar",
+      "example": "Prefiro respostas curtas",
+      "empty": "Nada salvo ainda. Adicione algo acima ou diga “lembre que…” em uma conversa."
+    },
+    "work": {
+      "title": "No que você trabalhou",
+      "text": "Notas curtas sobre temas, arquivos e decisões. Quando enche, a nota mais antiga da IA dá lugar.",
+      "label": "Algo em que você está trabalhando",
+      "example": "Comparar dois contratos de aluguel para a mudança",
+      "empty": "Nenhuma nota ainda. A IA escreve uma quando vale a pena voltar a uma conversa."
+    },
+    "byYou": "Escrito por você, {date}",
+    "byAi": "Escrito pela IA, {date}",
     "edit": "Editar memória",
     "editThis": "Editar: {text}",
     "deleteThis": "Excluir: {text}",
     "deleteAll": "Excluir tudo",
     "deleteAllTitle": "Excluir tudo o que está na memória?",
-    "deleteAllText": "Todas as preferências salvas serão removidas. Seus arquivos e conversas ficam.",
-    "cleared": "Memória apagada"
+    "deleteAllText": "Tudo o que você e a IA salvaram será removido. Seus arquivos e conversas ficam.",
+    "cleared": "Memória apagada",
+    "changes": {
+      "title": "Memória atualizada",
+      "added": "Adicionado",
+      "changed": "Alterado",
+      "removed": "Removido",
+      "undo": "Desfazer",
+      "undoThis": "Desfazer: {text}",
+      "undone": "Desfeito",
+      "edited": "Editado depois disso",
+      "gone": "Não está mais na memória",
+      "back": "De volta à memória",
+      "open": "Abrir Memória"
+    }
   },
   "settings": {
     "title": "Configurações",
@@ -1079,6 +1392,10 @@
     "shares": {
       "title": "Links compartilhados",
       "text": "Cópias de conversas que qualquer pessoa com o link pode ler"
+    },
+    "ownDomain": {
+      "title": "Seu próprio domínio",
+      "text": "Chats compartilhados no seu endereço, com seu nome e logotipo"
     },
     "data": {
       "title": "Seus dados",
@@ -1194,6 +1511,213 @@
       "google": "Continuar com o Google"
     }
   },
+  "connect": {
+    "title": "Permitir que {name} leia seus arquivos?",
+    "signedIn": "Você entrou como {email}.",
+    "other": "Usar outra conta",
+    "may": "O que ele poderá fazer",
+    "files": {
+      "title": "Arquivos",
+      "text": "Ver seus arquivos e projetos, buscar neles e ler o texto"
+    },
+    "chats": {
+      "title": "Conversas",
+      "text": "Ver suas conversas, buscar nelas e ler as respostas"
+    },
+    "ask": {
+      "title": "Perguntas",
+      "text": "Pedir que o AskMyStuff responda com seus arquivos. Cada uma conta como uma das suas perguntas do dia"
+    },
+    "always": "Sempre ativado",
+    "never": "Ele não pode mudar nem excluir nada. Não vê sua senha, seu e-mail nem sua memória.",
+    "goes": "O que ele lê vai para a empresa por trás do app, e lá valem as regras dela.",
+    "back": "Depois você volta para",
+    "thisComputer": "{place}, neste computador",
+    "named": "O próprio app escolheu o nome “{name}”. Nós não o verificamos.",
+    "namedFrom": "O nome “{name}” vem de {website}. Nós não o verificamos.",
+    "local": "Continue só se você mesmo acabou de iniciar isto. Outro programa no seu computador poderia usar o mesmo nome.",
+    "allow": "Permitir",
+    "later": "Você pode desconectá-lo quando quiser nas Configurações, em “Apps conectados”.",
+    "done": "Volte para {name}",
+    "doneText": "Você já pode fechar esta página.",
+    "doneAgain": "Nada aconteceu? Abrir {name}",
+    "problem": "Não é possível conectar {name}",
+    "problemText": "O app pediu acesso de um jeito que não é seguro ou que não funciona aqui. Atualize o app e tente de novo.",
+    "problemBack": "Voltar para {place}",
+    "empty": "Não há nada para permitir",
+    "emptyText": "Um app abre esta página quando você o conecta. O guia mostra como.",
+    "guide": "Ler o guia",
+    "failed": "Isto não funcionou"
+  },
+  "connections": {
+    "title": "Apps conectados",
+    "text": "Apps de IA e chaves que podem ler seus arquivos, como o Claude ou o ChatGPT",
+    "address": "Endereço para o seu app",
+    "copy": "Copiar endereço",
+    "copied": "Copiado",
+    "copyFailed": "Seu navegador não permitiu copiar. Selecione o texto e copie.",
+    "guide": "Como conectar Claude, ChatGPT, Cursor e outros",
+    "empty": "Nenhum app está conectado ainda.",
+    "list": "Apps e chaves conectados",
+    "app": "App",
+    "key": "Chave",
+    "ending": "Chave com final {hint}",
+    "files": "Arquivos",
+    "chats": "Conversas",
+    "ask": "Perguntas",
+    "used": "Adicionado em {added}. Último uso em {used}.",
+    "unused": "Adicionado em {added}. Ainda não usado.",
+    "until": "Funciona até {date}.",
+    "over": "Parou de funcionar em {date}.",
+    "disconnect": "Desconectar",
+    "disconnectThis": "Desconectar {name}",
+    "confirm": "Desconectar {name}?",
+    "confirmText": "O acesso acaba na hora. O que já foi lido fica lá.",
+    "done": "Desconectado",
+    "all": "Desconectar tudo",
+    "allConfirm": "Desconectar todos os apps e chaves?",
+    "allText": "Todos perdem o acesso na hora. Para usar um deles de novo, você terá que conectá-lo outra vez.",
+    "make": "Criar uma chave",
+    "makeText": "Para apps que não conseguem entrar e para seus próprios scripts. Quem tiver a chave pode ler o que você permitir aqui.",
+    "name": "Nome",
+    "example": "Meu script",
+    "life": "Funciona por",
+    "days": "{days, number} dias",
+    "forever": "Até eu desconectar",
+    "may": "O que ela poderá fazer",
+    "ready": "Copie sua chave agora",
+    "once": "Depois disto você não poderá mais vê-la. Guarde-a com segurança, como uma senha.",
+    "yourKey": "Sua chave",
+    "copyKey": "Copiar chave",
+    "finish": "Concluir"
+  },
+  "docs": {
+    "title": "Guias",
+    "intro": "Passo a passo, como aproveitar melhor o AskMyStuff.",
+    "ownDomain": "Conecte um domínio seu e compartilhe conversas em um endereço com seu próprio nome e logotipo.",
+    "jump": "Nesta página",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "mcp": {
+      "title": "Seus arquivos no Claude, ChatGPT e outros apps",
+      "intro": "O AskMyStuff também é um servidor MCP. Adicione um endereço ao seu app de IA e ele poderá buscar e ler nos seus arquivos e informar a página de cada fato. Ele só lê.",
+      "card": "Conecte Claude, ChatGPT, Cursor, VS Code ou qualquer outro app MCP para que ele busque e leia nos seus arquivos.",
+      "address": "O endereço para adicionar",
+      "does": {
+        "title": "Para que serve",
+        "text": "MCP é um padrão aberto que permite a apps de IA usar outros serviços. Com ele, o app em que você já trabalha pode consultar os arquivos que você guarda aqui. Você poderia pedir:",
+        "first": "“Encontre o prazo de aviso no meu contrato de aluguel e me diga a página.”",
+        "second": "“Compare minhas duas propostas de seguro ponto a ponto.”",
+        "third": "“Escreva testes para esta função seguindo as regras do meu manual da API.”"
+      },
+      "start": {
+        "title": "Antes de começar",
+        "account": "Você precisa de uma conta do AskMyStuff com pelo menos um arquivo.",
+        "allow": "Quando você conecta um app, ele abre uma página em {host}. Entre lá, confira o que o app poderá ler e clique em “Permitir”. Nunca digite sua senha em uma página com outro endereço."
+      },
+      "claude": {
+        "title": "Claude na web, no computador e no celular",
+        "open": "No Claude, abra “Customize” e depois “Connectors”.",
+        "add": "Clique em “Add” e depois em “Add custom connector”.",
+        "enter": "Digite o endereço e continue. Mantenha as configurações que o Claude detecta e clique em “Add”.",
+        "connect": "Clique em “Connect” e permita o acesso na página que se abre.",
+        "use": "Em uma conversa, clique em “+” e ative o AskMyStuff em “Connectors”.",
+        "team": "Em um plano Team ou Enterprise, um proprietário adiciona primeiro o endereço nas configurações da organização. Depois, cada pessoa conecta a própria conta."
+      },
+      "claudeCode": {
+        "title": "Claude Code",
+        "run": "Execute isto uma vez em um terminal:",
+        "signIn": "Depois abra o Claude Code, digite /mcp, escolha askmystuff e entre na sua conta."
+      },
+      "chatgpt": {
+        "title": "ChatGPT",
+        "open": "Abra chatgpt.com/plugins em um computador.",
+        "add": "Clique no botão de mais e escolha “Add custom MCP server”.",
+        "enter": "Digite um nome, como AskMyStuff, e o endereço. Entre com OAuth.",
+        "create": "Leia o aviso, confirme e escolha “Create as a plugin”.",
+        "allow": "Permita o acesso na página que se abre.",
+        "plans": "A OpenAI decide quais planos podem adicionar o próprio servidor. Se você não vê o botão, seu plano ou seu espaço de trabalho não tem essa opção. O ChatGPT não aceita chaves."
+      },
+      "cursor": {
+        "title": "Cursor",
+        "file": "Coloque isto no arquivo ~/.cursor/mcp.json, ou em .cursor/mcp.json dentro de um projeto:",
+        "signIn": "O Cursor então mostra askmystuff nas configurações de MCP e pede que você entre na sua conta."
+      },
+      "vscode": {
+        "title": "VS Code",
+        "run": "Abra a paleta de comandos, execute “MCP: Add Server”, escolha HTTP e digite o endereço. O VS Code abre a página para entrar.",
+        "file": "Para compartilhar a configuração com sua equipe, coloque isto em um arquivo chamado .mcp.json na pasta principal do projeto. Cada pessoa entra com a própria conta:"
+      },
+      "key": {
+        "title": "Qualquer outro app, ou um script",
+        "text": "Apps compatíveis com MCP por HTTP só precisam do endereço. Se um app não consegue entrar, dê uma chave a ele.",
+        "make": "No AskMyStuff, abra as Configurações, vá até “Apps conectados” e clique em “Criar uma chave”.",
+        "choose": "Escolha o que ela poderá ler e quando termina. Copie a chave, porque ela aparece só uma vez.",
+        "header": "Adicione a chave ao app como cabeçalho. Em muitos apps, a configuração fica assim:",
+        "test": "Você pode testar uma chave em um terminal. Isto mostra o que o servidor sabe fazer:",
+        "safe": "Uma chave é como uma senha. Não a coloque em um arquivo que outros possam ver e desconecte-a quando não precisar mais dela."
+      },
+      "tools": {
+        "title": "O que um app pode fazer",
+        "text": "O app escolhe sozinho o passo certo. Estes são todos, e cada um só lê.",
+        "list_files": "Lista seus arquivos com o projeto e se estão prontos.",
+        "list_projects": "Lista seus projetos.",
+        "search_files": "Encontra os melhores trechos para uma pergunta, com arquivo, página, seção e link.",
+        "get_outline": "Mostra os títulos de um arquivo e onde cada seção começa.",
+        "read_pages": "Lê um arquivo de uma página até outra.",
+        "summarize_file": "Dá um resumo curto e trechos para citar.",
+        "compare_files": "Encontra o que dois arquivos dizem sobre o mesmo assunto.",
+        "ask": "Faz o AskMyStuff responder com seus arquivos e verifica cada fonte. Nada é salvo nas suas conversas.",
+        "list_chats": "Lista suas conversas.",
+        "search_chats": "Encontra conversas que contêm certas palavras.",
+        "read_chat": "Lê as perguntas, as respostas e as fontes de uma conversa.",
+        "search": "Busca no formato que o ChatGPT espera.",
+        "fetch": "O texto de um resultado de busca, no formato que o ChatGPT espera."
+      },
+      "sees": {
+        "title": "O que um app pode e não pode ver",
+        "files": "Ele pode ver os nomes e o texto de todos os seus arquivos, também dos que estão em projetos.",
+        "chats": "Ele só pode ver suas conversas se você deixar “Conversas” ativado.",
+        "never": "Ele não pode ver sua senha, seu e-mail, sua memória nem seus links compartilhados. Não pode enviar, mudar nem excluir nada.",
+        "goes": "O que um app lê vai para a empresa por trás dele, e lá valem as regras dessa empresa. Conecte só apps em que você confia para ver seus arquivos."
+      },
+      "off": {
+        "title": "Desconectar um app",
+        "text": "As Configurações mostram cada app e cada chave em “Apps conectados”, com o que pode ler e quando foi usado pela última vez. “Desconectar” funciona na hora.",
+        "password": "Uma senha nova desconecta todos os apps e chaves. Depois disso, conecte-os de novo."
+      },
+      "limits": {
+        "title": "Limites",
+        "calls": "{calls, number} passos por minuto, sendo {searches, number} buscas",
+        "ask": "{asks, number} perguntas por minuto com ask, e cada uma conta como uma das suas perguntas do dia",
+        "connections": "{apps, number} apps conectados e {keys, number} chaves",
+        "unused": "Um app que não é usado por {days, number} dias é desconectado"
+      },
+      "trouble": {
+        "title": "Se algo não funcionar",
+        "slow": {
+          "question": "A conexão falha ou demora muito",
+          "answer": "O servidor dorme quando ninguém o usa e leva até um minuto para acordar. Espere um pouco e tente de novo."
+        },
+        "again": {
+          "question": "O app pede que você entre de novo",
+          "answer": "A conexão terminou. Ela foi desconectada, sua senha mudou ou ela não foi usada por {days, number} dias. Conecte de novo."
+        },
+        "missing": {
+          "question": "Ele não encontra algo em um arquivo",
+          "answer": "Confira em Arquivos se o arquivo está pronto. Depois pergunte com as palavras que o arquivo usa, no idioma dele."
+        },
+        "chats": {
+          "question": "Ele não consegue ler suas conversas nem fazer perguntas",
+          "answer": "Isso estava desativado quando você o conectou. Desconecte o app nas Configurações e conecte de novo."
+        },
+        "header": {
+          "question": "O app mostra 401 ou “unauthorized” com uma chave",
+          "answer": "O cabeçalho leva a palavra Bearer, um espaço e depois a chave inteira. Confira também nas Configurações se a chave não venceu."
+        }
+      }
+    }
+  },
   "export": {
     "files": "Seus arquivos, exatamente como você os enviou, em pastas para seus projetos",
     "chats": "Suas conversas como texto que dá para ler, com as fontes",
@@ -1229,7 +1753,7 @@
     "unauthorized": "Entre para continuar.",
     "bad_origin": "Esta solicitação veio de um site desconhecido.",
     "invalid_request": "{field, select, email {Este endereço de e-mail não parece correto. Veja se há erros de digitação.} password {Use uma senha com 8 a 200 caracteres.} name {Digite um nome com 1 a 80 caracteres.} other {Algo neste formulário não está certo. Confira e tente de novo.}}",
-    "not_found": "{what, select, file {Este arquivo não foi encontrado.} project {Este projeto não foi encontrado.} chat {Esta conversa não foi encontrada.} memory {Isto não foi encontrado na memória.} passage {Este trecho não foi encontrado.} passkey {Esta chave de acesso não foi encontrada.} message {Esta mensagem não foi encontrada.} other {Esta página não foi encontrada.}}",
+    "not_found": "{what, select, file {Este arquivo não foi encontrado.} project {Este projeto não foi encontrado.} chat {Esta conversa não foi encontrada.} memory {Isto não foi encontrado na memória.} passage {Este trecho não foi encontrado.} passkey {Esta chave de acesso não foi encontrada.} message {Esta mensagem não foi encontrada.} connection {Esta conexão não foi encontrada.} other {Esta página não foi encontrada.}}",
     "rate_limited": "{unit, select, minutes {{amount, plural, one {Solicitações demais. Tente de novo em # minuto.} many {Solicitações demais. Tente de novo em # de minutos.} other {Solicitações demais. Tente de novo em # minutos.}}} other {{amount, plural, one {Solicitações demais. Tente de novo em # segundo.} many {Solicitações demais. Tente de novo em # de segundos.} other {Solicitações demais. Tente de novo em # segundos.}}}}",
     "email_taken": "Já existe uma conta com este e-mail. Entre com ela.",
     "bad_credentials": "Este e-mail e esta senha não correspondem.",
@@ -1250,7 +1774,10 @@
     "passkey_exists": "Este dispositivo já tem uma chave de acesso para sua conta.",
     "passkey_no_place": "Este dispositivo não consegue guardar chaves de acesso. Configure primeiro um bloqueio de tela ou use seu celular.",
     "passkey_address": "As chaves de acesso não funcionam neste endereço.",
-    "passkey_failed": "A chave de acesso não funcionou. Tente de novo ou use outra forma."
+    "passkey_failed": "A chave de acesso não funcionou. Tente de novo ou use outra forma.",
+    "connect_unknown_app": "Este app não é conhecido aqui. Remova o AskMyStuff no app e adicione de novo.",
+    "connect_bad_return": "Este app quer enviar você para um endereço que ele não registrou. Nada foi conectado.",
+    "connect_lookup": "Não foi possível consultar este app. Tente de novo em um minuto."
   },
   "appErrors": {
     "proof_needed": "Primeiro confirme que é você.",
@@ -1276,7 +1803,7 @@
     "empty_question": "Primeiro digite uma pergunta.",
     "too_many_projects": "Você pode ter {limit, number} projetos. Primeiro exclua um.",
     "too_many_files": "Você pode ter {limit, number} arquivos. Primeiro exclua um.",
-    "bad_type": "Só funcionam arquivos PDF, DOCX, TXT e MD.",
+    "bad_type": "Este tipo de arquivo não funciona. Use PDF, Word, Excel, CSV, PowerPoint, texto, Markdown, HTML ou uma foto PNG, JPG ou WebP.",
     "bad_content": "O conteúdo deste arquivo não é um {type} válido.",
     "too_large": "Este arquivo passa do limite de {limit, number} MB.",
     "too_large_unpacked": "Este arquivo fica grande demais depois de descompactado.",
@@ -1291,8 +1818,18 @@
     "scope_gone": "Os arquivos que você selecionou não existem mais. Escolha outros.",
     "chat_running": "Espere a resposta atual desta conversa ou pare-a primeiro.",
     "nothing_to_redo": "Não há pergunta para responder de novo.",
+    "question_changed": "Este chat mudou desde que você o abriu. Carregue a página de novo.",
+    "bad_calculation": "Não foi possível confirmar estes números.",
+    "bad_diagram": "Não foi possível desenhar este diagrama.",
+    "bad_made_file": "Não foi possível criar este arquivo.",
+    "server_busy": "O servidor está ocupado. Tente de novo em instantes.",
     "memory_full": "A memória está cheia. Primeiro exclua algo.",
     "memory_off": "A memória está desativada. Você pode ativá-la em Memória.",
+    "not_your_words": "Só o que você mesmo escreveu pode ser salvo na memória.",
+    "memory_after_file": "Nada é excluído da memória depois que um arquivo foi aberto.",
+    "memory_undone": "Isso já foi desfeito.",
+    "memory_changed": "Esta linha mudou desde então. Edite-a na página Memória.",
+    "memory_too_long": "Use no máximo {limit, number} caracteres para uma linha da memória.",
     "sensitive": "Senhas, chaves, números de cartão e números de documentos nunca são salvos.",
     "web_not_address": "Isto não é um endereço da web.",
     "web_no_scheme": "Use um endereço que comece com https:// ou http://.",
@@ -1304,7 +1841,30 @@
     "web_status": "O site respondeu com o erro {status}.",
     "web_too_large": "Esta página passa do limite de tamanho de um arquivo.",
     "web_type": "A partir de um endereço, só é possível adicionar páginas da web e arquivos PDF, TXT e MD.",
-    "web_no_text": "Esta página quase não tem texto para ler. Salve-a como PDF no seu navegador e envie o arquivo."
+    "web_no_text": "Esta página quase não tem texto para ler. Salve-a como PDF no seu navegador e envie o arquivo.",
+    "connect_too_many": "Você pode conectar {limit, number} apps. Desconecte um nas Configurações primeiro.",
+    "too_many_keys": "Você pode ter {limit, number} chaves. Exclua uma primeiro.",
+    "file_locked": "Este arquivo está protegido por senha. Remova a senha e envie de novo.",
+    "photo_damaged": "Esta imagem está danificada e não pode ser aberta.",
+    "no_operation": "Use uma destas: {names}.",
+    "no_table": "{name} não é uma tabela.",
+    "no_sheet": "Não há planilha chamada {name}. Estas existem: {names}.",
+    "no_column": "Não há coluna chamada {name}. Estas existem: {names}.",
+    "domain_invalid": "Digite só o nome do domínio, como chat.example.com.",
+    "domain_not_allowed": "Este nome não pode ser conectado. Use um que seja seu.",
+    "needs_subdomain": "Use um subdomínio, como chat.{domain}, e não o domínio inteiro.",
+    "domain_taken": "Outra conta conectou este domínio.",
+    "domain_refused": "Não foi possível conectar este domínio. Talvez outro site já o use.",
+    "one_domain": "Remova primeiro o seu domínio atual.",
+    "domains_full": "Não é possível conectar mais domínios no momento.",
+    "domains_down": "O serviço que conecta os domínios não está respondendo. Tente de novo em alguns minutos.",
+    "domain_not_working": "Primeiro, seu domínio precisa funcionar. Veja as Configurações.",
+    "short_name_invalid": "Use de 3 a 40 letras sem acento, números e hifens. Não pode começar nem terminar com hífen.",
+    "short_name_reserved": "Este nome é reservado. Escolha outro.",
+    "short_name_taken": "Outro chat seu tem este nome.",
+    "picture_unreadable": "Use uma imagem PNG, JPEG ou WebP.",
+    "picture_too_many_pixels": "Esta imagem é grande demais. Use uma de até 4000 × 4000.",
+    "picture_too_large": "Esta imagem passa do limite de {limit, number} MB."
   },
   "saved": {
     "notFound": "Não encontrei isso nos seus arquivos.",
@@ -1337,8 +1897,28 @@
     "stepNoPassages": "Nenhum trecho",
     "stepPassagesIn": "{passages, plural, one {# trecho} many {# de trechos} other {# trechos}} em {files, plural, one {# arquivo} many {# de arquivos} other {# arquivos}}",
     "stepPassagesInBoth": "{count, plural, one {# trecho} many {# de trechos} other {# trechos}} em {first} e {second}",
+    "stepLines": "{count, plural, one {# linha} other {# linhas}}",
     "stepLimit": "Limite de ferramentas atingido",
     "stepTimedOut": "Tempo esgotado",
-    "stepFailed": "Falhou"
+    "stepFailed": "Falhou",
+    "fileLocked": "Este arquivo está protegido por senha. Remova a senha e envie de novo.",
+    "pictureDamaged": "Esta imagem está danificada e não pode ser aberta.",
+    "excelDamaged": "Este arquivo do Excel está danificado e não pode ser aberto.",
+    "tableDamaged": "Esta tabela está danificada e não pode ser lida.",
+    "slidesDamaged": "Este arquivo do PowerPoint está danificado e não pode ser aberto.",
+    "slidesTooLong": "Esta apresentação tem {slides, number} slides. O limite é {limit, number}.",
+    "pictureTooLarge": "Esta imagem tem pixels demais. Salve uma cópia menor e envie essa.",
+    "photoNeedsKey": "Para ler fotos é preciso uma chave de API do Gemini.",
+    "photoUnread": "Não foi possível ler esta foto agora. Processe de novo mais tarde.",
+    "formulasEmpty": "Algumas fórmulas deste arquivo não têm resultado salvo, então essas células estão vazias aqui. Abra no Excel, salve e envie de novo.",
+    "rowsLeftOut": "Só as primeiras {count, number} linhas deste arquivo foram lidas. Ele tem mais.",
+    "rowsNotSearched": "A busca cobre as primeiras {count, number} de {total, number} linhas. Os totais usam todas.",
+    "stepSum": "Soma de {column}: {value}, de {count, plural, one {# linha} other {# linhas}}",
+    "stepAverage": "Média de {column}: {value}, de {count, plural, one {# linha} other {# linhas}}",
+    "stepLowest": "Menor valor de {column}: {value}, de {count, plural, one {# linha} other {# linhas}}",
+    "stepHighest": "Maior valor de {column}: {value}, de {count, plural, one {# linha} other {# linhas}}",
+    "stepCount": "Contagem de {column}: {value}, de {count, plural, one {# linha} other {# linhas}}",
+    "stepGroups": "{column}: {results, plural, one {# resultado} other {# resultados}} de {count, plural, one {# linha} other {# linhas}}",
+    "stepNoRows": "Nenhuma linha corresponde"
   }
 }

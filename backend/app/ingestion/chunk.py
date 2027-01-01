@@ -15,6 +15,7 @@ class ChunkDraft:
     section: str | None
     page_start: int
     page_end: int
+    figure: dict | None = None
 
 
 def make_chunks(blocks: list[Block]) -> list[ChunkDraft]:

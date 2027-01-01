@@ -107,7 +107,8 @@ async def send_reset_link(to: str, link: str) -> bool:
                 button("Choose a new password", link),
                 note(
                     "The link works once, for one hour. "
-                    "A new password signs you out on every device."
+                    "A new password signs you out on every device and disconnects all apps and "
+                    "keys."
                 ),
                 note("Didn’t ask for this? Then ignore this email. Your password stays as it is."),
             ],
@@ -131,8 +132,9 @@ async def send_security_notice(to: str, title: str, text: str, link: str) -> boo
                 say(text),
                 say("If this was you, there is nothing to do."),
                 say(
-                    "If it wasn’t you, press the button. It signs everyone out, removes what was "
-                    "added for signing in since then, and lets you choose a new password."
+                    "If it wasn’t you, press the button. It signs everyone out, disconnects all "
+                    "apps and keys, removes what was added for signing in since then, and lets "
+                    "you choose a new password."
                 ),
                 button("This wasn’t me", link),
                 note(

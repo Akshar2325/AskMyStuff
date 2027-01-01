@@ -38,7 +38,7 @@
   "meta": {
     "site": {
       "title": "AskMyStuff：问您的文件，答案有原文为证",
-      "description": "上传 PDF、Word 文件和笔记，然后提问。每个答案都只来自您的文件，并链接到原文中的确切段落。"
+      "description": "上传 PDF、Word、Excel、幻灯片或照片，然后提问。每个答案都只来自您的文件，并链接到原文中的确切段落。"
     },
     "tour": {
       "title": "界面截图与标志",
@@ -51,6 +51,18 @@
     "terms": {
       "title": "使用条款",
       "description": "使用 AskMyStuff 的简明规则：您的文件、回答与合理使用。"
+    },
+    "guides": {
+      "title": "指南",
+      "description": "AskMyStuff 分步指南：将 Claude、ChatGPT、Cursor 和其他应用连接到您的文件。"
+    },
+    "mcp": {
+      "title": "MCP 服务器：在 Claude、ChatGPT 和 Cursor 中使用您的文件",
+      "description": "将 AskMyStuff 连接到 Claude、ChatGPT、Cursor、VS Code 或任何 MCP 应用。它只读地搜索和阅读您的文件，并指出每个事实所在的页码。"
+    },
+    "ownDomain": {
+      "title": "用您自己的域名分享聊天",
+      "description": "用两条 DNS 记录连接您域名下的子域名，在自己的网址上分享聊天，并显示您的名称和徽标。"
     },
     "signIn": {
       "title": "登录",
@@ -66,6 +78,7 @@
     "forgotPassword": "重置密码",
     "resetPassword": "设置新密码",
     "onboarding": "开始使用",
+    "connect": "连接应用",
     "app": "我的文件",
     "notFound": "页面不存在",
     "shortcuts": {
@@ -78,10 +91,11 @@
       "onlyFiles": "只根据上传的文件回答",
       "exactPassage": "每条结论都链接到确切的段落",
       "saysNo": "文件没有涉及的问题，会如实告知",
-      "formats": "可读取 PDF、DOCX、TXT 和 MD 文件",
+      "formats": "可读取 PDF、Word、Excel、CSV、PowerPoint、文本、Markdown 和 HTML 文件，以及 PNG、JPG 和 WebP 照片",
       "projects": "用项目把不同主题的文件分开存放",
       "sharing": "通过链接分享对话：只读、附带来源，直到您关闭链接",
-      "export": "将您的全部数据保存为一个 ZIP 文件"
+      "export": "将您的全部数据保存为一个 ZIP 文件",
+      "apps": "可作为只读 MCP 服务器，供 Claude、ChatGPT、Cursor 和其他 AI 应用使用"
     }
   },
   "markdown": {
@@ -93,7 +107,7 @@
     "createAccount": "注册账号",
     "signIn": "登录",
     "madeBy": "由 {maker} 制作。",
-    "about": "AskMyStuff 是一款网页应用。它不会搜索网络；如果用户的文件没有涉及某个问题，它会如实告知。它可以读取 PDF、DOCX、TXT 和 MD 文件，每个文件最大 10 MB、最多 200 页。使用时需要账号，{address} 下的所有内容仅该账号可见。由 {maker} 制作。",
+    "about": "AskMyStuff 是一款网页应用。它不会搜索网络；如果用户的文件没有涉及某个问题，它会如实告知。它可以读取 PDF、Word、Excel、CSV、PowerPoint、文本、Markdown、HTML 文件和照片，每个文件最大 10 MB、最多 200 页。使用时需要账号，{address} 下的所有内容仅该账号可见。由 {maker} 制作。",
     "pages": "页面",
     "home": "首页",
     "homeAbout": "它能做什么、工作原理和常见问题",
@@ -103,6 +117,11 @@
     "privacyAbout": "存储哪些内容、向 AI 服务商发送哪些内容，以及如何删除",
     "terms": "使用条款",
     "termsAbout": "使用本应用的规则",
+    "guides": "指南",
+    "mcp": "MCP 服务器",
+    "mcpAbout": "如何将 Claude、ChatGPT、Cursor、VS Code 和其他应用连接到您的文件，以及它们能做什么",
+    "ownDomain": "您自己的域名",
+    "ownDomainAbout": "如何在自己的网址上分享聊天",
     "optional": "可选",
     "allPages": "所有页面合为一个文件"
   },
@@ -132,6 +151,7 @@
     "inside": "功能介绍",
     "tour": "产品导览",
     "questions": "常见问题",
+    "guides": "指南",
     "yourFiles": "我的文件",
     "createAccount": "注册账号",
     "signIn": "登录",
@@ -162,7 +182,7 @@
   },
   "landing": {
     "title": "问您的文件，每个答案都有原文为证。",
-    "text": "上传 PDF、Word 文件和笔记，用平常说话的方式提问。AskMyStuff 只根据您上传的内容回答，并带您直达原文中的那句话。",
+    "text": "上传 PDF、Word 和 Excel 文件、幻灯片或照片，用平常说话的方式提问。AskMyStuff 只根据您上传的内容回答，并带您直达原文中的那句话。",
     "upload": "上传第一个文件",
     "seeHow": "看看如何运作",
     "ask": {
@@ -177,7 +197,7 @@
       "title": "从一直没读完的文件，到直截了当的答案",
       "add": {
         "title": "添加文件",
-        "text": "拖入 PDF、Word 文件、文本文件或 Markdown 笔记。之后随时可以继续添加，对话进行到一半也可以。"
+        "text": "拖入 PDF、Word 或 Excel 文件、幻灯片、照片或笔记。之后随时可以继续添加，对话进行到一半也可以。"
       },
       "split": {
         "title": "文件被拆分成段落",
@@ -234,7 +254,7 @@
     },
     "memory": {
       "title": "它记住您喜欢怎样的回答，而不是该答什么",
-      "text": "偏好会沿用到每个对话，改变的是语气和格式。事实仍然来自您的文件。",
+      "text": "您的偏好和工作笔记会沿用到每个对话。每次更改您都能看到，也可以撤销。事实仍然来自您的文件。",
       "label": "记忆",
       "preference": "喜欢简短的回答",
       "short": "提前 24 小时书面通知。",
@@ -286,7 +306,7 @@
       "text": "这个项目里是关于一套公寓的文件。问到 API 时，它不会编造答案。"
     },
     "files": {
-      "title": "PDF、Word、文本和 Markdown 都在一个列表里",
+      "title": "各类文件都在一个列表里",
       "text": "拖入文件，或添加网页。每个文件都会显示是否就绪，以及属于哪个项目。"
     },
     "projects": {
@@ -332,7 +352,7 @@
     },
     "files": {
       "question": "可以上传哪些文件？",
-      "answer": "PDF、DOCX、TXT、MD，以及公开的网页。每个文件最大 10 MB、最多 200 页，最多可同时保存 20 个文件。服务器配置了 Gemini API 密钥时，也可以使用扫描版 PDF。"
+      "answer": "PDF、Word（DOCX）、Excel（XLSX 和 XLS）、CSV 和 TSV、PowerPoint（PPTX）、TXT、MD 和 HTML 文件，PNG、JPG 和 WebP 照片，以及公开的网页。每个文件最大 10 MB、最多 200 页，最多可同时保存 20 个文件。对电子表格求和时，会使用读取到的所有行，而不只是搜索找到的那几行；答案还可以显示您文件中的图片和图表。服务器配置了 Gemini API 密钥时，也可以使用照片和扫描版 PDF。"
     },
     "topics": {
       "question": "可以把不同主题分开吗？",
@@ -341,6 +361,10 @@
     "wrong": {
       "question": "它还会出错吗？",
       "answer": "会。它可能误读某个段落，也可能漏掉某个段落。正因如此，每条结论都链接到来源：打开引用，就能看到那句话在 PDF 的真实页面上高亮显示。如果回答是换一种说法概括某个段落，则会标出整个段落。"
+    },
+    "memory": {
+      "question": "它会记住关于我的什么？",
+      "answer": "您的姓名和邮箱、您喜欢怎样的回答，以及关于您处理过的事情的简短笔记。AI 可以在回答之后添加一条笔记，您可以当场撤销。所有内容都在“记忆”页面，您可以在那里编辑、删除，或关闭记忆。"
     },
     "who": {
       "question": "谁能看到我的文件？",
@@ -354,9 +378,21 @@
       "question": "可以把对话给别人看吗？",
       "answer": "可以。点击对话上方的“分享”，就会生成一个链接，指向带来源的只读副本。对方能看到您的问题、回答、文件名和引用的原文，但绝不会看到您的姓名或文件本身。您可以随时关闭链接。"
     },
+    "ownDomain": {
+      "question": "分享的聊天可以在我自己的域名上打开吗？",
+      "answer": "可以，只要您的“设置”里有“您自己的域名”。用两条 DNS 记录连接您域名下的子域名，然后选择名称、徽标和预览图片。这些页面的末尾都有一个指向 AskMyStuff 的链接，普通链接也继续有效。"
+    },
     "export": {
       "question": "可以带走我的数据吗？",
       "answer": "可以。在“设置”中只需点击一个按钮，就能把所有内容保存为一个 ZIP 文件：您上传的原始文件、您的对话及其来源，以及可供其他程序使用的同一份数据。"
+    },
+    "apps": {
+      "question": "Claude、ChatGPT 或 Cursor 能使用我的文件吗？",
+      "answer": "可以，前提是您自己连接它们。AskMyStuff 也是一个 MCP 服务器，因此这些应用可以搜索和阅读您的文件，并指出每个事实所在的页码。它们只能读取。是否允许它们查看您的对话由您决定，您也可以随时断开连接。具体方法请见本页底部的“指南”。"
+    },
+    "make": {
+      "question": "它能做计算、画图表和生成文件吗？",
+      "answer": "可以，依据是您文件里的内容。它会精确地把数字相加，并显示每个数字的出处。它能画出流程或结构的图表。它还能生成 PDF、Word、Markdown、文本、CSV 或 Excel 文件，或包含多个文件的 ZIP，来源列在最后。"
     },
     "web": {
       "question": "它会搜索网络吗？",
@@ -372,13 +408,13 @@
     "intro": "简单来说：您的文件用于回答您的问题，AI 服务商会看到其中所需的部分。",
     "stored": {
       "title": "存储哪些内容",
-      "account": "您的姓名、邮箱，以及打乱成无法辨认形式的密码。如果您使用 Google 登录，则存储您的 Google 账号编号，而不是密码。此外还有您上传的文件、由文件生成的段落、您的对话，以及保存到记忆中的所有内容。",
+      "account": "您的姓名、邮箱，以及打乱成无法辨认形式的密码。如果您使用 Google 登录，则存储您的 Google 账号编号，而不是密码。此外还有您上传的文件、由文件生成的段落和提取的图片、您的对话，以及保存到记忆中的所有内容。",
       "twoStep": "如果您开启两步验证：每个通行密钥的公钥、以加密形式保存的身份验证器应用密钥，以及打乱成无法辨认形式的备用验证码。您的指纹和面容绝不会离开您的设备。",
       "browser": "一个 Cookie 用于保持您的登录状态，另一个用于记住您的语言。浅色或深色主题保存在您的浏览器中。没有广告，也没有跟踪。"
     },
     "leaves": {
       "title": "哪些内容会离开服务器",
-      "provider": "为了回答问题，该问题及其所需的段落会发送给 AI 服务商：Google Gemini，或者在 Gemini 不可用时发送给 Groq。为文件建立索引时，文件的文本也会发送给 Gemini。",
+      "provider": "为了回答问题，该问题及其所需的段落会发送给 AI 服务商：Google Gemini，或者在 Gemini 不可用时发送给 Groq。为文件建立索引时，文件的文本也会发送给 Gemini；照片、扫描页面以及文件中的图片也会发送，以便读取和描述。",
       "deepseek": "如果您在对话中选择 DeepSeek，问题、最近的消息和相关段落会发送给 MegaSeek.dev。该服务运行此模型，并对收到的内容有自己的规则。如果它无法回答，则改由 Gemini 回答。",
       "freeTier": "在 Gemini 的免费层级下，Google 可以使用这些内容来改进其产品，Google 的工作人员也可能会阅读这些内容。在本应用使用免费层级期间，请不要上传私密文档、机密文档或客户文档。",
       "microphone": "如果您使用麦克风按钮，您的浏览器会把语音转换为文字。为此，Chrome 和其他一些浏览器会把声音发送给浏览器的开发商。声音绝不会到达本服务器。",
@@ -387,18 +423,25 @@
     },
     "who": {
       "title": "谁能看到",
-      "others": "其他用户无法看到您的文件、对话或记忆。唯一的例外是您自己通过链接分享的对话。运行本服务器的人可以访问其数据库和存储空间。",
+      "others": "其他用户无法看到您的文件、对话或记忆。唯一的例外是您自己通过链接分享的对话。您连接的应用能看到您允许它们读取的内容。运行本服务器的人可以访问其数据库和存储空间。",
       "ratings": "您给回答评分时，本网站的所有者会看到评分和您的评论，但看不到您的姓名、您的问题、回答内容或您的文件。"
     },
     "sharing": {
       "title": "通过链接分享的对话",
       "copy": "点击对话上方的“分享”会生成一份副本，任何拥有链接的人无需账号即可阅读。副本包含标题、您的问题、回答，以及每个来源的文件名、页码、章节和引用的句子。副本不包含您的姓名、您的邮箱、文件本身、段落的其余部分，也不包含您之后写的任何内容。",
       "link": "链接无法被猜到，我们也会告知搜索引擎不要收录该页面。但任何拥有链接的人都可以把它转发给别人。",
+      "ownDomain": "如果您连接自己的域名，它的名称会按您的选择发送给 Custom Domain API，或发送给本网站运行 Caddy 的服务器。它会转发访问，并从 Let’s Encrypt 获取证书。您在该域名上分享的聊天还会显示您为其选择的名称、徽标和预览图片。您在“设置”中移除它们或删除账号后，这一切即告结束。",
       "off": "您可以在对话上方或“设置”中关闭链接，页面会立即消失。删除该对话、其所属项目或您的账号，效果相同。别人已经保存或复制的内容无法收回。"
+    },
+    "apps": {
+      "title": "您连接的应用",
+      "what": "您可以连接 Claude 或 ChatGPT 等 AI 应用，或为其创建密钥。之后它可以读取您的文件；如果您允许，也可以读取您的对话。它不能更改或删除任何内容，也不会得到您的密码、邮箱或记忆。",
+      "where": "应用读取的内容会发送给该应用背后的公司，并适用该公司的规则。请只连接您放心让其查看文件的应用。",
+      "stored": "我们会保存应用的名称、您允许的内容、添加时间和上次使用时间。密钥和令牌仅以无法还原的形式保存。您可以在设置中断开应用的连接，它会立即失去访问权限。它已经读取的内容无法收回。"
     },
     "memory": {
       "title": "记忆",
-      "text": "本应用可以记住长期的偏好，例如喜欢简短的回答。您可以随时查看、编辑、删除或关闭记忆。密码、密钥和卡号绝不会保存到记忆中。"
+      "text": "本应用会保存关于您的内容，例如喜欢简短的回答，以及关于您处理过的事情的简短笔记，例如某个主题或文件的名称。AI 可以在回答之后自行添加。每次更改都会显示在回答下方，您可以撤销。记忆开启时，您的姓名、邮箱、对话所属项目的名称以及可能有用的内容会随您的问题一起发送给 AI 服务商。记忆关闭时，这些都不会发送，也不会保存任何内容。您可以随时查看、编辑、删除或关闭记忆。密码、密钥和卡号绝不会保存到记忆中。"
     },
     "deleting": {
       "title": "删除",
@@ -428,6 +471,54 @@
     "fair": {
       "title": "合理使用",
       "text": "本应用依靠免费服务运行，这些服务的额度由大家共用，因此每个账号都有每日上限。请不要试图绕过上限，也不要试图获取他人的数据。"
+    }
+  },
+  "ownDomainGuide": {
+    "title": "在您自己的域名上分享聊天",
+    "intro": "连接您域名下的子域名，您分享的聊天就会在您的网址上打开，并显示您的名称和徽标。只需要两条 DNS 记录，通常几分钟即可。",
+    "before": {
+      "title": "您需要什么",
+      "domain": "一个您拥有的域名，以及它的 DNS 设置权限。您连接的是 chat.example.com 这样的子域名，而不是完整域名，所以您的网站和邮箱都保持不变。",
+      "offered": "请在“设置”中查找“您自己的域名”。如果没有，说明您使用的 AskMyStuff 无法连接域名。别人在自己的服务器上运行的副本可能就是这样。"
+    },
+    "connect": {
+      "title": "连接域名",
+      "enter": "在“设置”的“您自己的域名”下输入名称，例如 chat.example.com，然后点击“连接”。",
+      "record": "在管理您域名的公司那里打开 DNS 设置。添加“设置”中显示的 CNAME 记录。请从那里复制名称和值，不要从其他指南复制。",
+      "proof": "添加设置中显示的 TXT 记录。这证明域名是您的。使用域名期间请在 DNS 中保留此记录。",
+      "others": "删除同名的其他 A、AAAA 和 CNAME 记录。它们会把访客带到别处。",
+      "wait": "让“设置”保持打开，或点击“立即检查”。显示“正常工作”时，就完成了。"
+    },
+    "providers": {
+      "title": "在您的 DNS 服务商处",
+      "cloudflare": "Cloudflare：打开您的域名，然后打开 DNS 和 Records。添加记录，并把 proxy status 设为“DNS only”，让云朵变成灰色。",
+      "godaddy": "GoDaddy：打开您的域名，然后打开 DNS，添加记录。名称只填您域名前面的部分。",
+      "namecheap": "Namecheap：打开 Domain List，然后打开 Manage 和 Advanced DNS，添加记录。“Host”就是名称。",
+      "hostinger": "Hostinger：打开您域名的 DNS 记录。“Points to”或“Target”就是值。",
+      "others": "其他服务商：大多只需要域名前面的部分，例如 chat。@ 代表域名本身。如果不接受值末尾的点，请省略它。"
+    },
+    "share": {
+      "title": "分享聊天",
+      "address": "聊天上方的“分享”现在提供两个网址：您的域名和普通网址。两者打开的是同一份副本，“关闭链接”会同时结束两者。",
+      "short": "在您的域名上，您可以给链接起一个短名称，例如 chat.example.com/lease。别人可以猜到短名称。长链接无法被猜到，所以不适合让所有人看到的内容请使用长链接。"
+    },
+    "visitors": {
+      "title": "访客会看到什么",
+      "page": "带有来源的聊天，上方是您在“设置”中选择的名称和徽标。聊天软件会把您的预览图片和链接一起显示。每个页面的末尾都有“使用 AskMyStuff 制作”和指向本网站的链接。",
+      "only": "您的域名上不会打开其他任何内容：没有登录页面，也没有应用。不带聊天的网址，例如 chat.example.com，会转到 AskMyStuff。我们会告知搜索引擎不要收录这些页面。"
+    },
+    "trouble": {
+      "title": "如果无法使用",
+      "wait": "DNS 更改通常几分钟内生效，但也可能需要一两天。",
+      "name": "请检查记录的名称。许多服务商会自动加上您的域名，于是 chat.example.com 会变成 chat.example.com.example.com。",
+      "proxy": "在 Cloudflare，橙色云朵会隐藏名称的指向。请切换为“DNS only”。",
+      "caa": "如果一小时后仍没有 HTTPS，请查看您域名的 CAA 记录。它们必须允许 letsencrypt.org。",
+      "broken": "如果“设置”显示“已无法使用”，说明某条 DNS 记录被更改或删除了。重新添加后，链接就能再次打开。"
+    },
+    "remove": {
+      "title": "移除域名",
+      "press": "在“设置”中点击“移除域名”。您域名上的链接会立即失效，普通链接继续有效。然后删除 DNS 记录，让该名称不再指向这里。",
+      "auto": "7 天内未能使用的域名会被自动移除，已有 30 天无法使用的域名也是如此。删除账号也会移除它。"
     }
   },
   "paper": {
@@ -638,6 +729,7 @@
     "ownTitle": "向您自己的文件提问",
     "ownText": "添加一份 PDF 或笔记，用平常说话的方式提问，就能看到每个回答出自哪句话。",
     "seeHow": "看看如何运作",
+    "madeWith": "使用 <name></name> 制作",
     "note": "回答可能有误。数字标出了回答所依据的原文。文件本身没有分享，生成此副本之后写的内容也没有分享。",
     "busy": {
       "title": "同时访问的人太多了",
@@ -755,6 +847,27 @@
       "check": "回答可能有误。请打开来源核对",
       "used": "今天已提问 {used, number} 次，上限为 {limit, number} 次"
     },
+    "length": {
+      "label": "回答长度",
+      "short": {
+        "name": "简短",
+        "text": "用几句话只说重点"
+      },
+      "normal": {
+        "name": "普通",
+        "text": "按问题需要的长度"
+      },
+      "detailed": {
+        "name": "详细",
+        "text": "涵盖每一点，包括条件和数字"
+      }
+    },
+    "edit": {
+      "action": "编辑问题",
+      "label": "修改您的问题",
+      "hint": "下面的回答将被替换",
+      "send": "重新提问"
+    },
     "voice": {
       "start": "使用麦克风",
       "stop": "停用麦克风",
@@ -806,7 +919,28 @@
       "whole": "回答概括了这个段落，因此标出了整个段落。",
       "position": "第 {number, number} 个来源，共 {total, number} 个",
       "previous": "上一个来源",
-      "next": "下一个来源"
+      "next": "下一个来源",
+      "slide": "第 {page, number} 张幻灯片",
+      "slides": "第 {from, number} 至 {to, number} 张幻灯片",
+      "row": "第 {row} 行",
+      "rows": "第 {from} 至 {to} 行",
+      "sheetAndRows": "{sheet}，{rows}"
+    },
+    "calculation": {
+      "title": "计算",
+      "sum": "合计",
+      "average": "平均值",
+      "min": "最小值",
+      "max": "最大值",
+      "count": "数值个数",
+      "result": "结果",
+      "all": "显示全部 {count, number} 个数字",
+      "question": "来自您的问题"
+    },
+    "made": {
+      "list": "为您生成的文件",
+      "download": "下载 {name}",
+      "gone": "已不再保留。请重新索取。"
     },
     "suggest": {
       "summary": "请总结 {name}",
@@ -818,6 +952,15 @@
       "webhooks": "Webhook 是如何签名的？"
     },
     "weak": "这个回答只依据一个段落，而且匹配度不高。<open>打开核对</open>"
+  },
+  "diagram": {
+    "label": "图表",
+    "drawing": "正在绘制图表",
+    "failed": "无法绘制此图表。以下是它的代码。",
+    "copy": "复制 Mermaid 代码",
+    "copied": "已复制",
+    "download": "下载为图片",
+    "enlarge": "放大查看"
   },
   "pdf": {
     "view": "来源的显示方式",
@@ -879,6 +1022,98 @@
       "allOff": "所有链接均已关闭"
     }
   },
+  "ownDomain": {
+    "guide": "分步指南",
+    "intro": "在您自己的网址上展示分享的聊天。请输入您域名下的一个子域名。以前分享的链接继续有效。",
+    "label": "子域名",
+    "connect": "连接",
+    "provider": {
+      "title": "您想如何连接？",
+      "hosted": {
+        "name": "Custom Domain API",
+        "text": "一项负责证书的服务。"
+      },
+      "caddy": {
+        "name": "我们自己的服务器（Caddy）",
+        "text": "本网站的一台服务器，可容纳更多域名。"
+      },
+      "places": "已使用 {limit, number} 个名额中的 {used, number} 个",
+      "full": "已满：已使用 {limit, number} 个名额中的 {used, number} 个",
+      "allFull": "目前所有名额都已用完。请稍后再试。",
+      "through": "通过 {name} 连接"
+    },
+    "check": "立即检查",
+    "checked": "上次检查时间：{time}",
+    "records": "需要添加的 DNS 记录",
+    "until": "如果到 {date} 仍无法使用，它会被自动移除。",
+    "remove": "移除域名",
+    "removed": "域名已移除",
+    "removeTitle": "要移除此域名吗？",
+    "removeText": "{domain} 上的链接会立即失效。您的聊天的普通链接继续有效。请把 DNS 记录也删除。",
+    "status": {
+      "waiting": "正在等待您的 DNS",
+      "securing": "正在设置 HTTPS",
+      "working": "正常工作",
+      "broken": "已无法使用"
+    },
+    "about": {
+      "waiting": "请在管理您域名的公司那里添加以下内容。本页会自动再次检查。通常需要几分钟，有时需要一天。",
+      "securing": "您的 DNS 设置正确。此网址的证书通常需要几分钟。",
+      "working": "分享聊天时，您可以选择此域名上的链接。",
+      "broken": "此域名已不再指向这里，所以它的链接打不开。普通链接仍可打开。请检查它的 DNS 记录。"
+    },
+    "record": {
+      "leads": "这条记录把访客带到这里。",
+      "proves": "这条记录证明域名是您的。",
+      "type": "类型",
+      "name": "名称",
+      "value": "值",
+      "full": "完整名称：{name}",
+      "copyName": "复制名称",
+      "copyValue": "复制值",
+      "copied": "已复制",
+      "copyFailed": "您的浏览器不允许复制。请选中文字，然后复制。"
+    },
+    "share": {
+      "address": "要使用的网址",
+      "short": "短名称（可选）",
+      "save": "保存",
+      "saved": "链接已保存",
+      "hint": "好说也好记，但别人可以猜到。长链接无法被猜到。"
+    },
+    "look": {
+      "title": "外观",
+      "text": "打开您域名上的链接的每个人都会看到。普通链接保持不变。",
+      "name": "顶部的名称",
+      "pen": "荧光笔",
+      "pens": {
+        "yellow": "黄色",
+        "mint": "薄荷色",
+        "peach": "桃色",
+        "blue": "蓝色"
+      },
+      "save": "保存外观",
+      "saved": "外观已保存",
+      "choose": "选择图片",
+      "replace": "更换",
+      "logo": {
+        "title": "徽标",
+        "text": "PNG、JPEG 或 WebP，最大 2 MB",
+        "remove": "移除徽标"
+      },
+      "preview": {
+        "title": "链接预览图片",
+        "text": "聊天软件会把它和链接一起显示。1200 × 630 最合适。",
+        "remove": "移除图片"
+      },
+      "example": {
+        "title": "预览",
+        "chat": "我什么时候能拿回押金？",
+        "answer": "搬走后 30 天内。",
+        "quote": "押金将在 30 天内退还。"
+      }
+    }
+  },
   "steps": {
     "count": "{count, plural, other {# 个步骤}}",
     "ms": "{value, number} 毫秒",
@@ -915,9 +1150,31 @@
       "running": "正在挑选关键段落",
       "done": "挑选了关键段落"
     },
+    "recall": {
+      "running": "正在查看记忆",
+      "done": "已查看记忆"
+    },
+    "calculate": {
+      "running": "正在计算",
+      "done": "已计算",
+      "runningOf": "正在计算所有行的“{column}”",
+      "doneOf": "已计算所有行的“{column}”"
+    },
+    "draw": {
+      "running": "正在绘制图表",
+      "done": "已绘制图表"
+    },
+    "make": {
+      "running": "正在生成文件",
+      "done": "已生成文件"
+    },
     "remember": {
       "running": "正在保存到记忆",
       "done": "已保存到记忆"
+    },
+    "correct": {
+      "running": "正在更新记忆",
+      "done": "已更新记忆"
     },
     "forget": {
       "running": "正在从记忆中移除",
@@ -932,7 +1189,7 @@
     "choose": "选择文件",
     "drop": "将文件拖放到这里，或选择文件",
     "dropNow": "松开即可上传",
-    "limits": "PDF、DOCX、TXT 或 MD，每个文件最大 10 MB、最多 200 页",
+    "limits": "PDF、Word、Excel、CSV、PowerPoint、文本、Markdown、HTML 或照片，每个文件最大 10 MB、最多 200 页",
     "webPage": "添加网页",
     "webAddress": "网页地址",
     "webAdded": "网页已添加",
@@ -985,7 +1242,29 @@
     "summary": "摘要",
     "outline": "大纲",
     "noOutline": "此文件没有标题，因此没有大纲。",
-    "page": "第 {page, number} 页"
+    "page": "第 {page, number} 页",
+    "slideCount": "{count, plural, other {# 张幻灯片}}",
+    "slides": "幻灯片",
+    "slide": "第 {page, number} 张幻灯片"
+  },
+  "inside": {
+    "pictures": "图片和图表",
+    "picturesText": "这些都在此文件中找到。答案用到其中某一张时，会和文字一起显示。",
+    "waiting": "正在查看此文件中的图片。您现在就可以就文字内容提问。",
+    "picture": "图片 {number, number}",
+    "diagram": "图表 {number, number}",
+    "larger": "放大查看：{name}",
+    "download": "下载图片",
+    "source": "打开来源",
+    "gone": "这张图片已不存在。文件已被删除或重新处理。",
+    "seen": "AI 看到的内容",
+    "inAnswer": "来源中的图片",
+    "sheets": "工作表",
+    "columns": "列",
+    "rowCount": "{count, plural, other {# 行}}",
+    "row": "行",
+    "rowsUsed": "{count, plural, other {答案使用了标出的 # 行。}}",
+    "allRows": "答案使用了这些行的全部内容。"
   },
   "projects": {
     "new": "新建项目",
@@ -1014,20 +1293,54 @@
   },
   "memory": {
     "title": "记忆",
-    "intro": "沿用到每个对话的偏好。它们影响回答的写法，绝不会影响事实内容。",
+    "intro": "从一个对话延续到下一个对话的内容。它影响回答的写法，绝不会影响您文件中的内容。",
     "use": "在对话中使用记忆",
-    "on": "您提到的新偏好会保存在这里",
+    "on": "回答可以使用保存在这里的内容",
     "off": "关闭期间，不会保存或使用任何内容",
-    "label": "要记住的内容",
-    "example": "我喜欢简短的回答",
-    "empty": "尚未保存任何内容。您可以在上方添加，或在对话中说“请记住……”。",
+    "auto": {
+      "label": "允许 AI 自行添加笔记",
+      "on": "回答之后，它可能会添加或更新一条内容。每次更改都会显示在回答下方，您可以撤销。",
+      "off": "只有在您要求时，AI 才会保存内容"
+    },
+    "account": "AI 还能从您的账号得知您的姓名（{name}）和邮箱（{email}）。",
+    "noAccount": "记忆关闭期间，AI 不会获得您的姓名或邮箱。",
+    "room": "已用空间",
+    "about": {
+      "title": "关于您",
+      "text": "长期有效的事实和偏好",
+      "label": "要记住的内容",
+      "example": "我喜欢简短的回答",
+      "empty": "尚未保存任何内容。您可以在上方添加，或在对话中说“请记住……”。"
+    },
+    "work": {
+      "title": "您处理过的内容",
+      "text": "关于主题、文件和决定的简短笔记。存满后，AI 最早的一条笔记会让出位置。",
+      "label": "您正在处理的事情",
+      "example": "为搬家比较两份租约",
+      "empty": "还没有笔记。当某个对话值得以后再看时，AI 会写一条。"
+    },
+    "byYou": "由您填写，{date}",
+    "byAi": "由 AI 填写，{date}",
     "edit": "编辑记忆",
     "editThis": "编辑：{text}",
     "deleteThis": "删除：{text}",
     "deleteAll": "全部删除",
     "deleteAllTitle": "要删除记忆中的所有内容吗？",
-    "deleteAllText": "所有已保存的偏好都将被移除。您的文件和对话会保留。",
-    "cleared": "记忆已清空"
+    "deleteAllText": "您和 AI 保存的所有内容都将被移除。您的文件和对话会保留。",
+    "cleared": "记忆已清空",
+    "changes": {
+      "title": "记忆已更新",
+      "added": "已添加",
+      "changed": "已更改",
+      "removed": "已移除",
+      "undo": "撤销",
+      "undoThis": "撤销：{text}",
+      "undone": "已撤销",
+      "edited": "之后又编辑过",
+      "gone": "已不在记忆中",
+      "back": "已重新在记忆中",
+      "open": "打开记忆"
+    }
   },
   "settings": {
     "title": "设置",
@@ -1079,6 +1392,10 @@
     "shares": {
       "title": "分享的链接",
       "text": "任何拥有链接的人都可以阅读的对话副本"
+    },
+    "ownDomain": {
+      "title": "您自己的域名",
+      "text": "在您的网址上分享聊天，显示您的名称和徽标"
     },
     "data": {
       "title": "您的数据",
@@ -1194,6 +1511,213 @@
       "google": "使用 Google 账号继续"
     }
   },
+  "connect": {
+    "title": "允许 {name} 读取您的文件吗？",
+    "signedIn": "您当前登录的是 {email}。",
+    "other": "使用其他账号",
+    "may": "它可以做什么",
+    "files": {
+      "title": "文件",
+      "text": "查看您的文件和项目，在其中搜索并阅读文字内容"
+    },
+    "chats": {
+      "title": "对话",
+      "text": "查看您的对话，在其中搜索并阅读回答"
+    },
+    "ask": {
+      "title": "提问",
+      "text": "让 AskMyStuff 根据您的文件作答。每次提问都计入您当天的提问次数"
+    },
+    "always": "始终开启",
+    "never": "它不能更改或删除任何内容，也看不到您的密码、邮箱或记忆。",
+    "goes": "它读取的内容会发送给该应用背后的公司，并适用该公司的规则。",
+    "back": "之后您将返回",
+    "thisComputer": "{place}（在这台电脑上）",
+    "named": "“{name}”这个名称由应用自行填写，我们没有核实。",
+    "namedFrom": "“{name}”这个名称来自 {website}，我们没有核实。",
+    "local": "仅当您刚刚亲自发起了此操作时才继续。您电脑上的其他程序也可能使用相同的名称。",
+    "allow": "允许",
+    "later": "您可以随时在设置的“已连接的应用”中断开它。",
+    "done": "返回 {name}",
+    "doneText": "现在可以关闭此页面了。",
+    "doneAgain": "没有反应？打开 {name}",
+    "problem": "无法连接 {name}",
+    "problemText": "该应用请求访问的方式不安全，或在此处不受支持。请更新应用后重试。",
+    "problemBack": "返回 {place}",
+    "empty": "没有需要允许的内容",
+    "emptyText": "当您连接某个应用时，它会打开此页面。指南中有具体方法。",
+    "guide": "阅读指南",
+    "failed": "操作未成功"
+  },
+  "connections": {
+    "title": "已连接的应用",
+    "text": "可以读取您文件的 AI 应用和密钥，例如 Claude 或 ChatGPT",
+    "address": "供您的应用使用的地址",
+    "copy": "复制地址",
+    "copied": "已复制",
+    "copyFailed": "您的浏览器不允许复制。请选中文字后手动复制。",
+    "guide": "如何连接 Claude、ChatGPT、Cursor 等应用",
+    "empty": "尚未连接任何应用。",
+    "list": "已连接的应用和密钥",
+    "app": "应用",
+    "key": "密钥",
+    "ending": "以 {hint} 结尾的密钥",
+    "files": "文件",
+    "chats": "对话",
+    "ask": "提问",
+    "used": "添加于 {added}。上次使用：{used}。",
+    "unused": "添加于 {added}。尚未使用。",
+    "until": "有效期至 {date}。",
+    "over": "已于 {date} 失效。",
+    "disconnect": "断开连接",
+    "disconnectThis": "断开连接：{name}",
+    "confirm": "断开 {name} 吗？",
+    "confirmText": "它会立即失去访问权限。已经读取的内容仍留在对方那里。",
+    "done": "已断开",
+    "all": "全部断开",
+    "allConfirm": "断开所有应用和密钥吗？",
+    "allText": "它们都会立即失去访问权限。若要再次使用，需要重新连接。",
+    "make": "创建密钥",
+    "makeText": "用于无法登录的应用和您自己的脚本。任何拥有该密钥的人都能读取您在此处允许的内容。",
+    "name": "名称",
+    "example": "我的脚本",
+    "life": "有效期",
+    "days": "{days, number} 天",
+    "forever": "直到我断开它",
+    "may": "它可以做什么",
+    "ready": "请立即复制您的密钥",
+    "once": "之后将无法再次查看。请像保管密码一样妥善保管。",
+    "yourKey": "您的密钥",
+    "copyKey": "复制密钥",
+    "finish": "完成"
+  },
+  "docs": {
+    "title": "指南",
+    "intro": "一步一步，更好地使用 AskMyStuff。",
+    "ownDomain": "连接您自己的域名，用带有您的名称和徽标的地址分享聊天。",
+    "jump": "本页内容",
+    "copy": "复制",
+    "copied": "已复制",
+    "mcp": {
+      "title": "在 Claude、ChatGPT 和其他应用中使用您的文件",
+      "intro": "AskMyStuff 也是一个 MCP 服务器。在您的 AI 应用中添加一个地址，它就能搜索和阅读您的文件，并指出每个事实所在的页码。它只会读取。",
+      "card": "连接 Claude、ChatGPT、Cursor、VS Code 或任何其他 MCP 应用，让它搜索和阅读您的文件。",
+      "address": "要添加的地址",
+      "does": {
+        "title": "它有什么用",
+        "text": "MCP 是一项开放标准，让 AI 应用可以使用其他服务。有了它，您平时使用的应用就能查阅您存放在这里的文件。您可以这样对它说：",
+        "first": "“在我的租房合同里找到提前通知期限，并告诉我在哪一页。”",
+        "second": "“逐项比较我的两份保险报价。”",
+        "third": "“按照我的 API 手册中的规则，为这个函数编写测试。”"
+      },
+      "start": {
+        "title": "开始之前",
+        "account": "您需要一个 AskMyStuff 账号，其中至少有一个文件。",
+        "allow": "连接应用时，它会打开 {host} 上的一个页面。请在那里登录，确认应用可以读取的内容，然后点击“允许”。切勿在其他地址的页面上输入您的密码。"
+      },
+      "claude": {
+        "title": "网页版、桌面版和手机版 Claude",
+        "open": "在 Claude 中打开“Customize”，然后打开“Connectors”。",
+        "add": "点击“Add”，再点击“Add custom connector”。",
+        "enter": "输入地址并继续。保留 Claude 检测到的设置，然后点击“Add”。",
+        "connect": "点击“Connect”，并在打开的页面上允许访问。",
+        "use": "在对话中点击“+”，然后在“Connectors”下打开 AskMyStuff。",
+        "team": "使用 Team 或 Enterprise 套餐时，需先由所有者在组织设置中添加此地址，之后每个人再连接自己的账号。"
+      },
+      "claudeCode": {
+        "title": "Claude Code",
+        "run": "在终端中运行一次：",
+        "signIn": "然后启动 Claude Code，输入 /mcp，选择 askmystuff 并登录。"
+      },
+      "chatgpt": {
+        "title": "ChatGPT",
+        "open": "在电脑上打开 chatgpt.com/plugins。",
+        "add": "点击加号按钮，选择“Add custom MCP server”。",
+        "enter": "输入一个名称（例如 AskMyStuff）和地址，并使用 OAuth 登录。",
+        "create": "阅读并确认警告，然后选择“Create as a plugin”。",
+        "allow": "在打开的页面上允许访问。",
+        "plans": "哪些套餐可以添加自己的服务器由 OpenAI 决定。如果看不到该按钮，说明您的套餐或工作区没有此功能。ChatGPT 不接受密钥。"
+      },
+      "cursor": {
+        "title": "Cursor",
+        "file": "将以下内容放入文件 ~/.cursor/mcp.json，或某个项目中的 .cursor/mcp.json：",
+        "signIn": "之后 Cursor 会在 MCP 设置中显示 askmystuff，并请您登录。"
+      },
+      "vscode": {
+        "title": "VS Code",
+        "run": "打开命令面板，运行“MCP: Add Server”，选择 HTTP 并输入地址。VS Code 会打开登录页面。",
+        "file": "若要与团队共享此设置，请将以下内容放入项目根目录下名为 .mcp.json 的文件。每个人用自己的账号登录："
+      },
+      "key": {
+        "title": "其他任何应用或脚本",
+        "text": "支持 HTTP 方式 MCP 的应用只需要地址。如果某个应用无法登录，请给它一个密钥。",
+        "make": "在 AskMyStuff 中打开设置，找到“已连接的应用”，点击“创建密钥”。",
+        "choose": "选择它可以读取的内容和到期时间。请复制密钥，因为它只显示一次。",
+        "header": "将密钥作为请求头添加到应用中。许多应用中的设置如下所示：",
+        "test": "您可以在终端中测试密钥。以下命令会列出服务器能做的事：",
+        "safe": "密钥就像密码。不要把它放在他人可以看到的文件中，不再需要时请断开它。"
+      },
+      "tools": {
+        "title": "应用可以做什么",
+        "text": "应用会自行选择合适的步骤。以下是全部步骤，每一个都只会读取。",
+        "list_files": "列出您的文件、所属项目以及是否已就绪。",
+        "list_projects": "列出您的项目。",
+        "search_files": "为问题找到最合适的段落，并附上文件、页码、章节和链接。",
+        "get_outline": "显示文件的标题以及每个章节的起始位置。",
+        "read_pages": "从某一页读到另一页。",
+        "summarize_file": "给出简短摘要和可引用的段落。",
+        "compare_files": "找出两个文件对同一主题的说法。",
+        "ask": "让 AskMyStuff 根据您的文件作答，并核查每个来源。不会在您的对话中保存任何内容。",
+        "list_chats": "列出您的对话。",
+        "search_chats": "查找包含特定词语的对话。",
+        "read_chat": "读取一个对话中的问题、回答和来源。",
+        "search": "以 ChatGPT 所需的形式进行搜索。",
+        "fetch": "以 ChatGPT 所需的形式返回搜索结果的文字。"
+      },
+      "sees": {
+        "title": "应用能看到什么，不能看到什么",
+        "files": "它可以看到您所有文件的名称和文字，包括项目中的文件。",
+        "chats": "只有当您保持“对话”开启时，它才能看到您的对话。",
+        "never": "它看不到您的密码、邮箱、记忆或分享的链接，也不能上传、更改或删除任何内容。",
+        "goes": "应用读取的内容会发送给该应用背后的公司，并适用该公司的规则。请只连接您放心让其查看文件的应用。"
+      },
+      "off": {
+        "title": "断开应用",
+        "text": "设置中的“已连接的应用”会列出每个应用和密钥、它可以读取的内容以及上次使用时间。“断开连接”会立即生效。",
+        "password": "设置新密码会断开所有应用和密钥，之后请重新连接。"
+      },
+      "limits": {
+        "title": "限制",
+        "calls": "每分钟 {calls, number} 个步骤，其中搜索最多 {searches, number} 次",
+        "ask": "通过 ask 每分钟最多提问 {asks, number} 次，每次都计入您当天的提问次数",
+        "connections": "{apps, number} 个已连接的应用和 {keys, number} 个密钥",
+        "unused": "连续 {days, number} 天未使用的应用会被断开"
+      },
+      "trouble": {
+        "title": "如果出现问题",
+        "slow": {
+          "question": "连接失败或耗时很长",
+          "answer": "无人使用时服务器会休眠，唤醒最多需要一分钟。请稍等片刻再试。"
+        },
+        "again": {
+          "question": "应用要求您重新登录",
+          "answer": "连接已结束：可能是被断开、您更改了密码，或已有 {days, number} 天未使用。请重新连接。"
+        },
+        "missing": {
+          "question": "它找不到文件中的某些内容",
+          "answer": "请在“文件”中确认该文件已就绪，然后使用文件中的词语和语言提问。"
+        },
+        "chats": {
+          "question": "它无法读取您的对话或提问",
+          "answer": "您连接时关闭了这一项。请在设置中断开该应用，然后重新连接。"
+        },
+        "header": {
+          "question": "使用密钥时应用显示 401 或“unauthorized”",
+          "answer": "请求头中需要有单词 Bearer、一个空格，然后是完整的密钥。也请在设置中确认密钥没有过期。"
+        }
+      }
+    }
+  },
   "export": {
     "files": "您上传的原始文件，按项目分文件夹存放",
     "chats": "您的对话，以可直接阅读的文本形式保存，并附带来源",
@@ -1229,7 +1753,7 @@
     "unauthorized": "请登录以继续。",
     "bad_origin": "此请求来自未知网站。",
     "invalid_request": "{field, select, email {这个邮箱地址似乎不正确。请检查是否输错。} password {请使用 8 到 200 个字符的密码。} name {请输入 1 到 80 个字符的名称。} other {此表单中有内容不正确。请检查后重试。}}",
-    "not_found": "{what, select, file {找不到此文件。} project {找不到此项目。} chat {找不到此对话。} memory {找不到此记忆。} passage {找不到此段落。} passkey {找不到此通行密钥。} message {找不到此消息。} other {找不到此页面。}}",
+    "not_found": "{what, select, file {找不到此文件。} project {找不到此项目。} chat {找不到此对话。} memory {找不到此记忆。} passage {找不到此段落。} passkey {找不到此通行密钥。} message {找不到此消息。} connection {找不到此连接。} other {找不到此页面。}}",
     "rate_limited": "{unit, select, minutes {{amount, plural, other {请求过于频繁。请在 # 分钟后重试。}}} other {{amount, plural, other {请求过于频繁。请在 # 秒后重试。}}}}",
     "email_taken": "使用此邮箱的账号已存在。请直接登录。",
     "bad_credentials": "邮箱和密码不匹配。",
@@ -1250,7 +1774,10 @@
     "passkey_exists": "此设备已有用于您账号的通行密钥。",
     "passkey_no_place": "此设备无法保存通行密钥。请先设置屏幕锁定，或使用手机。",
     "passkey_address": "通行密钥无法在此网址使用。",
-    "passkey_failed": "通行密钥未能生效。请重试，或使用其他方式。"
+    "passkey_failed": "通行密钥未能生效。请重试，或使用其他方式。",
+    "connect_unknown_app": "此处不认识这个应用。请在该应用中移除 AskMyStuff，然后重新添加。",
+    "connect_bad_return": "这个应用想把您送往一个它没有登记过的地址。未建立任何连接。",
+    "connect_lookup": "无法查询这个应用。请一分钟后重试。"
   },
   "appErrors": {
     "proof_needed": "请先验证您的身份。",
@@ -1276,7 +1803,7 @@
     "empty_question": "请先输入问题。",
     "too_many_projects": "最多可保留 {limit, number} 个项目。请先删除一个。",
     "too_many_files": "最多可保留 {limit, number} 个文件。请先删除一个。",
-    "bad_type": "只支持 PDF、DOCX、TXT 和 MD 文件。",
+    "bad_type": "不支持此类文件。请使用 PDF、Word、Excel、CSV、PowerPoint、文本、Markdown、HTML，或 PNG、JPG、WebP 照片。",
     "bad_content": "此文件的内容不是有效的 {type}。",
     "too_large": "此文件超过了 {limit, number} MB 的上限。",
     "too_large_unpacked": "此文件解压后过大。",
@@ -1291,8 +1818,18 @@
     "scope_gone": "您选择的文件已不存在。请选择其他文件。",
     "chat_running": "请等待此对话当前的回答完成，或先将其停止。",
     "nothing_to_redo": "没有可以重新回答的问题。",
+    "question_changed": "您打开后，这个聊天已有变化。请重新加载页面。",
+    "bad_calculation": "无法确认这些数字。",
+    "bad_diagram": "无法绘制此图表。",
+    "bad_made_file": "无法生成此文件。",
+    "server_busy": "服务器繁忙。请稍后再试。",
     "memory_full": "记忆已满。请先删除一些内容。",
     "memory_off": "记忆已关闭。您可以在“记忆”中将其开启。",
+    "not_your_words": "只有您自己写过的内容才能保存到记忆。",
+    "memory_after_file": "打开文件后，不会删除记忆中的任何内容。",
+    "memory_undone": "此更改已经撤销。",
+    "memory_changed": "这条内容之后又改过。请在“记忆”页面中编辑。",
+    "memory_too_long": "记忆中的每条内容最多 {limit, number} 个字符。",
     "sensitive": "密码、密钥、卡号和证件号码绝不会被保存。",
     "web_not_address": "这不是网页地址。",
     "web_no_scheme": "请使用以 https:// 或 http:// 开头的地址。",
@@ -1304,7 +1841,30 @@
     "web_status": "该网站返回了错误 {status}。",
     "web_too_large": "此页面超过了文件大小上限。",
     "web_type": "通过地址只能添加网页、PDF、TXT 和 MD 文件。",
-    "web_no_text": "此页面几乎没有可读取的文字。请在浏览器中将其另存为 PDF，然后上传。"
+    "web_no_text": "此页面几乎没有可读取的文字。请在浏览器中将其另存为 PDF，然后上传。",
+    "connect_too_many": "您最多可以连接 {limit, number} 个应用。请先在设置中断开一个。",
+    "too_many_keys": "您最多可以有 {limit, number} 个密钥。请先删除一个。",
+    "file_locked": "此文件受密码保护。请移除密码后重新上传。",
+    "photo_damaged": "此图片已损坏，无法打开。",
+    "no_operation": "请使用以下之一：{names}。",
+    "no_table": "{name} 不是表格。",
+    "no_sheet": "没有名为 {name} 的工作表。现有工作表：{names}。",
+    "no_column": "没有名为 {name} 的列。现有列：{names}。",
+    "domain_invalid": "请只输入域名，例如 chat.example.com。",
+    "domain_not_allowed": "无法连接这个名称。请使用您拥有的域名。",
+    "needs_subdomain": "请使用子域名，例如 chat.{domain}，而不是完整域名。",
+    "domain_taken": "另一个账号已连接此域名。",
+    "domain_refused": "无法连接此域名。它可能已被其他网站使用。",
+    "one_domain": "请先移除您当前的域名。",
+    "domains_full": "目前无法连接更多域名。",
+    "domains_down": "负责连接域名的服务没有响应。请过几分钟再试。",
+    "domain_not_working": "您的域名需要先正常工作。请查看“设置”。",
+    "short_name_invalid": "请使用 3 到 40 个英文字母、数字和连字符，开头和结尾不能是连字符。",
+    "short_name_reserved": "此名称已保留。请换一个。",
+    "short_name_taken": "您的另一个聊天已使用此名称。",
+    "picture_unreadable": "请使用 PNG、JPEG 或 WebP 图片。",
+    "picture_too_many_pixels": "此图片太大。请使用不超过 4000 × 4000 的图片。",
+    "picture_too_large": "此图片超过了 {limit, number} MB 的上限。"
   },
   "saved": {
     "notFound": "我没有在您的文件中找到答案。",
@@ -1337,8 +1897,28 @@
     "stepNoPassages": "没有段落",
     "stepPassagesIn": "{files, plural, other {# 个文件}}中的 {passages, plural, other {# 个段落}}",
     "stepPassagesInBoth": "{first} 和 {second} 中的 {count, plural, other {# 个段落}}",
+    "stepLines": "{count, plural, other {# 条内容}}",
     "stepLimit": "已达到工具使用上限",
     "stepTimedOut": "已超时",
-    "stepFailed": "失败"
+    "stepFailed": "失败",
+    "fileLocked": "此文件受密码保护。请移除密码后重新上传。",
+    "pictureDamaged": "此图片已损坏，无法打开。",
+    "excelDamaged": "此 Excel 文件已损坏，无法打开。",
+    "tableDamaged": "此表格已损坏，无法读取。",
+    "slidesDamaged": "此 PowerPoint 文件已损坏，无法打开。",
+    "slidesTooLong": "此演示文稿有 {slides, number} 张幻灯片，上限为 {limit, number} 张。",
+    "pictureTooLarge": "此图片的像素过多。请保存一份较小的副本再上传。",
+    "photoNeedsKey": "读取照片需要 Gemini API 密钥。",
+    "photoUnread": "暂时无法读取此照片。请稍后重新处理。",
+    "formulasEmpty": "此文件中的部分公式没有保存结果，因此这些单元格在这里是空的。请在 Excel 中打开并保存，然后重新上传。",
+    "rowsLeftOut": "只读取了此文件的前 {count, number} 行，文件中还有更多行。",
+    "rowsNotSearched": "搜索范围为前 {count, number} 行，共 {total, number} 行。求和时会使用所有行。",
+    "stepSum": "{column}的总和：{value}，来自 {count, plural, other {# 行}}",
+    "stepAverage": "{column}的平均值：{value}，来自 {count, plural, other {# 行}}",
+    "stepLowest": "{column}的最小值：{value}，来自 {count, plural, other {# 行}}",
+    "stepHighest": "{column}的最大值：{value}，来自 {count, plural, other {# 行}}",
+    "stepCount": "{column}的数量：{value}，来自 {count, plural, other {# 行}}",
+    "stepGroups": "{column}：{count, plural, other {# 行}}得出 {results, plural, other {# 个结果}}",
+    "stepNoRows": "没有符合条件的行"
   }
 }

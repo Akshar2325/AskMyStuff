@@ -46,6 +46,7 @@ function Row({ share }: { share: Share }) {
   const t = useTranslations("share");
   const format = useFormatter();
   const turnOff = useTurnOffShare(share.thread_id);
+  const url = share.own?.url ?? share.url;
   const date = format.dateTime(new Date(share.updated_at), { dateStyle: "long" });
   return (
     <li className="flex items-center gap-1 border-b border-hairline py-3 last:border-b-0 last:pb-0">
@@ -57,12 +58,12 @@ function Row({ share }: { share: Share }) {
       </div>
       <Tip label={t("open")}>
         <Button asChild variant="ghost" size="icon">
-          <a href={share.url} target="_blank" aria-label={t("list.open", { title: share.title })}>
+          <a href={url} target="_blank" aria-label={t("list.open", { title: share.title })}>
             <ExternalLink strokeWidth={1.5} />
           </a>
         </Button>
       </Tip>
-      <CopyLink url={share.url} small />
+      <CopyLink url={url} small />
       <Tip label={t("list.turnOff")}>
         <Button
           variant="ghost"

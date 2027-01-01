@@ -13,6 +13,7 @@ import { answerOf } from "@/lib/chat";
 import { useShare, useShareChat, useTurnOffShare } from "@/lib/queries";
 import type { ChatMessage, OwnShare } from "@/lib/types";
 import { useMedia } from "@/lib/use-media";
+import { ShareAddress, ShortName } from "./share-address";
 
 /** "Share" above a chat: a link to a copy of it, which can be updated and turned off here. */
 export function ShareChat({
@@ -94,20 +95,25 @@ function LinkIsOn({ share, files }: { share: OwnShare; files: string[] }) {
   const update = useShareChat(share.thread_id, t("updated"));
   const turnOff = useTurnOffShare(share.thread_id);
   const phone = useMedia("(pointer: coarse)");
+  const [onOwn, setOnOwn] = useState(true);
+  const own = onOwn ? share.own : null;
+  const url = own?.url ?? share.url;
   const date = format.dateTime(new Date(share.updated_at), { dateStyle: "long" });
   return (
     <div className="mt-2 grid gap-5 text-sm leading-relaxed">
       <p>{t("on", { date })}</p>
+      {share.own && <ShareAddress host={share.own.host} own={onOwn} onChange={setOnOwn} />}
       <div className="flex gap-2">
         <Input
           readOnly
           aria-label={t("label")}
-          value={share.url}
+          value={url}
           onFocus={(event) => event.currentTarget.select()}
           className="min-w-0 flex-1 truncate"
         />
-        <CopyLink url={share.url} className="h-11" />
+        <CopyLink url={url} className="h-11" />
       </div>
+      {own && <ShortName key={own.name} threadId={share.thread_id} own={own} />}
       {share.outdated ? (
         <>
           <p>{t("outdated")}</p>
@@ -138,14 +144,14 @@ function LinkIsOn({ share, files }: { share: OwnShare; files: string[] }) {
             variant="ghost"
             className="px-2.5"
             // Closing the sheet without sending is not a problem to report.
-            onClick={() => navigator.share({ title: share.title, url: share.url }).catch(() => {})}
+            onClick={() => navigator.share({ title: share.title, url }).catch(() => {})}
           >
             <Send strokeWidth={1.5} />
             {t("send")}
           </Button>
         )}
         <Button asChild variant="ghost" className="px-2.5">
-          <a href={share.url} target="_blank">
+          <a href={url} target="_blank">
             <ExternalLink strokeWidth={1.5} />
             {t("open")}
           </a>

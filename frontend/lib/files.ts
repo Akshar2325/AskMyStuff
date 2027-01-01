@@ -5,10 +5,32 @@ export const MAX_MB = 10;
 export const ACCEPT = {
   "application/pdf": [".pdf"],
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": [".pptx"],
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+  "application/vnd.ms-excel": [".xls"],
+  "text/csv": [".csv"],
+  "text/tab-separated-values": [".tsv"],
   "text/plain": [".txt"],
   "text/markdown": [".md"],
+  "text/html": [".html", ".htm"],
+  "image/png": [".png"],
+  "image/jpeg": [".jpg", ".jpeg"],
+  "image/webp": [".webp"],
 };
 const EXTENSIONS = Object.values(ACCEPT).flat();
+/** For the file window of the browser. */
+export const PICKER = EXTENSIONS.join(",");
+
+/** What a file is, by the ending of its name, which it keeps when someone renames it. */
+export function kindOf(name: string): "pdf" | "slides" | "table" | "photo" | "page" | "text" {
+  const ending = name.toLowerCase().split(".").at(-1) ?? "";
+  if (ending === "pdf") return "pdf";
+  if (ending === "pptx") return "slides";
+  if (["xlsx", "xls", "csv", "tsv"].includes(ending)) return "table";
+  if (["png", "jpg", "jpeg", "webp"].includes(ending)) return "photo";
+  if (["html", "htm"].includes(ending)) return "page";
+  return "text";
+}
 
 /** Why a file cannot be uploaded, or null when it can. The server checks again. */
 export function rejection(file: { name: string; size: number }): ApiError | null {
@@ -28,9 +50,12 @@ export function originalFile(
   file: { id: string; name: string },
   page?: number | null,
 ) {
-  const href = `/api/v1/documents/${file.id}/file${page ? `#page=${page}` : ""}`;
-  if (file.name.toLowerCase().endsWith(".docx")) return { href, label: t("download") };
-  return { href, label: page ? t("openAt", { page }) : t("open") };
+  const href = `/api/v1/documents/${file.id}/file`;
+  const kind = kindOf(file.name);
+  if (kind === "pdf" && page) return { href: `${href}#page=${page}`, label: t("openAt", { page }) };
+  // The others open in the program that is made for them.
+  const opens = kind === "pdf" || kind === "photo" || /\.(txt|md)$/i.test(file.name);
+  return { href, label: t(opens ? "open" : "download") };
 }
 
 export function fileSize(t: WordsOf<"files">, bytes: number): string {

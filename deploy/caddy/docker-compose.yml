@@ -1,0 +1,39 @@
+# Caddy for people's own domains, on a server of its own. See README.md.
+#   docker compose up -d        start, or take over a change
+#   docker compose logs -f      see what it does
+name: askmystuff-domains
+
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      API_URL: ${API_URL:?Copy .env.example to .env and fill it in}
+      SHARE_ORIGIN: ${SHARE_ORIGIN:?Copy .env.example to .env and fill it in}
+      ACME_EMAIL: ${ACME_EMAIL:?Copy .env.example to .env and fill it in}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # The certificates. Keep this: Let's Encrypt gives only a few new ones for a name each week.
+      - caddy-data:/data
+      - caddy-config:/config
+    # About 50 MB for 1,000 domains, so the smallest server is enough.
+    mem_limit: 256m
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:2020/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+volumes:
+  caddy-data:
+  caddy-config:

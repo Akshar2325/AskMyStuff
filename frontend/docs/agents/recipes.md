@@ -60,3 +60,10 @@ In the app, add a CSS utility in `app/globals.css`. On the landing page, use a `
 
 See [the game](../features/not-found.md). The rules are in `components/not-found/run.ts`, and
 `tests/run.test.ts` proves that every run can be won.
+
+## Add a guide under /docs
+
+1. Write it in `lib/docs.ts` as a `Guide`: sections with text, steps, code and terms. The words go in `docs` in
+   every file of `messages/`. Add it to `guides`, which feeds the page `/docs` and its Markdown.
+2. Add `app/[locale]/(site)/docs/<name>/page.tsx` and `app/[locale]/docs/<name>.md/route.ts`, like those of `mcp`.
+3. Add the name to `GUIDES` in `next.config.ts`, to `app/sitemap.ts` and to `llmsTxt` in `lib/markdown.ts`.

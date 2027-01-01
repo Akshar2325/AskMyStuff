@@ -12,7 +12,7 @@ from app.api.chat_export import file_name, to_markdown
 from app.api.deps import CurrentUser, Db
 from app.api.projects import own_project
 from app.core.errors import AppError, not_found
-from app.db.models import Document, Feedback, Message, Thread
+from app.db.models import Document, Feedback, MadeFile, Message, Thread
 
 router = APIRouter(prefix="/threads", tags=["threads"])
 
@@ -67,6 +67,7 @@ def answer_data(message: Message, rating: str | None = None) -> dict:
         "model": message.model,
         "latencyMs": message.latency_ms,
         "rating": rating,
+        "files": [part["data"] for part in message.parts if part["type"] == "data-file"],
     }
 
 
@@ -214,7 +215,17 @@ async def get_thread(thread_id: uuid.UUID, current: CurrentUser, db: Db) -> dict
         .where(Message.thread_id == thread_id)
         .order_by(Message.seq)
     )
-    return thread_out(thread) | {"messages": [message_out(m, rating) for m, rating in rows]}
+    messages = [message_out(m, rating) for m, rating in rows]
+    # Only the newest made files are kept. An older answer still names its own.
+    kept = set(await db.scalars(select(MadeFile.id).where(MadeFile.thread_id == thread_id)))
+    for message in messages:
+        for part in message["parts"]:
+            if part["type"] == "data-answer":
+                part["data"]["files"] = [
+                    file | {"gone": uuid.UUID(file["id"]) not in kept}
+                    for file in part["data"]["files"]
+                ]
+    return thread_out(thread) | {"messages": messages}
 
 
 @router.delete("/{thread_id}", status_code=204)

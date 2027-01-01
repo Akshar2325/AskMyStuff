@@ -24,7 +24,7 @@ export function WhileWaking({
     if (tries === PAUSES.length) return;
     let gone = false;
     const timer = setTimeout(async () => {
-      const awake = await fetch("/api/v1/health").then(
+      const awake = await fetch("/share/awake.json").then(
         (response) => response.ok,
         () => false,
       );

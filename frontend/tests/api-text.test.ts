@@ -69,6 +69,12 @@ describe("sentences from the API", () => {
     "1 passage in 1 file",
     "6 passages in rent and pets.pdf and notes.docx",
     "notes.docx is not ready yet.",
+    "This presentation has 312 slides. The limit is 200.",
+    "Search covers the first 100 of 300 rows. Totals use all of them.",
+    "Only the first 49 rows of this file were read. It has more.",
+    "Sum of Rent: now: ₹36,75,075 from 300 rows",
+    "Rent: 2 results from 3 rows",
+    "There is no column called Price. These are there: Tenant, Rent.",
     "I couldn't find this in your files.",
   ])("says %j the same way in English", (sentence) => {
     expect(savedText(words, sentence)).toBe(sentence);

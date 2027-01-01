@@ -38,6 +38,12 @@ it("describes where a citation is", () => {
   expect(place(2, 2, "Lease > 4. Deposit")).toBe("Page 2, 4. Deposit");
   expect(place(2, 3, null)).toBe("Pages 2 to 3");
   expect(place(null, null, "Webhooks")).toBe("Webhooks");
+  const of = (document_name: string, page_start: number | null, section: string | null) =>
+    citationPlace(source, { page_start, page_end: page_start, section, document_name });
+  expect(of("rents.xlsx", null, "Rent, May, rows 12-1020")).toBe("Rent, May, Rows 12 to 1020");
+  expect(of("rents.CSV", null, "row 7")).toBe("Row 7");
+  expect(of("notes.md", null, "Seats, rows 1-2")).toBe("Seats, rows 1-2");
+  expect(of("roof.pptx", 3, "Costs")).toBe("Slide 3, Costs");
 });
 
 describe("markQuotes", () => {

@@ -38,7 +38,7 @@
   "meta": {
     "site": {
       "title": "AskMyStuff: ask your files, get the line that proves it",
-      "description": "Upload PDFs, Word files and notes, then ask questions. Every answer comes only from your files and links to the exact passage."
+      "description": "Upload PDFs, Word and Excel files, slides or photos, then ask questions. Every answer comes only from your files and links to the exact passage."
     },
     "tour": {
       "title": "Screenshots and logo",
@@ -51,6 +51,18 @@
     "terms": {
       "title": "Terms",
       "description": "Plain rules for using AskMyStuff: your files, answers and fair use."
+    },
+    "guides": {
+      "title": "Guides",
+      "description": "Step-by-step guides for AskMyStuff: connect Claude, ChatGPT, Cursor and other apps to your files."
+    },
+    "mcp": {
+      "title": "MCP server: your files in Claude, ChatGPT and Cursor",
+      "description": "Connect AskMyStuff to Claude, ChatGPT, Cursor, VS Code or any MCP app. It searches and reads your files, read-only, and names the page behind each fact."
+    },
+    "ownDomain": {
+      "title": "Use your own domain for shared chats",
+      "description": "Connect a subdomain of a domain you own with two DNS records, and share chats at your own address, with your name and logo."
     },
     "signIn": {
       "title": "Sign in",
@@ -66,6 +78,7 @@
     "forgotPassword": "Reset your password",
     "resetPassword": "Choose a new password",
     "onboarding": "Get started",
+    "connect": "Connect an app",
     "app": "Your files",
     "notFound": "Page not found",
     "shortcuts": {
@@ -78,10 +91,11 @@
       "onlyFiles": "Answers only from uploaded files",
       "exactPassage": "Links every claim to the exact passage",
       "saysNo": "Says so when the files do not cover a question",
-      "formats": "Reads PDF, DOCX, TXT and MD files",
+      "formats": "Reads PDF, Word, Excel, CSV, PowerPoint, text, Markdown and HTML files, and PNG, JPG and WebP photos",
       "projects": "Projects that keep the files of one topic apart",
       "sharing": "Shares a chat by link, read-only and with its sources, until you turn the link off",
-      "export": "Saves all your data as one ZIP file"
+      "export": "Saves all your data as one ZIP file",
+      "apps": "Works as a read-only MCP server for Claude, ChatGPT, Cursor and other AI apps"
     }
   },
   "markdown": {
@@ -93,7 +107,7 @@
     "createAccount": "Create an account",
     "signIn": "Sign in",
     "madeBy": "Made by {maker}.",
-    "about": "AskMyStuff is a web app. It does not search the web, and it tells the user when their files do not cover a question. It reads PDF, DOCX, TXT and MD files up to 10 MB and 200 pages. Using it needs an account, and everything under {address} is private to that account. It was made by {maker}.",
+    "about": "AskMyStuff is a web app. It does not search the web, and it tells the user when their files do not cover a question. It reads PDF, Word, Excel, CSV, PowerPoint, text, Markdown and HTML files and photos up to 10 MB and 200 pages. Using it needs an account, and everything under {address} is private to that account. It was made by {maker}.",
     "pages": "Pages",
     "home": "Home",
     "homeAbout": "what it does, how it works and common questions",
@@ -103,6 +117,11 @@
     "privacyAbout": "what is stored, what goes to an AI provider and how to delete it",
     "terms": "Terms",
     "termsAbout": "rules for using the app",
+    "guides": "Guides",
+    "mcp": "MCP server",
+    "mcpAbout": "how to connect Claude, ChatGPT, Cursor, VS Code and other apps to your files, and what they can do",
+    "ownDomain": "Your own domain",
+    "ownDomainAbout": "how to share chats at an address of your own",
     "optional": "Optional",
     "allPages": "All pages in one file"
   },
@@ -132,6 +151,7 @@
     "inside": "What’s inside",
     "tour": "Tour",
     "questions": "Questions",
+    "guides": "Guides",
     "yourFiles": "Your files",
     "createAccount": "Create account",
     "signIn": "Sign in",
@@ -162,7 +182,7 @@
   },
   "landing": {
     "title": "Ask your files. Get the line that proves it.",
-    "text": "Upload PDFs, Word files and notes, then ask in plain words. AskMyStuff answers only from what you uploaded and takes you to the exact sentence.",
+    "text": "Upload PDFs, Word and Excel files, slides or photos, then ask in plain words. AskMyStuff answers only from what you uploaded and takes you to the exact sentence.",
     "upload": "Upload your first file",
     "seeHow": "See how it works",
     "ask": {
@@ -177,7 +197,7 @@
       "title": "From a file you never finished to a straight answer",
       "add": {
         "title": "Add a file",
-        "text": "Drop in a PDF, Word file, text file or Markdown note. You can add more at any time, even in the middle of a chat."
+        "text": "Drop in a PDF, a Word or Excel file, slides, a photo or a note. You can add more at any time, even in the middle of a chat."
       },
       "split": {
         "title": "It becomes passages",
@@ -234,7 +254,7 @@
     },
     "memory": {
       "title": "It remembers how you like answers, not what to say",
-      "text": "Preferences carry over to every chat. They change the tone and the format. Facts still come from your files.",
+      "text": "Preferences and short notes about your work carry over to every chat. You see each change and can undo it. Facts still come from your files.",
       "label": "Memory",
       "preference": "Prefers short answers",
       "short": "24 hours of written notice.",
@@ -286,7 +306,7 @@
       "text": "This project holds files about a flat. A question about an API gets no made-up answer."
     },
     "files": {
-      "title": "PDF, Word, text and Markdown in one list",
+      "title": "All kinds of files in one list",
       "text": "Drop in files or add a web page. Each file shows when it is ready and which project it belongs to."
     },
     "projects": {
@@ -332,7 +352,7 @@
     },
     "files": {
       "question": "Which files can I upload?",
-      "answer": "PDF, DOCX, TXT, MD and public web pages. A file can be up to 10 MB and 200 pages, and you can keep 20 files at a time. Scanned PDFs work when the server has a Gemini API key."
+      "answer": "PDF, Word (DOCX), Excel (XLSX and XLS), CSV and TSV, PowerPoint (PPTX), TXT, MD and HTML files, PNG, JPG and WebP photos, and public web pages. A file can be up to 10 MB and 200 pages, and you can keep 20 files at a time. A total over a spreadsheet uses all the rows that were read, not only the ones a search finds, and answers can show pictures and diagrams from your files. Photos and scanned PDFs work when the server has a Gemini API key."
     },
     "topics": {
       "question": "Can I keep topics apart?",
@@ -341,6 +361,10 @@
     "wrong": {
       "question": "Can it still be wrong?",
       "answer": "Yes. It can misread a passage or miss one. That is why each claim links to its source: open the citation and you see the sentence highlighted on the real page of your PDF. If an answer sums up a passage in other words, the whole passage is marked instead."
+    },
+    "memory": {
+      "question": "What does it remember about me?",
+      "answer": "Your name and email, how you like answers, and short notes about what you worked on. The AI can add a note after an answer, and you can undo it right there. Everything is on the Memory page, where you can edit it, delete it or turn memory off."
     },
     "who": {
       "question": "Who can see my files?",
@@ -354,9 +378,21 @@
       "question": "Can I show a chat to someone else?",
       "answer": "Yes. “Share” above a chat makes a link to a read-only copy with its sources. People see your questions, the answers, the names of the files and the quoted lines, but never your name or the files themselves. You can turn the link off at any time."
     },
+    "ownDomain": {
+      "question": "Can shared chats open on my own domain?",
+      "answer": "Yes, if “Your own domain” is in your Settings. Connect a subdomain of a domain you own with two DNS records, and choose a name, a logo and a preview picture. Each of these pages ends with a link to AskMyStuff, and the normal links go on working."
+    },
     "export": {
       "question": "Can I take my data with me?",
       "answer": "Yes. One button in Settings saves everything as a ZIP file: your files as you uploaded them, your chats with their sources, and all of it again as data for other programs."
+    },
+    "apps": {
+      "question": "Can Claude, ChatGPT or Cursor use my files?",
+      "answer": "Yes, if you connect them yourself. AskMyStuff is also an MCP server, so these apps can search and read your files and name the page behind each fact. They can only read. You choose if they may see your chats, and you can disconnect them at any time. “Guides” at the end of this page shows how."
+    },
+    "make": {
+      "question": "Can it do sums, draw diagrams and make files?",
+      "answer": "Yes, from what your files say. It adds up numbers exactly and shows where each one stands. It draws diagrams of a process or a structure. And it makes a PDF, Word, Markdown, text, CSV or Excel file, or a ZIP of several, with the sources at the end."
     },
     "web": {
       "question": "Does it search the web?",
@@ -372,13 +408,13 @@
     "intro": "The short version: your files are used to answer your questions, and an AI provider sees the parts it needs.",
     "stored": {
       "title": "What is stored",
-      "account": "Your name, your email and a scrambled form of your password. If you sign in with Google, your Google account number instead of a password. The files you upload, the passages made from them, your chats, and anything saved to memory.",
+      "account": "Your name, your email and a scrambled form of your password. If you sign in with Google, your Google account number instead of a password. The files you upload, the passages and pictures taken from them, your chats, and anything saved to memory.",
       "twoStep": "If you turn on two-step login: the public half of each passkey, the key of your authenticator app in encrypted form, and your backup codes in scrambled form. Your fingerprint and your face never leave your device.",
       "browser": "One cookie keeps you signed in, and another remembers your language. Your light or dark theme is remembered in your browser. There is no advertising and no tracking."
     },
     "leaves": {
       "title": "What leaves the server",
-      "provider": "To answer a question, the question and the passages it needs go to an AI provider: Google Gemini, or Groq when Gemini is unavailable. When a file is indexed, its text goes to Gemini too.",
+      "provider": "To answer a question, the question and the passages it needs go to an AI provider: Google Gemini, or Groq when Gemini is unavailable. When a file is indexed, its text goes to Gemini too, and so do photos, scanned pages and the pictures inside it, to be read and described.",
       "deepseek": "If you choose DeepSeek in a chat, the question, the recent messages and the passages go to MegaSeek.dev, a service that runs this model and has its own rules for what it receives. If it fails, Gemini answers instead.",
       "freeTier": "On Gemini’s free tier, Google can use that content to improve its products, and people at Google may read it. Do not upload private, confidential or client documents while the app runs on the free tier.",
       "microphone": "If you use the microphone button, your browser turns the speech into text. Chrome and some others send the sound to their maker for that. It never reaches this server.",
@@ -387,18 +423,25 @@
     },
     "who": {
       "title": "Who can see it",
-      "others": "Other users cannot see your files, chats or memory. The one exception is a chat that you share by link yourself. Whoever runs this server can reach its database and storage.",
+      "others": "Other users cannot see your files, chats or memory. The one exception is a chat that you share by link yourself. Apps that you connect see what you allow them to read. Whoever runs this server can reach its database and storage.",
       "ratings": "When you rate an answer, the owner of this site sees the rating and your comment, without your name, your question, the answer or your files."
     },
     "sharing": {
       "title": "Chats you share by link",
       "copy": "“Share” above a chat makes a copy of it that everyone with the link can read, without an account. The copy has the title, your questions, the answers and, for each source, the name of the file, the page, the section and the quoted sentences. It does not have your name, your email, the file itself, the rest of the passage or anything you write later.",
       "link": "The link cannot be guessed, and search engines are told not to list the page. But whoever has the link can pass it on.",
+      "ownDomain": "If you connect your own domain, its name goes to Custom Domain API or to a server of this website with Caddy, whichever you choose. It passes visits on, and gets the certificate from Let’s Encrypt. Chats you share on that domain also show the name, the logo and the preview picture that you chose for them. All of this ends when you remove them in Settings or delete your account.",
       "off": "You can turn a link off above the chat or in Settings, and the page is gone at once. Deleting the chat, its project or your account does the same. What someone has already saved or copied cannot be taken back."
+    },
+    "apps": {
+      "title": "Apps you connect",
+      "what": "You can connect an AI app, such as Claude or ChatGPT, or make a key for one. It can then read your files, and your chats if you allow that. It cannot change or delete anything, and it does not get your password, your email or your memory.",
+      "where": "What an app reads goes to the company behind that app, and its rules apply there. Connect only apps that you trust with your files.",
+      "stored": "We store the name of the app, what you allowed, and when it was added and last used. Keys and tokens are stored in scrambled form only. You can disconnect an app in Settings, and it loses access at once. What it has already read cannot be taken back."
     },
     "memory": {
       "title": "Memory",
-      "text": "The app can remember lasting preferences, such as wanting short answers. You can read, edit, delete or turn off memory at any time. Passwords, keys and card numbers are never saved to it."
+      "text": "The app keeps lines about you, such as wanting short answers, and short notes about what you worked on, such as a topic or the name of a file. The AI can add them by itself after an answer. You see each change under the answer and can undo it. While memory is on, your name, your email, the name of the chat’s project and the lines that may matter go to the AI provider with your questions. While it is off, none of this is sent and nothing is saved. You can read, edit, delete or turn off memory at any time. Passwords, keys and card numbers are never saved to it."
     },
     "deleting": {
       "title": "Deleting",
@@ -428,6 +471,54 @@
     "fair": {
       "title": "Fair use",
       "text": "The app runs on free services with shared limits, so each account has a daily limit. Do not try to get around it or to reach other people’s data."
+    }
+  },
+  "ownDomainGuide": {
+    "title": "Share chats on your own domain",
+    "intro": "Connect a subdomain of a domain you own, and your shared chats open at your address, with your name and logo. It takes two DNS records and usually a few minutes.",
+    "before": {
+      "title": "What you need",
+      "domain": "A domain you own, and access to its DNS settings. You connect a subdomain such as chat.example.com, not the whole domain, so your website and your email stay as they are.",
+      "offered": "Look for “Your own domain” in Settings. If it is not there, the AskMyStuff you use cannot connect domains. That can be so for a copy that someone runs on a server of their own."
+    },
+    "connect": {
+      "title": "Connect it",
+      "enter": "In Settings, under “Your own domain”, enter the name, such as chat.example.com, and press “Connect”.",
+      "record": "Open the DNS settings at the company that manages your domain. Add the CNAME record that Settings shows. Copy the name and the value from there, not from another guide.",
+      "proof": "Add the TXT record shown in Settings. It proves that you own the domain. Keep it in DNS while you use your domain.",
+      "others": "Delete other A, AAAA and CNAME records with the same name. They would lead visitors somewhere else.",
+      "wait": "Leave Settings open, or press “Check now”. When it says “Working”, you are done."
+    },
+    "providers": {
+      "title": "At your DNS provider",
+      "cloudflare": "Cloudflare: open your domain, then DNS and Records. Add the record and set its proxy status to “DNS only”, so that the cloud is grey.",
+      "godaddy": "GoDaddy: open your domain, then DNS, and add a record. The name is only the part before your domain.",
+      "namecheap": "Namecheap: open Domain List, then Manage and Advanced DNS, and add a record. “Host” is the name.",
+      "hostinger": "Hostinger: open the DNS records of your domain. “Points to” or “Target” is the value.",
+      "others": "Elsewhere: most want only the part before your domain, such as chat. An @ stands for the domain itself. If the dot at the end of the value is refused, leave it out."
+    },
+    "share": {
+      "title": "Share a chat",
+      "address": "“Share” above a chat now offers two addresses: your domain and the normal one. Both open the same copy, and “Turn off link” ends both.",
+      "short": "On your domain you can give a link a short name, such as chat.example.com/lease. Others can guess a short name. The long link cannot be guessed, so use that one for anything that is not for everyone."
+    },
+    "visitors": {
+      "title": "What visitors see",
+      "page": "The chat with its sources, under the name and logo you chose in Settings. Messengers show your preview picture with the link. Every page ends with “Made with AskMyStuff” and a link to this website.",
+      "only": "Nothing else opens on your domain: no sign-in and no app. The address without a chat, such as chat.example.com, leads to AskMyStuff. Search engines are told not to list these pages."
+    },
+    "trouble": {
+      "title": "If it does not work",
+      "wait": "DNS changes usually arrive within minutes, but can take a day or two.",
+      "name": "Check the name of the record. Many providers add your domain by themselves, and then chat.example.com becomes chat.example.com.example.com.",
+      "proxy": "At Cloudflare, an orange cloud hides where the name leads. Switch it to “DNS only”.",
+      "caa": "If HTTPS is not there after an hour, look for CAA records of your domain. They have to allow letsencrypt.org.",
+      "broken": "If Settings says “Not working any more”, a DNS record was changed or deleted. Add it again, and the links open again."
+    },
+    "remove": {
+      "title": "Remove it",
+      "press": "Press “Remove domain” in Settings. Links on your domain stop at once, and the normal links go on working. Then delete the DNS records, so that the name no longer leads here.",
+      "auto": "A domain that does not work within 7 days is removed by itself, and so is one that has not worked for 30 days. Deleting your account removes it too."
     }
   },
   "paper": {
@@ -638,6 +729,7 @@
     "ownTitle": "Ask your own files",
     "ownText": "Add a PDF or a note, ask in plain words, and see the sentence each answer comes from.",
     "seeHow": "See how it works",
+    "madeWith": "Made with <name></name>",
     "note": "Answers can be wrong. The numbers show the lines they rest on. The files themselves are not shared, and neither is anything written after this copy was made.",
     "busy": {
       "title": "Too many visits at once",
@@ -755,6 +847,27 @@
       "check": "Answers can be wrong. Open a source to check",
       "used": "{used, number} of {limit, number} questions used today"
     },
+    "length": {
+      "label": "Answer length",
+      "short": {
+        "name": "Short",
+        "text": "Only the point, in a few sentences"
+      },
+      "normal": {
+        "name": "Normal",
+        "text": "As long as the question needs"
+      },
+      "detailed": {
+        "name": "Detailed",
+        "text": "Every point, with conditions and numbers"
+      }
+    },
+    "edit": {
+      "action": "Edit question",
+      "label": "Change your question",
+      "hint": "The answer below will be replaced",
+      "send": "Ask again"
+    },
     "voice": {
       "start": "Use the microphone",
       "stop": "Stop the microphone",
@@ -806,7 +919,28 @@
       "whole": "The answer sums up this passage, so the whole passage is marked.",
       "position": "Source {number, number} of {total, number}",
       "previous": "Previous source",
-      "next": "Next source"
+      "next": "Next source",
+      "slide": "Slide {page, number}",
+      "slides": "Slides {from, number} to {to, number}",
+      "row": "Row {row}",
+      "rows": "Rows {from} to {to}",
+      "sheetAndRows": "{sheet}, {rows}"
+    },
+    "calculation": {
+      "title": "Calculation",
+      "sum": "Total",
+      "average": "Average",
+      "min": "Smallest",
+      "max": "Largest",
+      "count": "Number of values",
+      "result": "Result",
+      "all": "Show all {count, number} numbers",
+      "question": "From your question"
+    },
+    "made": {
+      "list": "Files made for you",
+      "download": "Download {name}",
+      "gone": "No longer kept. Ask for it again."
     },
     "suggest": {
       "summary": "Summarize {name}",
@@ -818,6 +952,15 @@
       "webhooks": "How are webhooks signed?"
     },
     "weak": "Based on one passage that matches only loosely. <open>Open it to check</open>"
+  },
+  "diagram": {
+    "label": "Diagram",
+    "drawing": "Drawing the diagram",
+    "failed": "This diagram cannot be drawn. Here is its code.",
+    "copy": "Copy the Mermaid code",
+    "copied": "Copied",
+    "download": "Download as a picture",
+    "enlarge": "Show it larger"
   },
   "pdf": {
     "view": "How to show the source",
@@ -879,6 +1022,98 @@
       "allOff": "All links are off"
     }
   },
+  "ownDomain": {
+    "guide": "Step-by-step guide",
+    "intro": "Show your shared chats at an address of your own. Enter a subdomain of a domain you own. Links you shared before go on working.",
+    "label": "Subdomain",
+    "connect": "Connect",
+    "provider": {
+      "title": "How should it be connected?",
+      "hosted": {
+        "name": "Custom Domain API",
+        "text": "A service that looks after the certificate."
+      },
+      "caddy": {
+        "name": "Our own server (Caddy)",
+        "text": "A server of this website. It has room for more domains."
+      },
+      "places": "{used, number} of {limit, number} places used",
+      "full": "Full: {used, number} of {limit, number} places used",
+      "allFull": "All places are taken right now. Try again later.",
+      "through": "Connected through {name}"
+    },
+    "check": "Check now",
+    "checked": "Last checked at {time}",
+    "records": "DNS records to add",
+    "until": "If it does not work by {date}, it is removed by itself.",
+    "remove": "Remove domain",
+    "removed": "The domain is removed",
+    "removeTitle": "Remove this domain?",
+    "removeText": "Links on {domain} stop working at once. The normal links of your chats go on working. Delete the DNS records too.",
+    "status": {
+      "waiting": "Waiting for your DNS",
+      "securing": "Setting up HTTPS",
+      "working": "Working",
+      "broken": "Not working any more"
+    },
+    "about": {
+      "waiting": "Add what is below at the company that manages your domain. This page looks again by itself. It often takes a few minutes, and sometimes a day.",
+      "securing": "Your DNS is right. The certificate for this address usually takes a few minutes.",
+      "working": "When you share a chat, you can choose a link on this domain.",
+      "broken": "This domain does not lead here any more, so its links do not open. The normal links still do. Check its DNS records."
+    },
+    "record": {
+      "leads": "This record leads visitors here.",
+      "proves": "This record proves that the domain is yours.",
+      "type": "Type",
+      "name": "Name",
+      "value": "Value",
+      "full": "In full: {name}",
+      "copyName": "Copy name",
+      "copyValue": "Copy value",
+      "copied": "Copied",
+      "copyFailed": "Your browser did not allow copying. Select the text and copy it."
+    },
+    "share": {
+      "address": "Address to use",
+      "short": "Short name (optional)",
+      "save": "Save",
+      "saved": "Link saved",
+      "hint": "Easy to say and to remember, but others can guess it. The long link cannot be guessed."
+    },
+    "look": {
+      "title": "How it looks",
+      "text": "Everyone who opens a link on your domain sees this. The normal links stay as they are.",
+      "name": "Name at the top",
+      "pen": "Highlighter",
+      "pens": {
+        "yellow": "Yellow",
+        "mint": "Mint",
+        "peach": "Peach",
+        "blue": "Blue"
+      },
+      "save": "Save look",
+      "saved": "Look saved",
+      "choose": "Choose picture",
+      "replace": "Replace",
+      "logo": {
+        "title": "Logo",
+        "text": "PNG, JPEG or WebP, up to 2 MB",
+        "remove": "Remove logo"
+      },
+      "preview": {
+        "title": "Picture for link previews",
+        "text": "Messengers show it with the link. 1200 × 630 fits best.",
+        "remove": "Remove picture"
+      },
+      "example": {
+        "title": "Preview",
+        "chat": "When do I get my deposit back?",
+        "answer": "Within 30 days after you move out.",
+        "quote": "The deposit is returned within 30 days."
+      }
+    }
+  },
   "steps": {
     "count": "{count, plural, one {# step} other {# steps}}",
     "ms": "{value, number} ms",
@@ -915,9 +1150,31 @@
       "running": "Picking key passages",
       "done": "Picked key passages"
     },
+    "recall": {
+      "running": "Looking in memory",
+      "done": "Looked in memory"
+    },
+    "calculate": {
+      "running": "Calculating",
+      "done": "Calculated",
+      "runningOf": "Calculating “{column}” over all rows",
+      "doneOf": "Calculated “{column}” over all rows"
+    },
+    "draw": {
+      "running": "Drawing a diagram",
+      "done": "Drew a diagram"
+    },
+    "make": {
+      "running": "Making a file",
+      "done": "Made a file"
+    },
     "remember": {
       "running": "Saving to memory",
       "done": "Saved to memory"
+    },
+    "correct": {
+      "running": "Updating memory",
+      "done": "Updated memory"
     },
     "forget": {
       "running": "Removing from memory",
@@ -932,7 +1189,7 @@
     "choose": "Choose files",
     "drop": "Drop files here, or choose them",
     "dropNow": "Drop to upload",
-    "limits": "PDF, DOCX, TXT or MD, up to 10 MB and 200 pages each",
+    "limits": "PDF, Word, Excel, CSV, PowerPoint, text, Markdown, HTML or a photo, up to 10 MB and 200 pages each",
     "webPage": "Add a web page",
     "webAddress": "Address of the page",
     "webAdded": "Page added",
@@ -985,7 +1242,29 @@
     "summary": "Summary",
     "outline": "Outline",
     "noOutline": "This file has no headings, so there is no outline.",
-    "page": "Page {page, number}"
+    "page": "Page {page, number}",
+    "slideCount": "{count, plural, one {# slide} other {# slides}}",
+    "slides": "Slides",
+    "slide": "Slide {page, number}"
+  },
+  "inside": {
+    "pictures": "Pictures and diagrams",
+    "picturesText": "Found inside this file. When an answer uses one, you see it next to the text.",
+    "waiting": "Looking at the pictures in this file. You can already ask about its text.",
+    "picture": "Picture {number, number}",
+    "diagram": "Diagram {number, number}",
+    "larger": "Show larger: {name}",
+    "download": "Download picture",
+    "source": "Open the source",
+    "gone": "This picture is gone. The file was deleted or processed again.",
+    "seen": "What an AI sees in it",
+    "inAnswer": "Pictures from the sources",
+    "sheets": "Sheets",
+    "columns": "Columns",
+    "rowCount": "{count, plural, one {# row} other {# rows}}",
+    "row": "Row",
+    "rowsUsed": "{count, plural, one {The answer uses the marked row.} other {The answer uses the # marked rows.}}",
+    "allRows": "The answer uses these rows as a whole."
   },
   "projects": {
     "new": "New project",
@@ -1014,20 +1293,54 @@
   },
   "memory": {
     "title": "Memory",
-    "intro": "Preferences that carry over to every chat. They shape how answers are written, never what the facts are.",
+    "intro": "What carries over from one chat to the next. It shapes how answers are written, never what your files say.",
     "use": "Use memory in chats",
-    "on": "New preferences you mention are saved here",
+    "on": "Answers can use what is saved here",
     "off": "Nothing is saved or used while this is off",
-    "label": "Something to remember",
-    "example": "I prefer short answers",
-    "empty": "Nothing saved yet. Add something above, or say “remember that…” in a chat.",
+    "auto": {
+      "label": "Let the AI add notes by itself",
+      "on": "After an answer it may add or update a line. You see each change under the answer and can undo it.",
+      "off": "The AI saves something only when you ask for it"
+    },
+    "account": "From your account, the AI also knows your name ({name}) and your email ({email}).",
+    "noAccount": "The AI does not get your name or your email while memory is off.",
+    "room": "Room used",
+    "about": {
+      "title": "About you",
+      "text": "Facts and preferences that last",
+      "label": "Something to remember",
+      "example": "I prefer short answers",
+      "empty": "Nothing saved yet. Add something above, or say “remember that…” in a chat."
+    },
+    "work": {
+      "title": "What you worked on",
+      "text": "Short notes about topics, files and decisions. When this is full, the oldest note of the AI makes room.",
+      "label": "Something you are working on",
+      "example": "Comparing two leases for the move",
+      "empty": "No notes yet. The AI writes one when a chat is worth coming back to."
+    },
+    "byYou": "Written by you, {date}",
+    "byAi": "Written by the AI, {date}",
     "edit": "Edit memory",
     "editThis": "Edit: {text}",
     "deleteThis": "Delete: {text}",
     "deleteAll": "Delete all",
     "deleteAllTitle": "Delete everything in memory?",
-    "deleteAllText": "All saved preferences will be removed. Your files and chats stay.",
-    "cleared": "Memory cleared"
+    "deleteAllText": "Everything that you and the AI saved will be removed. Your files and chats stay.",
+    "cleared": "Memory cleared",
+    "changes": {
+      "title": "Memory updated",
+      "added": "Added",
+      "changed": "Changed",
+      "removed": "Removed",
+      "undo": "Undo",
+      "undoThis": "Undo: {text}",
+      "undone": "Undone",
+      "edited": "Edited since then",
+      "gone": "No longer in memory",
+      "back": "Back in memory",
+      "open": "Open Memory"
+    }
   },
   "settings": {
     "title": "Settings",
@@ -1079,6 +1392,10 @@
     "shares": {
       "title": "Shared links",
       "text": "Copies of chats that everyone with the link can read"
+    },
+    "ownDomain": {
+      "title": "Your own domain",
+      "text": "Shared chats at your address, with your name and logo"
     },
     "data": {
       "title": "Your data",
@@ -1194,6 +1511,213 @@
       "google": "Continue with Google"
     }
   },
+  "connect": {
+    "title": "Let {name} read your files?",
+    "signedIn": "You are signed in as {email}.",
+    "other": "Use another account",
+    "may": "What it may do",
+    "files": {
+      "title": "Files",
+      "text": "See your files and projects, search them and read their text"
+    },
+    "chats": {
+      "title": "Chats",
+      "text": "See your chats, search them and read the answers"
+    },
+    "ask": {
+      "title": "Questions",
+      "text": "Let AskMyStuff answer from your files. Each one counts as one of your questions for the day"
+    },
+    "always": "Always on",
+    "never": "It cannot change or delete anything. It does not see your password, your email or your memory.",
+    "goes": "What it reads goes to the company behind the app, and its rules apply there.",
+    "back": "You then go back to",
+    "thisComputer": "{place}, on this computer",
+    "named": "The app chose the name “{name}” itself. We did not check it.",
+    "namedFrom": "The name “{name}” comes from {website}. We did not check it.",
+    "local": "Go on only if you started this yourself just now. Another program on your computer could use the same name.",
+    "allow": "Allow",
+    "later": "You can disconnect it at any time in Settings, under “Connected apps”.",
+    "done": "Go back to {name}",
+    "doneText": "You can close this page now.",
+    "doneAgain": "Nothing happened? Open {name}",
+    "problem": "{name} cannot be connected",
+    "problemText": "The app asked for access in a way that is not safe, or that does not work here. Update the app and try again.",
+    "problemBack": "Go back to {place}",
+    "empty": "There is nothing to allow",
+    "emptyText": "An app opens this page when you connect it. The guide shows how.",
+    "guide": "Read the guide",
+    "failed": "This did not work"
+  },
+  "connections": {
+    "title": "Connected apps",
+    "text": "AI apps and keys that can read your files, such as Claude or ChatGPT",
+    "address": "Address for your app",
+    "copy": "Copy address",
+    "copied": "Copied",
+    "copyFailed": "Your browser did not allow copying. Select the text and copy it.",
+    "guide": "How to connect Claude, ChatGPT, Cursor and others",
+    "empty": "No app is connected yet.",
+    "list": "Connected apps and keys",
+    "app": "App",
+    "key": "Key",
+    "ending": "Key ending in {hint}",
+    "files": "Files",
+    "chats": "Chats",
+    "ask": "Questions",
+    "used": "Added {added}. Last used {used}.",
+    "unused": "Added {added}. Not used yet.",
+    "until": "Works until {date}.",
+    "over": "Stopped working on {date}.",
+    "disconnect": "Disconnect",
+    "disconnectThis": "Disconnect {name}",
+    "confirm": "Disconnect {name}?",
+    "confirmText": "It loses access at once. What it has already read stays with it.",
+    "done": "Disconnected",
+    "all": "Disconnect all",
+    "allConfirm": "Disconnect all apps and keys?",
+    "allText": "All of them lose access at once. To use one again, you have to connect it again.",
+    "make": "Make a key",
+    "makeText": "For apps that cannot sign in and for your own scripts. Whoever has the key can read what you allow here.",
+    "name": "Name",
+    "example": "My script",
+    "life": "Works for",
+    "days": "{days, number} days",
+    "forever": "Until I disconnect it",
+    "may": "What it may do",
+    "ready": "Copy your key now",
+    "once": "You cannot see it again after this. Keep it safe, like a password.",
+    "yourKey": "Your key",
+    "copyKey": "Copy key",
+    "finish": "Done"
+  },
+  "docs": {
+    "title": "Guides",
+    "intro": "Step by step, how to get more out of AskMyStuff.",
+    "ownDomain": "Connect a domain that you own, and share chats at an address with your own name and logo.",
+    "jump": "On this page",
+    "copy": "Copy",
+    "copied": "Copied",
+    "mcp": {
+      "title": "Your files in Claude, ChatGPT and other apps",
+      "intro": "AskMyStuff is also an MCP server. Add one address to your AI app, and it can search and read your files and name the page behind each fact. It only reads.",
+      "card": "Connect Claude, ChatGPT, Cursor, VS Code or any other MCP app, so it can search and read your files.",
+      "address": "The address to add",
+      "does": {
+        "title": "What it is good for",
+        "text": "MCP is an open standard that lets AI apps use other services. With it, the app you already work in can look things up in the files you keep here. You could ask it:",
+        "first": "“Find the notice period in my rental agreement and give me the page.”",
+        "second": "“Compare my two insurance offers point by point.”",
+        "third": "“Write tests for this function from the rules in my API handbook.”"
+      },
+      "start": {
+        "title": "Before you start",
+        "account": "You need an AskMyStuff account with at least one file.",
+        "allow": "When you connect an app, it opens a page on {host}. Sign in there, check what the app may read and press “Allow”. Never type your password on a page with another address."
+      },
+      "claude": {
+        "title": "Claude on the web, desktop and phone",
+        "open": "In Claude, open “Customize”, then “Connectors”.",
+        "add": "Press “Add”, then “Add custom connector”.",
+        "enter": "Enter the address and continue. Keep the settings that Claude detects, and press “Add”.",
+        "connect": "Press “Connect” and allow it on the page that opens.",
+        "use": "In a chat, press “+” and turn AskMyStuff on under “Connectors”.",
+        "team": "On a Team or Enterprise plan, an owner adds the address in the organization settings first. Then each person connects their own account."
+      },
+      "claudeCode": {
+        "title": "Claude Code",
+        "run": "Run this once in a terminal:",
+        "signIn": "Then start Claude Code, type /mcp, choose askmystuff and sign in."
+      },
+      "chatgpt": {
+        "title": "ChatGPT",
+        "open": "Open chatgpt.com/plugins on a computer.",
+        "add": "Press the plus button and choose “Add custom MCP server”.",
+        "enter": "Enter a name, such as AskMyStuff, and the address. Sign in with OAuth.",
+        "create": "Read the warning, confirm it and choose “Create as a plugin”.",
+        "allow": "Allow it on the page that opens.",
+        "plans": "OpenAI decides which plans can add their own server. If you do not see the button, your plan or your workspace does not have it. ChatGPT does not accept keys."
+      },
+      "cursor": {
+        "title": "Cursor",
+        "file": "Put this in the file ~/.cursor/mcp.json, or in .cursor/mcp.json inside one project:",
+        "signIn": "Cursor then shows askmystuff in its MCP settings and asks you to sign in."
+      },
+      "vscode": {
+        "title": "VS Code",
+        "run": "Open the Command Palette, run “MCP: Add Server”, choose HTTP and enter the address. VS Code opens the page to sign in.",
+        "file": "To share the setting with your team, put this in a file named .mcp.json in the top folder of the project. Each person signs in with their own account:"
+      },
+      "key": {
+        "title": "Any other app, or a script",
+        "text": "Apps that support MCP over HTTP need only the address. If an app cannot sign in, give it a key.",
+        "make": "In AskMyStuff, open Settings, go to “Connected apps” and press “Make a key”.",
+        "choose": "Choose what it may read and when it ends. Copy the key, because it is shown only once.",
+        "header": "Add the key to the app as a header. In many apps the setting looks like this:",
+        "test": "You can try a key in a terminal. This lists what the server can do:",
+        "safe": "A key is like a password. Do not put it in a file that others can see, and disconnect it when you no longer need it."
+      },
+      "tools": {
+        "title": "What an app can do",
+        "text": "The app chooses the right step by itself. These are all of them, and each one only reads.",
+        "list_files": "Lists your files with their project and whether they are ready.",
+        "list_projects": "Lists your projects.",
+        "search_files": "Finds the best passages for a question, with file, page, section and a link.",
+        "get_outline": "Shows the headings of a file and where each section starts.",
+        "read_pages": "Reads a file from one page to another.",
+        "summarize_file": "Gives a short summary and passages to cite.",
+        "compare_files": "Finds what two files say about the same topic.",
+        "ask": "Lets AskMyStuff answer from your files, with each source checked. Nothing is saved in your chats.",
+        "list_chats": "Lists your chats.",
+        "search_chats": "Finds chats that contain certain words.",
+        "read_chat": "Reads the questions, answers and sources of a chat.",
+        "search": "Search in the form that ChatGPT expects.",
+        "fetch": "The text for a search result, in the form that ChatGPT expects."
+      },
+      "sees": {
+        "title": "What an app can and cannot see",
+        "files": "It can see the names and the text of all your files, also of those in projects.",
+        "chats": "It can see your chats only if you leave “Chats” on.",
+        "never": "It cannot see your password, your email, your memory or your shared links. It cannot upload, change or delete anything.",
+        "goes": "What an app reads goes to the company behind that app, and its rules apply there. Connect only apps that you trust with your files."
+      },
+      "off": {
+        "title": "Disconnecting an app",
+        "text": "Settings lists each app and key under “Connected apps”, with what it may read and when it was last used. “Disconnect” works at once.",
+        "password": "A new password disconnects all apps and keys, so connect them again after that."
+      },
+      "limits": {
+        "title": "Limits",
+        "calls": "{calls, number} steps a minute, and {searches, number} searches among them",
+        "ask": "{asks, number} questions a minute with ask, and each one counts as one of your questions for the day",
+        "connections": "{apps, number} connected apps and {keys, number} keys",
+        "unused": "An app that is not used for {days, number} days is disconnected"
+      },
+      "trouble": {
+        "title": "If something does not work",
+        "slow": {
+          "question": "Connecting fails or takes very long",
+          "answer": "The server sleeps when nobody uses it and needs up to a minute to wake up. Wait a moment and try again."
+        },
+        "again": {
+          "question": "The app asks you to sign in again",
+          "answer": "The connection has ended. It was disconnected, your password changed, or it was not used for {days, number} days. Connect it again."
+        },
+        "missing": {
+          "question": "It does not find something in a file",
+          "answer": "Check under Files that the file is ready. Then ask with the words that the file uses, in its language."
+        },
+        "chats": {
+          "question": "It cannot read your chats or ask questions",
+          "answer": "That was turned off when you connected it. Disconnect the app in Settings and connect it again."
+        },
+        "header": {
+          "question": "The app says 401 or “unauthorized” with a key",
+          "answer": "The header needs the word Bearer, a space and then the whole key. Also check in Settings that the key has not ended."
+        }
+      }
+    }
+  },
   "export": {
     "files": "Your files, exactly as you uploaded them, in folders for your projects",
     "chats": "Your chats as text you can read, with their sources",
@@ -1229,7 +1753,7 @@
     "unauthorized": "Sign in to continue.",
     "bad_origin": "This request came from an unknown site.",
     "invalid_request": "{field, select, email {This email address does not look right. Check it for typos.} password {Use a password with 8 to 200 characters.} name {Enter a name with 1 to 80 characters.} other {Something in this form is not right. Check it, then try again.}}",
-    "not_found": "{what, select, file {This file was not found.} project {This project was not found.} chat {This chat was not found.} memory {This memory was not found.} passage {This passage was not found.} passkey {This passkey was not found.} message {This message was not found.} other {This page was not found.}}",
+    "not_found": "{what, select, file {This file was not found.} project {This project was not found.} chat {This chat was not found.} memory {This memory was not found.} passage {This passage was not found.} passkey {This passkey was not found.} message {This message was not found.} connection {This connection was not found.} other {This page was not found.}}",
     "rate_limited": "{unit, select, minutes {{amount, plural, one {Too many requests. Try again in # minute.} other {Too many requests. Try again in # minutes.}}} other {{amount, plural, one {Too many requests. Try again in # second.} other {Too many requests. Try again in # seconds.}}}}",
     "email_taken": "An account with this email already exists. Sign in instead.",
     "bad_credentials": "That email and password do not match.",
@@ -1250,7 +1774,10 @@
     "passkey_exists": "This device already has a passkey for your account.",
     "passkey_no_place": "This device can’t keep passkeys. Set up a screen lock first, or use your phone.",
     "passkey_address": "Passkeys don’t work at this address.",
-    "passkey_failed": "The passkey didn’t work. Try again, or use another way."
+    "passkey_failed": "The passkey didn’t work. Try again, or use another way.",
+    "connect_unknown_app": "This app is not known here. Remove AskMyStuff in the app and add it again.",
+    "connect_bad_return": "This app wants to send you to an address that it did not register. Nothing was connected.",
+    "connect_lookup": "This app could not be looked up. Try again in a minute."
   },
   "appErrors": {
     "proof_needed": "Confirm that it is you first.",
@@ -1276,7 +1803,7 @@
     "empty_question": "Type a question first.",
     "too_many_projects": "You can keep {limit, number} projects. Delete one first.",
     "too_many_files": "You can keep {limit, number} files. Delete one first.",
-    "bad_type": "Only PDF, DOCX, TXT and MD files work.",
+    "bad_type": "This kind of file does not work. Use PDF, Word, Excel, CSV, PowerPoint, text, Markdown, HTML or a PNG, JPG or WebP photo.",
     "bad_content": "The content of this file is not a valid {type}.",
     "too_large": "This file is over the {limit, number} MB limit.",
     "too_large_unpacked": "This file is too large once unpacked.",
@@ -1291,8 +1818,18 @@
     "scope_gone": "The files you selected are gone. Pick others.",
     "chat_running": "Wait for this chat's current answer or stop it first.",
     "nothing_to_redo": "There is no question to answer again.",
+    "question_changed": "This chat has changed since you opened it. Load the page again.",
+    "bad_calculation": "These numbers could not be confirmed.",
+    "bad_diagram": "This diagram could not be drawn.",
+    "bad_made_file": "This file could not be made.",
+    "server_busy": "The server is busy. Try again in a moment.",
     "memory_full": "Memory is full. Delete something first.",
     "memory_off": "Memory is turned off. You can turn it on in Memory.",
+    "not_your_words": "Only what you wrote yourself can be saved to memory.",
+    "memory_after_file": "Nothing in memory is deleted after a file was opened.",
+    "memory_undone": "This has already been undone.",
+    "memory_changed": "This line has changed since then. Edit it on the Memory page.",
+    "memory_too_long": "Use at most {limit, number} characters for one line in memory.",
     "sensitive": "Passwords, keys, card numbers and ID numbers are never saved.",
     "web_not_address": "This is not a web address.",
     "web_no_scheme": "Use an address that starts with https:// or http://.",
@@ -1304,7 +1841,30 @@
     "web_status": "The website answered with error {status}.",
     "web_too_large": "This page is over the size limit for a file.",
     "web_type": "Only web pages, PDF, TXT and MD files can be added from an address.",
-    "web_no_text": "This page has almost no text to read. Save it as a PDF in your browser and upload it."
+    "web_no_text": "This page has almost no text to read. Save it as a PDF in your browser and upload it.",
+    "connect_too_many": "You can connect {limit, number} apps. Disconnect one in Settings first.",
+    "too_many_keys": "You can have {limit, number} keys. Delete one first.",
+    "file_locked": "This file is password protected. Remove the password and upload it again.",
+    "photo_damaged": "This picture is damaged and cannot be opened.",
+    "no_operation": "Use one of these: {names}.",
+    "no_table": "{name} is not a table.",
+    "no_sheet": "There is no sheet called {name}. These are there: {names}.",
+    "no_column": "There is no column called {name}. These are there: {names}.",
+    "domain_invalid": "Enter just the name of the domain, such as chat.example.com.",
+    "domain_not_allowed": "This name can’t be connected. Use one that you own.",
+    "needs_subdomain": "Use a subdomain, such as chat.{domain}, not the whole domain.",
+    "domain_taken": "Another account has connected this domain.",
+    "domain_refused": "This domain could not be connected. It may already be in use by another website.",
+    "one_domain": "Remove your current domain first.",
+    "domains_full": "No more domains can be connected right now.",
+    "domains_down": "The service that connects domains is not answering. Try again in a few minutes.",
+    "domain_not_working": "Your domain has to work first. See Settings.",
+    "short_name_invalid": "Use 3 to 40 letters, digits and hyphens. It can’t start or end with a hyphen.",
+    "short_name_reserved": "This name is reserved. Choose another one.",
+    "short_name_taken": "Another chat of yours has this name.",
+    "picture_unreadable": "Use a PNG, JPEG or WebP picture.",
+    "picture_too_many_pixels": "This picture is too large. Use one up to 4000 × 4000.",
+    "picture_too_large": "This picture is over the {limit, number} MB limit."
   },
   "saved": {
     "notFound": "I couldn't find this in your files.",
@@ -1337,8 +1897,28 @@
     "stepNoPassages": "No passages",
     "stepPassagesIn": "{passages, plural, one {# passage} other {# passages}} in {files, plural, one {# file} other {# files}}",
     "stepPassagesInBoth": "{count, plural, one {# passage} other {# passages}} in {first} and {second}",
+    "stepLines": "{count, plural, one {# line} other {# lines}}",
     "stepLimit": "Tool limit reached",
     "stepTimedOut": "Timed out",
-    "stepFailed": "Failed"
+    "stepFailed": "Failed",
+    "fileLocked": "This file is password protected. Remove the password and upload it again.",
+    "pictureDamaged": "This picture is damaged and cannot be opened.",
+    "excelDamaged": "This Excel file is damaged and cannot be opened.",
+    "tableDamaged": "This table is damaged and cannot be read.",
+    "slidesDamaged": "This PowerPoint file is damaged and cannot be opened.",
+    "slidesTooLong": "This presentation has {slides, number} slides. The limit is {limit, number}.",
+    "pictureTooLarge": "This picture has too many pixels. Save a smaller copy and upload that.",
+    "photoNeedsKey": "Reading photos needs a Gemini API key.",
+    "photoUnread": "This photo could not be read right now. Process it again later.",
+    "formulasEmpty": "Some formulas in this file have no saved result, so those cells are empty here. Open it in Excel, save it, and upload it again.",
+    "rowsLeftOut": "Only the first {count, number} rows of this file were read. It has more.",
+    "rowsNotSearched": "Search covers the first {count, number} of {total, number} rows. Totals use all of them.",
+    "stepSum": "Sum of {column}: {value} from {count, plural, one {# row} other {# rows}}",
+    "stepAverage": "Average of {column}: {value} from {count, plural, one {# row} other {# rows}}",
+    "stepLowest": "Lowest of {column}: {value} from {count, plural, one {# row} other {# rows}}",
+    "stepHighest": "Highest of {column}: {value} from {count, plural, one {# row} other {# rows}}",
+    "stepCount": "Count of {column}: {value} from {count, plural, one {# row} other {# rows}}",
+    "stepGroups": "{column}: {results, plural, one {# result} other {# results}} from {count, plural, one {# row} other {# rows}}",
+    "stepNoRows": "No row fits"
   }
 }

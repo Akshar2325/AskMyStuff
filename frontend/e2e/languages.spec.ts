@@ -92,7 +92,7 @@ test("search engines find each page once", async ({ page, request }) => {
   await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "hi_IN");
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap.match(/<loc>/g)).toHaveLength(6);
+  expect(sitemap.match(/<loc>/g)).toHaveLength(9);
   // Files do not know who asks, so those for each language keep an address of their own.
   const markdown = await (await request.get("/hi/privacy.md")).text();
   expect(markdown).toMatch(/https?:\/\/[^/]+\/privacy\n/);

@@ -11,13 +11,27 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import storage
 from app.api.deps import CurrentUser, Db
+from app.api.file_parts import figures_of, rows_of
 from app.api.projects import own_project
+from app.core import heavy
 from app.core.config import get_settings
 from app.core.errors import AppError, not_found
 from app.core.ratelimit import check_rate
 from app.db.models import Chunk, DocTree, Document, Job, Workspace
 from app.ingestion import web, worker
-from app.ingestion.parse import EXTENSIONS, MD, PDF, TXT, UnreadableFile, sniff_mime
+from app.ingestion.figure_jobs import forget, stored_paths
+from app.ingestion.images import clean
+from app.ingestion.parse import (
+    EXTENSIONS,
+    HTML,
+    MD,
+    PDF,
+    PHOTOS,
+    TABLES,
+    TXT,
+    UnreadableFile,
+    sniff_mime,
+)
 from app.rag.search import passages_query
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -99,7 +113,12 @@ async def _new_document(db: AsyncSession, current: CurrentUser, body: UploadRequ
     name = PurePath(body.name.replace("\\", "/")).name.strip()
     extension = PurePath(name).suffix.lower()
     if extension not in EXTENSIONS:
-        raise AppError(415, "bad_type", "Only PDF, DOCX, TXT and MD files work.")
+        raise AppError(
+            415,
+            "bad_type",
+            "This kind of file does not work. Use PDF, Word, Excel, CSV, PowerPoint, text, "
+            "Markdown, HTML or a PNG, JPG or WebP photo.",
+        )
     if body.size > settings.max_file_bytes:
         raise _too_big()
     if body.project_id:
@@ -191,7 +210,7 @@ async def _accept(db: AsyncSession, current: CurrentUser, document: Document, da
         problem = AppError(409, "duplicate", message, values={"name": twin})
     else:
         try:
-            sniff_mime(data, PurePath(document.storage_path).suffix)
+            document.mime = sniff_mime(data, PurePath(document.storage_path).suffix)
         except UnreadableFile as exc:
             problem = AppError(415, exc.code, str(exc), values=exc.values)
     if problem:
@@ -226,16 +245,27 @@ async def get_document(document_id: uuid.UUID, current: CurrentUser, db: Db) -> 
         "outline": tree.tree if tree else [],
         "passages": passages,
         "summary": document.summary,
+        **await figures_of(db, document_id),
     }
 
 
-# What a browser can show by itself. Text goes out as plain text, so nothing in it ever runs.
-SHOWN = {PDF: PDF, TXT: "text/plain; charset=utf-8", MD: "text/plain; charset=utf-8"}
+# What a browser can show by itself. Text goes out as plain text, so nothing in it ever runs. All
+# other kinds are downloaded.
+SHOWN = {
+    PDF: PDF,
+    TXT: "text/plain; charset=utf-8",
+    MD: "text/plain; charset=utf-8",
+    **{photo: "image/webp" for photo in PHOTOS},
+}
+# A web page is downloaded under a type that no browser would ever run here.
+DOWNLOADED = {HTML: "application/octet-stream"}
+PHOTO_SIDE = 2400  # pixels. Enough for every screen, and drawing a larger one takes much memory
 
 
 @router.get("/{document_id}/file")
 async def get_file(document_id: uuid.UUID, current: CurrentUser, db: Db) -> Response:
-    """The file as it was uploaded. A Word file is downloaded, the others open in the browser."""
+    """The file as it was uploaded. PDF, text and photos open in the browser, the others are
+    downloaded. A photo goes out upright and without the place and time that a camera adds."""
     document = await own_document(db, current, document_id)
     if not document.sha256:
         raise not_found("File")
@@ -243,12 +273,19 @@ async def get_file(document_id: uuid.UUID, current: CurrentUser, db: Db) -> Resp
         data = await storage.load(document.storage_path)
     except FileNotFoundError:
         raise not_found("File") from None
+    name = document.name
+    if document.mime in PHOTOS:
+        try:
+            data = (await heavy.alone_soon(clean, data, PHOTO_SIDE)).data
+        except UnreadableFile as exc:
+            raise AppError(415, "photo_damaged", str(exc)) from None
+        name = PurePath(name).stem + ".webp"
     place = "inline" if document.mime in SHOWN else "attachment"
     return Response(
         data,
-        media_type=SHOWN.get(document.mime, document.mime),
+        media_type=SHOWN.get(document.mime) or DOWNLOADED.get(document.mime, document.mime),
         headers={
-            "Content-Disposition": f"{place}; filename*=UTF-8''{quote(document.name)}",
+            "Content-Disposition": f"{place}; filename*=UTF-8''{quote(name)}",
             "Cache-Control": "private, no-store",
             "X-Content-Type-Options": "nosniff",
         },
@@ -276,9 +313,13 @@ async def change_document(
 
 async def _remove(db: AsyncSession, document: Document) -> None:
     path = document.storage_path
-    await db.delete(document)  # passages, tree and jobs go with it
+    # The lock lets a worker that is saving pictures finish first, so that none is missed.
+    await db.execute(select(Document.id).where(Document.id == document.id).with_for_update())
+    pictures = await stored_paths(db, document.id)
+    await db.delete(document)  # passages, tree, rows, pictures and jobs go with it
     await db.commit()
     await storage.delete(path)
+    await forget(pictures)
 
 
 @router.delete("/{document_id}", status_code=204)
@@ -318,7 +359,12 @@ async def get_passage(
         (
             await db.execute(
                 select(Chunk.seq, Chunk.content).where(
-                    Chunk.document_id == document_id, Chunk.seq.in_([chunk.seq - 1, chunk.seq + 1])
+                    Chunk.document_id == document_id,
+                    Chunk.seq.in_([chunk.seq - 1, chunk.seq + 1]),
+                    # A picture stands at the end of the list, wherever it is in the file.
+                    Chunk.figure.is_(None),
+                    # The rows around are not needed, because each group makes sense alone.
+                    document.mime not in TABLES and chunk.figure is None,
                 )
             )
         ).all()
@@ -333,4 +379,6 @@ async def get_passage(
         "content": chunk.content,
         "before": around.get(chunk.seq - 1),
         "after": around.get(chunk.seq + 1),
+        "table": await rows_of(db, chunk) if document.mime in TABLES else None,
+        "figure": chunk.figure,
     }

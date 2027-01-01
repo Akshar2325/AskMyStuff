@@ -81,11 +81,13 @@ it("explains why a file is refused", () => {
 it("only follows sign-in redirects inside the app", () => {
   expect(safeNext("/app/chat/1")).toBe("/app/chat/1");
   expect(safeNext("/app/files?x=1")).toBe("/app/files?x=1");
+  expect(safeNext("/connect?client_id=x")).toBe("/connect?client_id=x");
   for (const bad of [
     null,
     "//evil.com",
     "https://evil.com",
     "/application",
+    "/connected",
     "/app\\evil",
     "/privacy",
   ]) {

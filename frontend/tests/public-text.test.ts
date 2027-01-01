@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { features, privacy, questions, steps, terms } from "@/lib/content";
+import { features, ownDomainGuide, privacy, questions, steps, terms } from "@/lib/content";
 import { everythingMarkdown, homeMarkdown, llmsTxt } from "@/lib/markdown";
 import { structuredData } from "@/lib/seo";
 import { words } from "./words";
@@ -12,8 +12,9 @@ test("the Markdown pages say everything the pages say", () => {
   ];
   for (const line of said) expect(homeMarkdown(words)).toContain(line);
   const everything = everythingMarkdown(words);
-  for (const { title, text } of [...privacy(words).sections, ...terms(words).sections])
-    for (const line of [title, ...text]) expect(everything).toContain(line);
+  for (const article of [ownDomainGuide(words), privacy(words), terms(words)])
+    for (const { title, text, steps = [] } of article.sections)
+      for (const line of [title, ...text, ...steps]) expect(everything).toContain(line);
 });
 
 test("search engines get the same questions as readers", () => {

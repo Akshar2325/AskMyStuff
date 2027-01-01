@@ -250,6 +250,21 @@ async def test_no_files_and_unfinished_files_are_explained(client):
     assert "still being processed" in (await client.ask("What is the rent?")).text
 
 
+async def test_the_answer_is_as_long_as_the_user_chose(client):
+    await client.upload_sample("rental-agreement.pdf")
+    question = "What does the agreement say about the deposit?"
+    length = {
+        each: len((await client.ask(question, length=each)).text)
+        for each in ("short", "normal", "detailed")
+    }
+    assert length["short"] < length["normal"] < length["detailed"]
+
+    refused = await client.post(
+        "/chat", json={"thread_id": await client.thread(), "text": "Hi", "length": "endless"}
+    )
+    assert refused.status_code == 422
+
+
 async def test_scope_limits_the_search(client):
     await client.upload_sample(LEASE)
     handbook = await client.upload_sample("fernhill-api-handbook.md")
@@ -304,6 +319,37 @@ async def test_regenerate_replaces_the_answer(client):
     assert (await client.post("/chat", json=empty)).status_code == 409
 
 
+async def test_the_last_question_can_be_changed_and_is_answered_again(client, make_client):
+    await client.upload_sample("rental-agreement.pdf")
+    first = "How much is the late fee?"
+    thread = (await client.ask(first)).thread_id
+    await client.ask("Can I keep a dog?", thread)
+
+    def edit(**body):
+        return {"thread_id": thread, "trigger": "edit-message", **body}
+
+    changed = "How many days does the landlord have to return the deposit?"
+    # Another tab may have asked something since. Then the wrong question would be replaced.
+    late = await client.post("/chat", json=edit(text=changed, before=first))
+    assert late.status_code == 409 and late.json()["error"]["code"] == "question_changed"
+    empty = await client.post("/chat", json=edit(text="  "))
+    assert empty.status_code == 422
+    stranger = await make_client()
+    assert (await stranger.post("/chat", json=edit(text=changed))).status_code == 404
+
+    answer = await client.ask(changed, thread, trigger="edit-message", before="Can I keep a dog?")
+    assert "21 days" in answer.text and answer.citations
+    messages = (await client.get(f"/threads/{thread}")).json()["messages"]
+    assert [m["role"] for m in messages] == ["user", "assistant"] * 2
+    assert [m["parts"][0]["text"] for m in messages[::2]] == [first, changed]
+
+
+async def test_nothing_can_be_changed_in_an_empty_chat(client):
+    body = {"thread_id": await client.thread(), "trigger": "edit-message", "text": "Hello"}
+    response = await client.post("/chat", json=body)
+    assert response.status_code == 409
+
+
 async def test_a_model_that_invents_citations_and_loops_is_contained(client, monkeypatch):
     """A badly behaved model: it calls a tool forever, then cites something it never saw."""
     calls = 0
@@ -311,7 +357,7 @@ async def test_a_model_that_invents_citations_and_loops_is_contained(client, mon
     async def rogue(messages, info):
         nonlocal calls
         calls += 1
-        if calls <= 8:
+        if calls <= 10:
             yield {
                 0: DeltaToolCall(
                     "search_documents", f'{{"query": "try {calls}"}}', tool_call_id=f"c{calls}"
@@ -327,7 +373,7 @@ async def test_a_model_that_invents_citations_and_loops_is_contained(client, mon
     saved = (await client.get(f"/threads/{answer.thread_id}")).json()["messages"][1]["parts"]
     assert "[S77]" not in next(p["text"] for p in saved if p["type"] == "text")
     limited = [p for p in saved if p["type"] == "data-tool" and p["data"]["status"] == "failed"]
-    assert len(limited) == 2  # calls 7 and 8
+    assert len(limited) == 2  # calls 9 and 10
 
 
 @pytest.mark.parametrize("made_up", ["```python\nimport pygame\n```", "General knowledge. " * 40])
@@ -532,7 +578,8 @@ async def test_memory_lasts_across_chats_and_can_be_forgotten(client):
     short = (await client.ask(question)).text  # a new thread
     assert len(short) <= len(long) and short.count("[S") == 1
     assert (await client.ask("Forget that I like short answers")).tools == ["forget_memory"]
-    assert (await client.get("/memories")).json() == []
+    about = [m for m in (await client.get("/memories")).json() if m["kind"] == "about"]
+    assert about == []
 
 
 async def test_stated_preferences_are_picked_up_and_merged(client):

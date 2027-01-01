@@ -2,7 +2,10 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { ConnectedApps } from "@/components/app/connections";
 import { DownloadData } from "@/components/app/download-data";
+import { DomainLook } from "@/components/app/domain-look";
+import { OwnDomainSetup } from "@/components/app/own-domain";
 import { SecuritySettings } from "@/components/app/security";
 import { SharedLinks } from "@/components/app/shared-links";
 import { Page } from "@/components/app/shell";
@@ -18,16 +21,18 @@ import { Field, PasswordField } from "@/components/ui/field";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { rememberName } from "@/lib/known-name";
-import { keys, useAccount, useAction } from "@/lib/queries";
+import { keys, useAccount, useAction, useOwnDomain } from "@/lib/queries";
 import { readVoice, saveVoice, VOICES } from "@/lib/voice";
 import type { Account } from "@/lib/types";
 
 export default function SettingsPage() {
   const t = useTranslations("settings");
   const common = useTranslations("common");
+  const connections = useTranslations("connections");
   const { data: account } = useAccount();
   const client = useQueryClient();
   const signOut = useSignOut();
+  const own = useOwnDomain().data;
   const save = useAction(
     async (name: string) => {
       const updated = await api<Account>("/account", { method: "PATCH", body: { name } });
@@ -131,9 +136,22 @@ export default function SettingsPage() {
         )}
       </Section>
 
+      <Section title={connections("title")} text={connections("text")}>
+        <ConnectedApps account={account} />
+      </Section>
+
       <Section title={t("shares.title")} text={t("shares.text")}>
         <SharedLinks />
       </Section>
+
+      {own?.offered && (
+        <div id="own-domain">
+          <Section title={t("ownDomain.title")} text={t("ownDomain.text")}>
+            <OwnDomainSetup domain={own.domain} providers={own.providers} />
+            {own.domain && <DomainLook look={own.look} domain={own.domain.name} />}
+          </Section>
+        </div>
+      )}
 
       <Section title={t("data.title")} text={t("data.text")}>
         <DownloadData />
