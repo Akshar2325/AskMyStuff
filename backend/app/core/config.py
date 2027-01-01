@@ -30,12 +30,12 @@ class Settings(BaseSettings):
     # Encrypts the keys of authenticator apps. Without it, two-step login offers passkeys only.
     secret_key: str = ""
 
-    # Set the first two to let people show shared chats on a domain of their own.
-    vercel_token: str = ""
-    vercel_project_id: str = ""
-    vercel_team_id: str = ""  # only for a token that reaches more than one team
-    # For all people together. Vercel allows 50 in a project of the Hobby plan, ours included.
-    max_own_domains: int = 40
+    # Enable only after the CNAMEs.dev contract and origin routing have been verified.
+    cnames_enabled: bool = False
+    cnames_api_key: str = ""
+    cnames_origin_id: str = ""
+    # The free account supports 25 domains, across all users and origins.
+    max_own_domains: int = 25
 
     session_days: int = 30
     admin_emails: str = ""  # who may open the Feedback page, separated by commas
@@ -103,7 +103,7 @@ class Settings(BaseSettings):
 
     @property
     def own_domains(self) -> bool:
-        return bool(self.vercel_token and self.vercel_project_id)
+        return bool(self.cnames_enabled and self.cnames_api_key and self.cnames_origin_id)
 
     @property
     def ai_mode(self) -> str:

@@ -430,7 +430,7 @@
       "title": "Chats you share by link",
       "copy": "“Share” above a chat makes a copy of it that everyone with the link can read, without an account. The copy has the title, your questions, the answers and, for each source, the name of the file, the page, the section and the quoted sentences. It does not have your name, your email, the file itself, the rest of the passage or anything you write later.",
       "link": "The link cannot be guessed, and search engines are told not to list the page. But whoever has the link can pass it on.",
-      "ownDomain": "If you connect your own domain, its name goes to Vercel, which hosts this website and makes the certificate for it. Chats you share on that domain also show the name, the logo and the preview picture that you chose for them. All of this ends when you remove them in Settings or delete your account.",
+      "ownDomain": "If you connect your own domain, its name goes to CNAMEs.dev, which routes traffic and issues its TLS certificate. Chats you share on that domain also show the name, the logo and the preview picture that you chose for them. All of this ends when you remove them in Settings or delete your account.",
       "off": "You can turn a link off above the chat or in Settings, and the page is gone at once. Deleting the chat, its project or your account does the same. What someone has already saved or copied cannot be taken back."
     },
     "apps": {
@@ -485,7 +485,7 @@
       "title": "Connect it",
       "enter": "In Settings, under “Your own domain”, enter the name, such as chat.example.com, and press “Connect”.",
       "record": "Open the DNS settings at the company that manages your domain. Add the record that Settings shows: CNAME for a subdomain, A for a whole domain. Copy the name and the value from there, not from another guide.",
-      "proof": "If Settings also shows a TXT record, add that one too. It proves that the domain is yours. It is needed when the name is used elsewhere or already led here before.",
+      "proof": "Add the TXT record shown in Settings. It proves that you own the domain. Keep it in DNS while you use your domain.",
       "others": "Delete other A, AAAA and CNAME records with the same name. They would lead visitors somewhere else.",
       "wait": "Leave Settings open, or press “Check now”. When it says “Working”, you are done."
     },

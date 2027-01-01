@@ -77,19 +77,19 @@ const RECORDS = [
     type: "CNAME",
     host: "chat",
     name: "chat.acme.com",
-    value: "d1d4fc829fe7bc7c.vercel-dns-017.com.",
+    value: "example.edge.cnames.dev.",
     found: false,
   },
   {
     type: "TXT",
-    host: "_vercel",
-    name: "_vercel.acme.com",
-    value: "vc-domain-verify=chat.acme.com,1a2b3c4d5e6f7a8b9c0d",
+    host: "_askmystuff.chat",
+    name: "_askmystuff.chat.acme.com",
+    value: "askmystuff-verify=1a2b3c4d5e6f7a8b9c0d",
     found: false,
   },
 ];
 
-/** This server has no key for Vercel, so the page talks to a stand-in for these endpoints. */
+/** This server has no key for CNAMEs.dev, so the page talks to a stand-in for these endpoints. */
 async function standIn(page: Page) {
   const state = {
     offered: true,
@@ -144,7 +144,7 @@ test("settings connect a domain, shape its pages and remove it", async ({ page, 
   await page.waitForURL("**/app");
   await page.goto("/app/settings");
   await expect(page.getByRole("heading", { name: "Shared links" })).toBeVisible();
-  // Without keys for Vercel nobody hears of it.
+  // Without keys for CNAMEs.dev nobody hears of it.
   await expect(page.getByRole("heading", { name: "Your own domain" })).toHaveCount(0);
 
   const state = await standIn(page);

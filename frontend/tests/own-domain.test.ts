@@ -4,8 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.hoisted(() => {
   process.env.NEXT_PUBLIC_SITE_URL = "https://ask.example.com";
+  process.env.NEXT_PUBLIC_SHARE_ORIGIN_HOST = "shares-origin.example.com";
 });
-const { ownDomain } = await import("@/lib/hosts");
+const { ownDomain, shareDomain } = await import("@/lib/hosts");
 const { proxy } = await import("@/proxy");
 const { default: config } = await import("@/next.config");
 
@@ -122,4 +123,18 @@ describe("what opens", () => {
       expect(go(host, "/hi/privacy").redirect).toBe("/privacy");
     }
   });
+});
+
+it("only the dedicated origin accepts the proxy customer hostname", () => {
+  expect(shareDomain("shares-origin.example.com", "CHAT.ACME.COM")).toBe("chat.acme.com");
+  expect(shareDomain("ask.example.com", "chat.acme.com")).toBeNull();
+  expect(shareDomain("other.example.com", "chat.acme.com")).toBe("other.example.com");
+  for (const value of [
+    null,
+    "chat.acme.com, other.com",
+    "ask.example.com",
+    "https://chat.acme.com",
+  ]) {
+    expect(shareDomain("shares-origin.example.com", value)).toBe("shares-origin.example.com");
+  }
 });

@@ -25,7 +25,7 @@ NOT_PUBLIC = {
     "onion",
     "test",
 }
-VERCEL = ("vercel.app", "vercel.dev", "vercel.com", "now.sh")
+PROVIDER_NAMES = ("vercel.app", "vercel.dev", "vercel.com", "now.sh", "cnames.dev")
 
 # Never as long as the token of a link (43), so an address can only mean one of the two.
 SHORT_NAME = re.compile(r"[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])")
@@ -70,6 +70,10 @@ def _not_allowed() -> AppError:
     return AppError(422, "domain_not_allowed", "This name can't be connected. Use one you own.")
 
 
+def registrable_domain(name: str) -> str:
+    return _suffixes().privatesuffix(name) or name
+
+
 def clean_domain(typed: str) -> str:
     """The name as DNS knows it, or an error that says what to type."""
     bad = AppError(422, "domain_invalid", "Enter just the name of the domain: chat.example.com.")
@@ -85,12 +89,12 @@ def clean_domain(typed: str) -> str:
         raise bad
     own_host = urlsplit(get_settings().web_url).hostname or ""
     # The whole domain, not only the website's own name. Its other subdomains are ours too, and
-    # Vercel would hand them over without asking, because they belong to the same account.
+    # They must never be claimable as customer-controlled domains.
     ours = _suffixes().privatesuffix(own_host) or own_host
     if (
         labels[-1] in NOT_PUBLIC
         or _within(name, ours)
-        or any(_within(name, parent) for parent in VERCEL)
+        or any(_within(name, parent) for parent in PROVIDER_NAMES)
         or _suffixes().privatesuffix(name) is None  # "co.uk" belongs to nobody
     ):
         raise _not_allowed()

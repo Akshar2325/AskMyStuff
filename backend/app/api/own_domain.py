@@ -18,14 +18,14 @@ from app.core.config import get_settings
 from app.core.errors import AppError, not_found
 from app.core.ratelimit import check_rate
 from app.db.models import OwnDomain, ShareLook, User
-from app.domains import pictures, service, vercel
+from app.domains import cnames, pictures, service
 
 router = APIRouter(prefix="/own-domain", tags=["own domain"])
 
 CONNECTS_PER_HOUR = 10
 CHECKS_PER_MINUTE = 12
 CHANGES_PER_MINUTE = 20
-# Two open tabs do not ask Vercel twice.
+# Two open tabs do not ask the provider twice.
 FRESH = dt.timedelta(seconds=5)
 
 
@@ -90,7 +90,7 @@ async def get_own_domain(current: CurrentUser, db: Db) -> dict:
 async def connect(body: Connect, current: CurrentUser, db: Db) -> dict:
     _offered()
     check_rate(f"own-domain:{current.user.id}", CONNECTS_PER_HOUR, 3600)
-    await db.close()  # Vercel can take a while, and no connection waits for it
+    await db.close()  # the provider can take a while, and no connection waits for it
     return domain_out(await service.connect(current.user.id, body.name))
 
 
@@ -106,10 +106,10 @@ async def check(current: CurrentUser, db: Db) -> dict:
         return domain_out(domain)
     try:
         return domain_out(await service.check(domain))
-    except vercel.VercelDown:
+    except cnames.ProviderDown:
         raise service.down() from None
-    except vercel.VercelRefused:
-        raise service.refused() from None  # it was removed at Vercel, and does not go back
+    except cnames.ProviderRefused:
+        raise service.refused() from None  # it was removed at the provider, and does not go back
 
 
 @router.delete("", status_code=204)

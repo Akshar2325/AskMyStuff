@@ -255,7 +255,7 @@ export type ShareLook = {
 export type LookPicture = "logo" | "preview";
 
 export type DnsRecord = {
-  type: "A" | "CNAME" | "TXT";
+  type: "A" | "AAAA" | "CNAME" | "TXT";
   /** Only the part before the domain, or "@" for the domain itself. */
   host: string;
   name: string;

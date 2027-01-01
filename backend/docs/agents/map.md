@@ -75,7 +75,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/api/shares.py` | A chat shared by link: the copy, the owner's switch, and the one public read |
 | `app/api/own_domain.py` | "Your own domain" in Settings: connect, check, remove, and the look of shared chats there |
 | `app/domains/names.py` | Which domains and which short names are allowed |
-| `app/domains/vercel.py` | The requests to Vercel. `VercelDown`: nothing is known. `VercelRefused`: a clear no |
+| `app/domains/cnames.py` | The requests to CNAMEs.dev. `ProviderDown`: nothing is known. `ProviderRefused`: a clear no |
 | `app/domains/service.py` | `connect`, `check`, `disconnect`, and `tend_forever`, which looks again and cleans up |
 | `app/domains/pictures.py` | Draws the logo and the preview picture again, small and clean |
 | `app/api/chat.py` | One chat turn: limits, history, streaming, saving, follow-up work |
@@ -144,7 +144,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `threads` | `project_id`, `scope_document_ids` (the user's pick), rolling `summary` |
 | `messages`, `tool_calls` | Messages in AI SDK format, with checked `citations` |
 | `shares` | One link for a chat: its token, and the copy made when it was shared. Goes with the chat |
-| `own_domains` | One domain of a person at Vercel, its state and DNS records. **Outlives its owner**: without `user_id` it only waits to be taken off Vercel |
+| `own_domains` | One domain of a person at CNAMEs.dev, its state and DNS records. **Outlives its owner**: without `user_id` it only waits to be taken off CNAMEs.dev |
 | `share_names` | The short name of a shared chat on that domain. Goes with the share and with the domain |
 | `share_looks` | Name, logo, preview picture and highlighter colour for shared chats on the own domain |
 | `made_files` | The text and the sources of files the AI made. Goes with the chat |
@@ -195,7 +195,7 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 | `GET /shares/{token}` | The copy, for everyone with the link. This and the next two are the only data without a session |
 | `GET /shares/at/{host}/{address}` | The same on the owner's domain, by token or short name, with the look |
 | `GET /shares/pictures/{file}` | A logo or preview picture, by its random name |
-| `GET`, `POST`, `DELETE /own-domain`, `POST /own-domain/check` | The own domain. `offered` is false without the keys of Vercel |
+| `GET`, `POST`, `DELETE /own-domain`, `POST /own-domain/check` | The own domain. `offered` is false without the keys of CNAMEs.dev |
 | `PUT /own-domain/look`, `PUT`, `DELETE /own-domain/pictures/{kind}` | How shared chats look there. `kind`: `logo`, `preview` |
 | `POST /chat` | One question. Streams the AI SDK UI message protocol |
 | `GET /chat/{thread_id}/stream`, `POST /chat/{thread_id}/stop` | Reconnect to an active answer or stop it |
@@ -223,7 +223,7 @@ Outside `/api/v1`: `/mcp`, and `/.well-known/oauth-protected-resource`, `/.well-
 | `test_visitor_limits.py` | Limits per visitor with invented addresses, and reset emails per account |
 | `test_account_export.py` | The ZIP with everything: contents, names, missing files, one at a time |
 | `test_shares.py` | Sharing: who may, what the copy leaves out, updates, off means off |
-| `test_own_domain.py` | Own domains: every state, theft, lies about the host, names, pictures, cleaning up. `fake_vercel.py` plays Vercel, DNS and the domains |
+| `test_own_domain.py` | Own domains: every state, theft, lies about the host, names, pictures, cleaning up. `fake_cnames.py` plays CNAMEs.dev, DNS and the domains |
 | `test_mcp_auth.py` | Connecting an app, keys, and every attack on both |
 | `test_mcp_tools.py` | Each MCP tool with the official client, limits, permissions, other users |
 | `test_migrations.py` | A migration waits only a moment for a slow query, tries again, and gives up cleanly |

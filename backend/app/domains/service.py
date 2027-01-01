@@ -1,17 +1,10 @@
-"""Connecting a domain, finding out whether it works, and taking it off Vercel again.
-
-Vercel attaches a domain to the website and makes its certificate. This table says whose it is. The
-two can only drift apart in one direction: a name may still be at Vercel although nobody has it here
-any more. Such a row has no owner, and `tend_forever` tries until Vercel has let go of it.
-"""
+"""Connect and reconcile customer domains without changing the frontend hosting account."""
 
 import asyncio
 import contextlib
 import datetime as dt
 import uuid
-from urllib.parse import urlsplit
 
-import httpx
 from dns import asyncresolver
 from dns.exception import DNSException
 from sqlalchemy import delete, func, or_, select, update
@@ -23,8 +16,8 @@ from app.core.logging import event, log
 from app.core.security import new_token
 from app.db.models import OwnDomain, ShareName
 from app.db.session import SessionLocal
-from app.domains import vercel
-from app.domains.names import clean_domain
+from app.domains import cnames
+from app.domains.names import clean_domain, registrable_domain
 
 # How long a domain may take up a place without working.
 SET_UP = dt.timedelta(days=7)
@@ -71,32 +64,42 @@ async def connect(user_id: uuid.UUID, typed: str) -> OwnDomain:
         if known and known.user_id and not unproven:
             raise AppError(409, "domain_taken", "Another account has connected this domain.")
         try:
-            if known:  # left over from before, or never proven
+            if known:
+                if not known.provider_id:
+                    raise down()
                 await _take_from(known)
                 await _let_go(known)
-            elif count >= get_settings().max_own_domains:
+            elif count >= min(25, get_settings().max_own_domains):
                 event("no place for another domain", limit=count)
                 raise AppError(409, "domains_full", "No more domains can be connected right now.")
-            # A name that leads to Vercel already may belong to someone who only forgot to remove
-            # their DNS record. Without this, anyone could put a page on it.
-            before = await vercel.dns(name)
-            proof = f"askmystuff-verify={new_token()}" if before.leads_to_vercel else None
-            # Kept before Vercel knows of it, and without an owner: whatever goes wrong from here
-            # on, the name is found again and taken off.
+            # Require a fresh proof even if the customer's old CNAME still points to our service.
+            proof = f"askmystuff-verify={new_token()}"
             async with SessionLocal() as db:
                 domain = OwnDomain(id=uuid.uuid4(), name=name, proof=proof)
                 db.add(domain)
                 await db.commit()
-            attached = await vercel.add(name)
-        except vercel.VercelDown:
+            attached = await cnames.add(name)
+        except cnames.ProviderDown:
+            # A timeout may have created the remote domain. Keep the reserved row for an operator;
+            # never blindly delete a provider domain by hostname.
             raise down() from None
-        except vercel.VercelRefused:
+        except cnames.ProviderRefused:
             async with SessionLocal() as db:
                 await db.execute(delete(OwnDomain).where(OwnDomain.name == name))
                 await db.commit()
             raise refused() from None
+        # Record the provider ID before any DNS lookup so a failure can still be reconciled.
         async with SessionLocal() as db:
-            values = {"user_id": user_id, "records": _records(name, attached, before, proof)}
+            await db.execute(
+                update(OwnDomain).where(OwnDomain.id == domain.id).values(provider_id=attached.id)
+            )
+            await db.commit()
+        try:
+            records = await _records(name, attached, proof)
+        except cnames.ProviderDown:
+            raise down() from None
+        async with SessionLocal() as db:
+            values = {"user_id": user_id, "records": records}
             await db.execute(update(OwnDomain).where(OwnDomain.id == domain.id).values(**values))
             await db.commit()
             return await db.get_one(OwnDomain, domain.id, populate_existing=True)
@@ -111,7 +114,7 @@ async def disconnect(user_id: uuid.UUID) -> None:
         domain.user_id = None  # nothing is served from here on
         await db.commit()
     async with _changing:
-        with contextlib.suppress(vercel.VercelDown):  # the loop tries again
+        with contextlib.suppress(cnames.ProviderDown):  # the loop tries again
             await _let_go(domain)
 
 
@@ -138,7 +141,10 @@ async def _take_from(domain: OwnDomain) -> None:
 
 
 async def _let_go(domain: OwnDomain) -> None:
-    await vercel.remove(domain.name)
+    if not domain.provider_id:
+        event("domain requires provider reconciliation", domain_id=str(domain.id))
+        return
+    await cnames.remove(domain.provider_id)
     async with SessionLocal() as db:
         await db.execute(delete(OwnDomain).where(OwnDomain.id == domain.id))
         await db.commit()
@@ -148,7 +154,7 @@ async def _let_go(domain: OwnDomain) -> None:
 
 
 async def check(domain: OwnDomain) -> OwnDomain:
-    """Looks now and saves what it finds. When Vercel gives no answer, everything stays as it is."""
+    """Save what is found. When the provider gives no answer, everything stays as it is."""
     status, records, proof = await _look_at(domain)
     now = dt.datetime.now(dt.UTC)
     changed = status != domain.status
@@ -168,28 +174,18 @@ async def check(domain: OwnDomain) -> OwnDomain:
 
 async def _look_at(domain: OwnDomain) -> tuple[str, list[dict], str | None]:
     name, proof = domain.name, domain.proof
-    # Someone may have removed it in the dashboard of Vercel.
-    # Under the same lock as removing it, or a check could put it back a moment later.
     async with _changing:
-        if not await _is_connected(domain):
-            raise vercel.VercelRefused
-        attached = await vercel.get(name) or await vercel.add(name)
-    if not attached.verified and await vercel.verify(name):
-        attached = vercel.Attached(attached.apex, True, [])
-    if proof and await has_txt(f"_askmystuff.{name}", proof):
-        proof = None
-    dns = await vercel.dns(name)
-    status = "broken" if domain.worked_at else "waiting"
-    if attached.verified and not proof:
-        # A visit is worth more than what Vercel thinks of the records: it also shows that the
-        # certificate is there. A name that leads elsewhere is not visited.
-        likely = dns.leads_to_vercel or dns.ready or domain.status == "working"
-        if likely and await opens(name):
-            status = "working"
-        elif dns.ready:
-            # One visit that fails says little about a domain that worked until now.
-            status = "working" if domain.status == "working" else "securing"
-    return status, _records(name, attached, dns, proof), proof
+        if not domain.provider_id or not await _is_connected(domain):
+            raise cnames.ProviderRefused
+        attached = await cnames.get(domain.provider_id, name)
+    not_ready = "broken" if domain.worked_at else "waiting"
+    if not attached:
+        return not_ready, domain.records, proof
+    records = await _records(name, attached, proof)
+    # Never treat provider availability alone as proof of a user's ownership.
+    if not proof or not all(record["found"] for record in records):
+        return not_ready, records, proof
+    return ("working" if attached.active else "securing"), records, proof
 
 
 async def _is_connected(domain: OwnDomain) -> bool:
@@ -198,45 +194,37 @@ async def _is_connected(domain: OwnDomain) -> bool:
         return await db.scalar(owner) is not None
 
 
-def _records(
-    name: str, attached: vercel.Attached, dns: vercel.Dns, proof: str | None
-) -> list[dict]:
-    """Both ways to write a name, because some providers want only the part before the domain."""
-
-    def record(kind: str, full: str, value: str, found: bool = False) -> dict:
-        host = full.removesuffix(attached.apex).removesuffix(".") or "@"
-        return {"type": kind, "host": host, "name": full, "value": value, "found": found}
-
-    # The domain itself cannot have a CNAME, because it also has other records.
-    kind, value = ("A", dns.ipv4) if name == attached.apex else ("CNAME", dns.cname)
-    records = [record(kind, name, value, dns.ready)]
-    records += [record("TXT", full, value) for full, value in attached.challenges]
+async def _records(name: str, attached: cnames.Attached, proof: str | None) -> list[dict]:
+    apex = registrable_domain(name)
+    raw = list(attached.records)
     if proof:
-        records.append(record("TXT", f"_askmystuff.{name}", proof))
+        raw.append({"type": "TXT", "name": f"_askmystuff.{name}", "value": proof})
+    records = []
+    for item in raw:
+        kind, full, value = item["type"], item["name"].rstrip("."), item["value"]
+        if full != apex and not full.endswith(f".{apex}"):
+            raise cnames.ProviderDown
+        host = full.removesuffix(apex).removesuffix(".") or "@"
+        records.append(
+            {
+                "type": kind,
+                "host": host,
+                "name": full,
+                "value": value,
+                "found": await has_record(full, kind, value),
+            }
+        )
     return records
 
 
-async def has_txt(name: str, value: str) -> bool:
+async def has_record(name: str, kind: str, value: str) -> bool:
     try:
-        answer = await asyncresolver.resolve(name, "TXT", lifetime=5)
+        answer = await asyncresolver.resolve(name, kind, lifetime=5)
     except DNSException:
         return False
-    return any(b"".join(row.strings) == value.encode() for row in answer)
-
-
-async def opens(name: str) -> bool:
-    """Does https://name lead to this website? Its first page sends everyone to our own address."""
-    try:
-        # Nothing is read. The certificate has to be right for this name, so a name that leads into
-        # our own network gets no further than the handshake.
-        async with (
-            httpx.AsyncClient(timeout=10, follow_redirects=False) as client,
-            client.stream("GET", f"https://{name}/") as response,
-        ):
-            target = response.headers.get("location", "")
-    except (httpx.HTTPError, httpx.InvalidURL, ValueError):
-        return False
-    return urlsplit(target).hostname == urlsplit(get_settings().web_url).hostname
+    if kind == "TXT":
+        return any(b"".join(row.strings) == value.encode() for row in answer)
+    return any(str(row).rstrip(".").lower() == value.rstrip(".").lower() for row in answer)
 
 
 # --- what happens by itself
@@ -248,7 +236,7 @@ async def tend_forever() -> None:
         try:
             if get_settings().own_domains:
                 await tend()
-        except vercel.VercelDown:
+        except cnames.ProviderDown:
             pass  # it is in the log, and the next round tries again
         except Exception:
             log.exception("domain loop error")
@@ -274,7 +262,7 @@ async def tend() -> None:
         ~finished & (OwnDomain.checked_at < now - UNFINISHED),
     )
     for domain in await _all(OwnDomain.user_id.is_not(None), due):
-        with contextlib.suppress(vercel.VercelRefused):
+        with contextlib.suppress(cnames.ProviderRefused):
             await check(domain)
 
 

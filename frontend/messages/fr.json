@@ -430,7 +430,7 @@
       "title": "Les discussions que vous partagez par lien",
       "copy": "« Partager », au-dessus d’une discussion, en crée une copie que toute personne disposant du lien peut lire, sans compte. La copie contient le titre, vos questions, les réponses et, pour chaque source, le nom du fichier, la page, la section et les phrases citées. Elle ne contient pas votre nom, votre adresse e-mail, le fichier lui-même, le reste du passage ni rien de ce que vous écrivez ensuite.",
       "link": "Le lien ne peut pas être deviné, et les moteurs de recherche ont pour consigne de ne pas afficher la page. Mais toute personne qui a le lien peut le transmettre.",
-      "ownDomain": "Si vous reliez votre propre domaine, son nom est transmis à Vercel, qui héberge ce site et crée le certificat du domaine. Les chats que vous partagez sur ce domaine affichent aussi le nom, le logo et l’image d’aperçu que vous avez choisis pour eux. Tout cela prend fin quand vous les retirez dans les Paramètres ou que vous supprimez votre compte.",
+      "ownDomain": "Si vous reliez votre propre domaine, son nom est transmis à CNAMEs.dev, qui achemine le trafic et émet le certificat TLS. Les chats que vous partagez sur ce domaine affichent aussi le nom, le logo et l’image d’aperçu que vous avez choisis pour eux. Tout cela prend fin quand vous les retirez dans les Paramètres ou que vous supprimez votre compte.",
       "off": "Vous pouvez désactiver un lien au-dessus de la discussion ou dans les paramètres, et la page disparaît aussitôt. Supprimer la discussion, son projet ou votre compte a le même effet. Ce que quelqu’un a déjà enregistré ou copié ne peut pas être repris."
     },
     "apps": {
@@ -485,7 +485,7 @@
       "title": "Reliez-le",
       "enter": "Dans les Paramètres, sous « Votre propre domaine », saisissez le nom, par exemple chat.example.com, et appuyez sur « Relier ».",
       "record": "Ouvrez les réglages DNS chez l’entreprise qui gère votre domaine. Ajoutez l’enregistrement indiqué dans les Paramètres : CNAME pour un sous-domaine, A pour un domaine entier. Copiez-y le nom et la valeur, et non depuis un autre guide.",
-      "proof": "Si les Paramètres indiquent aussi un enregistrement TXT, ajoutez-le. Il prouve que le domaine est à vous. Il est nécessaire quand le nom est utilisé ailleurs ou menait déjà ici auparavant.",
+      "proof": "Ajoutez l’enregistrement TXT affiché dans les Paramètres. Il prouve que le domaine est à vous. Conservez-le dans le DNS tant que vous utilisez le domaine.",
       "others": "Supprimez les autres enregistrements A, AAAA et CNAME du même nom. Ils mèneraient les visiteurs ailleurs.",
       "wait": "Laissez les Paramètres ouverts, ou appuyez sur « Vérifier ». Quand il est indiqué « Fonctionne », c’est terminé."
     },

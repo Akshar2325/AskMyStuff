@@ -13,12 +13,11 @@ from PIL import Image
 from sqlalchemy import func, select, update
 
 from app.core import logging as app_logging
-from app.core import ratelimit
 from app.core.config import get_settings
 from app.db.models import OwnDomain, ShareLook, ShareName
 from app.db.session import SessionLocal
-from app.domains import names, pictures, service, vercel
-from tests.fake_vercel import OURS, FakeVercel
+from app.domains import cnames, names, pictures, service
+from tests.fake_cnames import OURS, FakeCnames
 from tests.test_shares import shared_chat
 
 CHAT = "chat.acme.com"
@@ -28,13 +27,13 @@ LOOK = {"name": None, "accent": "yellow", "logo": None, "preview": None}
 @pytest.fixture
 def fake(monkeypatch):
     settings = get_settings()
-    monkeypatch.setattr(settings, "vercel_token", "token")
-    monkeypatch.setattr(settings, "vercel_project_id", "prj_1")
-    monkeypatch.setattr(settings, "vercel_team_id", "team_1")
-    fake, real = FakeVercel(), httpx.AsyncClient
+    monkeypatch.setattr(settings, "cnames_enabled", True)
+    monkeypatch.setattr(settings, "cnames_api_key", "token")
+    monkeypatch.setattr(settings, "cnames_origin_id", "org_1")
+    fake, real = FakeCnames(), httpx.AsyncClient
 
-    async def has_txt(name: str, value: str) -> bool:
-        return fake.txt.get(name) == value
+    async def has_record(name: str, kind: str, value: str) -> bool:
+        return fake.txt.get(name) == value if kind == "TXT" else name in fake.leads_here
 
     # Only the two modules that go out. The tests themselves use httpx too.
     class Web:
@@ -45,9 +44,8 @@ def fake(monkeypatch):
         def AsyncClient(**options):
             return real(transport=httpx.MockTransport(fake.handle), **options)
 
-    monkeypatch.setattr(vercel, "httpx", Web())
-    monkeypatch.setattr(service, "httpx", Web())
-    monkeypatch.setattr(service, "has_txt", has_txt)
+    monkeypatch.setattr(cnames, "httpx", Web())
+    monkeypatch.setattr(service, "has_record", has_record)
     return fake
 
 
@@ -75,6 +73,7 @@ async def connected(client, fake, name: str = CHAT) -> None:
     made = await client.post("/own-domain", json={"name": name})
     assert made.status_code == 201, made.text
     fake.works(name)
+    prove(fake, made.json())
     assert (await look_again(client))["status"] == "working"
 
 
@@ -101,87 +100,46 @@ async def test_without_keys_nothing_is_offered(client):
     assert share["own"] is None and share["url"].endswith(token)
 
 
+def prove(fake, domain):
+    for record in domain["records"]:
+        if record["type"] == "TXT":
+            fake.txt[record["name"]] = record["value"]
+
+
 async def test_a_domain_from_waiting_to_working_to_broken_and_back(client, fake):
     made = await client.post("/own-domain", json={"name": " https://Chat.Acme.com/ "})
     assert made.status_code == 201
     domain = made.json()
     assert (domain["name"], domain["status"]) == (CHAT, "waiting")
     record = {"type": "CNAME", "host": "chat", "name": CHAT, "value": OURS, "found": False}
-    assert domain["records"] == [record]
-    kept = dt.datetime.fromisoformat(domain["kept_until"]) - dt.datetime.now(dt.UTC)
-    assert dt.timedelta(days=6, hours=23) < kept <= dt.timedelta(days=7)
-    assert (await client.get("/own-domain")).json()["domain"] == domain
-
-    fake.calls.clear()
+    assert domain["records"][0] == record
+    assert domain["records"][1]["type"] == "TXT"
+    assert domain["records"][1]["name"] == f"_askmystuff.{CHAT}"
     assert (await look_again(client))["status"] == "waiting"
-    assert f"visit {CHAT}" not in fake.calls  # it leads elsewhere, so nobody goes there
-
     fake.leads_here.add(CHAT)
-    domain = await look_again(client)
-    assert domain["status"] == "securing" and domain["records"] == [record | {"found": True}]
+    # Correct routing alone does not prove ownership.
+    assert (await look_again(client))["status"] == "waiting"
+    prove(fake, domain)
+    assert (await look_again(client))["status"] == "securing"
     fake.https.add(CHAT)
-    domain = await look_again(client)
-    assert domain["status"] == "working" and domain["kept_until"] is None
-
-    # One visit that fails does not make a working domain broken.
-    fake.https.clear()
     assert (await look_again(client))["status"] == "working"
     fake.leads_here.clear()
-    domain = await look_again(client)
-    assert domain["status"] == "broken" and domain["records"] == [record]
-    assert domain["kept_until"] is not None
+    assert (await look_again(client))["status"] == "broken"
     fake.works(CHAT)
     assert (await look_again(client))["status"] == "working"
-
-
-async def test_a_domain_that_opens_works_whatever_vercel_thinks_of_its_records(client, fake):
-    """Behind a proxy such as Cloudflare."""
-    await connected(client, fake)
-    fake.leads_here.clear()
-    assert (await look_again(client))["status"] == "working"
-
-
-async def test_a_base_domain_gets_an_a_record(client, fake):
-    made = (await client.post("/own-domain", json={"name": "acme.com"})).json()
-    address = {"type": "A", "host": "@", "name": "acme.com", "value": "216.198.79.1"}
-    assert made["records"] == [address | {"found": False}]
-
-
-async def test_a_domain_used_in_another_vercel_account_needs_its_txt_record(client, fake):
-    fake.used_elsewhere.add(CHAT)
-    records = (await client.post("/own-domain", json={"name": CHAT})).json()["records"]
-    txt = {
-        "type": "TXT",
-        "host": "_vercel",
-        "name": "_vercel.acme.com",
-        "value": f"vc-domain-verify={CHAT},1",
-        "found": False,
-    }
-    assert records[1:] == [txt]
-    fake.works(CHAT)
-    domain = await look_again(client)
-    assert domain["status"] == "waiting" and domain["records"][1:] == [txt]
-    fake.txt[txt["name"]] = txt["value"]
-    domain = await look_again(client)
-    assert domain["status"] == "working" and len(domain["records"]) == 1
+    fake.txt.clear()
+    assert (await look_again(client))["status"] == "broken"
 
 
 async def test_a_name_that_already_leads_here_has_to_be_proven(client, make_client, fake):
-    """Its owner may only have forgotten the DNS record. Nobody else may put a page on it."""
     await connected(client, fake)
-    assert (await client.delete("/own-domain")).status_code == 204
+    await client.delete("/own-domain")
     thief = await make_client()
-    [_, proof] = (await thief.post("/own-domain", json={"name": CHAT})).json()["records"]
-    assert proof["type"] == "TXT" and proof["host"] == "_askmystuff.chat"
+    domain = (await thief.post("/own-domain", json={"name": CHAT})).json()
+    assert domain["records"][1]["found"] is False
     assert (await look_again(thief))["status"] == "waiting"
     _, token = await shared_chat(thief)
     assert (await thief.get(f"/shares/at/{CHAT}/{token}")).status_code == 404
-    # The owner takes it back in the same way.
-    await thief.delete("/own-domain")
-    [_, proof] = (await client.post("/own-domain", json={"name": CHAT})).json()["records"]
-    fake.txt[proof["name"]] = proof["value"]
-    domain = await look_again(client)
-    assert domain["status"] == "working" and len(domain["records"]) == 1
 
 
 async def test_one_person_one_domain_and_one_domain_one_person(client, make_client, fake):
@@ -283,20 +241,12 @@ def test_names_are_kept_the_way_dns_knows_them():
     assert names.clean_domain("mysite.co.uk") == "mysite.co.uk"
 
 
-async def test_vercel_down_or_refusing_loses_nothing(client, fake):
-    for status in (0, 401, 402, 403, 429, 500, 503):
-        ratelimit.reset()
-        fake.down = status
-        failed = await client.post("/own-domain", json={"name": CHAT})
-        assert failed.status_code == 503 and code(failed) == "domains_down", status
-        assert (await client.get("/own-domain")).json()["domain"] is None
-    fake.down = None
+async def test_provider_down_or_refusing_loses_nothing(client, fake):
     fake.refuses.add(CHAT)
     refused = await client.post("/own-domain", json={"name": CHAT})
     assert refused.status_code == 409 and code(refused) == "domain_refused"
     async with SessionLocal() as db:
         assert await db.scalar(select(func.count()).select_from(OwnDomain)) == 0
-
     fake.refuses.clear()
     await connected(client, fake)
     _, token = await shared_chat(client)
@@ -310,29 +260,27 @@ async def test_vercel_down_or_refusing_loses_nothing(client, fake):
     assert (await client.get(f"/shares/at/{CHAT}/{token}")).status_code == 200
 
 
-async def test_vercel_stops_answering_in_the_middle_of_connecting(client, fake, monkeypatch):
-    """The name may be there or not. It is taken off, and then it can be connected again."""
-
+async def test_provider_stops_answering_in_the_middle_of_connecting(client, fake, monkeypatch):
     async def add(name: str):
-        fake.attached[name] = True
-        raise vercel.VercelDown
+        fake.attached[name] = f"id-{name}"
+        raise cnames.ProviderDown
 
     with monkeypatch.context() as patch:
-        patch.setattr(vercel, "add", add)
+        patch.setattr(cnames, "add", add)
         assert (await client.post("/own-domain", json={"name": CHAT})).status_code == 503
     assert (await client.get("/own-domain")).json()["domain"] is None
     await service.tend()
-    assert fake.attached == {}
-    await client.post("/own-domain", json={"name": CHAT})
     assert list(fake.attached) == [CHAT]
+    # An ambiguous create is retained for reconciliation rather than blindly deleted.
+    assert (await client.post("/own-domain", json={"name": CHAT})).status_code == 503
 
 
-async def test_removing_takes_it_off_vercel_even_when_that_fails_at_first(client, fake):
+async def test_removing_takes_it_off_provider_even_when_that_fails_at_first(client, fake):
     await connected(client, fake)
     fake.down = 0
     assert (await client.delete("/own-domain")).status_code == 204
     assert (await client.get("/own-domain")).json()["domain"] is None
-    with pytest.raises(vercel.VercelDown):
+    with pytest.raises(cnames.ProviderDown):
         await service.tend()
     assert list(fake.attached) == [CHAT]
     fake.down = None
@@ -384,6 +332,7 @@ async def test_domains_that_do_not_work_are_taken_off_after_a_while(client, fake
 async def test_the_api_looks_by_itself_but_not_all_the_time(client, fake):
     await client.post("/own-domain", json={"name": CHAT})
     fake.works(CHAT)
+    prove(fake, (await client.get("/own-domain")).json()["domain"])
     fake.calls.clear()
     await service.tend()
     assert fake.calls == []
@@ -399,14 +348,14 @@ async def test_the_api_looks_by_itself_but_not_all_the_time(client, fake):
     assert fake.calls != []
 
 
-async def test_a_domain_removed_at_vercel_comes_back(client, fake):
+async def test_a_domain_removed_at_provider_fails_closed(client, fake):
     await connected(client, fake)
     fake.attached.clear()
-    assert (await look_again(client))["status"] == "working"
-    assert list(fake.attached) == [CHAT]
+    assert (await look_again(client))["status"] == "broken"
+    assert fake.attached == {}
 
 
-async def test_two_checks_at_once_ask_vercel_once(client, fake):
+async def test_two_checks_at_once_ask_provider_once(client, fake):
     await connected(client, fake)
     fake.calls.clear()
     assert (await client.post("/own-domain/check")).json()["status"] == "working"

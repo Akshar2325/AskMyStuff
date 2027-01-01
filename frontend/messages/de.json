@@ -430,7 +430,7 @@
       "title": "Chats, die Sie per Link teilen",
       "copy": "Mit „Teilen“ oben im Chat erstellen Sie eine Kopie des Chats, die alle mit dem Link lesen können, auch ohne Konto. Die Kopie enthält den Titel, Ihre Fragen, die Antworten und zu jeder Quelle den Namen der Datei, die Seite, den Abschnitt und die zitierten Sätze. Sie enthält nicht Ihren Namen, Ihre E-Mail-Adresse, die Datei selbst, den Rest der Textstelle oder etwas, das Sie später schreiben.",
       "link": "Der Link lässt sich nicht erraten, und Suchmaschinen werden angewiesen, die Seite nicht aufzunehmen. Aber wer den Link hat, kann ihn weitergeben.",
-      "ownDomain": "Wenn Sie eine eigene Domain verbinden, geht ihr Name an Vercel. Dort liegt diese Website, und dort wird das Zertifikat für die Domain erstellt. Chats, die Sie auf dieser Domain teilen, zeigen auch den Namen, das Logo und das Vorschaubild, die Sie dafür gewählt haben. All das endet, wenn Sie sie in den Einstellungen entfernen oder Ihr Konto löschen.",
+      "ownDomain": "Wenn Sie eine eigene Domain verbinden, geht ihr Name an CNAMEs.dev, wo der Datenverkehr weitergeleitet und das TLS-Zertifikat erstellt wird. Chats, die Sie auf dieser Domain teilen, zeigen auch den Namen, das Logo und das Vorschaubild, die Sie dafür gewählt haben. All das endet, wenn Sie sie in den Einstellungen entfernen oder Ihr Konto löschen.",
       "off": "Sie können einen Link oben im Chat oder in den Einstellungen deaktivieren, dann ist die Seite sofort weg. Dasselbe gilt, wenn Sie den Chat, sein Projekt oder Ihr Konto löschen. Was jemand bereits gespeichert oder kopiert hat, lässt sich nicht zurückholen."
     },
     "apps": {
@@ -485,7 +485,7 @@
       "title": "Verbinden Sie sie",
       "enter": "Geben Sie in den Einstellungen unter „Ihre eigene Domain“ den Namen ein, zum Beispiel chat.example.com, und drücken Sie auf „Verbinden“.",
       "record": "Öffnen Sie die DNS-Einstellungen bei der Firma, die Ihre Domain verwaltet. Fügen Sie den Eintrag hinzu, den die Einstellungen zeigen: CNAME für eine Subdomain, A für eine ganze Domain. Kopieren Sie Name und Wert von dort, nicht aus einer anderen Anleitung.",
-      "proof": "Wenn die Einstellungen auch einen TXT-Eintrag zeigen, fügen Sie ihn ebenfalls hinzu. Er beweist, dass die Domain Ihnen gehört. Er ist nötig, wenn der Name anderswo benutzt wird oder schon vorher hierher führte.",
+      "proof": "Fügen Sie den in den Einstellungen angezeigten TXT-Eintrag hinzu. Er beweist, dass die Domain Ihnen gehört. Lassen Sie ihn im DNS, solange Sie die Domain verwenden.",
       "others": "Löschen Sie andere A-, AAAA- und CNAME-Einträge mit demselben Namen. Sie würden Besucher woandershin führen.",
       "wait": "Lassen Sie die Einstellungen offen oder drücken Sie auf „Jetzt prüfen“. Wenn dort „Funktioniert“ steht, sind Sie fertig."
     },

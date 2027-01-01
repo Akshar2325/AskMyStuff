@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { cache } from "react";
-import { ownDomain } from "./hosts";
+import { shareDomain } from "./hosts";
 import type { SharedChat } from "./types";
 
 /** A free server that slept needs about a minute. Until then the page says so and tries again. */
@@ -22,7 +22,10 @@ const REASONS: Record<number, NoChat> = {
 };
 
 /** The domain this page is on when it is not the website's own address. */
-export const sharedOn = cache(async () => ownDomain((await headers()).get("host")));
+export const sharedOn = cache(async () => {
+  const request = await headers();
+  return shareDomain(request.get("host"), request.get("x-askmystuff-customer-host"));
+});
 
 /** Read on the server. `cache` lasts for one request: the page and its metadata ask only once. */
 export const loadSharedChat = cache(async (token: string): Promise<SharedChat | NoChat> => {

@@ -126,6 +126,7 @@ const nextConfig: NextConfig = {
         has: onOwnDomain,
         headers: [
           { key: "Strict-Transport-Security", value: "max-age=86400" },
+          { key: "Cache-Control", value: "no-store" },
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
           { key: "Referrer-Policy", value: "no-referrer" },
         ],

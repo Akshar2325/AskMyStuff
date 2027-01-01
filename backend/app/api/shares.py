@@ -58,7 +58,7 @@ def share_url(share: Share) -> str:
 
 def _on_domain(share: Share, domain: OwnDomain | None, short_name: str | None) -> dict | None:
     """The other address of this link, while the domain of its owner works."""
-    if not domain or domain.status != "working":
+    if not get_settings().own_domains or not domain or domain.status != "working":
         return None
     path = short_name or f"share/{share.token}"
     return {"host": domain.name, "url": f"https://{domain.name}/{path}", "name": short_name}
@@ -67,7 +67,7 @@ def _on_domain(share: Share, domain: OwnDomain | None, short_name: str | None) -
 async def _share_out(db: AsyncSession, current: CurrentUser, share: Share) -> dict:
     domain = await service.of_user(db, current.user.id)
     short = await db.get(ShareName, share.thread_id) if domain else None
-    # A name from a domain they had before may still be there, until Vercel has let go of it.
+    # A name from a domain they had before may still be there, until the provider has let go of it.
     named = short and short.domain_id == domain.id
     return share_out(share, domain, short.name if named else None)
 
@@ -174,7 +174,7 @@ async def name_share(
     domain = await db.scalar(
         select(OwnDomain).where(OwnDomain.user_id == current.user.id).with_for_update()
     )
-    if not domain or domain.status != "working":
+    if not get_settings().own_domains or not domain or domain.status != "working":
         raise AppError(409, "domain_not_working", "Your domain has to work first. See Settings.")
     if name:
         same = (ShareName.domain_id == domain.id) & (ShareName.name == name)
@@ -275,6 +275,8 @@ async def read_share_on_domain(
     because the chat must belong to the person whose domain it is, and that domain must work.
     """
     limit_visitor(request, "shared", VISITS_PER_MINUTE)
+    if not get_settings().own_domains:
+        raise not_found("Shared chat")
     by_token = bool(TOKEN.fullmatch(address))
     found = await db.execute(
         select(Share, ShareLook)

@@ -430,7 +430,7 @@
       "title": "Chats que comparte mediante un enlace",
       "copy": "“Compartir”, encima de un chat, crea una copia que puede leer cualquier persona que tenga el enlace, sin necesidad de una cuenta. La copia contiene el título, sus preguntas, las respuestas y, para cada fuente, el nombre del archivo, la página, la sección y las frases citadas. No contiene su nombre, su correo electrónico, el propio archivo, el resto del fragmento ni nada de lo que escriba después.",
       "link": "El enlace no se puede adivinar, y se indica a los buscadores que no muestren la página. Pero quien tenga el enlace puede pasárselo a otros.",
-      "ownDomain": "Si conecta su propio dominio, su nombre se envía a Vercel, que aloja este sitio web y crea el certificado del dominio. Los chats que comparta en ese dominio muestran también el nombre, el logotipo y la imagen de vista previa que haya elegido para ellos. Todo esto termina cuando los quita en Configuración o elimina su cuenta.",
+      "ownDomain": "Si conecta su propio dominio, su nombre se envía a CNAMEs.dev, que dirige el tráfico y emite el certificado TLS. Los chats que comparta en ese dominio muestran también el nombre, el logotipo y la imagen de vista previa que haya elegido para ellos. Todo esto termina cuando los quita en Configuración o elimina su cuenta.",
       "off": "Puede desactivar un enlace encima del chat o en Configuración, y la página desaparece al instante. Eliminar el chat, su proyecto o su cuenta tiene el mismo efecto. Lo que alguien ya haya guardado o copiado no se puede retirar."
     },
     "apps": {
@@ -485,7 +485,7 @@
       "title": "Conéctelo",
       "enter": "En Configuración, en «Su propio dominio», escriba el nombre, por ejemplo chat.example.com, y pulse «Conectar».",
       "record": "Abra la configuración DNS en la empresa que administra su dominio. Añada el registro que muestra Configuración: CNAME para un subdominio, A para un dominio entero. Copie de ahí el nombre y el valor, no de otra guía.",
-      "proof": "Si Configuración muestra también un registro TXT, añádalo. Demuestra que el dominio es suyo. Hace falta cuando el nombre se usa en otro sitio o ya conducía aquí antes.",
+      "proof": "Añada el registro TXT que aparece en Configuración. Demuestra que el dominio es suyo. Manténgalo en el DNS mientras use el dominio.",
       "others": "Borre otros registros A, AAAA y CNAME con el mismo nombre. Llevarían a los visitantes a otro sitio.",
       "wait": "Deje abierta la Configuración o pulse «Comprobar ahora». Cuando ponga «Funciona», ha terminado."
     },

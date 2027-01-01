@@ -34,8 +34,8 @@ The token in the link has 256 random bits, so it cannot be guessed.
 
 ## On a domain of one's own
 
-When the owner of this website has [connected Vercel](../guide/connect-keys.md#vercel-for-peoples-own-domains),
-Settings has "Your own domain". One domain or subdomain for each person, one DNS record, and shared chats open
+When the owner of this website has [connected CNAMEs.dev](../guide/connect-keys.md#cnamesdev-for-peoples-own-domains),
+Settings has "Your own domain". One domain or subdomain for each person, provider DNS records and one fresh TXT ownership record, and shared chats open
 there too. The page `/docs/own-domain` explains it for people.
 
 | Address | Opens |
@@ -56,23 +56,22 @@ in the file.
 
 | State | Meaning |
 |---|---|
-| `waiting` | DNS records are missing. Settings shows exactly which, as Vercel names them today |
-| `securing` | DNS is right, and `https://` does not lead to this website yet |
-| `working` | It does. Only now are chats served |
+| `waiting` | DNS records are missing. Settings shows exactly which, as CNAMEs.dev names them today |
+| `securing` | DNS is right, but `https://` does not lead to this website yet |
+| `working` | The provider reports active and all required DNS records are present |
 | `broken` | It worked, and does not any more |
 
 Settings looks every 15 seconds while it is open, and once a minute after five minutes. The API looks by
-itself every 10 minutes, or every 3 hours when a domain works. When Vercel does not answer, nothing changes.
+itself every 10 minutes, or every 3 hours when a domain works. When CNAMEs.dev does not answer, nothing changes.
 
-**Whose name it is.** Vercel asks for a TXT record when the name is used in another Vercel account. This
-app asks for one of its own (`_askmystuff.…`) when the name already led to Vercel before it was connected: its owner may only have
-forgotten the DNS record, and without the proof anyone could put a page there. Our own domain with
+**Whose name it is.** AskMyStuff requires a fresh TXT record for every connection, including when
+a previous owner left their routing records in place. Keep this proof in DNS. Our own domain with
 all its subdomains, `vercel.app`, IP addresses, local names and public suffixes such as `co.uk` are refused.
 
 **The host is only a claim.** The website tells the API which domain a visitor used. Lying about it gains
 nothing, because it can only make less visible: the chat has to belong to the owner of that domain.
 
 **The end.** Removing a domain, deleting the account, 7 days without working or 30 days broken take it off
-Vercel. If Vercel does not answer, the row stays without an owner, serves nothing, and is tried again.
+CNAMEs.dev. If CNAMEs.dev does not answer, the row stays without an owner, serves nothing, and is tried again.
 
 Sign-in, Google, passkeys and the links in emails belong to the address in `WEB_URL` and never use such a domain.

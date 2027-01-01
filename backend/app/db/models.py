@@ -387,10 +387,10 @@ class Share(Base):
 
 
 class OwnDomain(Base):
-    """A domain that someone connected for their shared chats, as it is attached at Vercel.
+    """A domain that someone connected for their shared chats, as it is attached at the provider.
 
-    The one table that outlives its owner: the domain has to be taken off Vercel too, which may not
-    answer at that moment. A row without an owner waits for that, and is never served.
+    The one table that outlives its owner: the domain must be taken off the provider, which may
+    not answer at that moment. A row without an owner waits for that, and is never served.
     """
 
     __tablename__ = "own_domains"
@@ -403,8 +403,9 @@ class OwnDomain(Base):
     status: Mapped[str] = mapped_column(server_default="waiting", default="waiting")
     # What to add at the DNS provider: type, host, name, value, found
     records: Mapped[list] = mapped_column(JSONB, server_default="[]", default=list)
-    # Has to be in a TXT record, when the name already led to Vercel before it was connected.
+    # The unique TXT proof must be present before a new account can use the domain.
     proof: Mapped[str | None]
+    provider_id: Mapped[str | None] = mapped_column(unique=True)
     created_at: Mapped[dt.datetime] = _now()
     changed_at: Mapped[dt.datetime] = _now()  # when the status last changed
     checked_at: Mapped[dt.datetime] = _now()

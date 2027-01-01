@@ -12,7 +12,7 @@ part works by itself, so you can add them one at a time. Never commit `.env`. Gi
 | Supabase storage | Files on the local disk | Files in a private bucket |
 | Google | Email and password only | "Continue with Google" |
 | Secret key | Two-step login with passkeys only | Authenticator apps too |
-| Vercel | Shared chats open at the website's address only | People can connect a domain of their own for them |
+| CNAMEs.dev | Shared chats open at the website's address only | People can connect a domain of their own for them |
 | SMTP | Nobody has to verify an email. Reset links are printed in the API log | Codes at sign-up, reset links and security notices arrive by email |
 
 > **Not tried yet:** the code for Gemini, Groq, Supabase Storage and Google sign-in is tested against
@@ -100,43 +100,55 @@ with a passkey or a backup code and set the app up again. See
 Passkeys need no key. They belong to the host in `WEB_URL`: move the site to another host and people have
 to add them again.
 
-## Vercel, for people's own domains
+## CNAMEs.dev, for people's own domains
 
-With this, Settings offers "Your own domain": people show their shared chats at an address of theirs
-([what they see](../features/sharing.md#on-a-domain-of-ones-own)). It only works for a website that runs at
-Vercel, because Vercel attaches each domain to it and makes the certificate.
+**Integration status: candidate, not live-verified.** Keep CNAMES_ENABLED=false until the
+authenticated API reference and a real DNS/TLS smoke test confirm the adapter. Its
+[pricing](https://cnames.dev/pricing) lists 25 domains, SSL and API access on the free tier,
+without a card. Wildcards are paid; use a single hostname and different chat paths.
 
-1. In Vercel, open the project of the website, then Settings, General. Copy the **Project ID** (`prj_…`)
-   into `VERCEL_PROJECT_ID`.
-2. Make a token at https://vercel.com/account/tokens. Under Scope choose the team and then **only this
-   project**. Choose an expiry date and write it down: after it, nobody can connect a domain any more. Put
-   the token into `VERCEL_TOKEN`. Only the API may have it.
-3. Try the token before you use it. Both must answer with JSON that has no `"error"` in it:
+The principal website remains on Vercel, and the API remains on Render. No customer domain
+is added to Vercel. No additional database is needed.
 
-   ```bash
-   curl -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID/domains"
-   curl -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v6/domains/example.com/config?projectIdOrName=$VERCEL_PROJECT_ID"
-   ```
+1. Create a free CNAMEs.dev account at https://app.cnames.dev. Obtain an API key and create a
+   dedicated origin for AskMyStuff shares. Do not reuse an origin containing unrelated domains.
+2. Give the frontend one fixed, share-only origin hostname (for example
+   shares-origin.your-platform.com), attach **only this platform-owned hostname** to the
+   existing hosting project, and set NEXT_PUBLIC_SHARE_ORIGIN_HOST to it in the frontend build.
+   Keep NEXT_PUBLIC_SITE_URL and WEB_URL pointing to the main website, not this origin.
+3. The provider must connect to that fixed hostname for both TLS SNI and HTTP Host and overwrite
+   the X-AskMyStuff-Customer-Host header with the actual customer hostname on each request.
+   Confirm that the free plan and API support this before enabling. A forwarded hostname is
+   only a public lookup key; it is never authorization.
+4. Set CNAMES_API_KEY and CNAMES_ORIGIN_ID on the API only, not on the frontend.
+   MAX_OWN_DOMAINS defaults to 25, including pending reservations. If the account contains
+   other domains, reduce it accordingly. Never configure automatic paid upgrades.
+5. Verify the authenticated provider API contract. The public homepage documents the create
+   request (POST /v1/domains, domain, origin_id, bearer token); the documentation
+   site was inaccessible during implementation. The provisional response envelope,
+   DNS-record schema, active/certificate semantics, get/delete by ID, and request-header
+   configuration in app/domains/cnames.py require confirmation. A mock is not proof.
+6. If using legacy Vercel domains, disconnect and finish their provider cleanup on the old
+   version before applying migration 0014. It intentionally blocks rather than silently
+   reinterpret old rows. Regular shared links remain independent.
+7. With the contract verified, enable CNAMES_ENABLED, restart the API, connect a test
+   subdomain outside the platform's domain, and add the returned DNS records plus the unique
+   AskMyStuff TXT proof. Keep the TXT record for ongoing ownership checks. Use DNS-only records.
+8. Open a named chat and a token link in an incognito window over HTTPS. Test the preview, then
+   open /app, /sign-in, /api/v1/health, and /mcp on the customer hostname; none
+   may expose the application. Check that another user's token never works on that hostname.
+   Disconnect the domain and confirm that normal share links still work and the provider
+   registration disappears.
 
-   Vercel's documentation does not say if a token for one project may ask the second question. If it is
-   refused (403), make a token for the whole team ("All Projects") instead.
-4. `VERCEL_TEAM_ID` (team Settings, General, `team_…`) is needed only for a token with the scope "Full
-   Account". Avoid that one: it opens everything you have at Vercel.
-5. Check that `NEXT_PUBLIC_SITE_URL` in Vercel and `WEB_URL` here are the website's own address, and that
-   every other domain in the project's Settings, Domains **redirects** to it. A domain that does not is
-   treated as someone's own, so it shows shared chats and nothing else.
-6. Restart the API. In Settings, connect a subdomain of a domain that you own **outside** the one of the
-   website, because its own subdomains are refused. Add the DNS record, wait for "Working", share a chat
-   and open the link in a private window. On your domain, `/api/v1/health` and `/app` must not open.
+**Ambiguous creates.** When the provider times out after a create attempt, an ownerless reservation
+is retained, counted against capacity and never served. If no remote identifier was recorded,
+inspect the provider dashboard for the exact domain and dedicated origin. Remove only that
+registration if it is confirmed to belong to this failed attempt, then delete the corresponding
+ownerless, identifier-less reservation from the database. Do not delete by hostname automatically.
 
-**Limits.** The Hobby plan allows 50 domains in one project, including the website's own, and is not for
-commercial use. `MAX_OWN_DOMAINS` (40) stops before that, for all people together, and the API log then says
-"no place for another domain". On the Pro plan you can raise it. Vercel's limits for requests are far away: 100
-changes and 500 looks at DNS settings a minute.
-
-**In your Vercel account.** A domain that is removed here is taken off the project. It may still be listed under
-Domains of your team, which does no harm. The API does not delete it there, because it could be one of
-yours.
+**Rollback.** Disable CNAMES_ENABLED to stop custom shares and registrations. Keep normal
+share links available. Remove registrations through the provider dashboard and reconcile
+the database before reverting the schema. No Vercel token is needed by the new integration.
 
 ## Email
 
