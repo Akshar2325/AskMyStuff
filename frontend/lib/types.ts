@@ -255,7 +255,7 @@ export type ShareLook = {
 export type LookPicture = "logo" | "preview";
 
 export type DnsRecord = {
-  type: "A" | "CNAME" | "TXT";
+  type: "A" | "AAAA" | "CNAME" | "TXT";
   /** Only the part before the domain, or "@" for the domain itself. */
   host: string;
   name: string;
@@ -263,8 +263,12 @@ export type DnsRecord = {
   found: boolean;
 };
 
+/** A way to connect a domain: Custom Domain API, or a server of this website with Caddy. */
+export type DomainProvider = { id: "hosted" | "caddy"; used: number; limit: number };
+
 export type OwnDomain = {
   name: string;
+  provider: DomainProvider["id"];
   /** "securing": DNS is right, and the certificate is being made. "broken": it worked before. */
   status: "waiting" | "securing" | "working" | "broken";
   records: DnsRecord[];
@@ -277,8 +281,11 @@ export type OwnDomainSettings = {
   /** False when this server cannot connect domains. */
   offered: boolean;
   domain: OwnDomain | null;
+  /** The ways that are on. */
+  providers: DomainProvider[];
   look: ShareLook;
 };
+
 /** A file the AI made in a chat. `contains` has the names of the files in a ZIP. */
 export type MadeFile = {
   id: string;

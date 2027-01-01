@@ -27,11 +27,13 @@ services:
       # Render makes this once and keeps it. Changing it stops every authenticator app from working.
       - key: SECRET_KEY
         generateValue: true
-      - key: VERCEL_TOKEN
+      - key: CUSTOM_DOMAIN_API_KEY
         sync: false
-      - key: VERCEL_PROJECT_ID
+      - key: MAX_OWN_DOMAINS
+        value: "25"
+      - key: CADDY_HOST
         sync: false
-      - key: VERCEL_TEAM_ID
+      - key: MAX_CADDY_DOMAINS
         sync: false
       - key: ADMIN_EMAILS
         sync: false

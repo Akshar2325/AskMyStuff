@@ -323,5 +323,5 @@ async def delete_account(
     await db.execute(own.order_by(Thread.id).with_for_update())
     await db.delete(current.user)  # everything else goes with it
     await db.commit()
-    own_domains.wake()  # a domain of this account has to be taken off Vercel too
+    own_domains.wake()  # a domain of this account has to be taken off the provider too
     response.delete_cookie(COOKIE)

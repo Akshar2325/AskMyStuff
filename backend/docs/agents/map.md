@@ -75,7 +75,9 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/api/shares.py` | A chat shared by link: the copy, the owner's switch, and the one public read |
 | `app/api/own_domain.py` | "Your own domain" in Settings: connect, check, remove, and the look of shared chats there |
 | `app/domains/names.py` | Which domains and which short names are allowed |
-| `app/domains/vercel.py` | The requests to Vercel. `VercelDown`: nothing is known. `VercelRefused`: a clear no |
+| `app/domains/hosted.py` | The requests to Custom Domain API. `ProviderDown`: nothing is known. `ProviderRefused`: a clear no |
+| `app/domains/try_hosted.py` | Tries the real Custom Domain API once, by hand, before the feature is turned on |
+| `app/domains/caddy.py` | The other way, a server of ours: which DNS records lead to it. Its files are in `deploy/caddy/` |
 | `app/domains/service.py` | `connect`, `check`, `disconnect`, and `tend_forever`, which looks again and cleans up |
 | `app/domains/pictures.py` | Draws the logo and the preview picture again, small and clean |
 | `app/api/chat.py` | One chat turn: limits, history, streaming, saving, follow-up work |
@@ -119,7 +121,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/memory/service.py` | Every line goes in through `prepare` (refuses secrets) and `write` (limits, near-duplicates). `relevant` picks those for a prompt |
 | `app/memory/notes.py` | The note after an answer, the list of changes in a message, undo, and `take_back` before an answer is replaced |
 | `evals/` | Sample files, questions and `run.py`, which scores answers. `claims.py` scores the marked lines and the label for a weak source |
-| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login, `0007` shared links, `0008` "This wasn't me", `0009` own domains, `0010` made files, `0011` kinds of memory, `0012` rows of tables and figures, `0013` MCP |
+| `migrations/versions/` | `0001` everything, `0002` projects, `0003` Google sign-in, `0004` pinned chats, `0005` email verification, `0006` two-step login, `0007` shared links, `0008` "This wasn't me", `0009` own domains, `0010` made files, `0011` kinds of memory, `0012` rows of tables and figures, `0013` MCP, `0014` the id at Custom Domain API, `0015` the way of a domain |
 
 ## Tables
 
@@ -144,7 +146,7 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `threads` | `project_id`, `scope_document_ids` (the user's pick), rolling `summary` |
 | `messages`, `tool_calls` | Messages in AI SDK format, with checked `citations` |
 | `shares` | One link for a chat: its token, and the copy made when it was shared. Goes with the chat |
-| `own_domains` | One domain of a person at Vercel, its state and DNS records. **Outlives its owner**: without `user_id` it only waits to be taken off Vercel |
+| `own_domains` | One domain of a person at Custom Domain API, its state and DNS records. **Outlives its owner**: without `user_id` it only waits to be taken off there |
 | `share_names` | The short name of a shared chat on that domain. Goes with the share and with the domain |
 | `share_looks` | Name, logo, preview picture and highlighter colour for shared chats on the own domain |
 | `made_files` | The text and the sources of files the AI made. Goes with the chat |
@@ -195,7 +197,8 @@ All under `/api/v1`. Errors look like `{"error": {"code", "message", "values"}}`
 | `GET /shares/{token}` | The copy, for everyone with the link. This and the next two are the only data without a session |
 | `GET /shares/at/{host}/{address}` | The same on the owner's domain, by token or short name, with the look |
 | `GET /shares/pictures/{file}` | A logo or preview picture, by its random name |
-| `GET`, `POST`, `DELETE /own-domain`, `POST /own-domain/check` | The own domain. `offered` is false without the keys of Vercel |
+| `GET`, `POST`, `DELETE /own-domain`, `POST /own-domain/check` | The own domain. `providers` are the ways that are on, with their places. `offered` is false without one |
+| `GET /own-domain/allowed?domain=` | Caddy asks if it may get a certificate. No session |
 | `PUT /own-domain/look`, `PUT`, `DELETE /own-domain/pictures/{kind}` | How shared chats look there. `kind`: `logo`, `preview` |
 | `POST /chat` | One question. Streams the AI SDK UI message protocol |
 | `GET /chat/{thread_id}/stream`, `POST /chat/{thread_id}/stop` | Reconnect to an active answer or stop it |
@@ -223,7 +226,7 @@ Outside `/api/v1`: `/mcp`, and `/.well-known/oauth-protected-resource`, `/.well-
 | `test_visitor_limits.py` | Limits per visitor with invented addresses, and reset emails per account |
 | `test_account_export.py` | The ZIP with everything: contents, names, missing files, one at a time |
 | `test_shares.py` | Sharing: who may, what the copy leaves out, updates, off means off |
-| `test_own_domain.py` | Own domains: every state, theft, lies about the host, names, pictures, cleaning up. `fake_vercel.py` plays Vercel, DNS and the domains |
+| `test_own_domain.py` | Own domains: every state, theft, lies about the host, names, pictures, cleaning up. `fake_hosted.py` plays Custom Domain API, DNS and the domains |
 | `test_mcp_auth.py` | Connecting an app, keys, and every attack on both |
 | `test_mcp_tools.py` | Each MCP tool with the official client, limits, permissions, other users |
 | `test_migrations.py` | A migration waits only a moment for a slow query, tries again, and gives up cleanly |

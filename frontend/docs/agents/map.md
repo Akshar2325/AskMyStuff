@@ -107,6 +107,7 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | `components/shared-page.tsx`, `lib/shared-chat.ts`                                         | The page of a shared chat, drawn on the server, and how it is loaded                     |
 | `components/shown-name.tsx`                                                                | Name and logo at the top of a shared chat on its owner's domain                          |
 | `lib/hosts.ts`                                                                             | Is this address the website, or a domain someone connected? For all that need to know    |
+| `app/.well-known/custom-domain-*`                                                          | What Custom Domain API asks for: is this address ours, and whose page a domain shows     |
 | `components/theme-toggle.tsx`, `install-button.tsx`, `service-worker.tsx`, `providers.tsx` | Theme, install, offline page, query client                                               |
 | `components/page-progress.tsx`, `instrumentation-client.ts`                                | The bar at the top while a page loads, and the event that starts it                      |
 | `components/passkey-sign-in.tsx`, `lib/passkeys.ts`                                        | "Use a passkey", passkeys in the email field, and errors of the browser in plain words   |

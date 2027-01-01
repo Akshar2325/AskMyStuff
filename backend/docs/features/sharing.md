@@ -34,9 +34,8 @@ The token in the link has 256 random bits, so it cannot be guessed.
 
 ## On a domain of one's own
 
-When the owner of this website has [connected Vercel](../guide/connect-keys.md#vercel-for-peoples-own-domains),
-Settings has "Your own domain". One domain or subdomain for each person, one DNS record, and shared chats open
-there too. The page `/docs/own-domain` explains it for people.
+When the owner of this website has set up [Custom Domain API](../guide/connect-keys.md#custom-domain-api-for-peoples-own-domains) or a
+server with [Caddy](../../../deploy/caddy/README.md), Settings has "Your own domain". One subdomain for each person, two DNS records, and shared chats open there too. Through Caddy it can be a whole domain. The page `/docs/own-domain` explains it for people.
 
 | Address | Opens |
 |---|---|
@@ -56,23 +55,30 @@ in the file.
 
 | State | Meaning |
 |---|---|
-| `waiting` | DNS records are missing. Settings shows exactly which, as Vercel names them today |
-| `securing` | DNS is right, and `https://` does not lead to this website yet |
-| `working` | It does. Only now are chats served |
+| `waiting` | DNS records are missing. Settings shows exactly which, as Custom Domain API names them |
+| `securing` | DNS is right, but `https://` does not lead to this website yet |
+| `working` | The API opened `https://` of the domain, and our page there knew its name. Only now are chats served |
 | `broken` | It worked, and does not any more |
 
 Settings looks every 15 seconds while it is open, and once a minute after five minutes. The API looks by
-itself every 10 minutes, or every 3 hours when a domain works. When Vercel does not answer, nothing changes.
+itself every 10 minutes, or every 3 hours when a domain works. When the service does not answer, nothing changes.
 
-**Whose name it is.** Vercel asks for a TXT record when the name is used in another Vercel account. This
-app asks for one of its own (`_askmystuff.…`) when the name already led to Vercel before it was connected: its owner may only have
-forgotten the DNS record, and without the proof anyone could put a page there. Our own domain with
+**Two ways.** Something has to stand in front of the website with the certificate of each domain: Custom Domain API, or a server
+of ours with Caddy. With both on, people choose when they connect, and `own_domains.provider` remembers it. Each has its
+own limit, and a full one cannot be chosen. To change, remove the domain and connect it again. Caddy asks
+`GET /own-domain/allowed` before it gets a certificate, and the answer is yes only while the TXT record is there.
+
+**Whose name it is.** Every connection needs a TXT record (`_custom-domain-challenge.…`, or `_askmystuff.…` with Caddy) with a new value, also when the name leads
+here already: someone may only have forgotten an old record, and without the proof anyone could put a page there. The
+record has to stay. If DNS does not answer, a domain that works stays on. Our own domain with
 all its subdomains, `vercel.app`, IP addresses, local names and public suffixes such as `co.uk` are refused.
 
-**The host is only a claim.** The website tells the API which domain a visitor used. Lying about it gains
+**The host is only a claim.** The website tells the API which domain a visitor used. It reads the name from the
+header `X-Custom-Domain-Assertion`, or `X-AskMyStuff-Customer-Host` from Caddy, and does not check the signature, so it
+needs no secret. Lying about it gains
 nothing, because it can only make less visible: the chat has to belong to the owner of that domain.
 
 **The end.** Removing a domain, deleting the account, 7 days without working or 30 days broken take it off
-Vercel. If Vercel does not answer, the row stays without an owner, serves nothing, and is tried again.
+the service. If that does not answer, the row stays without an owner, serves nothing, and is tried again.
 
 Sign-in, Google, passkeys and the links in emails belong to the address in `WEB_URL` and never use such a domain.

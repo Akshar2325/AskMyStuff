@@ -10,6 +10,8 @@ Nobody has done these steps with this project yet, so follow the checks.
    - `API_URL`: `https://<your-api>.onrender.com`
    - `NEXT_PUBLIC_SITE_URL`: the website's own address
      Any other domain that leads to the project shows shared chats only, so let `www` and the like redirect to it.
+   - Only for shared chats on people's own domains: `NEXT_PUBLIC_SHARE_ORIGIN_HOST` and
+     `CUSTOM_DOMAIN_ORIGIN_TOKEN`. See [Custom Domain API](../../../backend/docs/guide/connect-keys.md#custom-domain-api-for-peoples-own-domains).
 3. Deploy. If the address is not what you put in `WEB_URL`, change it in Render.
 4. For Google sign-in, add `https://<your-site>/api/v1/auth/google/callback` in Google's console.
 

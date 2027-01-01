@@ -147,7 +147,7 @@ export default function SettingsPage() {
       {own?.offered && (
         <div id="own-domain">
           <Section title={t("ownDomain.title")} text={t("ownDomain.text")}>
-            <OwnDomainSetup domain={own.domain} />
+            <OwnDomainSetup domain={own.domain} providers={own.providers} />
             {own.domain && <DomainLook look={own.look} domain={own.domain.name} />}
           </Section>
         </div>

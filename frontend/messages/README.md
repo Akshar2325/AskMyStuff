@@ -21,7 +21,7 @@ English does not make. The privacy notice and the terms must say exactly what th
 ## Leave as it is
 
 - Names: `AskMyStuff`, `Google`, `Google Authenticator`, `Microsoft Authenticator`, `1Password`, `Gemini`, `DeepSeek`, `MegaSeek.dev`,
-  `Groq`, `Vercel`, `Cloudflare`, `GoDaddy`, `Namecheap`, `Hostinger`, `Fernhill`, `GitHub`, `LinkedIn`, `Chrome`, `Edge`, `Safari`, `Android`, `iPhone`, `iPad`, `Mac`
+  `Groq`, `Vercel`, `Custom Domain API`, `Caddy`, `Let’s Encrypt`, `Cloudflare`, `GoDaddy`, `Namecheap`, `Hostinger`, `Fernhill`, `GitHub`, `LinkedIn`, `Chrome`, `Edge`, `Safari`, `Android`, `iPhone`, `iPad`, `Mac`
 - `DNS`, `HTTPS`, record types such as `CNAME` and `TXT`, `chat.example.com`, and the English names in the menus
   of the DNS providers
 - `PDF`, `DOCX`, `XLSX`, `XLS`, `CSV`, `TSV`, `PPTX`, `HTML`, `PNG`, `JPG`, `WebP`, `Word`, `Excel`, `PowerPoint`, `Mermaid`, `TXT`, `MD`, `Markdown`, `ZIP`, `QR`, `API`, `ATP`, `NADH`, `HMAC-SHA256`, `UTC`, `MB`,

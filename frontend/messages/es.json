@@ -62,7 +62,7 @@
     },
     "ownDomain": {
       "title": "Use su propio dominio para los chats compartidos",
-      "description": "Conecte un subdominio o dominio suyo con un registro DNS y comparta chats en su propia dirección, con su nombre y su logotipo."
+      "description": "Conecte un subdominio de su dominio con dos registros DNS y comparta chats en su propia dirección, con su nombre y su logotipo."
     },
     "signIn": {
       "title": "Iniciar sesión",
@@ -380,7 +380,7 @@
     },
     "ownDomain": {
       "question": "¿Se pueden abrir los chats compartidos en mi propio dominio?",
-      "answer": "Sí, si «Su propio dominio» aparece en su Configuración. Conecte un subdominio o un dominio suyo con un registro DNS y elija un nombre, un logotipo y una imagen de vista previa. Cada una de estas páginas termina con un enlace a AskMyStuff, y los enlaces normales siguen funcionando."
+      "answer": "Sí, si «Su propio dominio» aparece en su Configuración. Conecte un subdominio de su dominio con dos registros DNS y elija un nombre, un logotipo y una imagen de vista previa. Cada una de estas páginas termina con un enlace a AskMyStuff, y los enlaces normales siguen funcionando."
     },
     "export": {
       "question": "¿Puedo llevarme mis datos?",
@@ -430,7 +430,7 @@
       "title": "Chats que comparte mediante un enlace",
       "copy": "“Compartir”, encima de un chat, crea una copia que puede leer cualquier persona que tenga el enlace, sin necesidad de una cuenta. La copia contiene el título, sus preguntas, las respuestas y, para cada fuente, el nombre del archivo, la página, la sección y las frases citadas. No contiene su nombre, su correo electrónico, el propio archivo, el resto del fragmento ni nada de lo que escriba después.",
       "link": "El enlace no se puede adivinar, y se indica a los buscadores que no muestren la página. Pero quien tenga el enlace puede pasárselo a otros.",
-      "ownDomain": "Si conecta su propio dominio, su nombre se envía a Vercel, que aloja este sitio web y crea el certificado del dominio. Los chats que comparta en ese dominio muestran también el nombre, el logotipo y la imagen de vista previa que haya elegido para ellos. Todo esto termina cuando los quita en Configuración o elimina su cuenta.",
+      "ownDomain": "Si conecta un dominio propio, su nombre va a Custom Domain API o a un servidor de este sitio web con Caddy, según lo que elija. Este reenvía las visitas y obtiene el certificado de Let’s Encrypt. Los chats que comparta en ese dominio muestran también el nombre, el logotipo y la imagen de vista previa que haya elegido para ellos. Todo esto termina cuando los quita en Configuración o elimina su cuenta.",
       "off": "Puede desactivar un enlace encima del chat o en Configuración, y la página desaparece al instante. Eliminar el chat, su proyecto o su cuenta tiene el mismo efecto. Lo que alguien ya haya guardado o copiado no se puede retirar."
     },
     "apps": {
@@ -475,17 +475,17 @@
   },
   "ownDomainGuide": {
     "title": "Comparta chats en su propio dominio",
-    "intro": "Conecte un subdominio o un dominio suyo, y sus chats compartidos se abrirán en su dirección, con su nombre y su logotipo. Hace falta un registro DNS y, por lo general, unos minutos.",
+    "intro": "Conecte un subdominio de su dominio, y sus chats compartidos se abrirán en su dirección, con su nombre y su logotipo. Hacen falta dos registros DNS y, por lo general, unos minutos.",
     "before": {
       "title": "Qué necesita",
-      "domain": "Un dominio suyo y acceso a su configuración DNS. Lo mejor es un subdominio como chat.example.com, porque su sitio web y su correo se quedan como están. También sirve un dominio entero como example.com, si no muestra otro sitio web.",
+      "domain": "Un dominio suyo y acceso a su configuración DNS. Se conecta un subdominio como chat.example.com, no el dominio entero, así que su sitio web y su correo se quedan como están.",
       "offered": "Busque «Su propio dominio» en Configuración. Si no está, el AskMyStuff que usa no puede conectar dominios. Puede ocurrir en una copia que alguien tenga en su propio servidor."
     },
     "connect": {
       "title": "Conéctelo",
       "enter": "En Configuración, en «Su propio dominio», escriba el nombre, por ejemplo chat.example.com, y pulse «Conectar».",
-      "record": "Abra la configuración DNS en la empresa que administra su dominio. Añada el registro que muestra Configuración: CNAME para un subdominio, A para un dominio entero. Copie de ahí el nombre y el valor, no de otra guía.",
-      "proof": "Si Configuración muestra también un registro TXT, añádalo. Demuestra que el dominio es suyo. Hace falta cuando el nombre se usa en otro sitio o ya conducía aquí antes.",
+      "record": "Abra la configuración DNS en la empresa que administra su dominio. Añada el registro CNAME que muestra Configuración. Copie de ahí el nombre y el valor, no de otra guía.",
+      "proof": "Añada el registro TXT que aparece en Configuración. Demuestra que el dominio es suyo. Manténgalo en el DNS mientras use el dominio.",
       "others": "Borre otros registros A, AAAA y CNAME con el mismo nombre. Llevarían a los visitantes a otro sitio.",
       "wait": "Deje abierta la Configuración o pulse «Comprobar ahora». Cuando ponga «Funciona», ha terminado."
     },
@@ -1024,9 +1024,24 @@
   },
   "ownDomain": {
     "guide": "Guía paso a paso",
-    "intro": "Muestre sus chats compartidos en una dirección propia. Escriba un subdominio, o un dominio entero que aún no tenga sitio web. Los enlaces que ya compartió siguen funcionando.",
-    "label": "Dominio o subdominio",
+    "intro": "Muestre sus chats compartidos en una dirección propia. Escriba un subdominio de su dominio. Los enlaces que ya compartió siguen funcionando.",
+    "label": "Subdominio",
     "connect": "Conectar",
+    "provider": {
+      "title": "¿Cómo quiere conectarlo?",
+      "hosted": {
+        "name": "Custom Domain API",
+        "text": "Un servicio que se ocupa del certificado."
+      },
+      "caddy": {
+        "name": "Nuestro propio servidor (Caddy)",
+        "text": "Un servidor de este sitio web. Tiene sitio para más dominios."
+      },
+      "places": "{used, number} de {limit, number} plazas ocupadas",
+      "full": "Completo: {used, number} de {limit, number} plazas ocupadas",
+      "allFull": "Ahora todas las plazas están ocupadas. Inténtelo más tarde.",
+      "through": "Conectado mediante {name}"
+    },
     "check": "Comprobar ahora",
     "checked": "Última comprobación: {time}",
     "records": "Registros DNS que debe añadir",
@@ -1837,6 +1852,7 @@
     "no_column": "No hay ninguna columna llamada {name}. Estas son las que hay: {names}.",
     "domain_invalid": "Escriba solo el nombre del dominio, por ejemplo chat.example.com.",
     "domain_not_allowed": "Este nombre no se puede conectar. Use uno que sea suyo.",
+    "needs_subdomain": "Use un subdominio, como chat.{domain}, no el dominio entero.",
     "domain_taken": "Otra cuenta ya ha conectado este dominio.",
     "domain_refused": "No se pudo conectar este dominio. Es posible que ya lo use otro sitio web.",
     "one_domain": "Primero quite su dominio actual.",

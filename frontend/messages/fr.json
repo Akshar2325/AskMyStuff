@@ -62,7 +62,7 @@
     },
     "ownDomain": {
       "title": "Votre propre domaine pour les chats partagés",
-      "description": "Reliez un sous-domaine ou un domaine à vous avec un enregistrement DNS, et partagez des chats à votre adresse, avec votre nom et votre logo."
+      "description": "Reliez un sous-domaine de votre domaine avec deux enregistrements DNS, et partagez des chats à votre adresse, avec votre nom et votre logo."
     },
     "signIn": {
       "title": "Se connecter",
@@ -380,7 +380,7 @@
     },
     "ownDomain": {
       "question": "Les chats partagés peuvent-ils s’ouvrir sur mon propre domaine ?",
-      "answer": "Oui, si « Votre propre domaine » figure dans vos Paramètres. Reliez un sous-domaine ou un domaine à vous avec un enregistrement DNS, et choisissez un nom, un logo et une image d’aperçu. Chacune de ces pages se termine par un lien vers AskMyStuff, et les liens habituels continuent de fonctionner."
+      "answer": "Oui, si « Votre propre domaine » figure dans vos Paramètres. Reliez un sous-domaine de votre domaine avec deux enregistrements DNS, et choisissez un nom, un logo et une image d’aperçu. Chacune de ces pages se termine par un lien vers AskMyStuff, et les liens habituels continuent de fonctionner."
     },
     "export": {
       "question": "Puis-je emporter mes données ?",
@@ -430,7 +430,7 @@
       "title": "Les discussions que vous partagez par lien",
       "copy": "« Partager », au-dessus d’une discussion, en crée une copie que toute personne disposant du lien peut lire, sans compte. La copie contient le titre, vos questions, les réponses et, pour chaque source, le nom du fichier, la page, la section et les phrases citées. Elle ne contient pas votre nom, votre adresse e-mail, le fichier lui-même, le reste du passage ni rien de ce que vous écrivez ensuite.",
       "link": "Le lien ne peut pas être deviné, et les moteurs de recherche ont pour consigne de ne pas afficher la page. Mais toute personne qui a le lien peut le transmettre.",
-      "ownDomain": "Si vous reliez votre propre domaine, son nom est transmis à Vercel, qui héberge ce site et crée le certificat du domaine. Les chats que vous partagez sur ce domaine affichent aussi le nom, le logo et l’image d’aperçu que vous avez choisis pour eux. Tout cela prend fin quand vous les retirez dans les Paramètres ou que vous supprimez votre compte.",
+      "ownDomain": "Si vous connectez votre propre domaine, son nom est transmis à Custom Domain API ou à un serveur de ce site équipé de Caddy, selon votre choix. Celui-ci transmet les visites et obtient le certificat auprès de Let’s Encrypt. Les chats que vous partagez sur ce domaine affichent aussi le nom, le logo et l’image d’aperçu que vous avez choisis pour eux. Tout cela prend fin quand vous les retirez dans les Paramètres ou que vous supprimez votre compte.",
       "off": "Vous pouvez désactiver un lien au-dessus de la discussion ou dans les paramètres, et la page disparaît aussitôt. Supprimer la discussion, son projet ou votre compte a le même effet. Ce que quelqu’un a déjà enregistré ou copié ne peut pas être repris."
     },
     "apps": {
@@ -475,17 +475,17 @@
   },
   "ownDomainGuide": {
     "title": "Partager des chats sur votre propre domaine",
-    "intro": "Reliez un sous-domaine ou un domaine à vous, et vos chats partagés s’ouvrent à votre adresse, avec votre nom et votre logo. Il faut un enregistrement DNS et, en général, quelques minutes.",
+    "intro": "Reliez un sous-domaine de votre domaine, et vos chats partagés s’ouvrent à votre adresse, avec votre nom et votre logo. Il faut deux enregistrements DNS et, en général, quelques minutes.",
     "before": {
       "title": "Ce qu’il vous faut",
-      "domain": "Un domaine à vous et l’accès à ses réglages DNS. Un sous-domaine comme chat.example.com est le meilleur choix, car votre site et vos e-mails restent tels quels. Un domaine entier comme example.com convient aussi, s’il n’affiche pas un autre site.",
+      "domain": "Un domaine à vous et l’accès à ses réglages DNS. Vous reliez un sous-domaine comme chat.example.com, et non le domaine entier : votre site et vos e-mails restent tels quels.",
       "offered": "Cherchez « Votre propre domaine » dans les Paramètres. S’il n’y est pas, l’AskMyStuff que vous utilisez ne peut pas relier de domaines. C’est possible pour une copie que quelqu’un exploite sur son propre serveur."
     },
     "connect": {
       "title": "Reliez-le",
       "enter": "Dans les Paramètres, sous « Votre propre domaine », saisissez le nom, par exemple chat.example.com, et appuyez sur « Relier ».",
-      "record": "Ouvrez les réglages DNS chez l’entreprise qui gère votre domaine. Ajoutez l’enregistrement indiqué dans les Paramètres : CNAME pour un sous-domaine, A pour un domaine entier. Copiez-y le nom et la valeur, et non depuis un autre guide.",
-      "proof": "Si les Paramètres indiquent aussi un enregistrement TXT, ajoutez-le. Il prouve que le domaine est à vous. Il est nécessaire quand le nom est utilisé ailleurs ou menait déjà ici auparavant.",
+      "record": "Ouvrez les réglages DNS chez l’entreprise qui gère votre domaine. Ajoutez l’enregistrement CNAME indiqué dans les Paramètres. Copiez-y le nom et la valeur, et non depuis un autre guide.",
+      "proof": "Ajoutez l’enregistrement TXT affiché dans les Paramètres. Il prouve que le domaine est à vous. Conservez-le dans le DNS tant que vous utilisez le domaine.",
       "others": "Supprimez les autres enregistrements A, AAAA et CNAME du même nom. Ils mèneraient les visiteurs ailleurs.",
       "wait": "Laissez les Paramètres ouverts, ou appuyez sur « Vérifier ». Quand il est indiqué « Fonctionne », c’est terminé."
     },
@@ -1024,9 +1024,24 @@
   },
   "ownDomain": {
     "guide": "Guide pas à pas",
-    "intro": "Affichez vos chats partagés à une adresse à vous. Saisissez un sous-domaine, ou un domaine entier qui n’a pas encore de site. Les liens déjà partagés continuent de fonctionner.",
-    "label": "Domaine ou sous-domaine",
+    "intro": "Affichez vos chats partagés à une adresse à vous. Saisissez un sous-domaine de votre domaine. Les liens déjà partagés continuent de fonctionner.",
+    "label": "Sous-domaine",
     "connect": "Relier",
+    "provider": {
+      "title": "Comment le connecter ?",
+      "hosted": {
+        "name": "Custom Domain API",
+        "text": "Un service qui s’occupe du certificat."
+      },
+      "caddy": {
+        "name": "Notre propre serveur (Caddy)",
+        "text": "Un serveur de ce site. Il a de la place pour plus de domaines."
+      },
+      "places": "{used, number} places occupées sur {limit, number}",
+      "full": "Complet : {used, number} places occupées sur {limit, number}",
+      "allFull": "Toutes les places sont prises pour le moment. Réessayez plus tard.",
+      "through": "Connecté par {name}"
+    },
     "check": "Vérifier",
     "checked": "Dernière vérification à {time}",
     "records": "Enregistrements DNS à ajouter",
@@ -1837,6 +1852,7 @@
     "no_column": "Il n’y a pas de colonne nommée {name}. Voici celles qui existent : {names}.",
     "domain_invalid": "Saisissez seulement le nom du domaine, par exemple chat.example.com.",
     "domain_not_allowed": "Ce nom ne peut pas être relié. Utilisez-en un qui vous appartient.",
+    "needs_subdomain": "Utilisez un sous-domaine, comme chat.{domain}, et non le domaine entier.",
     "domain_taken": "Un autre compte a relié ce domaine.",
     "domain_refused": "Ce domaine n’a pas pu être relié. Il est peut-être déjà utilisé par un autre site.",
     "one_domain": "Retirez d’abord votre domaine actuel.",

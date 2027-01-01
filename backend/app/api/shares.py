@@ -45,6 +45,9 @@ router = APIRouter(tags=["sharing"])
 CHANGES_PER_MINUTE = 20
 VISITS_PER_MINUTE = 60
 PICTURES_PER_MINUTE = 120
+# All visitors of such a domain come from the addresses of Custom Domain API, so they share this.
+VISITS_ON_DOMAIN = 240
+VISITS_ON_DOMAINS = 1200
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")  # what new_token() makes: 256 random bits
 
 
@@ -58,7 +61,7 @@ def share_url(share: Share) -> str:
 
 def _on_domain(share: Share, domain: OwnDomain | None, short_name: str | None) -> dict | None:
     """The other address of this link, while the domain of its owner works."""
-    if not domain or domain.status != "working":
+    if not service.serves(domain):
         return None
     path = short_name or f"share/{share.token}"
     return {"host": domain.name, "url": f"https://{domain.name}/{path}", "name": short_name}
@@ -67,7 +70,7 @@ def _on_domain(share: Share, domain: OwnDomain | None, short_name: str | None) -
 async def _share_out(db: AsyncSession, current: CurrentUser, share: Share) -> dict:
     domain = await service.of_user(db, current.user.id)
     short = await db.get(ShareName, share.thread_id) if domain else None
-    # A name from a domain they had before may still be there, until Vercel has let go of it.
+    # A name from a domain they had before may still be there, until the provider has let go of it.
     named = short and short.domain_id == domain.id
     return share_out(share, domain, short.name if named else None)
 
@@ -174,7 +177,7 @@ async def name_share(
     domain = await db.scalar(
         select(OwnDomain).where(OwnDomain.user_id == current.user.id).with_for_update()
     )
-    if not domain or domain.status != "working":
+    if not service.serves(domain):
         raise AppError(409, "domain_not_working", "Your domain has to work first. See Settings.")
     if name:
         same = (ShareName.domain_id == domain.id) & (ShareName.name == name)
@@ -274,7 +277,8 @@ async def read_share_on_domain(
     The host is only what someone says. A wrong one gains nothing: it can only make less visible,
     because the chat must belong to the person whose domain it is, and that domain must work.
     """
-    limit_visitor(request, "shared", VISITS_PER_MINUTE)
+    limit_visitor(request, "shared-on-domains", VISITS_ON_DOMAINS)
+    limit_visitor(request, f"shared-on:{host.lower()[:253]}", VISITS_ON_DOMAIN)
     by_token = bool(TOKEN.fullmatch(address))
     found = await db.execute(
         select(Share, ShareLook)
@@ -287,6 +291,7 @@ async def read_share_on_domain(
             (ShareName.thread_id == Share.thread_id) & (ShareName.domain_id == OwnDomain.id),
         )
         .where(OwnDomain.name == host.lower(), OwnDomain.status == "working")
+        .where(OwnDomain.provider.in_(get_settings().domain_providers))
         .where(Share.token == address if by_token else ShareName.name == address.lower())
     )
     if not (row := found.first()):

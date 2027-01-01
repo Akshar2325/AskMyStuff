@@ -12,7 +12,7 @@ part works by itself, so you can add them one at a time. Never commit `.env`. Gi
 | Supabase storage | Files on the local disk | Files in a private bucket |
 | Google | Email and password only | "Continue with Google" |
 | Secret key | Two-step login with passkeys only | Authenticator apps too |
-| Vercel | Shared chats open at the website's address only | People can connect a domain of their own for them |
+| Custom Domain API or Caddy | Shared chats open at the website's address only | People can connect a domain of their own for them |
 | SMTP | Nobody has to verify an email. Reset links are printed in the API log | Codes at sign-up, reset links and security notices arrive by email |
 
 > **Not tried yet:** the code for Gemini, Groq, Supabase Storage and Google sign-in is tested against
@@ -100,43 +100,73 @@ with a passkey or a backup code and set the app up again. See
 Passkeys need no key. They belong to the host in `WEB_URL`: move the site to another host and people have
 to add them again.
 
-## Vercel, for people's own domains
+## Custom Domain API, for people's own domains
 
-With this, Settings offers "Your own domain": people show their shared chats at an address of theirs
-([what they see](../features/sharing.md#on-a-domain-of-ones-own)). It only works for a website that runs at
-Vercel, because Vercel attaches each domain to it and makes the certificate.
+With this, Settings offers "Your own domain": people show their shared chats at a subdomain of theirs
+([what they see](../features/sharing.md#on-a-domain-of-ones-own)). [Custom Domain API](https://customdomainapi.com)
+stands in front of the website for these domains: it has their certificates and passes each visit on. No domain of a
+user is added to Vercel.
 
-1. In Vercel, open the project of the website, then Settings, General. Copy the **Project ID** (`prj_…`)
-   into `VERCEL_PROJECT_ID`.
-2. Make a token at https://vercel.com/account/tokens. Under Scope choose the team and then **only this
-   project**. Choose an expiry date and write it down: after it, nobody can connect a domain any more. Put
-   the token into `VERCEL_TOKEN`. Only the API may have it.
-3. Try the token before you use it. Both must answer with JSON that has no `"error"` in it:
+> **Not tried with a real account yet.** The code follows its [reference](https://customdomainapi.com/docs/api/).
+> Steps 5 and 6 show if it works. Leave the key out of the API until then, and nobody sees the feature.
+
+1. Make an account at https://app.customdomainapi.com and open **Free**. It has 25 domains and needs no card. "Edges"
+   are for the paid plans. Use the account for this website only, because every domain in it counts.
+2. **The address for the service.** In Vercel, open the project of the website, then Settings, Domains, and add one name
+   of yours, such as `shares-origin.example.com`, without a redirect. Add its DNS record as Vercel shows it. In
+   Settings, Environment Variables, set `NEXT_PUBLIC_SHARE_ORIGIN_HOST` to the same name.
+3. **The origin.** In Custom Domain API, open Origin and add that name. Turn on **"behind a CDN or proxy"**, because
+   Vercel does not know people's domains and would refuse them. The page shows a token. Put it into
+   `CUSTOM_DOMAIN_ORIGIN_TOKEN` in Vercel and deploy again. It is no secret: the website shows it at
+   `https://shares-origin.example.com/.well-known/custom-domain-origin-verification`. When it is there, press
+   "Verify and use". `/app` at that address must be "not found".
+4. **The assertion key.** On the same page, press "Get your assertion key", so that each visit says which domain it is
+   for. Nothing of it goes into this project: the website only reads the name of the domain, and the API decides whose
+   it is ([why that is enough](../features/sharing.md#on-a-domain-of-ones-own)).
+5. **The API key.** Make one under API keys. Try it on your computer first, as `CUSTOM_DOMAIN_API_KEY` in `.env`, with a
+   name that you own and that leads nowhere:
 
    ```bash
-   curl -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID/domains"
-   curl -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v6/domains/example.com/config?projectIdOrName=$VERCEL_PROJECT_ID"
+   uv run python -m app.domains.try_hosted chat.example.org
    ```
 
-   Vercel's documentation does not say if a token for one project may ask the second question. If it is
-   refused (403), make a token for the whole team ("All Projects") instead.
-4. `VERCEL_TEAM_ID` (team Settings, General, `team_…`) is needed only for a token with the scope "Full
-   Account". Avoid that one: it opens everything you have at Vercel.
-5. Check that `NEXT_PUBLIC_SITE_URL` in Vercel and `WEB_URL` here are the website's own address, and that
-   every other domain in the project's Settings, Domains **redirects** to it. A domain that does not is
-   treated as someone's own, so it shows shared chats and nothing else.
-6. Restart the API. In Settings, connect a subdomain of a domain that you own **outside** the one of the
-   website, because its own subdomains are refused. Add the DNS record, wait for "Working", share a chat
-   and open the link in a private window. On your domain, `/api/v1/health` and `/app` must not open.
+   It adds the name, reads it, looks for it in the list and removes it again, and prints every answer.
+6. Put the key into the settings of the API, never of the website, and restart it. In Settings, connect a subdomain of a
+   domain that you own **outside** the one of the website, because its own subdomains are refused. Add both records and
+   wait for "Working". That is only said after the API opened the domain itself, over https, and our page there knew its
+   name. Then share a chat and open the link in a private window. On your domain, `/app`, `/sign-in`,
+   `/api/v1/health` and `/mcp` must be "not found". Turn the link off, and remove the domain in Settings: both end at once.
 
-**Limits.** The Hobby plan allows 50 domains in one project, including the website's own, and is not for
-commercial use. `MAX_OWN_DOMAINS` (40) stops before that, for all people together, and the API log then says
-"no place for another domain". On the Pro plan you can raise it. Vercel's limits for requests are far away: 100
-changes and 500 looks at DNS settings a minute.
+**It stays at "Setting up HTTPS".** Look at the domain in the dashboard: it has four checks, and says what is wrong
+with each. "origin" failing means step 2, 3 or 4. The log of the API has the line "the website does not get the name of
+the domain" when the page opens without the header of step 4.
 
-**In your Vercel account.** A domain that is removed here is taken off the project. It may still be listed under
-Domains of your team, which does no harm. The API does not delete it there, because it could be one of
-yours.
+**Limits.** `MAX_OWN_DOMAINS` (25) is for all people together. When it is full, the log says "no place for another
+domain". Raise it only together with the plan. 100 GB a month are included; above that it gets slower and costs nothing.
+All visitors of these domains arrive from the addresses of the service, so each domain has a limit of its own, 240
+visits a minute.
+
+**When an answer gets lost.** A domain that was made although no answer came keeps a row without an owner. It serves
+nothing, and the API removes it at the service by itself. The log says "custom domain api did not answer" or "custom
+domain api said no".
+
+**Turning it off.** Without `CUSTOM_DOMAIN_API_KEY` the domains stop at once and the normal links go on. First let people
+remove their domains, or remove them in the dashboard, because the API no longer does it then.
+
+## Caddy, as the other way for people's own domains
+
+A small server of your own can do the same as Custom Domain API, for more domains and without another company. When both are
+on, people choose in Settings and see how many places each way has left. A full one cannot be chosen.
+
+| Setting | |
+|---|---|
+| `CADDY_HOST` | The name of the server, such as `domains.example.com`. It turns this way on |
+| `MAX_CADDY_DOMAINS` | How many domains it may have, 200 if you leave it out. `0` offers it to nobody, for a trial |
+
+How to set up the server, step by step: [deploy/caddy](../../../deploy/caddy/README.md). Either way works without the other.
+
+The places that are taken are counted in the database (`own_domains`), so a restart of Render or Vercel changes nothing.
+Only the limits are settings.
 
 ## Email
 
