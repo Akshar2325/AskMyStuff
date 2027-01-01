@@ -1,10 +1,12 @@
 """Connecting a domain, finding out whether it works, and letting go of it again.
 
-Custom Domain API stands in front of the website: it has the certificate of each domain and passes
-visits on to one address of ours that shows shared chats and nothing else. This table says whose a
-domain is.
-The two can only drift apart in one direction: a name may still be there although nobody has it here
-any more. Such a row has no owner, and `tend_forever` tries until it is gone there too.
+Something stands in front of the website for these domains: Custom Domain API, or our own server
+with Caddy. The person chooses. It has the certificate of each domain and passes visits on to one
+address of ours that shows shared chats and nothing else. This table says whose a domain is.
+
+Custom Domain API has a list of its own, and the two can only drift apart in one direction: a name
+may still be there although nobody has it here any more. Such a row has no owner, and `tend_forever`
+tries until it is gone there too.
 """
 
 import asyncio
@@ -23,7 +25,7 @@ from app.core.errors import AppError
 from app.core.logging import event, log
 from app.db.models import OwnDomain, ShareName
 from app.db.session import SessionLocal
-from app.domains import hosted
+from app.domains import caddy, hosted
 from app.domains.names import clean_domain, registrable_domain
 from app.ingestion.web import fetch_json
 
@@ -35,6 +37,8 @@ UNPROVEN = dt.timedelta(hours=1)  # after this, someone else may try with the sa
 UNFINISHED = dt.timedelta(minutes=10)
 FINISHED = dt.timedelta(hours=3)
 IDLE_SECONDS = 600
+
+PROVIDERS = {"hosted": hosted, "caddy": caddy}
 
 _wake = asyncio.Event()
 # One change to the list at a time, so the limit holds and a name that is being connected is not
@@ -59,17 +63,19 @@ def refused() -> AppError:
 # --- what the owner does
 
 
-async def connect(user_id: uuid.UUID, typed: str) -> OwnDomain:
+async def connect(user_id: uuid.UUID, typed: str, provider: str | None = None) -> OwnDomain:
+    """Without a provider it is the first one that has room."""
     name = clean_domain(typed)
-    if name == registrable_domain(name):  # it cannot have a CNAME, and only that leads there
-        example = f"Use a subdomain, such as chat.{name}."
-        raise AppError(422, "needs_subdomain", example, values={"domain": name})
+    if name == registrable_domain(name):  # it cannot have a CNAME, and only Caddy does without
+        provider = provider or ("caddy" if get_settings().caddy_host else "hosted")
+        if provider == "hosted":
+            example = f"Use a subdomain, such as chat.{name}."
+            raise AppError(422, "needs_subdomain", example, values={"domain": name})
     async with _changing:
         async with SessionLocal() as db:
             if await of_user(db, user_id):
                 raise AppError(409, "one_domain", "Remove your current domain first.")
             known = await db.scalar(select(OwnDomain).where(OwnDomain.name == name))
-            count = await db.scalar(select(func.count()).select_from(OwnDomain))
         # Someone who never got it to work does not keep the name from whoever can.
         unproven = known and not known.worked_at and known.created_at < _now() - UNPROVEN
         if known and known.user_id and not unproven:
@@ -80,18 +86,21 @@ async def connect(user_id: uuid.UUID, typed: str) -> OwnDomain:
                 await _let_go(known)
             except hosted.ProviderDown:
                 raise down() from None
-        elif count >= get_settings().max_own_domains:
-            event("no place for another domain", limit=count)
+        async with SessionLocal() as db:
+            open_ones = [each["id"] for each in await places(db) if each["used"] < each["limit"]]
+        provider = provider or next(iter(open_ones), None)
+        if provider not in open_ones:
+            event("no place for another domain", provider=provider)
             raise AppError(409, "domains_full", "No more domains can be connected right now.")
         # Kept before the provider knows of it, and without an owner: whatever goes wrong from here
         # on, the name is found again and taken off.
         async with SessionLocal() as db:
-            domain = OwnDomain(id=uuid.uuid4(), name=name)
+            domain = OwnDomain(id=uuid.uuid4(), name=name, provider=provider)
             db.add(domain)
             await db.commit()
         this = OwnDomain.id == domain.id
         try:
-            attached = await _attach(name)
+            attached = await _attach(name, provider)
         except (hosted.ProviderDown, hosted.ProviderRefused) as exc:
             turned_down = isinstance(exc, hosted.ProviderRefused)
             if turned_down or not exc.made:  # nothing to take off, so the name is free at once
@@ -107,20 +116,56 @@ async def connect(user_id: uuid.UUID, typed: str) -> OwnDomain:
             return await db.get_one(OwnDomain, domain.id, populate_existing=True)
 
 
-async def _attach(name: str) -> hosted.Attached:
+async def places(db: AsyncSession) -> list[dict]:
+    """The ways that are on, and how full each one is. Rows without an owner count too: their domain
+    is still there. A limit of 0 hides a way from new domains, to try it or to end it slowly."""
+    rows = await db.execute(select(OwnDomain.provider, func.count()).group_by(OwnDomain.provider))
+    used = {id: count for id, count in rows}
+    limits = get_settings().domain_providers
+    return [{"id": id, "used": used.get(id, 0), "limit": n} for id, n in limits.items() if n > 0]
+
+
+def serves(domain: OwnDomain | None) -> bool:
+    """True while links on this domain open. Turning a way off ends its domains at once."""
+    return bool(
+        domain and domain.status == "working" and domain.provider in get_settings().domain_providers
+    )
+
+
+async def may_have_certificate(name: str) -> bool:
+    """What Caddy asks. Only for a name that someone proved to be theirs, or anyone could make it
+    ask for so many certificates that nobody gets one any more."""
+    name = name.lower().rstrip(".")
+    settings = get_settings()
+    if "caddy" not in settings.domain_providers:
+        return False
+    if name == settings.caddy_host:  # so the server itself can be tried with a browser
+        return True
+    async with SessionLocal() as db:
+        known = select(OwnDomain.id).where(
+            OwnDomain.name == name,
+            OwnDomain.provider == "caddy",
+            OwnDomain.user_id.is_not(None),
+            OwnDomain.proven,
+        )
+        return await db.scalar(known) is not None
+
+
+async def _attach(name: str, provider: str) -> hosted.Attached:
+    way = PROVIDERS[provider]
     try:
-        return await hosted.add(name)
+        return await way.add(name)
     except hosted.ProviderRefused:
         # It may be ours already, when the answer to an earlier try got lost. Made again, it has a
         # new TXT record, so its new owner here has to prove that the name is theirs.
         try:
-            found = await hosted.find(name)
+            found = await way.find(name)
         except hosted.ProviderDown:
             raise hosted.ProviderDown from None  # so it may well be there
         if not found:
             raise
-        await hosted.remove(found.id)
-        return await hosted.add(name)
+        await way.remove(found.id)
+        return await way.add(name)
 
 
 async def disconnect(user_id: uuid.UUID) -> None:
@@ -159,12 +204,12 @@ async def _take_from(domain: OwnDomain) -> None:
 
 
 async def _let_go(domain: OwnDomain) -> None:
-    provider_id = domain.provider_id
+    provider, provider_id = PROVIDERS[domain.provider], domain.provider_id
     if not provider_id:  # its answer never arrived. The name says if it was made after all.
-        found = await hosted.find(domain.name)
+        found = await provider.find(domain.name)
         provider_id = found.id if found else None
     if provider_id:
-        await hosted.remove(provider_id)
+        await provider.remove(provider_id)
     async with SessionLocal() as db:
         await db.execute(delete(OwnDomain).where(OwnDomain.id == domain.id))
         await db.commit()
@@ -197,7 +242,7 @@ async def _look_at(domain: OwnDomain) -> tuple[str, list[dict]]:
     async with _changing:
         if not domain.provider_id or not await _is_connected(domain):
             raise hosted.ProviderRefused
-        attached = await hosted.get(domain.provider_id, name)
+        attached = await PROVIDERS[domain.provider].get(domain.provider_id, name)
     not_yet = "broken" if domain.worked_at else "waiting"
     if not attached:  # someone removed it in the dashboard
         return not_yet, domain.records
@@ -206,20 +251,35 @@ async def _look_at(domain: OwnDomain) -> tuple[str, list[dict]]:
     if proof["found"] is None and domain.status == "working":
         # No answer from DNS says nothing. A domain that works is not switched off for that.
         return "working", domain.records
+    if proof["found"] is not None:
+        await _keep_proven(domain, proof["found"])
     if not proof["found"]:
         return not_yet, _shown(records)
     # A visit is worth more than what anyone says about the domain: it shows that DNS, the
-    # certificate, and the way to our own address are right.
+    # certificate, and the way to our own address are right. The first one also makes the server
+    # in front get the certificate.
+    leads_here = any(record["found"] for record in routing)
+    holds = leads_here if attached.active is None else attached.active
     if await opens(name):
         status = "working"
-    elif attached.active or any(record["found"] for record in routing):
+    elif holds or leads_here:
         # One visit that fails says little about a domain that worked until now.
-        status = "working" if domain.status == "working" and attached.active else "securing"
+        status = "working" if domain.status == "working" and holds else "securing"
     else:
         status = not_yet
     if status == "securing":
-        await hosted.hurry(attached.id)
+        await PROVIDERS[domain.provider].hurry(attached.id)
     return status, _shown(records)
+
+
+async def _keep_proven(domain: OwnDomain, proven: bool) -> None:
+    """Saved before the visit, because Caddy asks for it in the middle of that."""
+    if domain.proven != proven:
+        async with SessionLocal() as db:
+            this = update(OwnDomain).where(OwnDomain.id == domain.id)
+            await db.execute(this.values(proven=proven))
+            await db.commit()
+        domain.proven = proven
 
 
 def _shown(records: list[dict]) -> list[dict]:
@@ -304,7 +364,7 @@ async def tend() -> None:
     long_broken = (OwnDomain.status == "broken") & (OwnDomain.changed_at < now - BROKEN)
     async with SessionLocal() as db:
         await db.execute(
-            update(OwnDomain).where(or_(never_worked, long_broken)).values(user_id=None)
+            update(OwnDomain).where(_is_on(), or_(never_worked, long_broken)).values(user_id=None)
         )
         await db.commit()
     async with _changing:
@@ -322,5 +382,10 @@ async def tend() -> None:
 
 
 async def _all(*conditions) -> list[OwnDomain]:
+    """Only of the ways that are on. The others wait until theirs is on again."""
     async with SessionLocal() as db:
-        return list(await db.scalars(select(OwnDomain).where(*conditions)))
+        return list(await db.scalars(select(OwnDomain).where(_is_on(), *conditions)))
+
+
+def _is_on():
+    return OwnDomain.provider.in_(get_settings().domain_providers)

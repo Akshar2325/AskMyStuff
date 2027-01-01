@@ -430,7 +430,7 @@
       "title": "Chats die u via een link deelt",
       "copy": "Met “Delen” boven een chat maakt u er een kopie van die iedereen met de link kan lezen, ook zonder account. In de kopie staan de titel, uw vragen, de antwoorden en voor elke bron de naam van het bestand, de pagina, de sectie en de geciteerde zinnen. Uw naam, uw e-mailadres, het bestand zelf, de rest van de passage en wat u later schrijft, staan er niet in.",
       "link": "De link is niet te raden en zoekmachines krijgen de instructie de pagina niet op te nemen. Maar wie de link heeft, kan die doorgeven.",
-      "ownDomain": "Als u een eigen domein koppelt, gaat de naam ervan naar Custom Domain API, dat verkeer doorstuurt en het TLS-certificaat uitgeeft. Chats die u op dat domein deelt, tonen ook de naam, het logo en de voorbeeldafbeelding die u ervoor hebt gekozen. Dit alles eindigt wanneer u ze in Instellingen verwijdert of uw account verwijdert.",
+      "ownDomain": "Als u een eigen domein koppelt, gaat de naam ervan naar Custom Domain API of naar een server van deze website met Caddy, afhankelijk van uw keuze. Die stuurt bezoeken door en haalt het certificaat bij Let’s Encrypt. Chats die u op dat domein deelt, tonen ook de naam, het logo en de voorbeeldafbeelding die u ervoor hebt gekozen. Dit alles eindigt wanneer u ze in Instellingen verwijdert of uw account verwijdert.",
       "off": "U kunt een link uitzetten boven de chat of in Instellingen, en dan is de pagina meteen weg. Hetzelfde gebeurt als u de chat, het project ervan of uw account verwijdert. Wat iemand al heeft opgeslagen of gekopieerd, is niet terug te halen."
     },
     "apps": {
@@ -1027,6 +1027,21 @@
     "intro": "Toon uw gedeelde chats op een eigen adres. Vul een subdomein van uw eigen domein in. Links die u al deelde, blijven werken.",
     "label": "Subdomein",
     "connect": "Koppelen",
+    "provider": {
+      "title": "Hoe moet het worden gekoppeld?",
+      "hosted": {
+        "name": "Custom Domain API",
+        "text": "Een dienst die voor het certificaat zorgt."
+      },
+      "caddy": {
+        "name": "Onze eigen server (Caddy)",
+        "text": "Een server van deze website. Die heeft plaats voor meer domeinen."
+      },
+      "places": "{used, number} van {limit, number} plaatsen bezet",
+      "full": "Vol: {used, number} van {limit, number} plaatsen bezet",
+      "allFull": "Alle plaatsen zijn nu bezet. Probeer het later opnieuw.",
+      "through": "Gekoppeld via {name}"
+    },
     "check": "Nu controleren",
     "checked": "Laatst gecontroleerd om {time}",
     "records": "DNS-records om toe te voegen",

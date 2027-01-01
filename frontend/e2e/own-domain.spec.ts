@@ -141,9 +141,12 @@ async function standIn(page: Page) {
     domain: null as null | Record<string, unknown>,
     look: LOOK as Record<string, unknown>,
     next: "waiting",
+    chosen: "hosted",
+    providers: [{ id: "hosted", used: 18, limit: 25 }],
   };
   const say = (status: string) => ({
     name: "chat.acme.com",
+    provider: state.chosen,
     status,
     records: RECORDS.map((record) => ({ ...record, found: status === "working" })),
     checked_at: new Date().toISOString(),
@@ -157,6 +160,7 @@ async function standIn(page: Page) {
         const error = { code: "domain_taken", message: "Another account has it." };
         return route.fulfill({ status: 409, json: { error } });
       }
+      state.chosen = request.postDataJSON().provider;
       state.domain = say("waiting");
       return route.fulfill({ status: 201, json: state.domain });
     }
@@ -177,7 +181,14 @@ async function standIn(page: Page) {
       state.look = { ...state.look, logo };
       return route.fulfill({ json: state.look });
     }
-    return route.fulfill({ json: { offered: true, domain: state.domain, look: state.look } });
+    return route.fulfill({
+      json: {
+        offered: true,
+        domain: state.domain,
+        providers: state.providers,
+        look: state.look,
+      },
+    });
   });
   return state;
 }
@@ -278,4 +289,49 @@ test("sharing offers both addresses and a short name", async ({ page }) => {
   await dialog.getByText("AskMyStuff").click();
   await expect(link).toHaveValue(/^http:\/\/localhost:\d+\/share\/[\w-]{43}$/);
   await expect(dialog.getByLabel("Short name")).toHaveCount(0);
+});
+
+test("someone chooses between two ways, and a full one cannot be chosen", async ({ page }) => {
+  await signUp(page);
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.waitForURL("**/app");
+  const state = await standIn(page);
+  state.providers = [
+    { id: "hosted", used: 18, limit: 25 },
+    { id: "caddy", used: 3, limit: 200 },
+  ];
+  await page.goto("/app/settings");
+  const own = page.locator("#own-domain");
+  const hosted = own.getByRole("radio", { name: /Custom Domain API/ });
+  const caddy = own.getByRole("radio", { name: /Caddy/ });
+  await expect(hosted).toBeChecked();
+  await expect(own.getByText("18 of 25 places used")).toBeVisible();
+  await expectAccessible(page);
+  const shot = async (name: string) => {
+    if (process.env.SHOT) await own.screenshot({ path: `${process.env.SHOT}/way-${name}.png` });
+  };
+  await shot("both");
+
+  state.providers[0].used = 25;
+  await page.reload();
+  await expect(hosted).toBeDisabled();
+  await expect(caddy).toBeChecked();
+  await expect(own.getByText("Full: 25 of 25 places used")).toBeVisible();
+  await expectAccessible(page);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await shot("full-dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.setViewportSize({ width: 375, height: 800 });
+  await shot("full-phone");
+  const sent = page.waitForRequest((request) => request.method() === "POST");
+  await own.getByLabel("Subdomain").fill("chat.acme.com");
+  await own.getByRole("button", { name: "Connect" }).click();
+  expect((await sent).postDataJSON()).toEqual({ name: "chat.acme.com", provider: "caddy" });
+  await expect(own.getByText("Connected through Our own server (Caddy)")).toBeVisible();
+
+  state.domain = null;
+  state.providers[1].used = 200;
+  await page.reload();
+  await expect(own.getByText("All places are taken right now.", { exact: false })).toBeVisible();
+  await expect(own.getByRole("button", { name: "Connect" })).toBeDisabled();
 });

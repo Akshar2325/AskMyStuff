@@ -403,7 +403,12 @@ class OwnDomain(Base):
     status: Mapped[str] = mapped_column(server_default="waiting", default="waiting")
     # What to add at the DNS provider: type, host, name, value, found
     records: Mapped[list] = mapped_column(JSONB, server_default="[]", default=list)
+    # "hosted" for Custom Domain API, "caddy" for our own server. Counting these rows says how many
+    # places are left, so a restart changes nothing about it.
+    provider: Mapped[str] = mapped_column(server_default="hosted", default="hosted")
     provider_id: Mapped[str | None] = mapped_column(unique=True)
+    # True while the TXT record is there. Only then Caddy may get a certificate.
+    proven: Mapped[bool] = mapped_column(server_default="false", default=False)
     created_at: Mapped[dt.datetime] = _now()
     changed_at: Mapped[dt.datetime] = _now()  # when the status last changed
     checked_at: Mapped[dt.datetime] = _now()

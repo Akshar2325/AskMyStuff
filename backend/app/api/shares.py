@@ -61,7 +61,7 @@ def share_url(share: Share) -> str:
 
 def _on_domain(share: Share, domain: OwnDomain | None, short_name: str | None) -> dict | None:
     """The other address of this link, while the domain of its owner works."""
-    if not get_settings().own_domains or not domain or domain.status != "working":
+    if not service.serves(domain):
         return None
     path = short_name or f"share/{share.token}"
     return {"host": domain.name, "url": f"https://{domain.name}/{path}", "name": short_name}
@@ -177,7 +177,7 @@ async def name_share(
     domain = await db.scalar(
         select(OwnDomain).where(OwnDomain.user_id == current.user.id).with_for_update()
     )
-    if not get_settings().own_domains or not domain or domain.status != "working":
+    if not service.serves(domain):
         raise AppError(409, "domain_not_working", "Your domain has to work first. See Settings.")
     if name:
         same = (ShareName.domain_id == domain.id) & (ShareName.name == name)
@@ -279,8 +279,6 @@ async def read_share_on_domain(
     """
     limit_visitor(request, "shared-on-domains", VISITS_ON_DOMAINS)
     limit_visitor(request, f"shared-on:{host.lower()[:253]}", VISITS_ON_DOMAIN)
-    if not get_settings().own_domains:
-        raise not_found("Shared chat")
     by_token = bool(TOKEN.fullmatch(address))
     found = await db.execute(
         select(Share, ShareLook)
@@ -293,6 +291,7 @@ async def read_share_on_domain(
             (ShareName.thread_id == Share.thread_id) & (ShareName.domain_id == OwnDomain.id),
         )
         .where(OwnDomain.name == host.lower(), OwnDomain.status == "working")
+        .where(OwnDomain.provider.in_(get_settings().domain_providers))
         .where(Share.token == address if by_token else ShareName.name == address.lower())
     )
     if not (row := found.first()):

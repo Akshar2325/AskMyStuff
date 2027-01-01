@@ -1,0 +1,52 @@
+# Stands in front of AskMyStuff for people's own domains. See README.md.
+{
+	email {$ACME_EMAIL}
+	# Before Caddy gets or renews a certificate, it asks the API if someone proved that the name is
+	# theirs. Without this, anyone could make the server ask for certificates until it gets none.
+	on_demand_tls {
+		ask {$API_URL}/api/v1/own-domain/allowed
+	}
+	servers {
+		timeouts {
+			read_header 10s
+			idle 2m
+		}
+		max_header_size 32KB
+	}
+}
+
+# Only for this computer: `docker compose ps` shows if Caddy is well.
+http://localhost:2020 {
+	respond /health 200
+}
+
+# Every other name. http:// is sent on to https:// by Caddy itself.
+https:// {
+	tls {
+		on_demand
+	}
+
+	# These pages are only read.
+	@writes not method GET HEAD
+	respond @writes 405
+
+	reverse_proxy https://{$SHARE_ORIGIN} {
+		# Vercel only answers for names that it knows, so it gets ours, and the real one beside it.
+		# This replaces a header of the same name that a visitor sent.
+		header_up Host {$SHARE_ORIGIN}
+		header_up X-AskMyStuff-Customer-Host {host}
+		header_up -X-Custom-Domain-Assertion
+		header_up -Cookie
+		header_up -Authorization
+		header_down -Set-Cookie
+		transport http {
+			dial_timeout 10s
+			response_header_timeout 60s
+		}
+	}
+
+	handle_errors {
+		header Cache-Control no-store
+		respond "This page is not available right now. Try again in a minute." {err.status_code}
+	}
+}

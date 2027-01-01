@@ -186,6 +186,7 @@ async def test_an_account_that_waits_can_do_nothing_else(make_client, inbox):
         ("GET", "/shares/{token}"),
         ("GET", "/shares/at/{host}/{address}"),
         ("GET", "/shares/pictures/{file}"),
+        ("GET", "/own-domain/allowed"),
         # For apps. What they send and get is checked in test_mcp_auth.py.
         ("POST", "/connect/register"),
         ("POST", "/connect/token"),

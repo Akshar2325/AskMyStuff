@@ -12,14 +12,24 @@ import { Spinner } from "@/components/ui/misc";
 import { Link } from "@/i18n/navigation";
 import { useErrorText } from "@/lib/api-text";
 import { useConnectDomain, useDomainCheck, useRemoveDomain } from "@/lib/queries";
-import type { DnsRecord, OwnDomain } from "@/lib/types";
+import type { DnsRecord, DomainProvider, OwnDomain } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const EXAMPLE = "chat.example.com";
 
 /** "Your own domain" in Settings: connecting it, the DNS records it needs, and how it is doing. */
-export function OwnDomainSetup({ domain }: { domain: OwnDomain | null }) {
-  return domain ? <Connected key={domain.name} domain={domain} /> : <Connect />;
+export function OwnDomainSetup({
+  domain,
+  providers,
+}: {
+  domain: OwnDomain | null;
+  providers: DomainProvider[];
+}) {
+  return domain ? (
+    <Connected key={domain.name} domain={domain} />
+  ) : (
+    <Connect providers={providers} />
+  );
 }
 
 function Guide() {
@@ -31,10 +41,11 @@ function Guide() {
   );
 }
 
-function Connect() {
+function Connect({ providers }: { providers: DomainProvider[] }) {
   const t = useTranslations("ownDomain");
   const errorText = useErrorText();
   const connect = useConnectDomain();
+  const full = providers.every(isFull);
   return (
     <>
       <p className="leading-relaxed">{t("intro")}</p>
@@ -42,9 +53,14 @@ function Connect() {
         className="mt-5"
         onSubmit={(event) => {
           event.preventDefault();
-          connect.mutate(String(new FormData(event.currentTarget).get("domain")));
+          const form = new FormData(event.currentTarget);
+          connect.mutate({
+            name: String(form.get("domain")),
+            provider: form.get("provider") as DomainProvider["id"],
+          });
         }}
       >
+        <Providers providers={providers} />
         <div className="flex items-end gap-2">
           <div className="min-w-0 flex-1">
             <Field
@@ -61,7 +77,7 @@ function Connect() {
               aria-invalid={connect.isError || undefined}
             />
           </div>
-          <Button type="submit" className="h-11" disabled={connect.isPending}>
+          <Button type="submit" className="h-11" disabled={connect.isPending || full}>
             {connect.isPending && <Spinner />}
             {t("connect")}
           </Button>
@@ -74,6 +90,56 @@ function Connect() {
         <Guide />
       </p>
     </>
+  );
+}
+
+const isFull = ({ used, limit }: DomainProvider) => used >= limit;
+
+/** What stands in front of the website for this domain, and how many places each way has left. */
+function Providers({ providers }: { providers: DomainProvider[] }) {
+  const t = useTranslations("ownDomain.provider");
+  const first = providers.find((each) => !isFull(each));
+  return (
+    <fieldset className="mb-5">
+      <legend className="text-sm font-medium text-ink">{t("title")}</legend>
+      <div className={cn("mt-2 grid gap-2", providers.length > 1 && "sm:grid-cols-2")}>
+        {providers.map((each) => (
+          <label
+            key={each.id}
+            className="flex cursor-pointer items-start gap-3 rounded-md border border-hairline p-4 text-sm transition-colors duration-150 hover:border-border-strong has-checked:border-ink has-disabled:cursor-not-allowed has-disabled:bg-surface-soft has-disabled:hover:border-hairline"
+          >
+            <input
+              type="radio"
+              name="provider"
+              value={each.id}
+              defaultChecked={each === first}
+              disabled={isFull(each)}
+              className="mt-0.5 size-4 shrink-0 accent-ink"
+            />
+            <span className="min-w-0">
+              <span className="block font-medium text-ink">{t(`${each.id}.name`)}</span>
+              <span className="mt-0.5 block leading-relaxed">{t(`${each.id}.text`)}</span>
+              <span
+                className={cn(
+                  "mt-2 block text-quiet tabular-nums",
+                  isFull(each) && "font-medium text-danger",
+                )}
+              >
+                {t(isFull(each) ? "full" : "places", {
+                  used: Math.min(each.used, each.limit),
+                  limit: each.limit,
+                })}
+              </span>
+            </span>
+          </label>
+        ))}
+      </div>
+      {!first && (
+        <p role="status" className="mt-3 text-sm">
+          {t("allFull")}
+        </p>
+      )}
+    </fieldset>
   );
 }
 
@@ -90,6 +156,9 @@ function Connected({ domain }: { domain: OwnDomain }) {
     <div className="rounded-md border border-hairline">
       <div className="p-5">
         <p className="font-medium break-all text-ink">{domain.name}</p>
+        <p className="text-sm text-quiet">
+          {t("provider.through", { name: t(`provider.${domain.provider}.name`) })}
+        </p>
         <Status status={status} />
         <p className="mt-3 text-sm leading-relaxed">{t(`about.${status}`)}</p>
       </div>

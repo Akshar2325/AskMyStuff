@@ -430,7 +430,7 @@
       "title": "Les discussions que vous partagez par lien",
       "copy": "« Partager », au-dessus d’une discussion, en crée une copie que toute personne disposant du lien peut lire, sans compte. La copie contient le titre, vos questions, les réponses et, pour chaque source, le nom du fichier, la page, la section et les phrases citées. Elle ne contient pas votre nom, votre adresse e-mail, le fichier lui-même, le reste du passage ni rien de ce que vous écrivez ensuite.",
       "link": "Le lien ne peut pas être deviné, et les moteurs de recherche ont pour consigne de ne pas afficher la page. Mais toute personne qui a le lien peut le transmettre.",
-      "ownDomain": "Si vous reliez votre propre domaine, son nom est transmis à Custom Domain API, qui achemine le trafic et émet le certificat TLS. Les chats que vous partagez sur ce domaine affichent aussi le nom, le logo et l’image d’aperçu que vous avez choisis pour eux. Tout cela prend fin quand vous les retirez dans les Paramètres ou que vous supprimez votre compte.",
+      "ownDomain": "Si vous connectez votre propre domaine, son nom est transmis à Custom Domain API ou à un serveur de ce site équipé de Caddy, selon votre choix. Celui-ci transmet les visites et obtient le certificat auprès de Let’s Encrypt. Les chats que vous partagez sur ce domaine affichent aussi le nom, le logo et l’image d’aperçu que vous avez choisis pour eux. Tout cela prend fin quand vous les retirez dans les Paramètres ou que vous supprimez votre compte.",
       "off": "Vous pouvez désactiver un lien au-dessus de la discussion ou dans les paramètres, et la page disparaît aussitôt. Supprimer la discussion, son projet ou votre compte a le même effet. Ce que quelqu’un a déjà enregistré ou copié ne peut pas être repris."
     },
     "apps": {
@@ -1027,6 +1027,21 @@
     "intro": "Affichez vos chats partagés à une adresse à vous. Saisissez un sous-domaine de votre domaine. Les liens déjà partagés continuent de fonctionner.",
     "label": "Sous-domaine",
     "connect": "Relier",
+    "provider": {
+      "title": "Comment le connecter ?",
+      "hosted": {
+        "name": "Custom Domain API",
+        "text": "Un service qui s’occupe du certificat."
+      },
+      "caddy": {
+        "name": "Notre propre serveur (Caddy)",
+        "text": "Un serveur de ce site. Il a de la place pour plus de domaines."
+      },
+      "places": "{used, number} places occupées sur {limit, number}",
+      "full": "Complet : {used, number} places occupées sur {limit, number}",
+      "allFull": "Toutes les places sont prises pour le moment. Réessayez plus tard.",
+      "through": "Connecté par {name}"
+    },
     "check": "Vérifier",
     "checked": "Dernière vérification à {time}",
     "records": "Enregistrements DNS à ajouter",

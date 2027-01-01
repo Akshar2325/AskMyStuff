@@ -12,7 +12,7 @@ part works by itself, so you can add them one at a time. Never commit `.env`. Gi
 | Supabase storage | Files on the local disk | Files in a private bucket |
 | Google | Email and password only | "Continue with Google" |
 | Secret key | Two-step login with passkeys only | Authenticator apps too |
-| Custom Domain API | Shared chats open at the website's address only | People can connect a domain of their own for them |
+| Custom Domain API or Caddy | Shared chats open at the website's address only | People can connect a domain of their own for them |
 | SMTP | Nobody has to verify an email. Reset links are printed in the API log | Codes at sign-up, reset links and security notices arrive by email |
 
 > **Not tried yet:** the code for Gemini, Groq, Supabase Storage and Google sign-in is tested against
@@ -152,6 +152,21 @@ domain api said no".
 
 **Turning it off.** Without `CUSTOM_DOMAIN_API_KEY` the domains stop at once and the normal links go on. First let people
 remove their domains, or remove them in the dashboard, because the API no longer does it then.
+
+## Caddy, as the other way for people's own domains
+
+A small server of your own can do the same as Custom Domain API, for more domains and without another company. When both are
+on, people choose in Settings and see how many places each way has left. A full one cannot be chosen.
+
+| Setting | |
+|---|---|
+| `CADDY_HOST` | The name of the server, such as `domains.example.com`. It turns this way on |
+| `MAX_CADDY_DOMAINS` | How many domains it may have, 200 if you leave it out. `0` offers it to nobody, for a trial |
+
+How to set up the server, step by step: [deploy/caddy](../../../deploy/caddy/README.md). Either way works without the other.
+
+The places that are taken are counted in the database (`own_domains`), so a restart of Render or Vercel changes nothing.
+Only the limits are settings.
 
 ## Email
 

@@ -42,7 +42,7 @@ class Attached:
     id: str
     name: str
     records: list[dict]  # type, name, value. The TXT one proves whose the name is
-    active: bool
+    active: bool | None  # None when only DNS can tell
 
 
 async def _call(

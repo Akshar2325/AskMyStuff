@@ -31,6 +31,10 @@ services:
         sync: false
       - key: MAX_OWN_DOMAINS
         value: "25"
+      - key: CADDY_HOST
+        sync: false
+      - key: MAX_CADDY_DOMAINS
+        sync: false
       - key: ADMIN_EMAILS
         sync: false
       - key: SMTP_HOST

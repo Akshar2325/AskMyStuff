@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     custom_domain_api_key: str = ""
     # For all people together. The free plan of Custom Domain API allows 25 in an account.
     max_own_domains: int = 25
+    # The other way: our own server with Caddy. Its name, which people's domains lead to.
+    caddy_host: str = ""
+    max_caddy_domains: int = 200
 
     session_days: int = 30
     admin_emails: str = ""  # who may open the Feedback page, separated by commas
@@ -69,6 +72,11 @@ class Settings(BaseSettings):
         _, separator, rest = url.partition("://")
         return f"postgresql+asyncpg{separator}{rest}".replace("sslmode=", "ssl=")
 
+    @field_validator("caddy_host")
+    @classmethod
+    def _only_a_name(cls, host: str) -> str:
+        return host.strip().lower().removeprefix("https://").rstrip("/.")
+
     @field_validator("web_url", "supabase_url")
     @classmethod
     def _no_slash(cls, url: str) -> str:
@@ -100,8 +108,18 @@ class Settings(BaseSettings):
         return bool(self.google_client_id and self.google_client_secret)
 
     @property
+    def domain_providers(self) -> dict[str, int]:
+        """The ways to connect a domain that are on, each with how many domains it may have."""
+        found = {}
+        if self.custom_domain_api_key:
+            found["hosted"] = self.max_own_domains
+        if self.caddy_host:
+            found["caddy"] = self.max_caddy_domains
+        return found
+
+    @property
     def own_domains(self) -> bool:
-        return bool(self.custom_domain_api_key)
+        return bool(self.domain_providers)
 
     @property
     def ai_mode(self) -> str:

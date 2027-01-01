@@ -24,6 +24,7 @@ import { useErrorText } from "./api-text";
 import { rejection } from "./files";
 import { rememberName } from "./known-name";
 import type {
+  DomainProvider,
   Account,
   Connections,
   ConnectWish,
@@ -341,10 +342,13 @@ export const useOwnDomain = () =>
   useQuery({ queryKey: OWN_DOMAIN, queryFn: () => api<OwnDomainSettings>("/own-domain") });
 
 export function useConnectDomain() {
-  return useAction(async (name: string, client) => {
-    const domain = await api<OwnDomain>("/own-domain", { method: "POST", body: { name } });
-    saveOwn(client, { domain });
-  });
+  return useAction(
+    async (body: { name: string; provider: DomainProvider["id"] }, client) => {
+      const domain = await api<OwnDomain>("/own-domain", { method: "POST", body });
+      saveOwn(client, { domain });
+    },
+    { refresh: [OWN_DOMAIN] }, // the places have changed, also when someone else was faster
+  );
 }
 
 /** Looks at once and then again and again until the domain works, while someone has the page open.

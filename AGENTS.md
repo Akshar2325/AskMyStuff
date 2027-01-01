@@ -6,6 +6,7 @@ A chatbot that answers only from the user's uploaded files, with checked citatio
 |---|---|---|
 | `backend/` | The API: FastAPI and Postgres | [backend/AGENTS.md](backend/AGENTS.md) |
 | `frontend/` | The website: Next.js | [frontend/AGENTS.md](frontend/AGENTS.md) |
+| `deploy/caddy/` | A server for people's own domains. Optional | [deploy/caddy/README.md](deploy/caddy/README.md) |
 
 Each folder has its own rules, checks and `docs/`, with a map of every file. A change to an endpoint
 touches both.

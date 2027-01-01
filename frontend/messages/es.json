@@ -430,7 +430,7 @@
       "title": "Chats que comparte mediante un enlace",
       "copy": "“Compartir”, encima de un chat, crea una copia que puede leer cualquier persona que tenga el enlace, sin necesidad de una cuenta. La copia contiene el título, sus preguntas, las respuestas y, para cada fuente, el nombre del archivo, la página, la sección y las frases citadas. No contiene su nombre, su correo electrónico, el propio archivo, el resto del fragmento ni nada de lo que escriba después.",
       "link": "El enlace no se puede adivinar, y se indica a los buscadores que no muestren la página. Pero quien tenga el enlace puede pasárselo a otros.",
-      "ownDomain": "Si conecta su propio dominio, su nombre se envía a Custom Domain API, que dirige el tráfico y emite el certificado TLS. Los chats que comparta en ese dominio muestran también el nombre, el logotipo y la imagen de vista previa que haya elegido para ellos. Todo esto termina cuando los quita en Configuración o elimina su cuenta.",
+      "ownDomain": "Si conecta un dominio propio, su nombre va a Custom Domain API o a un servidor de este sitio web con Caddy, según lo que elija. Este reenvía las visitas y obtiene el certificado de Let’s Encrypt. Los chats que comparta en ese dominio muestran también el nombre, el logotipo y la imagen de vista previa que haya elegido para ellos. Todo esto termina cuando los quita en Configuración o elimina su cuenta.",
       "off": "Puede desactivar un enlace encima del chat o en Configuración, y la página desaparece al instante. Eliminar el chat, su proyecto o su cuenta tiene el mismo efecto. Lo que alguien ya haya guardado o copiado no se puede retirar."
     },
     "apps": {
@@ -1027,6 +1027,21 @@
     "intro": "Muestre sus chats compartidos en una dirección propia. Escriba un subdominio de su dominio. Los enlaces que ya compartió siguen funcionando.",
     "label": "Subdominio",
     "connect": "Conectar",
+    "provider": {
+      "title": "¿Cómo quiere conectarlo?",
+      "hosted": {
+        "name": "Custom Domain API",
+        "text": "Un servicio que se ocupa del certificado."
+      },
+      "caddy": {
+        "name": "Nuestro propio servidor (Caddy)",
+        "text": "Un servidor de este sitio web. Tiene sitio para más dominios."
+      },
+      "places": "{used, number} de {limit, number} plazas ocupadas",
+      "full": "Completo: {used, number} de {limit, number} plazas ocupadas",
+      "allFull": "Ahora todas las plazas están ocupadas. Inténtelo más tarde.",
+      "through": "Conectado mediante {name}"
+    },
     "check": "Comprobar ahora",
     "checked": "Última comprobación: {time}",
     "records": "Registros DNS que debe añadir",

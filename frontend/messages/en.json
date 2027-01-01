@@ -430,7 +430,7 @@
       "title": "Chats you share by link",
       "copy": "“Share” above a chat makes a copy of it that everyone with the link can read, without an account. The copy has the title, your questions, the answers and, for each source, the name of the file, the page, the section and the quoted sentences. It does not have your name, your email, the file itself, the rest of the passage or anything you write later.",
       "link": "The link cannot be guessed, and search engines are told not to list the page. But whoever has the link can pass it on.",
-      "ownDomain": "If you connect your own domain, its name goes to Custom Domain API, which routes traffic and issues its TLS certificate. Chats you share on that domain also show the name, the logo and the preview picture that you chose for them. All of this ends when you remove them in Settings or delete your account.",
+      "ownDomain": "If you connect your own domain, its name goes to Custom Domain API or to a server of this website with Caddy, whichever you choose. It passes visits on, and gets the certificate from Let’s Encrypt. Chats you share on that domain also show the name, the logo and the preview picture that you chose for them. All of this ends when you remove them in Settings or delete your account.",
       "off": "You can turn a link off above the chat or in Settings, and the page is gone at once. Deleting the chat, its project or your account does the same. What someone has already saved or copied cannot be taken back."
     },
     "apps": {
@@ -1027,6 +1027,21 @@
     "intro": "Show your shared chats at an address of your own. Enter a subdomain of a domain you own. Links you shared before go on working.",
     "label": "Subdomain",
     "connect": "Connect",
+    "provider": {
+      "title": "How should it be connected?",
+      "hosted": {
+        "name": "Custom Domain API",
+        "text": "A service that looks after the certificate."
+      },
+      "caddy": {
+        "name": "Our own server (Caddy)",
+        "text": "A server of this website. It has room for more domains."
+      },
+      "places": "{used, number} of {limit, number} places used",
+      "full": "Full: {used, number} of {limit, number} places used",
+      "allFull": "All places are taken right now. Try again later.",
+      "through": "Connected through {name}"
+    },
     "check": "Check now",
     "checked": "Last checked at {time}",
     "records": "DNS records to add",

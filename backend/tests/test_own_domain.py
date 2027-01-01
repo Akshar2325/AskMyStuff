@@ -16,7 +16,7 @@ from app.core import logging as app_logging
 from app.core.config import get_settings
 from app.db.models import OwnDomain, ShareLook, ShareName
 from app.db.session import SessionLocal
-from app.domains import hosted, names, pictures, service
+from app.domains import caddy, hosted, names, pictures, service
 from tests.fake_hosted import CHALLENGE, OURS, FakeHosted
 from tests.test_shares import shared_chat
 
@@ -84,6 +84,7 @@ async def test_without_keys_nothing_is_offered(client):
     assert (await client.get("/own-domain")).json() == {
         "offered": False,
         "domain": None,
+        "providers": [],
         "look": LOOK,
     }
     assert (await client.post("/own-domain", json={"name": CHAT})).status_code == 404
@@ -460,6 +461,175 @@ async def test_two_checks_at_once_ask_provider_once(client, fake):
     fake.calls.clear()
     assert (await client.post("/own-domain/check")).json()["status"] == "working"
     assert fake.calls == []
+
+
+# --- our own server with Caddy, as the other way
+
+EDGE = "domains.example.net"
+
+
+@pytest.fixture
+def both(fake, monkeypatch):
+    monkeypatch.setattr(get_settings(), "caddy_host", EDGE)
+
+    async def addresses(host: str) -> list[str]:
+        assert host == EDGE
+        return ["203.0.113.7"]
+
+    monkeypatch.setattr(caddy, "_addresses", addresses)
+    return fake
+
+
+async def through_caddy(client, fake, name: str = CHAT) -> dict:
+    made = await client.post("/own-domain", json={"name": name, "provider": "caddy"})
+    assert made.status_code == 201, made.text
+    return made.json()
+
+
+async def asks(anonymous, name: str) -> int:
+    return (await anonymous.get("/own-domain/allowed", params={"domain": name})).status_code
+
+
+async def test_a_domain_through_caddy(client, anonymous, both):
+    domain = await through_caddy(client, both)
+    assert both.calls == []  # Custom Domain API hears nothing of it
+    cname, _ = domain["records"]
+    assert (cname["type"], cname["value"]) == ("CNAME", f"{EDGE}.")
+    both.works(CHAT)
+    both.attached[CHAT] = "by Caddy"  # for the stand-in of a visit
+    assert (await look_again(client))["status"] == "waiting"
+    assert await asks(anonymous, CHAT) == 404  # no certificate before the proof
+    prove(both, domain)
+    assert (await look_again(client))["status"] == "working"
+    assert await asks(anonymous, CHAT) == await asks(anonymous, "CHAT.acme.com.") == 200
+    _, token = await shared_chat(client)
+    assert (await anonymous.get(f"/shares/at/{CHAT}/{token}")).status_code == 200
+    both.txt.clear()
+    assert (await look_again(client))["status"] == "broken"
+    assert await asks(anonymous, CHAT) == 404  # so it is not renewed either
+    await client.delete("/own-domain")
+    assert both.calls == [] and await rows() == 0
+
+
+async def test_a_certificate_may_be_made_in_the_middle_of_the_first_visit(client, anonymous, both):
+    """Caddy asks while the API is opening the domain, so the answer has to be there by then."""
+    domain = await through_caddy(client, both)
+    both.works(CHAT)
+    both.attached[CHAT] = "by Caddy"
+    prove(both, domain)
+    asked = []
+    visit = service.fetch_json
+
+    async def first_visit(url: str, max_bytes: int) -> dict:
+        asked.append(await asks(anonymous, CHAT))
+        return await visit(url, max_bytes)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(service, "fetch_json", first_visit)
+        assert (await look_again(client))["status"] == "working"
+    assert asked == [200]
+
+
+async def test_caddy_gets_no_certificate_for_anything_else(client, anonymous, both, monkeypatch):
+    await connected(client, both)  # through Custom Domain API, which has its own
+    assert await asks(anonymous, CHAT) == 404
+    for name in ("acme.com", "evil.test", "", "x" * 300, "ask.example.com"):
+        assert await asks(anonymous, name) == 404, name
+    assert await asks(anonymous, EDGE) == 200  # the server itself
+    monkeypatch.setattr(get_settings(), "caddy_host", "")
+    assert await asks(anonymous, EDGE) == 404
+
+
+async def test_a_whole_domain_gets_the_address_of_the_server(client, both):
+    domain = await through_caddy(client, both, "acme.com")
+    assert domain["records"][0] == {
+        "type": "A",
+        "host": "@",
+        "name": "acme.com",
+        "value": "203.0.113.7",
+        "found": False,
+    }
+
+
+async def test_a_whole_domain_goes_through_caddy_only(client, both):
+    name = {"name": "acme.com"}
+    refused = await client.post("/own-domain", json=name | {"provider": "hosted"})
+    assert refused.status_code == 422 and code(refused) == "needs_subdomain"
+    assert (await client.post("/own-domain", json=name)).json()["provider"] == "caddy"
+    assert both.calls == []
+
+
+async def test_each_way_has_its_own_places(client, make_client, both, monkeypatch):
+    monkeypatch.setattr(get_settings(), "max_own_domains", 1)
+    monkeypatch.setattr(get_settings(), "max_caddy_domains", 2)
+
+    async def used(who) -> dict:
+        found = (await who.get("/own-domain")).json()["providers"]
+        return {each["id"]: (each["used"], each["limit"]) for each in found}
+
+    assert await used(client) == {"hosted": (0, 1), "caddy": (0, 2)}
+    await client.post("/own-domain", json={"name": "chat.one.org", "provider": "hosted"})
+    bob, eve, tom = await make_client(), await make_client(), await make_client()
+    full = await bob.post("/own-domain", json={"name": "chat.two.org", "provider": "hosted"})
+    assert full.status_code == 409 and code(full) == "domains_full"
+    assert (await bob.post("/own-domain", json={"name": "chat.two.org"})).json()[
+        "provider"
+    ] == "caddy"
+    await through_caddy(eve, both, "three.org")
+    assert await used(tom) == {"hosted": (1, 1), "caddy": (2, 2)}
+    assert code(await tom.post("/own-domain", json={"name": "four.org"})) == "domains_full"
+    await client.delete("/own-domain")
+    assert await used(tom) == {"hosted": (0, 1), "caddy": (2, 2)}
+    bad = await tom.post("/own-domain", json={"name": "four.org", "provider": "other"})
+    assert bad.status_code == 422
+
+
+async def test_a_limit_of_zero_offers_it_to_nobody(
+    client, make_client, anonymous, fake, monkeypatch
+):
+    """So the owner can try the server with a browser before anyone sees it."""
+    settings = get_settings()
+    monkeypatch.setattr(settings, "custom_domain_api_key", "")
+    monkeypatch.setattr(settings, "caddy_host", EDGE)
+    await through_caddy(client, fake)
+    monkeypatch.setattr(settings, "max_caddy_domains", 0)
+    bob = await make_client()
+    assert (await bob.get("/own-domain")).json()["offered"] is False
+    assert code(await bob.post("/own-domain", json={"name": "bob.org"})) == "domains_full"
+    assert await asks(anonymous, EDGE) == 200
+    assert (await client.get("/own-domain")).json()["offered"] is True  # theirs goes on
+
+
+async def test_turning_one_way_off_ends_its_domains_and_no_others(
+    client, make_client, anonymous, both, monkeypatch
+):
+    await connected(client, both)
+    _, token = await shared_chat(client)
+    bob = await make_client()
+    domain = await through_caddy(bob, both, "bob.org")
+    both.works("bob.org")
+    both.attached["bob.org"] = "by Caddy"
+    prove(both, domain)
+    assert (await look_again(bob))["status"] == "working"
+    _, other = await shared_chat(bob)
+    monkeypatch.setattr(get_settings(), "custom_domain_api_key", "")
+    assert (await anonymous.get(f"/shares/at/{CHAT}/{token}")).status_code == 404
+    assert (await anonymous.get(f"/shares/at/bob.org/{other}")).status_code == 200
+    await age(created_at=ago(days=90), worked_at=None)
+    await service.tend()  # leaves alone what it cannot clear away at Custom Domain API
+    assert await rows() == 2
+
+
+async def test_a_visit_that_fails_once_does_not_end_a_domain_through_caddy(client, both):
+    domain = await through_caddy(client, both)
+    both.works(CHAT)
+    both.attached[CHAT] = "by Caddy"
+    prove(both, domain)
+    assert (await look_again(client))["status"] == "working"
+    both.https.clear()
+    assert (await look_again(client))["status"] == "working"
+    both.leads_here.clear()
+    assert (await look_again(client))["status"] == "broken"
 
 
 # --- what visitors get

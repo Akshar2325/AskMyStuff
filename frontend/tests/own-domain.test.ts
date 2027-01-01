@@ -142,10 +142,10 @@ describe("what opens", () => {
 it("the header with the domain counts only at the address for Custom Domain API", () => {
   const origin = "shares-origin.example.com";
   const acme = assertion({ host: "chat.acme.com" });
-  expect(shareDomain(origin, acme)).toBe("chat.acme.com");
+  expect(shareDomain(origin, acme, null)).toBe("chat.acme.com");
   expect(visitFor(origin, acme)).toEqual({ domain: "chat.acme.com", app: "app-1" });
-  expect(shareDomain("ask.example.com", acme)).toBeNull();
-  expect(shareDomain("other.example.com", acme)).toBe("other.example.com");
+  expect(shareDomain("ask.example.com", acme, null)).toBeNull();
+  expect(shareDomain("other.example.com", acme, null)).toBe("other.example.com");
   expect(visitFor("other.example.com", acme)).toBeNull();
   for (const header of [
     null,
@@ -159,6 +159,17 @@ it("the header with the domain counts only at the address for Custom Domain API"
     ),
   ]) {
     expect(visitFor(origin, header), String(header)).toBeNull();
-    expect(shareDomain(origin, header)).toBe(origin);
+    expect(shareDomain(origin, header, null)).toBe(origin);
   }
+});
+
+it("the name from our own Caddy counts only there too, and not next to an assertion", () => {
+  const origin = "shares-origin.example.com";
+  expect(shareDomain(origin, null, "CHAT.ACME.COM")).toBe("chat.acme.com");
+  expect(shareDomain("ask.example.com", null, "chat.acme.com")).toBeNull();
+  expect(shareDomain("other.example.com", null, "chat.acme.com")).toBe("other.example.com");
+  const other = assertion({ host: "chat.other.org" });
+  expect(shareDomain(origin, other, "chat.acme.com")).toBe("chat.other.org");
+  for (const name of ["chat.acme.com, other.com", "ask.example.com", "https://chat.acme.com"])
+    expect(shareDomain(origin, null, name)).toBe(origin);
 });

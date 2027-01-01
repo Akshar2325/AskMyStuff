@@ -5,13 +5,15 @@
 const site = process.env.NEXT_PUBLIC_SITE_URL;
 
 /**
- * The one address at which Custom Domain API reaches us for all these domains. Vercel only answers for
- * names that it knows, so each visit arrives with this name, and the real one is in a header. Like
- * every address that is not the website's own, it shows shared chats and nothing else.
+ * The one address at which Custom Domain API or our own Caddy reaches us for all these domains. Vercel
+ * only answers for names that it knows, so each visit arrives with this name, and the real one is in a
+ * header. Like every address that is not the website's own, it shows shared chats and nothing else.
  */
 export const SHARE_ORIGIN = process.env.NEXT_PUBLIC_SHARE_ORIGIN_HOST?.toLowerCase();
 /** Comes with each visit there: `v1.<key>.<who it is for>.<signature>`. */
 export const ASSERTION = "x-custom-domain-assertion";
+/** The same from our own server: only the name. See deploy/caddy/Caddyfile. */
+export const CUSTOMER_HOST = "x-askmystuff-customer-host";
 const DOMAIN =
   /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/;
 
@@ -59,14 +61,24 @@ export function visitFor(host: string | null, header: string | null) {
   try {
     const text = Buffer.from(header?.split(".")[2] ?? "", "base64url").toString();
     const { host: domain, ref, app } = JSON.parse(text);
-    const fits = DOMAIN.test(domain) && ownDomain(domain) && domain !== SHARE_ORIGIN;
     // The API gives each domain its own name as the reference. See backend/app/domains/hosted.py.
-    return fits && ref === domain ? { domain: String(domain), app: String(app) } : null;
+    return isOthers(domain) && ref === domain ? { domain: String(domain), app: String(app) } : null;
   } catch {
     return null;
   }
 }
 
+const isOthers = (name: string) =>
+  DOMAIN.test(name) && ownDomain(name) !== null && name !== SHARE_ORIGIN;
+
 /** The domain that a visitor sees when a page is not on the website itself, else null. */
-export const shareDomain = (host: string | null, header: string | null) =>
-  visitFor(host, header)?.domain ?? ownDomain(host);
+export function shareDomain(
+  host: string | null,
+  assertion: string | null,
+  customerHost: string | null,
+): string | null {
+  const domain = ownDomain(host);
+  if (!domain || domain !== SHARE_ORIGIN) return domain;
+  const name = visitFor(host, assertion)?.domain ?? customerHost?.trim().toLowerCase() ?? "";
+  return isOthers(name) ? name : domain;
+}
