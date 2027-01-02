@@ -69,7 +69,12 @@ A notice is a row in `security_notices`, written together with the change. The l
 hash of a button is stored, so each try has a new one. A server without mail settings writes no rows.
 
 All emails share `app/core/mail_assets/layout.html` and the small parts in `app/core/mail_layout.py`, which
-write the HTML and the plain text together. The moving pictures are drawn by a script. After a change:
+write the HTML and the plain text together.
+
+The pictures are on the website, in `frontend/public/email/`, and the emails link to them through `WEB_URL`.
+As parts of an email, Gmail listed them as attachments called "noname". Everyone gets the same addresses, so they
+do not tell who has read an email. Keep the names: emails that were sent long ago still use them. In emails from your
+own computer the pictures are missing, because nobody else can open `localhost`. A script draws them. After a change:
 
 ```bash
 uv run python app/core/mail_assets/make_images.py

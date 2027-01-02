@@ -187,7 +187,9 @@ def _deliver(to: str, message: EmailMessage) -> None:
 def _report(error: Exception) -> None:
     # Only the kind of error: its text can hold the address or the login.
     fields = {"error": type(error).__name__, "smtp_code": getattr(error, "smtp_code", None)}
-    log.warning("email not sent", extra={"fields": fields})
+    # A mistyped address or a long line is no fault of ours, so nobody is alerted about it.
+    ours = not isinstance(error, smtplib.SMTPRecipientsRefused | UnicodeError | MailBusy)
+    log.warning("email not sent", extra={"fields": fields, "cause": error if ours else None})
 
 
 async def _send(line: ThreadPoolExecutor, to: str, message: EmailMessage) -> bool:

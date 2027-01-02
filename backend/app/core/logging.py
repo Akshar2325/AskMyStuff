@@ -49,7 +49,12 @@ def install_request_logging(app: FastAPI) -> None:
     async def log_request(request: Request, call_next):
         request_id.set(uuid.uuid4().hex[:12])
         started = time.perf_counter()
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception:
+            where = {"method": request.method, "path": _loggable(request.url.path)}
+            log.exception("request failed", extra={"fields": where})
+            raise
         response.headers["X-Request-ID"] = request_id.get()
         if not request.url.path.endswith("/health"):
             event(

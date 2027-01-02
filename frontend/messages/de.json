@@ -107,7 +107,7 @@
     "createAccount": "Konto erstellen",
     "signIn": "Anmelden",
     "madeBy": "Gemacht von {maker}.",
-    "about": "AskMyStuff ist eine Web-App. Sie durchsucht nicht das Internet und sagt es offen, wenn die Dateien eine Frage nicht beantworten. Sie liest PDF-, Word-, Excel-, CSV-, PowerPoint-, Text-, Markdown- und HTML-Dateien und Fotos bis 10 MB und 200 Seiten. Für die Nutzung ist ein Konto nötig, und alles unter {address} ist nur für dieses Konto zugänglich. Gemacht wurde sie von {maker}.",
+    "about": "AskMyStuff ist eine Web-App. Sie durchsucht nicht das Internet und sagt es offen, wenn die Dateien eine Frage nicht beantworten. Sie liest PDF-, Word-, Excel-, CSV-, PowerPoint-, Text-, Markdown- und HTML-Dateien und Fotos bis 10 MB und {pages} Seiten. Für die Nutzung ist ein Konto nötig, und alles unter {address} ist nur für dieses Konto zugänglich. Gemacht wurde sie von {maker}.",
     "pages": "Seiten",
     "home": "Startseite",
     "homeAbout": "was die App macht, wie sie funktioniert und häufige Fragen",
@@ -352,7 +352,7 @@
     },
     "files": {
       "question": "Welche Dateien kann ich hochladen?",
-      "answer": "PDF, Word (DOCX), Excel (XLSX und XLS), CSV und TSV, PowerPoint (PPTX), TXT-, MD- und HTML-Dateien, PNG-, JPG- und WebP-Fotos und öffentliche Webseiten. Eine Datei darf bis zu 10 MB und 200 Seiten haben, und Sie können 20 Dateien gleichzeitig behalten. Eine Summe über eine Tabelle nutzt alle gelesenen Zeilen und nicht nur die, die eine Suche findet. Antworten können auch Bilder und Diagramme aus Ihren Dateien zeigen. Fotos und gescannte PDFs funktionieren, wenn der Server einen Gemini-API-Schlüssel hat."
+      "answer": "PDF, Word (DOCX), Excel (XLSX und XLS), CSV und TSV, PowerPoint (PPTX), TXT-, MD- und HTML-Dateien, PNG-, JPG- und WebP-Fotos und öffentliche Webseiten. Eine Datei darf bis zu 10 MB und {pages} Seiten haben, und Sie können 20 Dateien gleichzeitig behalten. Eine Summe über eine Tabelle nutzt alle gelesenen Zeilen und nicht nur die, die eine Suche findet. Antworten können auch Bilder und Diagramme aus Ihren Dateien zeigen. Fotos und gescannte PDFs funktionieren, wenn der Server einen Gemini-API-Schlüssel hat."
     },
     "topics": {
       "question": "Kann ich Themen getrennt halten?",
@@ -1189,7 +1189,7 @@
     "choose": "Dateien auswählen",
     "drop": "Dateien hierher ziehen oder auswählen",
     "dropNow": "Zum Hochladen ablegen",
-    "limits": "PDF, Word, Excel, CSV, PowerPoint, Text, Markdown, HTML oder ein Foto, je bis zu 10 MB und 200 Seiten",
+    "limits": "PDF, Word, Excel, CSV, PowerPoint, Text, Markdown, HTML oder ein Foto, je bis zu 10 MB und {pages} Seiten",
     "webPage": "Webseite hinzufügen",
     "webAddress": "Adresse der Seite",
     "webAdded": "Seite hinzugefügt",

@@ -107,7 +107,7 @@
     "createAccount": "Account maken",
     "signIn": "Inloggen",
     "madeBy": "Gemaakt door {maker}.",
-    "about": "AskMyStuff is een web-app. De app zoekt niet op internet en zegt het eerlijk als de bestanden een vraag niet beantwoorden. De app leest PDF-, Word-, Excel-, CSV-, PowerPoint-, tekst-, Markdown- en HTML-bestanden en foto’s tot 10 MB en 200 pagina’s. Voor het gebruik is een account nodig, en alles onder {address} is alleen toegankelijk voor dat account. De app is gemaakt door {maker}.",
+    "about": "AskMyStuff is een web-app. De app zoekt niet op internet en zegt het eerlijk als de bestanden een vraag niet beantwoorden. De app leest PDF-, Word-, Excel-, CSV-, PowerPoint-, tekst-, Markdown- en HTML-bestanden en foto’s tot 10 MB en {pages} pagina’s. Voor het gebruik is een account nodig, en alles onder {address} is alleen toegankelijk voor dat account. De app is gemaakt door {maker}.",
     "pages": "Pagina’s",
     "home": "Startpagina",
     "homeAbout": "wat de app doet, hoe het werkt en veelgestelde vragen",
@@ -352,7 +352,7 @@
     },
     "files": {
       "question": "Welke bestanden kan ik uploaden?",
-      "answer": "PDF, Word (DOCX), Excel (XLSX en XLS), CSV en TSV, PowerPoint (PPTX), TXT-, MD- en HTML-bestanden, PNG-, JPG- en WebP-foto’s en openbare webpagina’s. Een bestand mag maximaal 10 MB groot zijn en 200 pagina’s tellen, en u kunt 20 bestanden tegelijk bewaren. Een totaal over een spreadsheet gebruikt alle gelezen rijen, niet alleen de rijen die een zoekopdracht vindt, en antwoorden kunnen afbeeldingen en diagrammen uit uw bestanden tonen. Foto’s en gescande PDF’s werken als de server een Gemini-API-sleutel heeft."
+      "answer": "PDF, Word (DOCX), Excel (XLSX en XLS), CSV en TSV, PowerPoint (PPTX), TXT-, MD- en HTML-bestanden, PNG-, JPG- en WebP-foto’s en openbare webpagina’s. Een bestand mag maximaal 10 MB groot zijn en {pages} pagina’s tellen, en u kunt 20 bestanden tegelijk bewaren. Een totaal over een spreadsheet gebruikt alle gelezen rijen, niet alleen de rijen die een zoekopdracht vindt, en antwoorden kunnen afbeeldingen en diagrammen uit uw bestanden tonen. Foto’s en gescande PDF’s werken als de server een Gemini-API-sleutel heeft."
     },
     "topics": {
       "question": "Kan ik onderwerpen gescheiden houden?",
@@ -1189,7 +1189,7 @@
     "choose": "Bestanden kiezen",
     "drop": "Sleep bestanden hierheen of kies ze",
     "dropNow": "Laat los om te uploaden",
-    "limits": "PDF, Word, Excel, CSV, PowerPoint, tekst, Markdown, HTML of een foto, elk maximaal 10 MB en 200 pagina’s",
+    "limits": "PDF, Word, Excel, CSV, PowerPoint, tekst, Markdown, HTML of een foto, elk maximaal 10 MB en {pages} pagina’s",
     "webPage": "Webpagina toevoegen",
     "webAddress": "Adres van de pagina",
     "webAdded": "Pagina toegevoegd",

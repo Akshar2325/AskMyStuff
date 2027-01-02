@@ -201,6 +201,8 @@ class Document(Base):
     status: Mapped[str] = mapped_column(server_default="uploaded", default="uploaded")
     error: Mapped[str | None]
     summary: Mapped[str | None]
+    # The text of scanned pages by page number, only until the file is ready.
+    scans: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
     created_at: Mapped[dt.datetime] = _now()
 
 

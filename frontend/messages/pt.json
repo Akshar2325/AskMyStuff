@@ -107,7 +107,7 @@
     "createAccount": "Criar uma conta",
     "signIn": "Entrar",
     "madeBy": "Feito por {maker}.",
-    "about": "O AskMyStuff é um aplicativo da web. Ele não pesquisa na web e avisa quando os arquivos do usuário não respondem a uma pergunta. Lê arquivos PDF, Word, Excel, CSV, PowerPoint, de texto, Markdown e HTML e fotos de até 10 MB e 200 páginas. É preciso ter uma conta para usá-lo, e tudo o que está em {address} é privado dessa conta. Foi feito por {maker}.",
+    "about": "O AskMyStuff é um aplicativo da web. Ele não pesquisa na web e avisa quando os arquivos do usuário não respondem a uma pergunta. Lê arquivos PDF, Word, Excel, CSV, PowerPoint, de texto, Markdown e HTML e fotos de até 10 MB e {pages} páginas. É preciso ter uma conta para usá-lo, e tudo o que está em {address} é privado dessa conta. Foi feito por {maker}.",
     "pages": "Páginas",
     "home": "Início",
     "homeAbout": "o que ele faz, como funciona e perguntas comuns",
@@ -352,7 +352,7 @@
     },
     "files": {
       "question": "Quais arquivos posso enviar?",
-      "answer": "Arquivos PDF, Word (DOCX), Excel (XLSX e XLS), CSV e TSV, PowerPoint (PPTX), TXT, MD e HTML, fotos PNG, JPG e WebP, e páginas públicas da web. Um arquivo pode ter até 10 MB e 200 páginas, e você pode manter 20 arquivos por vez. O total de uma planilha usa todas as linhas lidas, e não só as que uma busca encontra, e as respostas podem mostrar imagens e diagramas dos seus arquivos. Fotos e PDFs digitalizados funcionam quando o servidor tem uma chave de API do Gemini."
+      "answer": "Arquivos PDF, Word (DOCX), Excel (XLSX e XLS), CSV e TSV, PowerPoint (PPTX), TXT, MD e HTML, fotos PNG, JPG e WebP, e páginas públicas da web. Um arquivo pode ter até 10 MB e {pages} páginas, e você pode manter 20 arquivos por vez. O total de uma planilha usa todas as linhas lidas, e não só as que uma busca encontra, e as respostas podem mostrar imagens e diagramas dos seus arquivos. Fotos e PDFs digitalizados funcionam quando o servidor tem uma chave de API do Gemini."
     },
     "topics": {
       "question": "Posso separar os assuntos?",
@@ -1189,7 +1189,7 @@
     "choose": "Escolher arquivos",
     "drop": "Solte arquivos aqui ou escolha-os",
     "dropNow": "Solte para enviar",
-    "limits": "PDF, Word, Excel, CSV, PowerPoint, texto, Markdown, HTML ou uma foto, com até 10 MB e 200 páginas cada",
+    "limits": "PDF, Word, Excel, CSV, PowerPoint, texto, Markdown, HTML ou uma foto, com até 10 MB e {pages} páginas cada",
     "webPage": "Adicionar página da web",
     "webAddress": "Endereço da página",
     "webAdded": "Página adicionada",

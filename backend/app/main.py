@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from starlette.routing import Route
 
+from app import alerts
 from app.api import (
     account_export,
     auth,
@@ -41,6 +42,7 @@ from app.two_step import notices
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     setup_logging()
+    alerts.start()
     event("starting", ai_mode=get_settings().ai_mode)
     forever = (worker.run_forever, notices.send_forever, own_domains.tend_forever)
     loops = [asyncio.create_task(run()) for run in forever]
@@ -54,6 +56,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     await chat.background_done()
     await notices.finished()
     await engine.dispose()
+    alerts.stop()
 
 
 app = FastAPI(title="AskMyStuff API", version="0.1.0", lifespan=lifespan)

@@ -107,7 +107,7 @@
     "createAccount": "Crear una cuenta",
     "signIn": "Iniciar sesión",
     "madeBy": "Hecho por {maker}.",
-    "about": "AskMyStuff es una aplicación web. No busca en la web y avisa al usuario cuando sus archivos no responden a una pregunta. Lee archivos PDF, Word, Excel, CSV, PowerPoint, de texto, Markdown y HTML, y fotos, de hasta 10 MB y 200 páginas. Para usarla hace falta una cuenta, y todo lo que está bajo {address} es privado de esa cuenta. La hizo {maker}.",
+    "about": "AskMyStuff es una aplicación web. No busca en la web y avisa al usuario cuando sus archivos no responden a una pregunta. Lee archivos PDF, Word, Excel, CSV, PowerPoint, de texto, Markdown y HTML, y fotos, de hasta 10 MB y {pages} páginas. Para usarla hace falta una cuenta, y todo lo que está bajo {address} es privado de esa cuenta. La hizo {maker}.",
     "pages": "Páginas",
     "home": "Inicio",
     "homeAbout": "qué hace, cómo funciona y preguntas frecuentes",
@@ -352,7 +352,7 @@
     },
     "files": {
       "question": "¿Qué archivos puedo subir?",
-      "answer": "Archivos PDF, Word (DOCX), Excel (XLSX y XLS), CSV y TSV, PowerPoint (PPTX), TXT, MD y HTML, fotos PNG, JPG y WebP, y páginas web públicas. Un archivo puede tener hasta 10 MB y 200 páginas, y puede guardar 20 archivos a la vez. El total de una hoja de cálculo usa todas las filas leídas, no solo las que encuentra una búsqueda, y las respuestas pueden mostrar imágenes y diagramas de sus archivos. Las fotos y los PDF escaneados funcionan cuando el servidor tiene una clave de API de Gemini."
+      "answer": "Archivos PDF, Word (DOCX), Excel (XLSX y XLS), CSV y TSV, PowerPoint (PPTX), TXT, MD y HTML, fotos PNG, JPG y WebP, y páginas web públicas. Un archivo puede tener hasta 10 MB y {pages} páginas, y puede guardar 20 archivos a la vez. El total de una hoja de cálculo usa todas las filas leídas, no solo las que encuentra una búsqueda, y las respuestas pueden mostrar imágenes y diagramas de sus archivos. Las fotos y los PDF escaneados funcionan cuando el servidor tiene una clave de API de Gemini."
     },
     "topics": {
       "question": "¿Puedo separar los temas?",
@@ -1189,7 +1189,7 @@
     "choose": "Elegir archivos",
     "drop": "Suelte archivos aquí o elíjalos",
     "dropNow": "Suelte para subir",
-    "limits": "PDF, Word, Excel, CSV, PowerPoint, texto, Markdown, HTML o una foto, de hasta 10 MB y 200 páginas cada uno",
+    "limits": "PDF, Word, Excel, CSV, PowerPoint, texto, Markdown, HTML o una foto, de hasta 10 MB y {pages} páginas cada uno",
     "webPage": "Añadir una página web",
     "webAddress": "Dirección de la página",
     "webAdded": "Página añadida",
