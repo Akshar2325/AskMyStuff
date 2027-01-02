@@ -11,7 +11,7 @@ An answer that failed stays in the chat with the reason and a "Try again" button
 **Which AI answers:** with `MEGASEEK_API_KEY` set, the question box offers Gemini and DeepSeek V4.1 Flash. The
 choice stays in the browser and counts from the next question on. Both work with the same rules, tools and
 citation check. Under each answer stands the model that wrote it, which is Gemini when DeepSeek failed three
-times (`app/agent/models.py`). A connection that breaks in the middle of an answer is not tried again, because
+times (`app/agent/models.py`). The order of the models is a list in `app/agent/model_order.py`. A connection that breaks in the middle of an answer is not tried again, because
 its words are on the screen already. Then the answer has a "Try again" button.
 
 **Sums:** an AI is often wrong with sums, so it has a calculator (`app/agent/calculator.py`). The AI chooses the

@@ -16,7 +16,7 @@ from pydantic_ai.toolsets import CombinedToolset
 
 from app.agent.agent import agent
 from app.agent.deps import ChatDeps
-from app.agent.models import chat_model, explain_failure, is_busy
+from app.agent.models import explain_failure, is_busy, mcp_model
 from app.agent.settle import settle
 from app.api.chat import check_daily_limit, count_usage
 from app.api.deps import Current
@@ -68,7 +68,7 @@ async def answer(
         await check_daily_limit(db, user_id)
         await count_usage(db, user_id, requests=1, tokens=0)
         await db.commit()
-    model = chat_model()
+    model = mcp_model()
     pauses = iter(PAUSES)
     busy = False
     started = time.perf_counter()

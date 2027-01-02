@@ -173,7 +173,7 @@ async def test_an_answer_without_a_source_never_gets_out(client, monkeypatch):
     async def makes_it_up(messages, info):
         yield "Here you go:\n```python\nprint('hi')\n```"
 
-    monkeypatch.setattr(asking, "chat_model", lambda: FunctionModel(stream_function=makes_it_up))
+    monkeypatch.setattr(asking, "mcp_model", lambda: FunctionModel(stream_function=makes_it_up))
     answer = await call(await key_of(client), "ask", question="Write a program")
     assert answer == {"answer": REFUSAL, "found": False, "sources": []}
 
@@ -181,7 +181,7 @@ async def test_an_answer_without_a_source_never_gets_out(client, monkeypatch):
         yield "The fee is 99. [S7]"
 
     monkeypatch.setattr(
-        asking, "chat_model", lambda: FunctionModel(stream_function=invents_a_source)
+        asking, "mcp_model", lambda: FunctionModel(stream_function=invents_a_source)
     )
     answer = await call(await key_of(client), "ask", question="The fee?")
     assert "[S7]" not in answer["answer"] and answer["sources"] == []
@@ -211,7 +211,7 @@ async def test_asking_goes_on_when_the_ai_is_busy_for_a_moment(client, monkeypat
     key = await key_of(client)
     monkeypatch.setattr(asking, "PAUSES", (0, 0))
     model = busy_at_first(2)
-    monkeypatch.setattr(asking, "chat_model", lambda: model)
+    monkeypatch.setattr(asking, "mcp_model", lambda: model)
     answer = await call(key, "ask", question="The late fee?")
     # Nothing of the broken answers is left, and the sources count from one again.
     assert answer["answer"] == "The late fee is in the agreement. [S1]"
@@ -223,7 +223,7 @@ async def test_a_question_that_the_ai_could_not_take_does_not_count(client, monk
     await client.upload_sample(LEASE)
     key = await key_of(client)
     monkeypatch.setattr(asking, "PAUSES", (0,))
-    monkeypatch.setattr(asking, "chat_model", lambda: busy_at_first(9))
+    monkeypatch.setattr(asking, "mcp_model", lambda: busy_at_first(9))
     told = await call(key, "ask", question="The late fee?")
     assert "not responding" in told and "does not count" in told and "SECRET" not in told
     assert (await client.get("/usage")).json()["questions"]["used"] == 0
@@ -234,7 +234,7 @@ async def test_only_a_busy_ai_is_asked_again(client, monkeypatch):
     await client.upload_sample(LEASE)
     asked = []
     monkeypatch.setattr(asking, "PAUSES", (0, 0))
-    monkeypatch.setattr(asking, "chat_model", lambda: busy_at_first(9, 429, asked))
+    monkeypatch.setattr(asking, "mcp_model", lambda: busy_at_first(9, 429, asked))
     assert "quota" in await call(await key_of(client), "ask", question="The late fee?")
     assert asked == [1, 3]
 
@@ -250,7 +250,7 @@ async def test_asking_changes_nothing_in_the_account(client, monkeypatch):
             yield "Done."
 
     monkeypatch.setattr(
-        asking, "chat_model", lambda: FunctionModel(stream_function=wants_to_remember)
+        asking, "mcp_model", lambda: FunctionModel(stream_function=wants_to_remember)
     )
     await call(await key_of(client), "ask", question="Remember that I like tea")
     assert set(offered) == asking.READS
