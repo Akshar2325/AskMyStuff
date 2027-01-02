@@ -3,6 +3,7 @@
 import asyncio
 import json
 import time
+from contextlib import asynccontextmanager
 
 import httpx
 import pytest
@@ -64,6 +65,29 @@ async def test_a_model_that_says_nothing_uses_the_fallback():
     )
     async with asyncio.timeout(5), Agent(model).run_stream("hi") as result:
         assert await result.get_output() == "from fallback"
+
+
+async def test_a_silent_model_is_waited_for_only_once_in_an_answer(monkeypatch):
+    monkeypatch.setattr(get_settings(), "gemini_api_key", "test")
+    monkeypatch.setattr(get_settings(), "groq_api_key", "")
+    monkeypatch.setattr(models, "SILENCE", {"first_event_timeout": 0.05})
+    asked = []
+
+    @asynccontextmanager
+    async def request_stream(self, *args, **kwargs):
+        asked.append(self.model_name)
+        await asyncio.sleep(60)
+        yield
+
+    monkeypatch.setattr(models.GoogleModel, "request_stream", request_stream)
+    first, last = (m.model_name for m in models.chat_model().models)
+    model = models.chat_model()
+    for _ in range(2):
+        with pytest.raises(FallbackExceptionGroup):
+            async with asyncio.timeout(5), Agent(model).run_stream("hi"):
+                pass
+    # The last one is always asked: there is nobody after it.
+    assert asked == [first, last, last]
 
 
 def test_every_chat_model_has_a_limited_wait(monkeypatch):

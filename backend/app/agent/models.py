@@ -60,6 +60,33 @@ def _is_silent(exc: Exception) -> bool:
     return isinstance(exc, ModelConnectionError | ModelRequestTimeout)
 
 
+def _causes(exc: Exception) -> list[Exception]:
+    return list(exc.exceptions) if isinstance(exc, FallbackExceptionGroup) else [exc]
+
+
+def is_busy(exc: Exception) -> bool:
+    """Overloaded or silent, so the same question may work a moment later. A used up quota will
+    not, and asking again would only use more of it."""
+    causes = _causes(exc)
+    codes = {c.status_code for c in causes if isinstance(c, ModelHTTPError)}
+    return 429 not in codes and (
+        any(code >= 500 for code in codes) or any(_is_silent(c) for c in causes)
+    )
+
+
+class _Gemini(GoogleModel):
+    """Belongs to one answer, which asks the model again at each step."""
+
+    silent = False  # said nothing in this answer. Each step would wait for it again
+
+    @asynccontextmanager
+    async def request_stream(self, *args, **kwargs):
+        if self.silent:
+            raise ModelConnectionError(self.model_name, "was silent before in this answer")
+        async with super().request_stream(*args, **kwargs) as response:
+            yield response
+
+
 def _one(name: str) -> Model | None:
     settings = get_settings()
     if name.startswith("groq:"):
@@ -70,9 +97,7 @@ def _one(name: str) -> Model | None:
             provider=GroqProvider(api_key=settings.groq_api_key),
             settings=SILENCE,
         )
-    return GoogleModel(
-        name, provider=GoogleProvider(api_key=settings.gemini_api_key), settings=SILENCE
-    )
+    return _Gemini(name, provider=GoogleProvider(api_key=settings.gemini_api_key), settings=SILENCE)
 
 
 class _DeepSeek(OpenAIChatModel):
@@ -154,6 +179,10 @@ def chat_model(wanted: str | None = None, waiting: Callable[[], None] = lambda: 
     def next_one(exc: Exception) -> bool:
         if not is_temporary(exc):
             return False
+        if _is_silent(exc):
+            for model in gemini[:-1]:  # nobody comes after the last one
+                if isinstance(model, _Gemini) and model.model_name == exc.model_name:
+                    model.silent = True
         waiting()
         return True
 
@@ -180,12 +209,11 @@ async def ask_utility[T](
 
 def explain_failure(exc: Exception) -> str:
     """Turn a model error into something the user can act on."""
-    causes = exc.exceptions if isinstance(exc, FallbackExceptionGroup) else [exc]
-    codes = {c.status_code for c in causes if isinstance(c, ModelHTTPError)}
+    codes = {c.status_code for c in _causes(exc) if isinstance(c, ModelHTTPError)}
     if 429 in codes:
         return "The free AI quota is used up for now. Wait a minute and try again."
     if codes & {401, 403}:
         return "The AI provider rejected the API key. Check GEMINI_API_KEY in your .env file."
-    if any(code >= 500 for code in codes) or any(_is_silent(c) for c in causes):
+    if is_busy(exc):
         return "The AI provider is not responding. Try again in a minute."
     return "Something went wrong while writing this answer. Try again."

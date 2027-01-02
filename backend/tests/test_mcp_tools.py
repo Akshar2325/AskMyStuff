@@ -4,6 +4,7 @@ import uuid
 
 import pytest
 from mcp.shared.exceptions import MCPError
+from pydantic_ai.exceptions import ModelHTTPError
 from pydantic_ai.models.function import DeltaToolCall, FunctionModel
 
 from app.agent.agent import agent
@@ -184,6 +185,58 @@ async def test_an_answer_without_a_source_never_gets_out(client, monkeypatch):
     )
     answer = await call(await key_of(client), "ask", question="The fee?")
     assert "[S7]" not in answer["answer"] and answer["sources"] == []
+
+
+def busy_at_first(times: int, status: int = 503, asked: list | None = None) -> FunctionModel:
+    """Finds a passage, then breaks off in the middle of its answer, as often as `times`."""
+    left = [times]
+
+    async def respond(messages, info):
+        if asked is not None:
+            asked.append(len(messages))
+        if len(messages) == 1:
+            yield {0: DeltaToolCall("search_documents", '{"query": "late fee"}')}
+            return
+        yield "The late "
+        if left[0]:
+            left[0] -= 1
+            raise ModelHTTPError(status, "m", "SECRET")
+        yield "fee is in the agreement. [S1]"
+
+    return FunctionModel(stream_function=respond)
+
+
+async def test_asking_goes_on_when_the_ai_is_busy_for_a_moment(client, monkeypatch):
+    await client.upload_sample(LEASE)
+    key = await key_of(client)
+    monkeypatch.setattr(asking, "PAUSES", (0, 0))
+    model = busy_at_first(2)
+    monkeypatch.setattr(asking, "chat_model", lambda: model)
+    answer = await call(key, "ask", question="The late fee?")
+    # Nothing of the broken answers is left, and the sources count from one again.
+    assert answer["answer"] == "The late fee is in the agreement. [S1]"
+    assert [s["id"] for s in answer["sources"]] == ["S1"]
+    assert (await client.get("/usage")).json()["questions"]["used"] == 1
+
+
+async def test_a_question_that_the_ai_could_not_take_does_not_count(client, monkeypatch):
+    await client.upload_sample(LEASE)
+    key = await key_of(client)
+    monkeypatch.setattr(asking, "PAUSES", (0,))
+    monkeypatch.setattr(asking, "chat_model", lambda: busy_at_first(9))
+    told = await call(key, "ask", question="The late fee?")
+    assert "not responding" in told and "does not count" in told and "SECRET" not in told
+    assert (await client.get("/usage")).json()["questions"]["used"] == 0
+
+
+async def test_only_a_busy_ai_is_asked_again(client, monkeypatch):
+    """More questions only make it worse when the quota is used up."""
+    await client.upload_sample(LEASE)
+    asked = []
+    monkeypatch.setattr(asking, "PAUSES", (0, 0))
+    monkeypatch.setattr(asking, "chat_model", lambda: busy_at_first(9, 429, asked))
+    assert "quota" in await call(await key_of(client), "ask", question="The late fee?")
+    assert asked == [1, 3]
 
 
 async def test_asking_changes_nothing_in_the_account(client, monkeypatch):
