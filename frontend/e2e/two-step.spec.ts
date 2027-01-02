@@ -35,7 +35,17 @@ async function addDevice(page: Page) {
   /** Off, the device waits as if nobody touches it. Otherwise it answers the email field at once. */
   const touch = (enabled: boolean) =>
     browser.send("WebAuthn.setAutomaticPresenceSimulation", { authenticatorId, enabled });
-  return { touch };
+  /** On from the next request. A request that is already waiting would not notice the touch. */
+  const touchNext = () =>
+    page.route(
+      "**/auth/passkey-options",
+      async (route) => {
+        await touch(true);
+        await route.continue();
+      },
+      { times: 1 },
+    );
+  return { touch, touchNext };
 }
 
 async function openSecurity(page: Page) {
@@ -107,11 +117,13 @@ test("add a passkey, sign out and sign in with it", async ({ page }) => {
 
   // By itself, without a password.
   await device.touch(false);
+  const offered = page.waitForResponse("**/auth/passkey-options");
   await page.goto("/sign-in?next=/app/files");
-  await page.getByRole("button", { name: "Use a passkey" }).click();
+  await offered;
   // Only now, or the device would answer the email field before the button is pressed.
-  await device.touch(true);
-  await page.waitForURL("**/app/files");
+  await device.touchNext();
+  await page.getByRole("button", { name: "Use a passkey" }).click();
+  await page.waitForURL("/app/files");
   await signOut(page);
 
   // As the second step after a password.
@@ -122,7 +134,7 @@ test("add a passkey, sign out and sign in with it", async ({ page }) => {
   await expectAccessible(page);
   await device.touch(true);
   await page.getByRole("button", { name: "Use a passkey" }).click();
-  await page.waitForURL("**/app/files");
+  await page.waitForURL("/app/files");
 });
 
 test("the browser offers a passkey in the email field", async ({ page }) => {
@@ -134,7 +146,7 @@ test("the browser offers a passkey in the email field", async ({ page }) => {
   await signOut(page);
   // Chrome's test device picks the offer in the field straight away.
   await page.goto("/sign-in?next=/app/memory");
-  await page.waitForURL("**/app/memory");
+  await page.waitForURL("/app/memory");
 });
 
 test("set up an app, sign in with a code, and lose the phone", async ({ page }) => {
@@ -163,7 +175,7 @@ test("set up an app, sign in with a code, and lose the phone", async ({ page }) 
   await page.getByLabel("6-digit code").fill("000000");
   await expect(page.getByRole("main").getByRole("alert")).toContainText("That code is not right");
   await page.getByLabel("6-digit code").fill(appCode(key, 1));
-  await page.waitForURL("**/app/files");
+  await page.waitForURL("/app/files");
   await signOut(page);
 
   // The phone is gone: a backup code, a new password, and straight to where the phone is removed.
@@ -209,7 +221,7 @@ test("a backup code in the password field gives a new password and no more", asy
   await signIn(page, email, "another-long-pass");
   await page.waitForURL("**/sign-in/two-step?next=**");
   await page.getByLabel("6-digit code").fill(appCode(key, 1));
-  await page.waitForURL("**/app/files");
+  await page.waitForURL("/app/files");
 });
 
 test("an old session has to prove who is there", async ({ page }) => {
@@ -305,14 +317,13 @@ test("an address nobody checked is verified before the first method", async ({ p
 });
 
 test("a passkey picked in the email field is offered again after an error", async ({ page }) => {
-  const device = await addDevice(page);
+  await addDevice(page);
   await signUp(page);
   await openSecurity(page);
   await page.getByRole("button", { name: "Add a passkey" }).click();
   await saveCodes(page);
   await signOut(page);
 
-  await device.touch(false);
   let asked = 0;
   let wake = () => {};
   const awake = new Promise<void>((resolve) => (wake = resolve));
@@ -322,15 +333,14 @@ test("a passkey picked in the email field is offered again after an error", asyn
     return route.continue();
   });
   await page.goto("/sign-in?next=/app/memory");
-  await expect(page.getByRole("button", { name: "Use a passkey" })).toBeVisible();
-  await device.touch(true);
+  // Chrome's test device picks each offer in the field straight away.
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Can't reach the server", {
     timeout: 20_000,
   });
-  // Chrome's test device picks each offer in the field straight away, so a second one was made.
+  // So a second one was made.
   await expect.poll(() => asked).toBe(2);
   wake();
-  await page.waitForURL("**/app/memory");
+  await page.waitForURL("/app/memory");
 });
 
 test("“This wasn’t me” needs a press and leads to a new password", async ({ page }) => {
