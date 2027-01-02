@@ -107,7 +107,7 @@
     "createAccount": "アカウントを作成",
     "signIn": "ログイン",
     "madeBy": "{maker}が制作しました。",
-    "about": "AskMyStuffはWebアプリです。Web検索は行わず、ユーザーのファイルに質問の答えがない場合は、そのことを伝えます。10 MB、{pages}ページまでのPDF、Word、Excel、CSV、PowerPoint、テキスト、Markdown、HTMLのファイルと写真を読み取れます。利用にはアカウントが必要で、{address} 以下の内容はすべてそのアカウントだけのものです。{maker}が制作しました。",
+    "about": "AskMyStuffはWebアプリです。Web検索は行わず、ユーザーのファイルに質問の答えがない場合は、そのことを伝えます。10 MB、{pages, plural, other {#ページ}}までのPDF、Word、Excel、CSV、PowerPoint、テキスト、Markdown、HTMLのファイルと写真を読み取れます。利用にはアカウントが必要で、{address} 以下の内容はすべてそのアカウントだけのものです。{maker}が制作しました。",
     "pages": "ページ",
     "home": "ホーム",
     "homeAbout": "できること、しくみ、よくある質問",
@@ -352,7 +352,7 @@
     },
     "files": {
       "question": "どのようなファイルをアップロードできますか？",
-      "answer": "PDF、Word（DOCX）、Excel（XLSXとXLS）、CSVとTSV、PowerPoint（PPTX）、TXT、MD、HTMLのファイル、PNG、JPG、WebPの写真、公開されているWebページです。1ファイルにつき10 MB、{pages}ページまでで、同時に20件まで保存できます。表の合計には、検索で見つかった行だけでなく、読み取ったすべての行を使います。回答にファイル内の画像や図を表示することもできます。写真とスキャンしたPDFは、サーバーにGemini APIキーがあれば利用できます。"
+      "answer": "PDF、Word（DOCX）、Excel（XLSXとXLS）、CSVとTSV、PowerPoint（PPTX）、TXT、MD、HTMLのファイル、PNG、JPG、WebPの写真、公開されているWebページです。1ファイルにつき10 MB、{pages, plural, other {#ページ}}までで、同時に20件まで保存できます。表の合計には、検索で見つかった行だけでなく、読み取ったすべての行を使います。回答にファイル内の画像や図を表示することもできます。写真とスキャンしたPDFは、サーバーにGemini APIキーがあれば利用できます。PDFで読み取れるスキャンページは、1ファイルにつき最大200ページです。"
     },
     "topics": {
       "question": "テーマごとに分けられますか？",
@@ -1189,7 +1189,7 @@
     "choose": "ファイルを選択",
     "drop": "ここにファイルをドロップするか、選択してください",
     "dropNow": "ドロップしてアップロード",
-    "limits": "PDF、Word、Excel、CSV、PowerPoint、テキスト、Markdown、HTML、写真。1ファイルにつき10 MB、{pages}ページまで",
+    "limits": "PDF、Word、Excel、CSV、PowerPoint、テキスト、Markdown、HTML、写真。1ファイルにつき10 MB、{pages, plural, other {#ページ}}まで。PDFで読み取れるスキャンページは、1ファイルにつき最大200ページです。",
     "webPage": "Webページを追加",
     "webAddress": "ページのアドレス",
     "webAdded": "ページを追加しました",

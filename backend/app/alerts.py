@@ -35,6 +35,7 @@ from app.db.session import SessionLocal
 WINDOW = 10 * 60  # seconds in which a passing problem has to come back
 OFTEN = 3  # times
 HOUR, DAY = 60 * 60, 24 * 60 * 60
+DELIVERY_BACKOFF = 30  # seconds before a new occurrence can trigger another delivery
 FULL = 0.8  # of the database
 
 RED, YELLOW = 0xC0392B, 0xF4D35E
@@ -75,6 +76,8 @@ class Problem:
 class _Seen:
     times: deque[float] = field(default_factory=deque)
     told: float | None = None
+    sending: bool = False
+    retry_at: float = 0
     quiet: int = 0  # how often it happened since
 
 
@@ -270,13 +273,14 @@ def _due(problem: Problem, now: float) -> tuple[int, int] | None:
         seen.times.append(now)
         while seen.times[0] < now - WINDOW:
             seen.times.popleft()
-        if seen.told is not None and now - seen.told < problem.pause:
+        paused = seen.told is not None and now - seen.told < problem.pause
+        if seen.sending or now < seen.retry_at or paused:
             seen.quiet += 1
             return None
         if len(seen.times) < problem.times:
             return None
         recent, quiet = len(seen.times), seen.quiet
-        seen.told, seen.quiet = now, 0
+        seen.sending, seen.quiet = True, 0
         return recent, quiet
 
 
@@ -292,7 +296,31 @@ def tell(problem: Problem, facts: dict[str, str | None]) -> None:
     url = settings.discord_errors_webhook
     if not problem.serious:
         url = settings.discord_warnings_webhook or url
-    _line.submit(_post, url, _message(problem, facts | {"How often": often}))
+    message = _message(problem, facts | {"How often": often})
+    try:
+        _line.submit(_deliver, problem.key, quiet, url, message)
+    except RuntimeError:
+        _delivery_done(problem.key, quiet, sent=False)
+        raise
+
+
+def _deliver(key: str, quiet: int, url: str, message: dict) -> None:
+    sent = False
+    try:
+        sent = _post(url, message)
+    finally:
+        _delivery_done(key, quiet, sent=sent)
+
+
+def _delivery_done(key: str, quiet: int, *, sent: bool) -> None:
+    with _lock:
+        seen = _seen[key]
+        seen.sending = False
+        if sent:
+            seen.told = time.time()
+        else:
+            seen.retry_at = time.time() + DELIVERY_BACKOFF
+            seen.quiet += quiet + 1
 
 
 def _message(problem: Problem, facts: dict[str, str | None]) -> dict:

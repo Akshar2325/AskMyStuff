@@ -107,7 +107,7 @@
     "createAccount": "Créer un compte",
     "signIn": "Se connecter",
     "madeBy": "Réalisé par {maker}.",
-    "about": "AskMyStuff est une application web. Elle ne fait pas de recherche sur le web et prévient l’utilisateur quand ses fichiers ne répondent pas à une question. Elle lit les fichiers PDF, Word, Excel, CSV, PowerPoint, texte, Markdown et HTML et les photos jusqu’à 10 MB et {pages} pages. Il faut un compte pour l’utiliser, et tout ce qui se trouve sous {address} est réservé à ce compte. Elle a été réalisée par {maker}.",
+    "about": "AskMyStuff est une application web. Elle ne fait pas de recherche sur le web et prévient l’utilisateur quand ses fichiers ne répondent pas à une question. Elle lit les fichiers PDF, Word, Excel, CSV, PowerPoint, texte, Markdown et HTML et les photos jusqu’à 10 MB et {pages, plural, one {# page} many {# de pages} other {# pages}}. Il faut un compte pour l’utiliser, et tout ce qui se trouve sous {address} est réservé à ce compte. Elle a été réalisée par {maker}.",
     "pages": "Pages",
     "home": "Accueil",
     "homeAbout": "ce que fait l’application, son mode d’emploi et les questions courantes",
@@ -352,7 +352,7 @@
     },
     "files": {
       "question": "Quels fichiers puis-je importer ?",
-      "answer": "Des fichiers PDF, Word (DOCX), Excel (XLSX et XLS), CSV et TSV, PowerPoint (PPTX), TXT, MD et HTML, des photos PNG, JPG et WebP, et des pages web publiques. Un fichier peut faire jusqu’à 10 MB et {pages} pages, et vous pouvez garder 20 fichiers à la fois. Le total d’un tableur utilise toutes les lignes lues, et pas seulement celles que trouve une recherche, et les réponses peuvent montrer des images et des schémas de vos fichiers. Les photos et les PDF scannés fonctionnent quand le serveur dispose d’une clé d’API Gemini."
+      "answer": "Des fichiers PDF, Word (DOCX), Excel (XLSX et XLS), CSV et TSV, PowerPoint (PPTX), TXT, MD et HTML, des photos PNG, JPG et WebP, et des pages web publiques. Un fichier peut faire jusqu’à 10 MB et {pages, plural, one {# page} many {# de pages} other {# pages}}, et vous pouvez garder 20 fichiers à la fois. Le total d’un tableur utilise toutes les lignes lues, et pas seulement celles que trouve une recherche, et les réponses peuvent montrer des images et des schémas de vos fichiers. Les photos et les PDF scannés fonctionnent quand le serveur dispose d’une clé d’API Gemini. La lecture est limitée à 200 pages scannées par PDF."
     },
     "topics": {
       "question": "Puis-je séparer les sujets ?",
@@ -1189,7 +1189,7 @@
     "choose": "Parcourir",
     "drop": "Déposez des fichiers ici, ou choisissez-les",
     "dropNow": "Déposez pour importer",
-    "limits": "PDF, Word, Excel, CSV, PowerPoint, texte, Markdown, HTML ou photo, jusqu’à 10 MB et {pages} pages chacun",
+    "limits": "PDF, Word, Excel, CSV, PowerPoint, texte, Markdown, HTML ou photo, jusqu’à 10 MB et {pages, plural, one {# page} many {# de pages} other {# pages}} chacun. La lecture est limitée à 200 pages scannées par PDF.",
     "webPage": "Ajouter une page web",
     "webAddress": "Adresse de la page",
     "webAdded": "Page ajoutée",

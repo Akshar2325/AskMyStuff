@@ -50,13 +50,19 @@ All limits: [Limits](../features/limits.md).
 
 None of these is secret. Everyone can read what starts with `NEXT_PUBLIC_`.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1ece0e3e11d24a4f0ceeb86881866b181a5f479431ab24bc6c9c6631d45f31b6 -->
+
 | Name | What it does | Without it |
 |---|---|---|
 | `API_URL` | **Needed online.** Where the API is, without a path. Read while building | `http://localhost:8000` |
 | `NEXT_PUBLIC_SITE_URL` | **Needed online.** Public address of the website. Every other domain shows shared chats only. Read while building | `http://localhost:3000` |
 | `NEXT_PUBLIC_SHARE_ORIGIN_HOST` | The extra address for [people's own domains](../own-domains/README.md), without `https://`. Read while building | Own domains do not open |
-| `NEXT_PUBLIC_MAX_PAGES` | Pages in a file, as the texts of the website say it. The API checks it with `MAX_PAGES`. Read while building | 700 |
+| `NEXT_PUBLIC_MAX_PAGES` | Pages in a file, as the texts of the website say it. The API checks it with `MAX_PAGES`. Read while building. Docker Compose uses `MAX_PAGES` from the root `.env` by default | 700 |
 | `CUSTOM_DOMAIN_ORIGIN_TOKEN` | Shows Custom Domain API that this address is ours | "Verify and use" fails there |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Your own Caddy server
 

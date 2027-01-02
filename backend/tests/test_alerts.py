@@ -26,9 +26,13 @@ def discord(monkeypatch):
     monkeypatch.setattr(settings, "discord_errors_webhook", ERRORS)
     monkeypatch.setattr(settings, "discord_warnings_webhook", WARNINGS)
     monkeypatch.setattr(alerts, "_seen", {})
-    monkeypatch.setattr(
-        alerts._line, "submit", lambda _, url, message: sent.append((url, json.dumps(message)))
-    )
+
+    def post(url, message):
+        sent.append((url, json.dumps(message)))
+        return True
+
+    monkeypatch.setattr(alerts, "_post", post)
+    monkeypatch.setattr(alerts._line, "submit", lambda task, *args: task(*args))
     alerts.start()
     yield sent
     alerts.stop()
@@ -111,6 +115,35 @@ def _again(error: Exception) -> Exception:
     """A new failure, as far as the listener can tell."""
     error.__dict__.pop("_heard", None)
     return error
+
+
+def test_alert_pause_starts_only_after_delivery(discord, clock, monkeypatch):
+    pending = []
+    monkeypatch.setattr(alerts._line, "submit", lambda task, *args: pending.append((task, args)))
+    post = alerts._post
+    monkeypatch.setattr(alerts, "_post", lambda *_: False)
+
+    fail(TypeError())
+    fail(TypeError())
+    [(task, args)] = pending
+    pending.clear()
+    task(*args)
+
+    clock.now += alerts.DELIVERY_BACKOFF - 1
+    fail(TypeError())
+    assert pending == []
+    clock.now += 1
+    fail(TypeError())
+    [(task, args)] = pending
+    pending.clear()
+
+    clock.now += alerts.HOUR
+    fail(TypeError())
+    assert pending == []
+    monkeypatch.setattr(alerts, "_post", post)
+    task(*args)
+    fail(TypeError())
+    assert len(discord) == 1 and pending == []
 
 
 def test_warnings_without_an_error_and_people_who_leave_are_no_news(discord):

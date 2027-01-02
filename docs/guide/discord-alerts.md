@@ -54,6 +54,10 @@ uv run python -m app.alerts
 "This is a test" appears in both channels. If the command says "NOT sent", copy the address again. Afterwards
 take the two lines out of `.env`, or your own experiments send alerts too.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:73d4589d48f42f9c474fd9f14b02496c29b0acbaa3a1c25f25cee85e102fc4dd -->
+
 ## When a message comes
 
 | Problem | Channel | Comes after |
@@ -62,15 +66,19 @@ take the two lines out of `.env`, or your own experiments send alerts too.
 | An AI key or the login for emails does not work, a service refuses us | errors | The first time |
 | The database takes nothing new | errors | The first time |
 | The database does not answer, emails are not sent | errors | 3 times in 10 minutes |
-| The database is 80% full, checked after each new file | errors | The first time, then once a day |
+| The database is 80% full, checked after a file is processed successfully | errors | The first time, then once a day |
 | The AI is overloaded, or its quota is used up | warnings | 3 times in 10 minutes |
 | Another service is slow or down | warnings | 3 times in 10 minutes |
 
-- **The same problem comes at most once an hour.** The next message says how often it happened in between.
+- **The pause starts after Discord accepts the message.** For most problems it lasts an hour.
+  If delivery fails, another occurrence can trigger an alert after a short wait. The next message
+  says how often the problem happened in between.
 - **No news:** wrong passwords, files that cannot be read, a mistyped email address, limits that someone reached,
   and people who close the page.
 - **Nothing private:** questions, file text, emails and keys are never sent. That is why a message sometimes names
   only the kind of error. For the full text, search the log of Render for the request in the message.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## What it cannot tell you
 

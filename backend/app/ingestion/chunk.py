@@ -107,8 +107,12 @@ def shorten(tree: list[dict], most: int) -> list[dict]:
             break
         total, depth = total + count, depth + 1
     if depth < 0:
-        step = max(1, len(tree) / most)
-        return cut([tree[int(i * step)] for i in range(min(most, len(tree)))], 0)
+        if most < 1:
+            return []
+        if most == 1:
+            return cut([tree[0] | {"page_end": tree[-1]["page_end"]}], 0)
+        last = len(tree) - 1
+        return cut([tree[i * last // (most - 1)] for i in range(most)], 0)
     return cut(tree, depth)
 
 

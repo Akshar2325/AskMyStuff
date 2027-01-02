@@ -1,13 +1,18 @@
 """Books: they go on where the AI's quota stopped them, and answers see the whole book."""
 
+from types import SimpleNamespace
+
 import pytest
 from fpdf import FPDF
+from pydantic_ai.exceptions import ModelHTTPError
 from sqlalchemy import func, select, update
 
+from app.agent import models
 from app.db.models import Chunk, Document, Job
 from app.db.session import SessionLocal
 from app.ingestion import worker
-from app.ingestion.chunk import shorten
+from app.ingestion.chunk import make_tree, shorten
+from app.ingestion.parse import Block
 from app.rag import summary
 from app.rag.embed import LocalEmbedder
 
@@ -81,12 +86,35 @@ async def test_a_book_that_gets_no_further_fails_and_retry_goes_on(client, ai):
 
 
 async def test_processing_again_keeps_the_passages_that_answers_point_to(client):
-    document = (await client.upload("book.md", book(3))).json()
-    before = await rows(Chunk.id)
+    data = ("# Repeated\n\nThe same passage.\n\n" * 2).encode()
+    document = (await client.upload("book.md", data)).json()
+    positions = (Chunk.id, Chunk.seq, Chunk.page_start, Chunk.page_end)
+    before = await rows(*positions)
+    assert len(before) == 2
     await client.post(f"/documents/{document['id']}/retry")
     while await worker.run_one():
         pass
-    assert await rows(Chunk.id) == before
+    assert await rows(*positions) == before
+
+
+async def test_failed_first_embedding_keeps_old_passages(client, ai):
+    ai.left = 1
+    document = (await client.upload("book.md", book(3))).json()
+    async with SessionLocal() as db:
+        await db.execute(update(Chunk).values(embed_model="old-model"))
+        await db.commit()
+    before = await rows(Chunk.id, Chunk.content)
+    assert before
+    assert (await client.post(f"/documents/{document['id']}/retry")).status_code == 202
+    await worker.run_one()
+    assert (await rows(Job.status, Job.error))[0] == (worker.QUEUED, "ConnectionError")
+    assert await rows(Chunk.id, Chunk.content) == before
+
+    ai.left = 1
+    await again()
+    after = await rows(Chunk.id, Chunk.content)
+    assert len(after) == len(before)
+    assert {row[0] for row in after}.isdisjoint(row[0] for row in before)
 
 
 async def test_scanned_pages_are_read_once_and_only_so_many(client, ai, monkeypatch):
@@ -112,6 +140,41 @@ async def test_scanned_pages_are_read_once_and_only_so_many(client, ai, monkeypa
     assert error == "2 scanned page(s) could not be read."
 
 
+async def test_scans_resume_after_quota_without_reading_saved_pages_again(client, ai, monkeypatch):
+    class Reader:
+        async def run(self, _):
+            if not allowed:
+                raise ModelHTTPError(429, "scan-model")
+            return SimpleNamespace(output=allowed.pop(0))
+
+    monkeypatch.setattr(models, "_one", lambda _: None)
+    monkeypatch.setattr(models, "Agent", lambda *_, **__: Reader())
+    monkeypatch.setattr(type(worker.get_settings()), "ai_mode", "gemini")
+    pdf = FPDF()
+    for _ in range(3):
+        pdf.add_page()
+    await client.upload("scan.pdf", bytes(pdf.output()), process=False)
+
+    allowed = ["Words on page one"]
+    await again()
+    assert await rows(Document.scans) == [({"1": "Words on page one"},)]
+    assert await rows(Job.status, Job.attempts) == [(worker.QUEUED, 0)]
+
+    await again()
+    assert await rows(Job.status, Job.attempts) == [(worker.QUEUED, 1)]
+
+    allowed = ["Words on page two", "Words on page three"]
+    ai.left = 1
+    await again()
+    assert await rows(Document.status, Document.error, Document.scans) == [("ready", None, None)]
+    [(content,)] = await rows(Chunk.content)
+    assert content.split("\n\n") == [
+        "Words on page one",
+        "Words on page two",
+        "Words on page three",
+    ]
+
+
 async def test_the_summary_of_a_book_is_about_all_of_it(client, monkeypatch):
     seen = []
 
@@ -127,7 +190,7 @@ async def test_the_summary_of_a_book_is_about_all_of_it(client, monkeypatch):
         passages = await summary.key_passages(db, document.workspace_id, document.id)
     [(task, text)] = seen
     assert "all over it" in task and len(text) <= summary.MAX_SUMMARY_INPUT
-    assert "Number 0." in text and "Number 16" in text
+    assert "Number 0." in text and "Number 160." in text
     assert len(passages) == 12 and passages[-1].page_start > passages[0].page_start
 
 
@@ -141,5 +204,7 @@ def test_a_long_outline_loses_its_smallest_headings_first():
     short = shorten(tree, 100)
     assert [n["title"] for n in short] == [str(n) for n in range(20)]
     assert all(n["children"] == [] for n in short) and tree[0]["children"]
-    flat = shorten([node(str(n)) for n in range(1000)], 10)
-    assert len(flat) == 10 and flat[0]["title"] == "0" and flat[-1]["title"] == "900"
+    flat = make_tree([Block(str(n), n, level=1) for n in range(1, 701)], 700)
+    sampled = shorten(flat, 300)
+    assert len(sampled) == 300 and sampled[0]["page_start"] == 1
+    assert sampled[-1]["title"] == "700" and sampled[-1]["page_end"] == 700
