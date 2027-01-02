@@ -95,7 +95,8 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/agent/table_tool.py` | The work of `calculate_table`: finds sheet and column, and the rows to cite |
 | `app/agent/deps.py` | `ChatDeps`: everything one turn may touch, and the passages it found |
 | `app/agent/grounding.py` | `REFUSAL`, `OFF_TOPIC`, `check_citations`, `saved_citations`, `is_ungrounded`, and `settle`, which every answer goes through |
-| `app/agent/models.py` | Which AI to use, fallbacks, `ask_utility` for small jobs, error texts |
+| `app/agent/model_order.py` | Which AI answers first and which one next, in the chat and for connected apps |
+| `app/agent/models.py` | Builds that order, with tries and waits, `ask_utility` for small jobs, error texts |
 | `app/agent/queue.py` | The queue for MegaSeek: 10 requests in a minute, 3 at once, for all users together |
 | `app/agent/offline.py` | The rule-based stand-in for an AI |
 | `app/rag/embed.py` | Vectors: Gemini or local word hashing, both 768 long |

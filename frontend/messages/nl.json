@@ -414,8 +414,8 @@
     },
     "leaves": {
       "title": "Wat de server verlaat",
-      "provider": "Om een vraag te beantwoorden, gaan de vraag en de passages die ervoor nodig zijn naar een AI-aanbieder: Google Gemini, of Groq als Gemini niet beschikbaar is. Als een bestand wordt geïndexeerd, gaat de tekst ervan ook naar Gemini, net als foto’s, gescande pagina’s en de afbeeldingen erin, om ze te lezen en te beschrijven.",
-      "deepseek": "Als u in een chat DeepSeek kiest, gaan de vraag, de recente berichten en de passages naar MegaSeek.dev, een dienst die dit model draait en eigen regels heeft voor wat hij ontvangt. Als dat mislukt, antwoordt Gemini in plaats daarvan.",
+      "provider": "Om een vraag te beantwoorden, gaan de vraag en de passages die ervoor nodig zijn naar een AI-aanbieder: Google Gemini, of Groq als Gemini niet beschikbaar is. Ook namen, gegevens en samenvattingen van uw bestanden kunnen erbij horen, als het antwoord ze nodig heeft. Als een bestand wordt geïndexeerd, gaat de tekst ervan ook naar Gemini, net als foto’s, gescande pagina’s en de afbeeldingen erin, om ze te lezen en te beschrijven.",
+      "deepseek": "Als u in een chat DeepSeek kiest, gaan de vraag, de recente berichten en de passages naar MegaSeek.dev, een dienst die dit model draait en eigen regels heeft voor wat hij ontvangt. Als dat mislukt, antwoordt Gemini in plaats daarvan. Als een gekoppelde app een vraag stelt en Gemini niet beschikbaar is, gaan de vraag en de passages ook naar MegaSeek.dev. Ook namen, gegevens en samenvattingen van uw bestanden kunnen erbij horen, als het antwoord ze nodig heeft.",
       "freeTier": "In de gratis versie van Gemini kan Google die inhoud gebruiken om zijn producten te verbeteren, en mensen bij Google kunnen de inhoud lezen. Upload geen privédocumenten, vertrouwelijke documenten of documenten van klanten zolang de app op de gratis versie draait.",
       "microphone": "Als u de microfoonknop gebruikt, zet uw browser de spraak om in tekst. Chrome en sommige andere browsers sturen het geluid daarvoor naar hun maker. Het komt nooit op deze server.",
       "offline": "Als er geen AI-sleutel is ingesteld, werkt de app in de offlinemodus en verlaat geen van uw bestanden of vragen de server.",
@@ -1387,7 +1387,7 @@
       "text": "Waar uw vragen en passages naartoe worden gestuurd",
       "offline": "Offlinemodus. Er is geen API-sleutel ingesteld, dus niets verlaat deze server en antwoorden zijn zinnen die uit uw bestanden worden geciteerd. Zet <code>GEMINI_API_KEY</code> in het bestand <code>.env</code> en start de API opnieuw om uitgeschreven antwoorden te krijgen. Kies daarna “Opnieuw verwerken” bij uw bestanden.",
       "gemini": "Google Gemini. In de gratis versie kan Google wat u stuurt gebruiken om zijn producten te verbeteren. Upload daarom geen privédocumenten en geen documenten van klanten. <link>Lees de privacyverklaring</link>",
-      "deepseek": "Als u in een chat DeepSeek kiest, gaan uw vragen en passages naar MegaSeek.dev."
+      "deepseek": "Als u in een chat DeepSeek kiest, gaan uw vragen en passages naar MegaSeek.dev. Als een gekoppelde app een vraag stelt en Gemini niet beschikbaar is, gaan de vraag en de passages ook naar MegaSeek.dev. Ook namen, gegevens en samenvattingen van uw bestanden kunnen erbij horen, als het antwoord ze nodig heeft."
     },
     "shares": {
       "title": "Gedeelde links",

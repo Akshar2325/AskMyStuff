@@ -29,7 +29,7 @@ uv run ruff check . && uv run ruff format --check . && uv run pytest && uv run a
 ```
 
 The tests need no keys and never use AI quota. `.github/workflows/ci.yml` runs them on every push to
-`main` and every pull request.
+`main` and every pull request. CodeRabbit also reviews pull requests into `main`, by the rules in `.coderabbit.yaml`.
 
 ## Measure answer quality
 

@@ -14,6 +14,7 @@ from pathlib import Path
 import httpx
 
 from app.agent.grounding import REFUSAL
+from app.agent.model_order import CHAT
 from app.api import chat
 from app.core.config import get_settings
 from app.ingestion import worker
@@ -82,7 +83,7 @@ async def main() -> None:
         finally:
             await chat.background_done()
             await client.request("DELETE", "/account", json={"password": login["password"]})
-    print(f"\nModel: {settings.chat_model if settings.gemini_api_key else 'offline'}")
+    print(f"\nModel: {CHAT[0] if settings.gemini_api_key else 'offline'}")
     for name, results in totals.items():
         print(f"{name:18} {sum(results)}/{len(results)}  {sum(results) / len(results):.0%}")
 

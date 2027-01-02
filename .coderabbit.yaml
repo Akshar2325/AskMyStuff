@@ -1,0 +1,180 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# How CodeRabbit reviews this project. This file wins over the settings on its website.
+language: en-US
+tone_instructions: >-
+  Write short, plain English for a reader who is not a native speaker. Say what goes wrong, when it
+  happens, and how to fix it. No jokes, no praise, no style opinions.
+early_access: false
+
+reviews:
+  profile: chill # real problems first. "assertive" also reports small things
+  high_level_summary: true
+  high_level_summary_instructions: |
+    Use simple English and these headings. Leave out a heading that has nothing to say.
+    **What changes for people**: one line for each change they can notice.
+    **What changes inside**: one line for each part of the code.
+    **Before deploying**: new or removed environment variables, and database migrations.
+    **Risk**: what could break, in one or two sentences.
+  high_level_summary_in_walkthrough: false
+  auto_title_instructions: "Say what changes in under 70 characters, in plain words."
+  review_details: false
+  collapse_walkthrough: true
+  changed_files_summary: true
+  sequence_diagrams: true
+  suggested_labels: false
+  suggested_reviewers: false
+  in_progress_fortune: false
+  poem: false
+  enable_prompt_for_ai_agents: true
+
+  # Pull requests into main are always reviewed. To review those into dev too: base_branches: [dev]
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+    base_branches: []
+    ignore_title_keywords: ["wip", "do not review"]
+
+  merge_risk_instructions: |
+    Higher risk: sign-in, sessions, passkeys and two-step login, the check of citations, who may read
+    a file or a chat, shared links and own domains, what is sent to an AI provider, migrations, and the
+    daily limits. Lower risk: documentation, translations, tests and motion on the landing page.
+  security_risk_instructions: |
+    The website is at Vercel and is public. The API is one process behind it, and the browser reaches it
+    only through /api/v1 and /mcp of the website. People are kept apart in the API: every query is
+    limited to the signed-in person, in most places by an own_* helper. Files that people upload, web
+    pages and the output of the AI are untrusted.
+
+  path_filters:
+    - "!**/pnpm-lock.yaml"
+    - "!**/uv.lock"
+    - "!**/*.{png,jpg,jpeg,webp,avif,ico,woff2,ttf,pdf,docx,xlsx,pptx}"
+
+  path_instructions:
+    - path: "backend/**/*.py"
+      instructions: |
+        Python 3.13, FastAPI, async SQLAlchemy and Pydantic AI. Look for these first:
+        - A query that could reach another person's data. Another person's id must give 404.
+        - `scope` is None for every file and an empty list for no file. It must not be tested with `if scope`.
+        - Text from a file, a web page or the AI that is treated as an instruction.
+        - Anything that weakens the check of citations or the sentence that refuses an answer.
+        - Blocking work in async code, a missing time limit, or a failure that leaves a wrong count.
+        - State in memory is fine: the API runs as one process.
+        Errors for people are AppError(status, code, "What to do about it.").
+    - path: "backend/app/api/shares.py"
+      instructions: |
+        This answers without a sign-in. The copy of a chat is built field by field. Report every new field
+        and everything about the owner that could get out.
+    - path: "backend/app/mcp_server/**"
+      instructions: |
+        Other apps use this with a key or OAuth. All tools only read. Check the permissions of each tool,
+        its limits, and that an error text holds no details of a provider.
+    - path: "backend/app/agent/model_order.py"
+      instructions: |
+        If people's questions can now reach another company, `privacy.leaves` has to say so in every file
+        of frontend/messages.
+    - path: "backend/migrations/**"
+      instructions: |
+        The old version of the API runs for some minutes after the migration. Report what would break it, a
+        long lock on a big table, lost data, and a new table without row level security.
+    - path: "backend/tests/**"
+      instructions: |
+        Tests need no keys and no network. Report a test that would also pass without the change, or that
+        depends on time or order.
+    - path: "frontend/**/*.{ts,tsx}"
+      instructions: |
+        Next.js 16, React 19 and Tailwind 4. Look for these first:
+        - Words for people that are not in messages/*.json, and error.message shown to people.
+        - Link, useRouter and usePathname must come from @/i18n/navigation.
+        - The browser talks to /api/v1 only. A secret or a key never belongs here.
+        - Motion without a version for prefers-reduced-motion, and controls without a name or keyboard use.
+        - Three.js, GSAP and Lenis outside the landing page.
+    - path: "frontend/proxy.ts"
+      instructions: "On a person's own domain only shared chats may open. Report any way to the app or to sign-in."
+    - path: "frontend/messages/*.json"
+      instructions: |
+        en.json is the original. Check that all ten languages say the same, with the same placeholders and
+        tags. Do not comment on taste.
+    - path: "frontend/e2e/**"
+      instructions: |
+        Report races: waiting for a fixed time, or for an address that the page before already matches, such
+        as "**/app/files", which also matches "/sign-in?next=/app/files".
+    - path: "docs/**/*.md"
+      instructions: |
+        Short, simple English. Report steps that no longer fit the code, and real addresses of the API,
+        which do not belong in the documentation.
+    - path: ".github/workflows/**"
+      instructions: "Report wide permissions, secrets in logs, and steps that need a key: CI runs without any."
+
+  pre_merge_checks:
+    title:
+      mode: warning
+      requirements: "Says in plain words what changes, in under 70 characters. Not only a branch name."
+    description:
+      mode: warning
+    custom_checks:
+      - name: "Privacy text fits"
+        mode: warning
+        instructions: |
+          Fail if this change sends people's questions, files, names or emails to a new service, or to a known
+          one in a new case, and `privacy` in frontend/messages/en.json does not say so. Otherwise pass.
+      - name: "Settings are documented"
+        mode: warning
+        instructions: |
+          Fail if an environment variable is added, renamed or removed in the code, and .env.example,
+          frontend/.env.example or docs/guide/settings.md is not changed to fit. Otherwise pass.
+      - name: "No secrets"
+        mode: error
+        instructions: |
+          Fail if an added line holds a real key, password, token or private address. Examples, placeholders
+          and values that are only for tests are fine.
+
+  tools:
+    ruff:
+      enabled: true
+    eslint:
+      enabled: true
+    gitleaks:
+      enabled: true
+    actionlint:
+      enabled: true
+    zizmor:
+      enabled: true
+    shellcheck:
+      enabled: true
+    hadolint:
+      enabled: true
+    osvScanner:
+      enabled: true
+    squawk:
+      enabled: true
+    github-checks:
+      enabled: true
+    # These would only repeat Ruff, ESLint and Prettier, or argue about wording.
+    flake8:
+      enabled: false
+    pylint:
+      enabled: false
+    biome:
+      enabled: false
+    oxc:
+      enabled: false
+    markdownlint:
+      enabled: false
+    languagetool:
+      enabled: false
+
+chat:
+  auto_reply: true
+  art: false
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "AGENTS.md"
+      - "backend/AGENTS.md"
+      - "frontend/AGENTS.md"
+      - "frontend/DESIGN.md"
+  learnings:
+    scope: auto

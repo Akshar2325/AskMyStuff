@@ -414,8 +414,8 @@
     },
     "leaves": {
       "title": "Qué sale del servidor",
-      "provider": "Para responder a una pregunta, la pregunta y los fragmentos que necesita se envían a un proveedor de IA: Google Gemini, o Groq cuando Gemini no está disponible. Cuando se indexa un archivo, su texto también se envía a Gemini, al igual que las fotos, las páginas escaneadas y las imágenes que contiene, para leerlas y describirlas.",
-      "deepseek": "Si elige DeepSeek en un chat, la pregunta, los mensajes recientes y los fragmentos se envían a MegaSeek.dev, un servicio que ejecuta este modelo y tiene sus propias normas sobre lo que recibe. Si falla, responde Gemini en su lugar.",
+      "provider": "Para responder a una pregunta, la pregunta y los fragmentos que necesita se envían a un proveedor de IA: Google Gemini, o Groq cuando Gemini no está disponible. También pueden incluirse nombres, datos y resúmenes de sus archivos, si la respuesta los necesita. Cuando se indexa un archivo, su texto también se envía a Gemini, al igual que las fotos, las páginas escaneadas y las imágenes que contiene, para leerlas y describirlas.",
+      "deepseek": "Si elige DeepSeek en un chat, la pregunta, los mensajes recientes y los fragmentos se envían a MegaSeek.dev, un servicio que ejecuta este modelo y tiene sus propias normas sobre lo que recibe. Si falla, responde Gemini en su lugar. Cuando una app conectada hace una pregunta y Gemini no está disponible, la pregunta y los fragmentos también se envían a MegaSeek.dev. También pueden incluirse nombres, datos y resúmenes de sus archivos, si la respuesta los necesita.",
       "freeTier": "En el nivel gratuito de Gemini, Google puede usar ese contenido para mejorar sus productos, y personas de Google pueden leerlo. No suba documentos privados, confidenciales ni de clientes mientras la app funcione con el nivel gratuito.",
       "microphone": "Si usa el botón del micrófono, su navegador convierte la voz en texto. Chrome y algunos otros envían el sonido a su fabricante para hacerlo. El sonido nunca llega a este servidor.",
       "offline": "Cuando no hay una clave de IA configurada, la app funciona en modo sin conexión y ninguno de sus archivos ni preguntas sale del servidor.",
@@ -1387,7 +1387,7 @@
       "text": "Adónde se envían sus preguntas y fragmentos",
       "offline": "Modo sin conexión. No hay ninguna clave de API configurada, así que nada sale de este servidor y las respuestas son frases citadas de sus archivos. Añada <code>GEMINI_API_KEY</code> al archivo <code>.env</code> y reinicie la API para obtener respuestas redactadas. Después use “Procesar de nuevo” en sus archivos.",
       "gemini": "Google Gemini. En su nivel gratuito, Google puede usar lo que envía para mejorar sus productos, así que no incluya documentos privados ni de clientes. <link>Lea el aviso de privacidad</link>",
-      "deepseek": "Si elige DeepSeek en un chat, sus preguntas y fragmentos se envían a MegaSeek.dev."
+      "deepseek": "Si elige DeepSeek en un chat, sus preguntas y fragmentos se envían a MegaSeek.dev. Cuando una app conectada hace una pregunta y Gemini no está disponible, la pregunta y los fragmentos también se envían a MegaSeek.dev. También pueden incluirse nombres, datos y resúmenes de sus archivos, si la respuesta los necesita."
     },
     "shares": {
       "title": "Enlaces compartidos",

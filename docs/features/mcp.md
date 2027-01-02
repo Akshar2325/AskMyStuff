@@ -21,6 +21,13 @@ tool for memory or account data, and none that writes.
 agent keeps only the tools that read. A new tool of the agent has to be put into `READS` or `CHANGES` in
 `app/mcp_server/ask.py`, and a test fails until someone has decided that.
 
+The models are asked in the order of `MCP` in `app/agent/model_order.py`: Gemini, then DeepSeek, then Groq. When
+one of them is busy or silent and nobody answers, `ask` starts the answer again, up to four times and after 2, 5,
+10 and 20 seconds, all within 100 seconds (`PAUSES` and `TIMEOUT`). DeepSeek gets one request in each try. A Gemini
+model that was silent is passed over, but never all of them (`next_try` in `app/agent/models.py`). When only quotas
+are used up, `ask` does not try again. If the AI stays busy, the app gets an error and the question does not count.
+Each try is in the log as `mcp ask again`.
+
 ## Two ways in
 
 **Signing in (OAuth 2.1).** The app asks `/mcp`, gets 401 with the place to look, and finds everything else

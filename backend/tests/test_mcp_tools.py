@@ -1,13 +1,21 @@
 """What a connected app can do, asked with the official client of the MCP SDK."""
 
+import asyncio
 import uuid
+from contextlib import asynccontextmanager
 
+import httpx
 import pytest
 from mcp.shared.exceptions import MCPError
+from pydantic_ai.exceptions import ModelHTTPError
 from pydantic_ai.models.function import DeltaToolCall, FunctionModel
+from pydantic_ai.providers.openai import OpenAIProvider
 
+from app.agent import model_order, models
 from app.agent.agent import agent
 from app.agent.grounding import REFUSAL
+from app.agent.queue import Queue
+from app.core.config import get_settings
 from app.db.models import Document
 from app.db.session import SessionLocal
 from app.mcp_server import ask as asking
@@ -172,7 +180,7 @@ async def test_an_answer_without_a_source_never_gets_out(client, monkeypatch):
     async def makes_it_up(messages, info):
         yield "Here you go:\n```python\nprint('hi')\n```"
 
-    monkeypatch.setattr(asking, "chat_model", lambda: FunctionModel(stream_function=makes_it_up))
+    monkeypatch.setattr(asking, "mcp_model", lambda: FunctionModel(stream_function=makes_it_up))
     answer = await call(await key_of(client), "ask", question="Write a program")
     assert answer == {"answer": REFUSAL, "found": False, "sources": []}
 
@@ -180,10 +188,100 @@ async def test_an_answer_without_a_source_never_gets_out(client, monkeypatch):
         yield "The fee is 99. [S7]"
 
     monkeypatch.setattr(
-        asking, "chat_model", lambda: FunctionModel(stream_function=invents_a_source)
+        asking, "mcp_model", lambda: FunctionModel(stream_function=invents_a_source)
     )
     answer = await call(await key_of(client), "ask", question="The fee?")
     assert "[S7]" not in answer["answer"] and answer["sources"] == []
+
+
+def busy_at_first(times: int, status: int = 503, asked: list | None = None) -> FunctionModel:
+    """Finds a passage, then breaks off in the middle of its answer, as often as `times`."""
+    left = [times]
+
+    async def respond(messages, info):
+        if asked is not None:
+            asked.append(len(messages))
+        if len(messages) == 1:
+            yield {0: DeltaToolCall("search_documents", '{"query": "late fee"}')}
+            return
+        yield "The late "
+        if left[0]:
+            left[0] -= 1
+            raise ModelHTTPError(status, "m", "SECRET")
+        yield "fee is in the agreement. [S1]"
+
+    return FunctionModel(stream_function=respond)
+
+
+async def test_asking_goes_on_when_the_ai_is_busy_for_a_moment(client, monkeypatch):
+    await client.upload_sample(LEASE)
+    key = await key_of(client)
+    monkeypatch.setattr(asking, "PAUSES", (0, 0))
+    model = busy_at_first(2)
+    monkeypatch.setattr(asking, "mcp_model", lambda: model)
+    answer = await call(key, "ask", question="The late fee?")
+    # Nothing of the broken answers is left, and the sources count from one again.
+    assert answer["answer"] == "The late fee is in the agreement. [S1]"
+    assert [s["id"] for s in answer["sources"]] == ["S1"]
+    assert (await client.get("/usage")).json()["questions"]["used"] == 1
+
+
+async def test_a_question_that_the_ai_could_not_take_does_not_count(client, monkeypatch):
+    await client.upload_sample(LEASE)
+    key = await key_of(client)
+    monkeypatch.setattr(asking, "PAUSES", (0,))
+    monkeypatch.setattr(asking, "mcp_model", lambda: busy_at_first(9))
+    told = await call(key, "ask", question="The late fee?")
+    assert "not responding" in told and "does not count" in told and "SECRET" not in told
+    assert (await client.get("/usage")).json()["questions"]["used"] == 0
+
+
+async def test_each_new_try_reaches_a_model(client, monkeypatch):
+    """With the real models: Gemini is silent at first, and DeepSeek is busy each time."""
+    key = await key_of(client)
+    settings = get_settings()
+    monkeypatch.setattr(settings, "gemini_api_key", "test")
+    monkeypatch.setattr(settings, "megaseek_api_key", "test")
+    monkeypatch.setattr(settings, "groq_api_key", "")
+    monkeypatch.setattr(models, "SILENCE", {"first_event_timeout": 0.05})
+    monkeypatch.setattr(models, "_megaseek", Queue(per_minute=100, at_once=3))
+    monkeypatch.setattr(asking, "PAUSES", (0, 0))
+    asked = []
+
+    @asynccontextmanager
+    async def gemini(self, *args, **kwargs):
+        asked.append(self.model_name)
+        if len(asked) < 5:
+            await asyncio.sleep(60)
+        async with FunctionModel(stream_function=says_hello).request_stream(*args, **kwargs) as r:
+            yield r
+
+    async def says_hello(messages, info):
+        yield "Hello."
+
+    def deepseek(request):
+        asked.append("deepseek")
+        return httpx.Response(503, json={"error": {"message": "busy"}})
+
+    web = httpx.AsyncClient(transport=httpx.MockTransport(deepseek))
+    monkeypatch.setattr(models.GoogleModel, "request_stream", gemini)
+    monkeypatch.setattr(
+        models, "OpenAIProvider", lambda **given: OpenAIProvider(**given, http_client=web)
+    )
+    assert isinstance(await call(key, "ask", question="Hello?"), dict)
+    first, second = model_order.MCP[:2]
+    # The first one is not waited for again. The second one is, or Gemini would be gone for good.
+    assert asked == [first, second, "deepseek", second, "deepseek", second]
+
+
+async def test_only_a_busy_ai_is_asked_again(client, monkeypatch):
+    """More questions only make it worse when the quota is used up."""
+    await client.upload_sample(LEASE)
+    asked = []
+    monkeypatch.setattr(asking, "PAUSES", (0, 0))
+    monkeypatch.setattr(asking, "mcp_model", lambda: busy_at_first(9, 429, asked))
+    assert "quota" in await call(await key_of(client), "ask", question="The late fee?")
+    assert asked == [1, 3]
 
 
 async def test_asking_changes_nothing_in_the_account(client, monkeypatch):
@@ -197,7 +295,7 @@ async def test_asking_changes_nothing_in_the_account(client, monkeypatch):
             yield "Done."
 
     monkeypatch.setattr(
-        asking, "chat_model", lambda: FunctionModel(stream_function=wants_to_remember)
+        asking, "mcp_model", lambda: FunctionModel(stream_function=wants_to_remember)
     )
     await call(await key_of(client), "ask", question="Remember that I like tea")
     assert set(offered) == asking.READS
@@ -210,8 +308,6 @@ def test_every_tool_of_the_agent_is_known_to_read_or_to_change():
 
 
 async def test_asking_has_the_limits_of_the_chat(client, monkeypatch):
-    from app.core.config import get_settings
-
     key = await key_of(client)
     monkeypatch.setattr(get_settings(), "daily_request_limit", 1)
     assert isinstance(await call(key, "ask", question="One?"), dict)

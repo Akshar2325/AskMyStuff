@@ -414,8 +414,8 @@
     },
     "leaves": {
       "title": "What leaves the server",
-      "provider": "To answer a question, the question and the passages it needs go to an AI provider: Google Gemini, or Groq when Gemini is unavailable. When a file is indexed, its text goes to Gemini too, and so do photos, scanned pages and the pictures inside it, to be read and described.",
-      "deepseek": "If you choose DeepSeek in a chat, the question, the recent messages and the passages go to MegaSeek.dev, a service that runs this model and has its own rules for what it receives. If it fails, Gemini answers instead.",
+      "provider": "To answer a question, the question and the passages it needs go to an AI provider: Google Gemini, or Groq when Gemini is unavailable. Names, details and summaries of your files can be part of this, if the answer needs them. When a file is indexed, its text goes to Gemini too, and so do photos, scanned pages and the pictures inside it, to be read and described.",
+      "deepseek": "If you choose DeepSeek in a chat, the question, the recent messages and the passages go to MegaSeek.dev, a service that runs this model and has its own rules for what it receives. If it fails, Gemini answers instead. When a connected app asks a question and Gemini is unavailable, the question and the passages go to MegaSeek.dev too. Names, details and summaries of your files can be part of this, if the answer needs them.",
       "freeTier": "On Gemini’s free tier, Google can use that content to improve its products, and people at Google may read it. Do not upload private, confidential or client documents while the app runs on the free tier.",
       "microphone": "If you use the microphone button, your browser turns the speech into text. Chrome and some others send the sound to their maker for that. It never reaches this server.",
       "offline": "When no AI key is set up, the app runs in offline mode and none of your files or questions leave the server.",
@@ -1387,7 +1387,7 @@
       "text": "Where your questions and passages are sent",
       "offline": "Offline mode. No API key is set, so nothing leaves this server and answers are sentences quoted from your files. Add <code>GEMINI_API_KEY</code> to the <code>.env</code> file and restart the API to get written answers. Then use “Process again” on your files.",
       "gemini": "Google Gemini. On its free tier, Google can use what you send to improve its products, so keep private and client documents out. <link>Read the privacy notice</link>",
-      "deepseek": "If you choose DeepSeek in a chat, your questions and passages go to MegaSeek.dev."
+      "deepseek": "If you choose DeepSeek in a chat, your questions and passages go to MegaSeek.dev. When a connected app asks a question and Gemini is unavailable, the question and the passages go to MegaSeek.dev too. Names, details and summaries of your files can be part of this, if the answer needs them."
     },
     "shares": {
       "title": "Shared links",
