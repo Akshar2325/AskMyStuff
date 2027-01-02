@@ -5,6 +5,8 @@ from types import SimpleNamespace
 import pytest
 from fpdf import FPDF
 from pydantic_ai.exceptions import ModelHTTPError
+from pydantic_ai.messages import ModelResponse, TextPart
+from pydantic_ai.models.function import FunctionModel
 from sqlalchemy import func, select, update
 
 from app.agent import models
@@ -138,6 +140,7 @@ async def test_scanned_pages_are_read_once_and_only_so_many(client, ai, monkeypa
     pdf = FPDF()
     for _ in range(5):
         pdf.add_page()
+        pdf.line(10, 10, 90, 90)
     await client.upload("scan.pdf", bytes(pdf.output()), process=False)
     await again()
     assert len(asked) == 3 and (await rows(Document.scans))[0][0]["2"] == "Scanned words 2"
@@ -163,6 +166,7 @@ async def test_scans_resume_after_quota_without_reading_saved_pages_again(
     pdf = FPDF()
     for _ in range(3):
         pdf.add_page()
+        pdf.line(10, 10, 90, 90)
     await client.upload("scan.pdf", bytes(pdf.output()), process=False)
 
     allowed = ["Words on page one"]
@@ -185,6 +189,29 @@ async def test_scans_resume_after_quota_without_reading_saved_pages_again(
         "Words on page two",
         "Words on page three",
     ]
+
+
+async def test_an_empty_page_is_not_a_scan_that_failed(client, monkeypatch, caplog):
+    """The model is real up to its answer: an answer without text is an error there."""
+    asked = []
+
+    def answer(messages, _):
+        asked.append(messages)
+        return ModelResponse(parts=[TextPart("[blank]" if "[blank]" in str(messages) else "")])
+
+    monkeypatch.setattr(models, "_one", lambda _: FunctionModel(answer))
+    monkeypatch.setattr(type(worker.get_settings()), "ai_mode", "gemini")
+    pdf = FPDF()
+    pdf.set_font("Helvetica", size=12)
+    pdf.add_page()
+    pdf.cell(text="The book begins here.")
+    pdf.add_page()  # nothing at all
+    pdf.add_page()
+    pdf.line(10, 10, 90, 90)  # a drawing without text
+    await client.upload("book.pdf", bytes(pdf.output()), process=False)
+    await again()
+    assert await rows(Document.status, Document.error) == [("ready", None)]
+    assert len(asked) == 1 and told(caplog) == []
 
 
 async def test_the_summary_of_a_book_is_about_all_of_it(client, monkeypatch):
