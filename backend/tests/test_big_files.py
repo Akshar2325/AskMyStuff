@@ -53,16 +53,24 @@ async def again() -> bool:
     return await worker.run_one()
 
 
+def told(caplog) -> list[str]:
+    """The errors that the alerts get to see since the last time."""
+    errors = [r.exc_info[1] if r.exc_info else getattr(r, "cause", None) for r in caplog.records]
+    caplog.clear()
+    return [type(error).__name__ for error in errors if error]
+
+
 async def rows(*columns):
     async with SessionLocal() as db:
         return (await db.execute(select(*columns).order_by(columns[0]))).all()
 
 
-async def test_a_book_goes_on_where_the_quota_stopped_it(client, ai):
+async def test_a_book_goes_on_where_the_quota_stopped_it(client, ai, caplog):
     await client.upload("book.md", book(130), process=False)
     for _ in range(4):  # more often than a file may fail, but each time it gets further
         ai.left = 1
         await again()
+    assert told(caplog) == ["ConnectionError"] * 2  # once for each stop
     [(status, error)] = await rows(Document.status, Document.error)
     assert (status, error) == ("ready", None)
     assert len(ai.texts) == len(set(ai.texts))  # nothing was asked twice
@@ -140,7 +148,9 @@ async def test_scanned_pages_are_read_once_and_only_so_many(client, ai, monkeypa
     assert error == "2 scanned page(s) could not be read."
 
 
-async def test_scans_resume_after_quota_without_reading_saved_pages_again(client, ai, monkeypatch):
+async def test_scans_resume_after_quota_without_reading_saved_pages_again(
+    client, ai, monkeypatch, caplog
+):
     class Reader:
         async def run(self, _):
             if not allowed:
@@ -159,9 +169,11 @@ async def test_scans_resume_after_quota_without_reading_saved_pages_again(client
     await again()
     assert await rows(Document.scans) == [({"1": "Words on page one"},)]
     assert await rows(Job.status, Job.attempts) == [(worker.QUEUED, 0)]
+    assert told(caplog) == ["ModelHTTPError"]
 
     await again()
     assert await rows(Job.status, Job.attempts) == [(worker.QUEUED, 1)]
+    assert told(caplog) == ["ModelHTTPError"]
 
     allowed = ["Words on page two", "Words on page three"]
     ai.left = 1
@@ -192,6 +204,23 @@ async def test_the_summary_of_a_book_is_about_all_of_it(client, monkeypatch):
     assert "all over it" in task and len(text) <= summary.MAX_SUMMARY_INPUT
     assert "Number 0." in text and "Number 160." in text
     assert len(passages) == 12 and passages[-1].page_start > passages[0].page_start
+
+
+async def test_a_text_that_just_fits_is_summarized_whole(client, monkeypatch):
+    seen = []
+
+    async def write(task, text, **_):
+        seen.append((task, text))
+
+    monkeypatch.setattr(summary, "ask_utility", write)
+    await client.upload("book.md", book(3))
+    async with SessionLocal() as db:
+        document = await db.scalar(select(Document))
+        whole = "\n\n".join(await db.scalars(select(Chunk.content).order_by(Chunk.seq)))
+        monkeypatch.setattr(summary, "MAX_SUMMARY_INPUT", len(whole))
+        await summary.get_summary(db, document)
+    [(task, text)] = seen
+    assert text == whole and "all over it" not in task
 
 
 def node(title: str, *children: dict) -> dict:

@@ -42,7 +42,7 @@ async def get_summary(db: AsyncSession, document: Document) -> str:
             select(Chunk.content).where(Chunk.document_id == document.id).order_by(Chunk.seq)
         )
     ).all()
-    size = sum(len(content) + 2 for content in contents)
+    size = sum(len(content) + 2 for content in contents) - 2  # with the blank lines between them
     parts = ""
     if size > MAX_SUMMARY_INPUT:  # from the whole file, not only its beginning
         contents = _spread(contents, max(1, len(contents) * MAX_SUMMARY_INPUT // size))

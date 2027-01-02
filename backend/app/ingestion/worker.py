@@ -100,8 +100,10 @@ async def run_one() -> bool:
     except UnreadableFile as exc:
         await _finish(job_id, document_id, "failed", str(exc))
     except GotFurther as exc:
-        log.warning("ingest goes on later", extra={"fields": {"document_id": document_id}})
-        await _retry_later(job_id, 0, type(exc.__cause__).__name__, base=60)
+        error = type(exc.__cause__).__name__
+        fields = {"document_id": document_id, "error": error}
+        log.warning("ingest goes on later", extra={"fields": fields, "cause": exc.__cause__})
+        await _retry_later(job_id, 0, error, base=60)
     except Exception as exc:
         fields = {"fields": {"document_id": document_id}}
         if attempts < MAX_ATTEMPTS:

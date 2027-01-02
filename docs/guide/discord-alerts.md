@@ -54,10 +54,6 @@ uv run python -m app.alerts
 "This is a test" appears in both channels. If the command says "NOT sent", copy the address again. Afterwards
 take the two lines out of `.env`, or your own experiments send alerts too.
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:73d4589d48f42f9c474fd9f14b02496c29b0acbaa3a1c25f25cee85e102fc4dd -->
-
 ## When a message comes
 
 | Problem | Channel | Comes after |
@@ -76,9 +72,11 @@ take the two lines out of `.env`, or your own experiments send alerts too.
 - **No news:** wrong passwords, files that cannot be read, a mistyped email address, limits that someone reached,
   and people who close the page.
 - **Nothing private:** questions, file text, emails and keys are never sent. That is why a message sometimes names
-  only the kind of error. For the full text, search the log of Render for the request in the message.
-
-<!-- /coderabbit-ai-generated:v1 -->
+  only the kind of error.
+- **To find the full text:** search the log of Render for the request in the message. Work in the background, such
+  as reading a file, has no request: go to the time of the message, and search for the file named in "Where in
+  the code" or for the error.
+  For emails, the log too has only the kind of error and its code.
 
 ## What it cannot tell you
 
