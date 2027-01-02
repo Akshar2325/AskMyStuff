@@ -415,7 +415,7 @@
     "leaves": {
       "title": "Ce qui sort du serveur",
       "provider": "Pour répondre à une question, la question et les passages nécessaires sont envoyés à un fournisseur d’IA : Google Gemini, ou Groq quand Gemini est indisponible. Quand un fichier est indexé, son texte est aussi envoyé à Gemini, tout comme les photos, les pages scannées et les images qu’il contient, pour être lues et décrites.",
-      "deepseek": "Si vous choisissez DeepSeek dans une discussion, la question, les messages récents et les passages sont envoyés à MegaSeek.dev, un service qui fait fonctionner ce modèle et qui a ses propres règles pour ce qu’il reçoit. En cas d’échec, Gemini répond à sa place.",
+      "deepseek": "Si vous choisissez DeepSeek dans une discussion, la question, les messages récents et les passages sont envoyés à MegaSeek.dev, un service qui fait fonctionner ce modèle et qui a ses propres règles pour ce qu’il reçoit. En cas d’échec, Gemini répond à sa place. Quand une application connectée pose une question et que Gemini est indisponible, la question et les passages sont aussi envoyés à MegaSeek.dev.",
       "freeTier": "Avec l’offre gratuite de Gemini, Google peut utiliser ce contenu pour améliorer ses produits, et des personnes chez Google peuvent le lire. N’importez pas de documents privés, confidentiels ou de clients tant que l’application fonctionne avec l’offre gratuite.",
       "microphone": "Si vous utilisez le bouton du micro, votre navigateur transforme la parole en texte. Pour cela, Chrome et quelques autres envoient le son à leur éditeur. Le son n’arrive jamais sur ce serveur.",
       "offline": "Quand aucune clé d’IA n’est configurée, l’application fonctionne en mode hors connexion et aucun de vos fichiers ni aucune de vos questions ne sort du serveur.",
@@ -1387,7 +1387,7 @@
       "text": "Où vos questions et vos passages sont envoyés",
       "offline": "Mode hors connexion. Aucune clé d’API n’est configurée : rien ne sort donc de ce serveur, et les réponses sont des phrases citées de vos fichiers. Ajoutez <code>GEMINI_API_KEY</code> au fichier <code>.env</code> et redémarrez l’API pour obtenir des réponses rédigées. Utilisez ensuite « Traiter à nouveau » sur vos fichiers.",
       "gemini": "Google Gemini. Avec son offre gratuite, Google peut utiliser ce que vous envoyez pour améliorer ses produits : n’y mettez donc pas de documents privés ni de documents de clients. <link>Lire la politique de confidentialité</link>",
-      "deepseek": "Si vous choisissez DeepSeek dans une discussion, vos questions et vos passages sont envoyés à MegaSeek.dev."
+      "deepseek": "Si vous choisissez DeepSeek dans une discussion, vos questions et vos passages sont envoyés à MegaSeek.dev. Quand une application connectée pose une question et que Gemini est indisponible, la question et les passages sont aussi envoyés à MegaSeek.dev."
     },
     "shares": {
       "title": "Liens partagés",

@@ -3,6 +3,7 @@
 import asyncio
 import json
 import time
+from contextlib import asynccontextmanager
 
 import httpx
 import pytest
@@ -18,7 +19,8 @@ from pydantic_ai.models.fallback import FallbackModel
 from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.providers.openai import OpenAIProvider
 
-from app.agent import models, queue
+from app.agent import model_order, models, queue
+from app.agent.model_order import CHAT
 from app.agent.offline import Call, compose_answer, decide
 from app.agent.queue import Queue
 from app.api import chat
@@ -66,6 +68,29 @@ async def test_a_model_that_says_nothing_uses_the_fallback():
         assert await result.get_output() == "from fallback"
 
 
+async def test_a_silent_model_is_waited_for_only_once_in_an_answer(monkeypatch):
+    monkeypatch.setattr(get_settings(), "gemini_api_key", "test")
+    monkeypatch.setattr(get_settings(), "groq_api_key", "")
+    monkeypatch.setattr(models, "SILENCE", {"first_event_timeout": 0.05})
+    asked = []
+
+    @asynccontextmanager
+    async def request_stream(self, *args, **kwargs):
+        asked.append(self.model_name)
+        await asyncio.sleep(60)
+        yield
+
+    monkeypatch.setattr(models.GoogleModel, "request_stream", request_stream)
+    first, last = (m.model_name for m in models.chat_model().models)
+    model = models.chat_model()
+    for _ in range(2):
+        with pytest.raises(FallbackExceptionGroup):
+            async with asyncio.timeout(5), Agent(model).run_stream("hi"):
+                pass
+    # The last one is always asked: there is nobody after it.
+    assert asked == [first, last, last]
+
+
 def test_every_chat_model_has_a_limited_wait(monkeypatch):
     settings = get_settings()
     monkeypatch.setattr(settings, "gemini_api_key", "test")
@@ -85,7 +110,7 @@ async def test_a_small_task_that_hangs_gives_up(monkeypatch):
         assert await models.ask_utility("Summarize", "text", seconds=0.05) is None
 
 
-def test_the_chain_follows_the_settings(monkeypatch):
+def test_the_chain_follows_the_list_and_the_keys(monkeypatch):
     settings = get_settings()
     monkeypatch.setattr(settings, "gemini_api_key", "test")
     monkeypatch.setattr(settings, "groq_api_key", "")
@@ -98,6 +123,9 @@ def test_the_chain_follows_the_settings(monkeypatch):
 def test_errors_are_explained_without_provider_details():
     quota = FallbackExceptionGroup("all failed", [ModelHTTPError(429, "m", "SECRET BODY")])
     assert "quota" in models.explain_failure(quota)
+    assert not models.is_busy(quota)
+    mixed = [ModelHTTPError(503, "gemini"), ModelHTTPError(429, "groq")]
+    assert models.is_busy(FallbackExceptionGroup("all failed", mixed))
     assert "GEMINI_API_KEY" in models.explain_failure(ModelHTTPError(403, "m"))
     assert "SECRET" not in models.explain_failure(ValueError("SECRET"))
     for silent in (ModelRequestTimeout("m", 30), ModelConnectionError("m", "SECRET")):
@@ -250,25 +278,78 @@ async def test_deepseek_is_asked_three_times_before_gemini_answers(megaseek):
         asked.clear()
         replies[:] = [busy(status)]
         model = models.chat_model(models.DEEPSEEK)
-        assert await answer_of(model) == ("from Gemini", get_settings().chat_model)
+        assert await answer_of(model) == ("from Gemini", CHAT[0])
         assert len(asked) == 3
         # The next step of the same answer does not wait for it again.
         assert (await answer_of(model))[0] == "from Gemini"
         assert len(asked) == 3
 
 
+def test_the_name_in_the_chat_follows_the_order(megaseek, monkeypatch):
+    monkeypatch.setattr(get_settings(), "groq_api_key", "test")
+    monkeypatch.setattr(model_order, "CHAT", ["groq:openai/gpt-oss-120b", *CHAT[:2]])
+    assert models.chat_models() == ["openai/gpt-oss-120b", models.DEEPSEEK]
+    monkeypatch.setattr(model_order, "CHAT", [models.DEEPSEEK, *CHAT])
+    assert models.chat_models() == [models.DEEPSEEK]
+    names = [m.model_name for m in models.chat_model().models]
+    assert names[:4] == [models.DEEPSEEK] * models.TRIES + CHAT[:1]
+    monkeypatch.setattr(get_settings(), "megaseek_api_key", "")
+    assert models.chat_models() == CHAT[:1]
+
+
+async def test_deepseek_helps_connected_apps_when_gemini_is_busy(megaseek, monkeypatch):
+    asked, replies = megaseek
+    status = 503
+
+    async def overloaded(messages, info):
+        raise ModelHTTPError(status, "gemini")
+        yield
+
+    def one(name):
+        if name.startswith("gemini"):
+            return FunctionModel(stream_function=overloaded, model_name=name)
+        return gemini(name)
+
+    gemini = models._one
+    monkeypatch.setattr(models, "_one", one)
+    monkeypatch.setattr(get_settings(), "groq_api_key", "test")
+    assert [m.model_name for m in models.mcp_model().models] == model_order.MCP
+    replies.append(deepseek_says("from DeepSeek"))
+    assert await answer_of(models.mcp_model()) == ("from DeepSeek", models.DEEPSEEK)
+
+    # It gets one try, and the next step of the same answer goes past it.
+    asked.clear()
+    replies[:] = [busy()]
+    model = models.mcp_model()
+    for _ in range(2):
+        assert (await answer_of(model))[1] == model_order.MCP[-1]
+    assert len(asked) == 1
+
+    # In the chat, only someone who chooses DeepSeek gets it.
+    assert models.DEEPSEEK not in [m.model_name for m in models.chat_model().models]
+    # When nobody answers, the reason is that of the others: its key is not theirs.
+    monkeypatch.setattr(model_order, "MCP", model_order.MCP[:-1])
+    replies[:] = [busy(401)]
+    with pytest.raises(FallbackExceptionGroup) as failed:
+        await answer_of(models.mcp_model())
+    assert models.is_busy(failed.value)
+    assert "not responding" in models.explain_failure(failed.value)
+    monkeypatch.setattr(get_settings(), "megaseek_api_key", "")
+    assert models.DEEPSEEK not in [m.model_name for m in models.mcp_model().models]
+
+
 def test_only_a_model_that_is_offered_can_be_chosen(megaseek, monkeypatch):
     settings = get_settings()
-    assert models.chat_models() == [settings.chat_model, models.DEEPSEEK]
-    for wanted in (None, settings.chat_model, "gpt-unknown"):
-        assert models.chat_model(wanted).models[0].model_name == settings.chat_model
+    assert models.chat_models() == [CHAT[0], models.DEEPSEEK]
+    for wanted in (None, CHAT[0], "gpt-unknown"):
+        assert models.chat_model(wanted).models[0].model_name == CHAT[0]
     # The queue, three tries and then every other model still leave time to say that none answered.
     tries = models.TRIES * (models.SILENCE_DEEPSEEK + models.PAUSE)
     others = 3 * models.SILENCE["first_event_timeout"]
     assert models.PATIENCE + tries + others < chat.TURN_TIMEOUT
     monkeypatch.setattr(settings, "megaseek_api_key", "")
-    assert models.chat_models() == [settings.chat_model]
-    assert models.chat_model(models.DEEPSEEK).models[0].model_name == settings.chat_model
+    assert models.chat_models() == [CHAT[0]]
+    assert models.chat_model(models.DEEPSEEK).models[0].model_name == CHAT[0]
     monkeypatch.setattr(settings, "gemini_api_key", "")
     assert models.chat_models() == []
 

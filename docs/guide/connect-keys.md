@@ -7,7 +7,7 @@ Online, the same names go into the settings of the host. [Every setting](setting
 | What | Without it | With it |
 |---|---|---|
 | Gemini | Answers are sentences quoted from the files | Written answers, search by meaning, scanned PDFs, photos, descriptions of pictures |
-| MegaSeek | Only Gemini writes answers | People can choose DeepSeek V4.1 Flash in a chat |
+| MegaSeek | Only Gemini writes answers | People can choose DeepSeek V4.1 Flash in a chat, and it is a backup for connected apps (MCP) |
 | Groq | Nothing to fall back on | A second AI when Gemini is busy or over its limit |
 | Supabase database | Postgres in Docker | A hosted database |
 | Supabase storage | Files on the local disk | Files in a private bucket |
@@ -28,7 +28,7 @@ yours works.
 Choose "Process again" on files you uploaded earlier. Their search index was made without Gemini, so
 they cannot be searched by meaning until then.
 
-If Google renames a model, change `CHAT_MODEL`, `UTILITY_MODEL` or `EMBED_MODEL`. A different
+If Google renames a model, change it in `backend/app/agent/model_order.py`, `UTILITY_MODEL` or `EMBED_MODEL`. A different
 `EMBED_MODEL` must be able to return 768 numbers, and every file must be processed again.
 
 ## MegaSeek (DeepSeek)

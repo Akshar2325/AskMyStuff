@@ -415,7 +415,7 @@
     "leaves": {
       "title": "哪些内容会离开服务器",
       "provider": "为了回答问题，该问题及其所需的段落会发送给 AI 服务商：Google Gemini，或者在 Gemini 不可用时发送给 Groq。为文件建立索引时，文件的文本也会发送给 Gemini；照片、扫描页面以及文件中的图片也会发送，以便读取和描述。",
-      "deepseek": "如果您在对话中选择 DeepSeek，问题、最近的消息和相关段落会发送给 MegaSeek.dev。该服务运行此模型，并对收到的内容有自己的规则。如果它无法回答，则改由 Gemini 回答。",
+      "deepseek": "如果您在对话中选择 DeepSeek，问题、最近的消息和相关段落会发送给 MegaSeek.dev。该服务运行此模型，并对收到的内容有自己的规则。如果它无法回答，则改由 Gemini 回答。当已连接的应用提问而 Gemini 不可用时，问题和段落也会发送给 MegaSeek.dev。",
       "freeTier": "在 Gemini 的免费层级下，Google 可以使用这些内容来改进其产品，Google 的工作人员也可能会阅读这些内容。在本应用使用免费层级期间，请不要上传私密文档、机密文档或客户文档。",
       "microphone": "如果您使用麦克风按钮，您的浏览器会把语音转换为文字。为此，Chrome 和其他一些浏览器会把声音发送给浏览器的开发商。声音绝不会到达本服务器。",
       "offline": "如果没有设置 AI 密钥，本应用会以离线模式运行，您的任何文件和问题都不会离开服务器。",
@@ -1387,7 +1387,7 @@
       "text": "您的问题和段落会发送到哪里",
       "offline": "离线模式。没有设置 API 密钥，因此任何内容都不会离开本服务器，回答直接引用您文件中的句子。如需获得撰写的回答，请将 <code>GEMINI_API_KEY</code> 添加到 <code>.env</code> 文件并重启 API，然后对您的文件使用“重新处理”。",
       "gemini": "Google Gemini。在其免费层级下，Google 可以使用您发送的内容来改进其产品，因此请不要上传私密文档和客户文档。<link>阅读隐私声明</link>",
-      "deepseek": "如果您在对话中选择 DeepSeek，您的问题和段落会发送给 MegaSeek.dev。"
+      "deepseek": "如果您在对话中选择 DeepSeek，您的问题和段落会发送给 MegaSeek.dev。当已连接的应用提问而 Gemini 不可用时，问题和段落也会发送给 MegaSeek.dev。"
     },
     "shares": {
       "title": "分享的链接",

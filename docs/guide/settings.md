@@ -24,8 +24,8 @@ Restart the API after a change. Deploy the website again after a change.
 | `STORAGE_DIR` | Folder for files when Supabase is not set | `backend/data/files` |
 | `GEMINI_API_KEY` | Written answers, search by meaning, scans and photos. Secret | Answers are quoted sentences |
 | `GROQ_API_KEY` | Second AI when Gemini is busy. Secret | Nothing to fall back on |
-| `MEGASEEK_API_KEY` | Offers DeepSeek in the chat. Needs Gemini too. Secret | Only Gemini |
-| `CHAT_MODEL`, `CHAT_FALLBACK_MODELS`, `UTILITY_MODEL`, `EMBED_MODEL` | Names of the models | The ones in `.env.example` |
+| `MEGASEEK_API_KEY` | Offers DeepSeek in the chat, and as a backup for connected apps. Needs Gemini too. Secret | Only Gemini |
+| `UTILITY_MODEL`, `EMBED_MODEL` | Names of the models for small tasks and for search. Who writes the answers, and who comes next, is in `backend/app/agent/model_order.py` | The ones in `.env.example` |
 | `SECRET_KEY` | Encrypts the keys of authenticator apps. Keep it: with another one their codes stop working. Secret | Two-step login with passkeys only |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | "Continue with Google". The second is secret | No such button |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Emails: codes, reset links, notices. The password is secret | Nobody has to verify an email. Reset links are in the log |
