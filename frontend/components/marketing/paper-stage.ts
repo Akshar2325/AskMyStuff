@@ -14,6 +14,7 @@ import {
 } from "three";
 import {
   blendAt,
+  BOOK,
   COLUMNS,
   FORMATIONS,
   HEIGHT,
@@ -25,8 +26,7 @@ import {
   SHEETS,
   WIDTH,
 } from "./paper-shapes";
-import { drawPage, type PaperTexture } from "./paper-texture";
-import type { PilePage } from "./pile-content";
+import type { PaperTexture } from "./paper-texture";
 
 /** Where the readable pages sit among the sheets, in book order from the top. */
 const SLOTS = [12, 10, 7, 5, 2];
@@ -41,6 +41,8 @@ type Sheet = {
   lift: number;
   flip: number;
   drop: number;
+  /** How its paper is bent now: the formation, and how far it is turned in the book. */
+  bent: string;
 };
 
 /** The highlighter is part of the paper's own shader, so it bends with the page. */
@@ -92,6 +94,12 @@ function mirror(material: MeshStandardMaterial) {
   };
 }
 
+/** After its points were moved. */
+function bend(geometry: PlaneGeometry) {
+  geometry.attributes.position.needsUpdate = true;
+  geometry.computeVertexNormals();
+}
+
 const poses = [newPose(), newPose()];
 const bends = [new Float32Array(pointCount * 3), new Float32Array(pointCount * 3)];
 const wall = { position: new Vector3(0, 0, -2.3), rotation: newPose().rotation };
@@ -110,8 +118,7 @@ export class PaperStage {
     new ShadowMaterial({ color: "#071a0c", opacity: 0.3 }),
   );
 
-  constructor(texts: PilePage[], language: string, serif: string) {
-    const pages = texts.map((page) => drawPage(page, serif, language));
+  constructor(pages: PaperTexture[]) {
     this.sheets = Array.from({ length: SHEETS }, (_, index) => {
       const slot = SLOTS.indexOf(index);
       const page = pages[slot >= 0 ? slot : index % pages.length];
@@ -131,7 +138,7 @@ export class PaperStage {
       mesh.frustumCulled = reverse.frustumCulled = false;
       mesh.add(reverse);
       this.group.add(mesh);
-      return { mesh, back, ink, inkLength, lift: 0, flip: 0, drop: 0 };
+      return { mesh, back, ink, inkLength, lift: 0, flip: 0, drop: 0, bent: "" };
     });
     this.floor.receiveShadow = true;
     this.group.add(this.floor);
@@ -166,12 +173,17 @@ export class PaperStage {
       const { from, to, t } = blendAt(scroll, index);
       const state = { index, lift: sheet.lift, flip: sheet.flip, scroll };
       const [a, b] = poses;
-      const points = mesh.geometry.attributes.position;
-      const array = points.array as Float32Array;
+      const array = mesh.geometry.attributes.position.array as Float32Array;
       if (t === 0 || t === 1) {
-        const formation = FORMATIONS[t ? to : from];
-        formation.place(state, a);
-        formation.bend(state, array);
+        const shape = t ? to : from;
+        FORMATIONS[shape].place(state, a);
+        // Most of the time a sheet only moves. Bending it again is the expensive part.
+        const bent = shape === BOOK ? `${shape}:${sheet.flip}` : `${shape}`;
+        if (bent !== sheet.bent) {
+          FORMATIONS[shape].bend(state, array);
+          bend(mesh.geometry);
+          sheet.bent = bent;
+        }
       } else {
         FORMATIONS[from].place(state, a);
         FORMATIONS[to].place(state, b);
@@ -183,9 +195,9 @@ export class PaperStage {
         FORMATIONS[to].bend(state, bends[1]);
         for (let i = 0; i < array.length; i++)
           array[i] = MathUtils.lerp(bends[0][i], bends[1][i], t);
+        bend(mesh.geometry);
+        sheet.bent = "";
       }
-      points.needsUpdate = true;
-      mesh.geometry.computeVertexNormals();
 
       // On arrival the sheets drop onto the pile.
       const above = 1 - sheet.drop;

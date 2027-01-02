@@ -10,6 +10,7 @@ import { steps } from "@/lib/content";
 import { useTheme } from "@/lib/theme";
 import { useMedia } from "@/lib/use-media";
 import { cn } from "@/lib/utils";
+import { useIntroOver } from "./intro";
 import { PaperSheet } from "./paper-sheet";
 import { PAGE_COUNT, type PilePage, pilePages } from "./pile-content";
 
@@ -43,6 +44,7 @@ export function Story() {
   const [load3d, setLoad3d] = useState(false);
   const [ready, setReady] = useState(false);
   const still = useMedia("(prefers-reduced-motion: reduce)");
+  const introOver = useIntroOver();
   const theme = useTheme();
   const root = useRef<HTMLDivElement>(null);
   const position = useRef(0);
@@ -166,6 +168,7 @@ export function Story() {
                 active={active}
                 dark={theme === "dark"}
                 still={still}
+                start={introOver}
                 progress={progress}
                 onReady={() => setReady(true)}
               />

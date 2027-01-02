@@ -1,6 +1,6 @@
 # Flows in the backend
 
-What the browser does before and after: [website flows](../../../frontend/docs/agents/flows.md).
+What the browser does before and after: [website flows](website-flows.md).
 
 ## Upload
 

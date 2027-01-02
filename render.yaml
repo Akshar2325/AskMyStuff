@@ -16,6 +16,8 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
+      - key: MEGASEEK_API_KEY
+        sync: false
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SECRET_KEY

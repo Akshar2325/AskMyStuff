@@ -6,10 +6,11 @@ A chatbot that answers only from the user's uploaded files, with checked citatio
 |---|---|---|
 | `backend/` | The API: FastAPI and Postgres | [backend/AGENTS.md](backend/AGENTS.md) |
 | `frontend/` | The website: Next.js | [frontend/AGENTS.md](frontend/AGENTS.md) |
-| `deploy/caddy/` | A server for people's own domains. Optional | [deploy/caddy/README.md](deploy/caddy/README.md) |
+| `deploy/caddy/` | A server for people's own domains. Optional | [docs/own-domains/caddy.md](docs/own-domains/caddy.md) |
+| `docs/` | All documentation, for people and for agents | [docs/README.md](docs/README.md) |
 
-Each folder has its own rules, checks and `docs/`, with a map of every file. A change to an endpoint
-touches both.
+`backend/` and `frontend/` have their own rules and checks, and `docs/agents/` has a map of every file. A
+change to an endpoint touches both. Update the page in `docs/` that describes what you changed.
 
 ## Rules for both
 

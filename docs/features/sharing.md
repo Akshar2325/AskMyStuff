@@ -34,8 +34,8 @@ The token in the link has 256 random bits, so it cannot be guessed.
 
 ## On a domain of one's own
 
-When the owner of this website has set up [Custom Domain API](../guide/connect-keys.md#custom-domain-api-for-peoples-own-domains) or a
-server with [Caddy](../../../deploy/caddy/README.md), Settings has "Your own domain". One subdomain for each person, two DNS records, and shared chats open there too. Through Caddy it can be a whole domain. The page `/docs/own-domain` explains it for people.
+When the owner of this website has set up [one of two ways](../own-domains/README.md), Custom Domain API or a
+server with Caddy, Settings has "Your own domain". One subdomain for each person, two DNS records, and shared chats open there too. Through Caddy it can be a whole domain. The page `/docs/own-domain` explains it for people.
 
 | Address | Opens |
 |---|---|

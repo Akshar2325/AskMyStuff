@@ -23,13 +23,13 @@ React 19, Tailwind 4 and pnpm. The API in `../backend` does the work. Run every 
 
 Read first:
 
-- [docs/agents/map.md](docs/agents/map.md): what every page, component and helper does
-- [docs/agents/flows.md](docs/agents/flows.md): the landing page, a page change, a request, a question
-- [docs/agents/recipes.md](docs/agents/recipes.md): how to add a page, public text, a request or motion
+- [docs/agents/website-map.md](../docs/agents/website-map.md): what every page, component and helper does
+- [docs/agents/website-flows.md](../docs/agents/website-flows.md): the landing page, a page change, a request, a question
+- [docs/agents/website-recipes.md](../docs/agents/website-recipes.md): how to add a page, public text, a request or motion
 
 ## Rules that must hold
 
-1. **Three.js and GSAP stay on the landing page.** The app uses CSS for motion.
+1. **Three.js, GSAP and Lenis stay on the landing page.** The app uses CSS for motion.
 2. **Everything works with reduced motion**, in light and dark, and on a phone 375 pixels wide.
 3. **Words for people live in `messages/en.json` only**, in all parts of the site. Show them with
    `useTranslations()`. The Markdown and the structured data read them too. Lint finds text in components.
@@ -53,5 +53,5 @@ Read first:
 pnpm lint && pnpm format:check && pnpm typecheck && pnpm test
 ```
 
-For anything a user can see, also run `pnpm test:e2e` ([how](docs/guide/develop.md)). Update the page in
-`docs/` that describes what you changed.
+For anything a user can see, also run `pnpm test:e2e` ([how](../docs/guide/develop-website.md)). Update the page in
+`../docs/` that describes what you changed.
