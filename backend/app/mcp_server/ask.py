@@ -16,7 +16,7 @@ from pydantic_ai.toolsets import CombinedToolset
 
 from app.agent.agent import agent
 from app.agent.deps import ChatDeps
-from app.agent.models import explain_failure, is_busy, mcp_model
+from app.agent.models import explain_failure, is_busy, mcp_model, next_try
 from app.agent.settle import settle
 from app.api.chat import check_daily_limit, count_usage
 from app.api.deps import Current
@@ -111,6 +111,7 @@ async def answer(
                         raise
                     event("mcp ask again", error=type(error).__name__, pause=pause)
                     await asyncio.sleep(pause)
+                    next_try(model)
     except TimeoutError:
         if busy:
             await _take_back(user_id)

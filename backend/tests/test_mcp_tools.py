@@ -1,14 +1,21 @@
 """What a connected app can do, asked with the official client of the MCP SDK."""
 
+import asyncio
 import uuid
+from contextlib import asynccontextmanager
 
+import httpx
 import pytest
 from mcp.shared.exceptions import MCPError
 from pydantic_ai.exceptions import ModelHTTPError
 from pydantic_ai.models.function import DeltaToolCall, FunctionModel
+from pydantic_ai.providers.openai import OpenAIProvider
 
+from app.agent import model_order, models
 from app.agent.agent import agent
 from app.agent.grounding import REFUSAL
+from app.agent.queue import Queue
+from app.core.config import get_settings
 from app.db.models import Document
 from app.db.session import SessionLocal
 from app.mcp_server import ask as asking
@@ -229,6 +236,44 @@ async def test_a_question_that_the_ai_could_not_take_does_not_count(client, monk
     assert (await client.get("/usage")).json()["questions"]["used"] == 0
 
 
+async def test_each_new_try_reaches_a_model(client, monkeypatch):
+    """With the real models: Gemini is silent at first, and DeepSeek is busy each time."""
+    key = await key_of(client)
+    settings = get_settings()
+    monkeypatch.setattr(settings, "gemini_api_key", "test")
+    monkeypatch.setattr(settings, "megaseek_api_key", "test")
+    monkeypatch.setattr(settings, "groq_api_key", "")
+    monkeypatch.setattr(models, "SILENCE", {"first_event_timeout": 0.05})
+    monkeypatch.setattr(models, "_megaseek", Queue(per_minute=100, at_once=3))
+    monkeypatch.setattr(asking, "PAUSES", (0, 0))
+    asked = []
+
+    @asynccontextmanager
+    async def gemini(self, *args, **kwargs):
+        asked.append(self.model_name)
+        if len(asked) < 5:
+            await asyncio.sleep(60)
+        async with FunctionModel(stream_function=says_hello).request_stream(*args, **kwargs) as r:
+            yield r
+
+    async def says_hello(messages, info):
+        yield "Hello."
+
+    def deepseek(request):
+        asked.append("deepseek")
+        return httpx.Response(503, json={"error": {"message": "busy"}})
+
+    web = httpx.AsyncClient(transport=httpx.MockTransport(deepseek))
+    monkeypatch.setattr(models.GoogleModel, "request_stream", gemini)
+    monkeypatch.setattr(
+        models, "OpenAIProvider", lambda **given: OpenAIProvider(**given, http_client=web)
+    )
+    assert isinstance(await call(key, "ask", question="Hello?"), dict)
+    first, second = model_order.MCP[:2]
+    # The first one is not waited for again. The second one is, or Gemini would be gone for good.
+    assert asked == [first, second, "deepseek", second, "deepseek", second]
+
+
 async def test_only_a_busy_ai_is_asked_again(client, monkeypatch):
     """More questions only make it worse when the quota is used up."""
     await client.upload_sample(LEASE)
@@ -263,8 +308,6 @@ def test_every_tool_of_the_agent_is_known_to_read_or_to_change():
 
 
 async def test_asking_has_the_limits_of_the_chat(client, monkeypatch):
-    from app.core.config import get_settings
-
     key = await key_of(client)
     monkeypatch.setattr(get_settings(), "daily_request_limit", 1)
     assert isinstance(await call(key, "ask", question="One?"), dict)

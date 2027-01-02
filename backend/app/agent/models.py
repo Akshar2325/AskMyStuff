@@ -63,21 +63,19 @@ def _is_silent(exc: Exception) -> bool:
 
 
 def _causes(exc: Exception) -> list[Exception]:
-    """Why no model answered. DeepSeek has a key and limits of its own, so its reasons would only
-    hide those of the others."""
-    if not isinstance(exc, FallbackExceptionGroup):
-        return [exc]
-    others = [c for c in exc.exceptions if getattr(c, "model_name", None) != DEEPSEEK]
-    return others or list(exc.exceptions)
+    return list(exc.exceptions) if isinstance(exc, FallbackExceptionGroup) else [exc]
+
+
+def _any_busy(causes: list[Exception]) -> bool:
+    return any(
+        _is_silent(c) or (isinstance(c, ModelHTTPError) and c.status_code >= 500) for c in causes
+    )
 
 
 def is_busy(exc: Exception) -> bool:
     """At least one is overloaded or silent, so the same question may work a moment later. When
     only quotas are used up it will not, and asking again would use more of them."""
-    return any(
-        _is_silent(c) or (isinstance(c, ModelHTTPError) and c.status_code >= 500)
-        for c in _causes(exc)
-    )
+    return _any_busy(_causes(exc))
 
 
 class _Gemini(GoogleModel):
@@ -222,6 +220,22 @@ def mcp_model() -> Model:
     return _in_order(model_order.MCP, lambda: None)
 
 
+def next_try(model: Model) -> None:
+    """Before the same answer is started again with the same models. DeepSeek may be asked once
+    more. Models that were silent are still passed over, but never all of them."""
+    if not isinstance(model, FallbackModel):
+        return
+    others = []
+    for one in model.models:
+        if isinstance(one, _DeepSeek):
+            one.left = max(one.left, 1)
+            one.patience = max(one.patience, PATIENCE_BACKUP)
+        else:
+            others.append(one)
+    if others and all(isinstance(one, _Gemini) and one.silent for one in others):
+        others[-1].silent = False
+
+
 async def ask_utility[T](
     instructions: str, content, output_type: type[T] = str, seconds: float = 60
 ) -> T | None:
@@ -242,9 +256,12 @@ async def ask_utility[T](
 
 def explain_failure(exc: Exception) -> str:
     """Turn a model error into something the user can act on."""
-    if is_busy(exc):
+    # DeepSeek has a key and limits of its own, so its reasons would only hide those of the others.
+    causes = [c for c in _causes(exc) if getattr(c, "model_name", None) != DEEPSEEK]
+    causes = causes or _causes(exc)
+    if _any_busy(causes):
         return "The AI provider is not responding. Try again in a minute."
-    codes = {c.status_code for c in _causes(exc) if isinstance(c, ModelHTTPError)}
+    codes = {c.status_code for c in causes if isinstance(c, ModelHTTPError)}
     if 429 in codes:
         return "The free AI quota is used up for now. Wait a minute and try again."
     if codes & {401, 403}:

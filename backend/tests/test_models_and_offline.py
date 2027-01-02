@@ -334,6 +334,12 @@ async def test_deepseek_helps_connected_apps_when_gemini_is_busy(megaseek, monke
         await answer_of(models.mcp_model())
     assert models.is_busy(failed.value)
     assert "not responding" in models.explain_failure(failed.value)
+    # It may answer a moment later, although the quota of the others is used up.
+    status = 429
+    replies[:] = [busy(503)]
+    with pytest.raises(FallbackExceptionGroup) as failed:
+        await answer_of(models.mcp_model())
+    assert models.is_busy(failed.value) and "quota" in models.explain_failure(failed.value)
     monkeypatch.setattr(get_settings(), "megaseek_api_key", "")
     assert models.DEEPSEEK not in [m.model_name for m in models.mcp_model().models]
 

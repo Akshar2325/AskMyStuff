@@ -414,8 +414,8 @@
     },
     "leaves": {
       "title": "Was den Server verlässt",
-      "provider": "Um eine Frage zu beantworten, gehen die Frage und die dafür nötigen Textstellen an einen KI-Anbieter: Google Gemini oder, wenn Gemini nicht verfügbar ist, Groq. Wenn eine Datei indexiert wird, geht ihr Text ebenfalls an Gemini, ebenso Fotos, gescannte Seiten und die Bilder darin, um sie zu lesen und zu beschreiben.",
-      "deepseek": "Wenn Sie in einem Chat DeepSeek wählen, gehen die Frage, die letzten Nachrichten und die Textstellen an MegaSeek.dev. Dieser Dienst betreibt das Modell und hat eigene Regeln für das, was er erhält. Wenn er ausfällt, antwortet stattdessen Gemini. Wenn eine verbundene App eine Frage stellt und Gemini nicht verfügbar ist, gehen die Frage und die Textstellen ebenfalls an MegaSeek.dev.",
+      "provider": "Um eine Frage zu beantworten, gehen die Frage und die dafür nötigen Textstellen an einen KI-Anbieter: Google Gemini oder, wenn Gemini nicht verfügbar ist, Groq. Auch Namen, Angaben und Zusammenfassungen Ihrer Dateien können dazugehören, wenn die Antwort sie braucht. Wenn eine Datei indexiert wird, geht ihr Text ebenfalls an Gemini, ebenso Fotos, gescannte Seiten und die Bilder darin, um sie zu lesen und zu beschreiben.",
+      "deepseek": "Wenn Sie in einem Chat DeepSeek wählen, gehen die Frage, die letzten Nachrichten und die Textstellen an MegaSeek.dev. Dieser Dienst betreibt das Modell und hat eigene Regeln für das, was er erhält. Wenn er ausfällt, antwortet stattdessen Gemini. Wenn eine verbundene App eine Frage stellt und Gemini nicht verfügbar ist, gehen die Frage und die Textstellen ebenfalls an MegaSeek.dev. Auch Namen, Angaben und Zusammenfassungen Ihrer Dateien können dazugehören, wenn die Antwort sie braucht.",
       "freeTier": "In der kostenlosen Stufe von Gemini kann Google diese Inhalte verwenden, um seine Produkte zu verbessern, und Menschen bei Google können sie lesen. Laden Sie keine privaten oder vertraulichen Dokumente und keine Kundendokumente hoch, solange die App in der kostenlosen Stufe läuft.",
       "microphone": "Wenn Sie die Mikrofontaste verwenden, wandelt Ihr Browser das Gesprochene in Text um. Chrome und einige andere senden den Ton dafür an ihren Hersteller. Diesen Server erreicht er nie.",
       "offline": "Wenn kein KI-Schlüssel eingerichtet ist, läuft die App im Offlinemodus, und keine Ihrer Dateien oder Fragen verlässt den Server.",
@@ -1387,7 +1387,7 @@
       "text": "Wohin Ihre Fragen und Textstellen gesendet werden",
       "offline": "Offlinemodus. Es ist kein API-Schlüssel eingerichtet. Deshalb verlässt nichts diesen Server, und Antworten sind Sätze, die aus Ihren Dateien zitiert werden. Um ausformulierte Antworten zu bekommen, tragen Sie <code>GEMINI_API_KEY</code> in die Datei <code>.env</code> ein und starten Sie die API neu. Wählen Sie danach bei Ihren Dateien „Neu verarbeiten“.",
       "gemini": "Google Gemini. In der kostenlosen Stufe kann Google das, was Sie senden, verwenden, um seine Produkte zu verbessern. Laden Sie deshalb keine privaten Dokumente und keine Kundendokumente hoch. <link>Datenschutzhinweise lesen</link>",
-      "deepseek": "Wenn Sie in einem Chat DeepSeek wählen, gehen Ihre Fragen und Textstellen an MegaSeek.dev. Wenn eine verbundene App eine Frage stellt und Gemini nicht verfügbar ist, gehen die Frage und die Textstellen ebenfalls an MegaSeek.dev."
+      "deepseek": "Wenn Sie in einem Chat DeepSeek wählen, gehen Ihre Fragen und Textstellen an MegaSeek.dev. Wenn eine verbundene App eine Frage stellt und Gemini nicht verfügbar ist, gehen die Frage und die Textstellen ebenfalls an MegaSeek.dev. Auch Namen, Angaben und Zusammenfassungen Ihrer Dateien können dazugehören, wenn die Antwort sie braucht."
     },
     "shares": {
       "title": "Geteilte Links",
