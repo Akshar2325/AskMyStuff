@@ -36,7 +36,10 @@ Restart the API after a change. Deploy the website again after a change.
 | `ADMIN_EMAILS` | Who may open the Feedback page, with commas between. Make the account first | Nobody |
 | `DAILY_REQUEST_LIMIT`, `DAILY_TOKEN_LIMIT` | Questions and AI tokens for each person in a day | 200 and 300,000 |
 | `CHAT_PER_MINUTE`, `AUTH_PER_MINUTE` | Questions and sign-in attempts in a minute | 20 and 20 |
-| `MAX_FILE_MB`, `MAX_PAGES`, `MAX_FILES` | Size of a file, its pages, and files for each person. Change the texts of the website too | 10, 200 and 20 |
+| `MAX_PAGES` | Pages in a file. Set `NEXT_PUBLIC_MAX_PAGES` of the website to the same | 700 |
+| `MAX_FILE_MB`, `MAX_FILES` | Size of a file, and files for each person. Change the texts of the website too | 10 and 20 |
+| `DISCORD_ERRORS_WEBHOOK`, `DISCORD_WARNINGS_WEBHOOK` | [Alerts in Discord](discord-alerts.md) when something breaks. Without the second, the first gets everything. Secret | No alerts |
+| `DATABASE_LIMIT_MB` | What the plan of the database allows. Discord hears about it at 80% | 500 |
 | `SESSION_DAYS` | How long a sign-in lasts | 30 |
 | `CORS_ORIGINS` | Other websites that may use the API, with commas between | Only `WEB_URL` |
 | `OFFLINE_WORD_DELAY` | Seconds between two words in offline mode | 0.012 |
@@ -52,6 +55,7 @@ None of these is secret. Everyone can read what starts with `NEXT_PUBLIC_`.
 | `API_URL` | **Needed online.** Where the API is, without a path. Read while building | `http://localhost:8000` |
 | `NEXT_PUBLIC_SITE_URL` | **Needed online.** Public address of the website. Every other domain shows shared chats only. Read while building | `http://localhost:3000` |
 | `NEXT_PUBLIC_SHARE_ORIGIN_HOST` | The extra address for [people's own domains](../own-domains/README.md), without `https://`. Read while building | Own domains do not open |
+| `NEXT_PUBLIC_MAX_PAGES` | Pages in a file, as the texts of the website say it. The API checks it with `MAX_PAGES`. Read while building. Docker Compose uses `MAX_PAGES` from the root `.env` by default | 700 |
 | `CUSTOM_DOMAIN_ORIGIN_TOKEN` | Shows Custom Domain API that this address is ours | "Verify and use" fails there |
 
 ## Your own Caddy server

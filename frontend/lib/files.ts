@@ -2,6 +2,8 @@ import type { WordsOf } from "@/i18n/messages";
 import { ApiError } from "./api";
 
 export const MAX_MB = 10;
+/** Only for the texts. The API checks it, with its own setting MAX_PAGES. */
+export const MAX_PAGES = Number(process.env.NEXT_PUBLIC_MAX_PAGES || "700");
 export const ACCEPT = {
   "application/pdf": [".pdf"],
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],

@@ -107,7 +107,7 @@
     "createAccount": "Create an account",
     "signIn": "Sign in",
     "madeBy": "Made by {maker}.",
-    "about": "AskMyStuff is a web app. It does not search the web, and it tells the user when their files do not cover a question. It reads PDF, Word, Excel, CSV, PowerPoint, text, Markdown and HTML files and photos up to 10 MB and 200 pages. Using it needs an account, and everything under {address} is private to that account. It was made by {maker}.",
+    "about": "AskMyStuff is a web app. It does not search the web, and it tells the user when their files do not cover a question. It reads PDF, Word, Excel, CSV, PowerPoint, text, Markdown and HTML files and photos up to 10 MB and {pages, plural, one {# page} other {# pages}}. Using it needs an account, and everything under {address} is private to that account. It was made by {maker}.",
     "pages": "Pages",
     "home": "Home",
     "homeAbout": "what it does, how it works and common questions",
@@ -352,7 +352,7 @@
     },
     "files": {
       "question": "Which files can I upload?",
-      "answer": "PDF, Word (DOCX), Excel (XLSX and XLS), CSV and TSV, PowerPoint (PPTX), TXT, MD and HTML files, PNG, JPG and WebP photos, and public web pages. A file can be up to 10 MB and 200 pages, and you can keep 20 files at a time. A total over a spreadsheet uses all the rows that were read, not only the ones a search finds, and answers can show pictures and diagrams from your files. Photos and scanned PDFs work when the server has a Gemini API key."
+      "answer": "PDF, Word (DOCX), Excel (XLSX and XLS), CSV and TSV, PowerPoint (PPTX), TXT, MD and HTML files, PNG, JPG and WebP photos, and public web pages. A file can be up to 10 MB and {pages, plural, one {# page} other {# pages}}, and you can keep 20 files at a time. A total over a spreadsheet uses all the rows that were read, not only the ones a search finds, and answers can show pictures and diagrams from your files. Photos and scanned PDFs work when the server has a Gemini API key. Scanned PDFs: up to 200 scanned pages per file."
     },
     "topics": {
       "question": "Can I keep topics apart?",
@@ -1189,7 +1189,7 @@
     "choose": "Choose files",
     "drop": "Drop files here, or choose them",
     "dropNow": "Drop to upload",
-    "limits": "PDF, Word, Excel, CSV, PowerPoint, text, Markdown, HTML or a photo, up to 10 MB and 200 pages each",
+    "limits": "PDF, Word, Excel, CSV, PowerPoint, text, Markdown, HTML or a photo, up to 10 MB and {pages, plural, one {# page} other {# pages}} each. Scanned PDFs: up to 200 scanned pages per file.",
     "webPage": "Add a web page",
     "webAddress": "Address of the page",
     "webAdded": "Page added",

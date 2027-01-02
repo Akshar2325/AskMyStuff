@@ -237,9 +237,15 @@ def next_try(model: Model) -> None:
 
 
 async def ask_utility[T](
-    instructions: str, content, output_type: type[T] = str, seconds: float = 60
+    instructions: str,
+    content,
+    output_type: type[T] = str,
+    seconds: float = 60,
+    *,
+    retry_temporary: bool = False,
 ) -> T | None:
-    """One small background task. Returns None offline or on failure; callers have a plan B."""
+    """One small background task. Returns None offline or on failure; callers have a plan B. With
+    `retry_temporary`, quota and server errors are raised, and the caller logs them."""
     settings = get_settings()
     if settings.ai_mode == "offline":
         return None
@@ -249,7 +255,9 @@ async def ask_utility[T](
         )
         async with asyncio.timeout(seconds):
             return (await agent.run(content)).output
-    except Exception:
+    except Exception as exc:
+        if retry_temporary and (is_temporary(exc) or isinstance(exc, TimeoutError)):
+            raise
         log.exception("utility model failed")
         return None
 

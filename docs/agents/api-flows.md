@@ -8,8 +8,9 @@ What the browser does before and after: [website flows](website-flows.md).
    requests: `upload-url`, `content`, `complete`.
 2. `api/documents.py` stores a `documents` row, then the bytes with `storage.save`. `complete` checks the
    real type and adds a `jobs` row, then calls `worker.wake()`.
-3. `worker.ingest`: `storage.load` → `parse` → `make_chunks` → `embed_documents` → save `chunks` and
-   `doc_trees` → status `ready`. It can run twice safely. Three failed tries mark the file `failed`.
+3. `worker.ingest`: `storage.load` → `parse` → `make_chunks` → `_save_passages`, which
+   embeds and saves `chunks` in batches and keeps those that are there → `doc_trees` → status `ready`. It can
+   run twice safely. Three failed tries without getting further mark the file `failed`.
    A spreadsheet gives rows instead of blocks: `make_table_chunks`, and `table_parts` for totals. A photo is
    read by the AI and becomes its own only figure.
 4. For a kind in `WITH_FIGURES`, `ingest` leaves a job of type `figures`: `figure_jobs.take_out` saves the

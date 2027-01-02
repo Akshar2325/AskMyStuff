@@ -6,9 +6,11 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
 
-# Both are written into the build, so change them here and not when the container starts.
+# These values are written into the build.
 ARG API_URL=http://api:8000
 ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000
+ARG NEXT_PUBLIC_MAX_PAGES=700
+ENV NEXT_PUBLIC_MAX_PAGES=$NEXT_PUBLIC_MAX_PAGES
 ENV API_URL=$API_URL NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build
 

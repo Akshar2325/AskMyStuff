@@ -3,7 +3,8 @@
 | What | Limit | Setting |
 |---|---|---|
 | File size | 10 MB | `MAX_FILE_MB` |
-| Pages in a file | 200 | `MAX_PAGES` |
+| Pages in a file | 700 | `MAX_PAGES`, and `NEXT_PUBLIC_MAX_PAGES` for the website's texts |
+| Scanned pages read in a file | The first 200. Each is a request to the AI | in `app/ingestion/worker.py` |
 | Rows of a table | 50,000 (300,000 filled cells) for totals, the first 5,000 for search, 200 columns, 50 sheets | in `app/ingestion/tables.py` |
 | Pictures taken out of a file | 30, at most 1600 pixels wide or high | in `app/ingestion/figures.py` |
 | Files per person | 20 | `MAX_FILES` |
@@ -29,4 +30,9 @@ it, so those limits also count what Cloudflare saw (`CF-Connecting-IP`), with te
 People see what they have used in Settings, and under the question box from 75% of the daily questions on.
 
 The website checks the size before uploading (`frontend/lib/files.ts`) and mentions the limits in its
-text (`frontend/messages/`). Change those too if you change a file limit.
+text (`frontend/messages/`). Change those too if you change a file limit. The pages are easier: to go from 700
+to 200, set `MAX_PAGES` in Render and `NEXT_PUBLIC_MAX_PAGES` in Vercel to `200`, and deploy both again. Files
+that are there already stay.
+
+**Room in the database:** a book of 592 pages took about 5 MB, so 500 MB hold roughly 80 to 100. There is no limit of
+pages for each person. [Alerts in Discord](../guide/discord-alerts.md) tell you when 80% are used.

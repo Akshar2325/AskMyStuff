@@ -32,6 +32,7 @@ from app.core.errors import AppError
 from app.core.ratelimit import check_rate
 from app.db.models import Chunk, DocTree, Document, Message, Project, Thread
 from app.db.session import SessionLocal
+from app.ingestion.chunk import shorten
 from app.mcp_server import ask as asking
 from app.mcp_server.connections import ASK, CHATS, FILES, Access
 from app.rag import search as rag
@@ -520,13 +521,13 @@ async def get_outline(file_id: FileId) -> Outline:
             )
             add(node["children"], level + 1)
 
-    add(tree.tree if tree else [], 1)
+    add(shorten(tree.tree, MAX_HEADINGS) if tree else [], 1)
     return Outline(
         file_id=document.id,
         file=document.name,
         real_pages=document.paged,
         last=last or 1,
-        headings=headings[:MAX_HEADINGS],
+        headings=headings,
     )
 
 

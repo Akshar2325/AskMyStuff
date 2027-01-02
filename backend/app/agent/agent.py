@@ -19,6 +19,7 @@ from app.agent.grounding import MARKER, OFF_TOPIC, REFUSAL
 from app.core.errors import AppError, not_found
 from app.db.models import Chunk, DocTree, Document
 from app.db.session import SessionLocal
+from app.ingestion.chunk import shorten
 from app.ingestion.parse import TABLES
 from app.making import diagrams, store
 from app.making import service as making
@@ -31,6 +32,7 @@ MAX_TOOL_CALLS = 8
 TOOL_TIMEOUT = 20
 FILES_TIMEOUT = 60  # a long PDF on a slow server, after others in the line
 MAX_READ_CHARS = 14_000
+MAX_HEADINGS = 300
 MAX_DIAGRAMS = 3  # in one answer
 COMPARE_KEEP = 5  # passages of each file in a comparison
 
@@ -304,7 +306,7 @@ async def get_outline(ctx: RunContext[ChatDeps], document_id: str) -> ToolReturn
         async with SessionLocal() as db:
             document = await _document(db, ctx.deps, document_id)
             tree = await db.get(DocTree, document.id)
-        outline = tree.tree if tree else []
+        outline = shorten(tree.tree, MAX_HEADINGS) if tree else []
         result = {"name": document.name, "paged": document.paged, "outline": outline}
         return result, _count(len(outline), "top-level section")
 

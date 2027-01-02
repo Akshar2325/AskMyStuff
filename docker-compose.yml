@@ -40,7 +40,10 @@ services:
       retries: 20
 
   web:
-    build: frontend
+    build:
+      context: frontend
+      args:
+        NEXT_PUBLIC_MAX_PAGES: ${NEXT_PUBLIC_MAX_PAGES:-${MAX_PAGES:-700}}
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:

@@ -44,12 +44,13 @@ browser ── Next.js :3000 ── rewrite /api/v1/* ── FastAPI :8000 ─�
 | `app/main.py` | Builds the app, adds the routers under `/api/v1`, starts and stops the worker |
 | `app/storage.py` | `save`, `load`, `delete` for file bytes: Supabase if its keys are set, else disk |
 | `app/seed.py` | Makes the demo account |
+| `app/alerts.py` | Messages to Discord. Listens to the log: whatever is logged with an exception can become one |
 | `app/core/config.py` | All settings, read from `.env`. `get_settings()` is cached |
 | `app/core/errors.py` | `AppError(status, code, message)`. Users see the message, or its translation, which is found by the code |
 | `app/core/logging.py` | JSON logs, request ids, `event(...)` |
 | `app/core/mail.py` | The words of each email, and sending over SMTP in three lines. `False` if the server failed, `MailBusy` if a code never got its turn |
 | `app/core/mail_layout.py` | How emails look: `compose` and the parts `say`, `note`, `code`, `button` |
-| `app/core/mail_assets/` | The HTML layout, the pictures, and `make_images.py`, which draws them |
+| `app/core/mail_assets/` | The HTML layout, and `make_images.py`, which draws the pictures into `frontend/public/email/` |
 | `app/core/ratelimit.py` | `check_rate(key, limit, seconds)` and `forget(key)`, in memory. For a limit per visitor use `limit_visitor` in `app/api/deps.py` |
 | `app/core/security.py` | Password hashes, random tokens |
 | `app/db/models.py` | Every table |

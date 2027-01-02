@@ -13,6 +13,7 @@ import {
   terms,
 } from "./content";
 import { type Block, type Guide, guides, mcpGuide } from "./docs";
+import { MAX_PAGES } from "./files";
 import { type Picture, pictures } from "./pictures";
 
 const MADE_BY = `[${MAKER.name}](${MAKER.url})`;
@@ -115,7 +116,7 @@ export function llmsTxt(t: AllWords, language: Language) {
 
 > ${t("meta.site.description")}
 
-${t("markdown.about", { address: `${SITE_URL}/app`, maker: MADE_BY })}
+${t("markdown.about", { address: `${SITE_URL}/app`, maker: MADE_BY, pages: MAX_PAGES })}
 
 ## ${t("markdown.pages")}
 

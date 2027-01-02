@@ -133,6 +133,7 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | `lib/theme-script.ts`                                                                      | Runs before the first paint. Must stay free of React hooks: the server layout imports it |
 | `lib/theme.ts`, `lib/install.ts`                                                           | Theme and install state, client only                                                     |
 | `next.config.ts`                                                                           | Rewrites to the API, also for `/mcp`, Markdown rewrites, security headers                |
+| `public/email/`                                                                            | The pictures in the API's emails. Old emails link to them, so keep their names           |
 | `public/sw.js`, `app/offline.html/route.ts`                                                | Stores only the offline page                                                             |
 
 ## Styling

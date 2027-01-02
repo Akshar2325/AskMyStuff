@@ -10,6 +10,7 @@ The API is in `backend/`, the website in `frontend/`. To start both on your comp
 |---|---|
 | [Connect your keys](guide/connect-keys.md) | Add Gemini, Groq, DeepSeek, Supabase, Google sign-in, two-step login or email |
 | [Every setting](guide/settings.md) | See all environment variables: what each does, where it goes and what happens without it |
+| [Alerts in Discord](guide/discord-alerts.md) | Hear about it when something breaks: channels, webhooks and a test |
 | [Deploy the API](guide/deploy-api.md), then [the website](guide/deploy-website.md) | Put everything online, and later a new version |
 | [People's own domains](own-domains/README.md) | Choose between [Custom Domain API](own-domains/custom-domain-api.md) and a [server of your own with Caddy](own-domains/caddy.md) |
 | Troubleshooting: [the API](guide/troubleshooting-api.md), [the website](guide/troubleshooting-website.md) | Fix a problem |
