@@ -59,7 +59,8 @@ addresses only and checks every redirect, so nobody can reach its private networ
 a sign-in, or that are drawn by scripts, do not work.
 
 **Scanned PDFs** have no text. With a Gemini key those pages are read by the AI. Without one, the file
-fails and says why.
+fails and says why. Pages that are one colour from edge to edge, as between the chapters of a book, are
+not sent to the AI.
 
 **Hindi, Gujarati and other Indian scripts in a PDF.** The PDF reader puts a space after a syllable that is
 drawn with several signs ("कि रा या"). The API takes such a space out when nobody could see one on the page
