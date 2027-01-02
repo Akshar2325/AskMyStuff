@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     embed_model: str = "gemini-embedding-2"
 
     max_file_mb: int = 10
-    max_pages: int = 200
+    max_pages: int = 700
     max_files: int = 20
     daily_request_limit: int = 200
     daily_token_limit: int = 300_000
@@ -56,6 +56,12 @@ class Settings(BaseSettings):
     auth_per_minute: int = 20
     # Pause between words in offline mode, so the reply reads like a stream.
     offline_word_delay: float = 0.012
+
+    # Channels in Discord that hear about problems. Without the second, the first gets everything.
+    discord_errors_webhook: str = ""
+    discord_warnings_webhook: str = ""
+    # The plan of the database allows this much. A warning comes at 80%.
+    database_limit_mb: int = 500
 
     smtp_host: str = ""
     smtp_port: int = 587

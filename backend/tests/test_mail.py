@@ -6,15 +6,16 @@ import re
 import smtplib
 import threading
 import time
-from io import BytesIO
 from unittest.mock import MagicMock, call
 
 import pytest
 from PIL import Image
 
 from app.core import mail
-from app.core.config import get_settings
+from app.core.config import BACKEND_DIR, get_settings
+from app.core.logging import JsonFormatter
 
+PICTURES = BACKEND_DIR.parent / "frontend" / "public" / "email"
 SITE = "https://askmystuff.example.org"
 NOT_ME = f"{SITE}/not-me?token=example&source=email"
 RESET = f"{SITE}/reset-password?token=example&source=email"
@@ -49,7 +50,7 @@ def log(monkeypatch):
     """Everything logged, with its fields."""
     lines = []
     handler = logging.Handler()
-    handler.emit = lambda record: lines.append(f"{record.getMessage()} {vars(record)}")
+    handler.emit = lambda record: lines.append(JsonFormatter().format(record))
     mail.log.addHandler(handler)
     yield lines
     mail.log.removeHandler(handler)
@@ -104,18 +105,24 @@ async def test_every_email_works_everywhere(smtp, name):
     for body in (text, html):
         assert "Akshar Bhesaniya" in body and "https://github.com/Akshar2325" in body
         assert "https://www.aksharbhesaniya.com/" in body and f"{SITE}/privacy" in body
-    # Nothing is loaded from anywhere: some mail apps block that, and it would tell when it is read.
-    assert re.findall(r'src="(?!cid:)', html) == [] and "<link" not in html
+    # Gmail lists pictures inside an email as attachments called "noname", so they are links. Everyone
+    # gets the same ones, so that they do not tell who has read it.
+    assert [part.get_content_type() for part in message.walk()] == [
+        "multipart/alternative",
+        "text/plain",
+        "text/html",
+    ]
     assert len(re.findall(r"<img [^>]*alt=", html)) == html.count("<img ") == 2
-    pictures = [part for part in message.walk() if part.get_content_maintype() == "image"]
-    assert [part.get_content_disposition() for part in pictures] == ["inline", "inline"]
-    for part in pictures:
-        assert f'src="cid:{part["Content-ID"][1:-1]}"' in html
-    with Image.open(BytesIO(pictures[1].get_content())) as image:
+    links = re.findall(r'src="([^"]*)"', html)
+    assert links[0] == f"{SITE}/email/mark.png" and "<link" not in html
+    for link in links:
+        assert (PICTURES / link.removeprefix(f"{SITE}/email/")).is_file()
+    picture = PICTURES / links[1].removeprefix(f"{SITE}/email/")
+    with Image.open(picture) as image:
         assert image.is_animated and image.info["loop"] == 0
         # Outlook shows only the first frame, so it is the finished picture, and it stays longest.
         assert image.info["duration"] >= 2000
-    assert len(pictures[1].get_content()) < 200_000
+    assert picture.stat().st_size < 200_000
 
 
 async def test_a_code_for_someone_who_is_signed_in_has_no_button(smtp):
