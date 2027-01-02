@@ -14,8 +14,9 @@
 1. `HEAD_SCRIPT` in `lib/theme-script.ts` runs before the first paint. It sets `data-theme`, and
    `data-intro` if `/` itself was loaded and motion is allowed.
 2. `data-intro` shows the intro, which is CSS in `app/globals.css`. `intro.tsx` removes the attribute
-   when it ends, or when someone clicks, scrolls or presses a key.
-3. `story.tsx` loads the 3D scene. It measures the chapters on scroll and writes a number like 1.5 into
+   when it ends, or when someone clicks, scrolls or presses a key, and sends `introend`.
+3. `story.tsx` loads the 3D scene when the browser is idle. `paper-scene.tsx` draws the pages at once, and starts
+   WebGL after `introend`, because that keeps the graphics card busy for a moment. `story.tsx` measures the chapters on scroll and writes a number like 1.5 into
    a ref. On each frame `paper-stage.ts` asks `blendAt` which two shapes each sheet is between, blends
    their pose and bend, and adds the turning and lifting of the active page. React state changes only
    when the chapter or the active page changes.
@@ -57,7 +58,7 @@ A link to a section of the same page does not start it.
    ends without its `data-answer` part, because then the connection was cut. After that the chat shows
    its saved messages. Stop explicitly cancels generation.
 
-What the API does in between: [backend flows](../../../backend/docs/agents/flows.md).
+What the API does in between: [backend flows](api-flows.md).
 
 Project chats appear underneath their project in the sidebar. Long titles are truncated to fit.
 On desktop, drag the sidebar edge or focus the separator and use the arrow keys to resize it.

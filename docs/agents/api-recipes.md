@@ -1,6 +1,6 @@
 # Recipes for the backend
 
-Pages, public text and colors: [website recipes](../../../frontend/docs/agents/recipes.md).
+Pages, public text and colors: [website recipes](website-recipes.md).
 
 ## Add an endpoint
 
@@ -31,14 +31,15 @@ Pages, public text and colors: [website recipes](../../../frontend/docs/agents/r
 
 ## Add a table or column
 
-Follow "Change the database" in [the develop guide](../guide/develop.md#change-the-database). A table with user data needs a
+Follow "Change the database" in [the develop guide](../guide/develop-api.md#change-the-database). A table with user data needs a
 path to `workspaces` or `users` with `ON DELETE CASCADE`, so deleting an account removes it. Add what
 belongs to the person to `app/api/account_export.py` too, because the download promises everything.
 
 ## Add a setting
 
 Add it to `Settings` in `core/config.py` with a default that works locally, to `.env.example`, to
-`render.yaml` if hosting needs it, and to `backend/docs/guide/connect-keys.md` if a person must fetch it.
+`render.yaml` if hosting needs it, to the table in [Every setting](../guide/settings.md), and to
+[Connect your keys](../guide/connect-keys.md) if a person must fetch it.
 
 ## Add a file type
 

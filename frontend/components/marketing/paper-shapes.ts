@@ -217,6 +217,8 @@ const ring: Formation = {
 };
 
 export const FORMATIONS: Formation[] = [pile, book, planes, spiral, ring];
+/** The only one whose sheets change their bend while they stay in it. */
+export const BOOK = FORMATIONS.indexOf(book);
 
 /** Which two formations a sheet is between, and how far. Upper sheets leave first. */
 export function blendAt(scroll: number, index: number) {

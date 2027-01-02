@@ -45,7 +45,7 @@ that the device already has. They are listed in `app/design-tokens.css`, with mo
 
 | File                               | Does                                                                   |
 | ---------------------------------- | ---------------------------------------------------------------------- |
-| `messages/*.json`                  | The words. [How to translate](../../messages/README.md)                |
+| `messages/*.json`                  | The words. [How to translate](../../frontend/messages/README.md)                |
 | `i18n/languages.ts`                | The list of languages, and `fileIn()` for files such as `/hi/llms.txt` |
 | `i18n/routing.ts`, `proxy.ts`      | The rules above                                                        |
 | `i18n/navigation.ts`               | `Link`, `useRouter` and `usePathname` that keep the language           |

@@ -14,4 +14,4 @@
 | No intro and no scroll effects                                     | The device asks for less motion. That is on purpose.                                                     |
 | "You're importing a module that depends on `useSyncExternalStore`" | A server file imports a file with React hooks. Keep `lib/theme-script.ts` free of them.                  |
 
-Problems with files, answers or sign-in: [backend troubleshooting](../../../backend/docs/guide/troubleshooting.md).
+Problems with files, answers or sign-in: [backend troubleshooting](troubleshooting-api.md).

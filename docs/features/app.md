@@ -1,7 +1,7 @@
 # The app
 
 What people see after signing in. How each part works inside is described in
-[backend/docs](../../../backend/docs/README.md).
+[the other feature pages](../README.md#features-and-how-each-one-works).
 
 | Page              | What it is for                                                                                                                            |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -56,7 +56,7 @@ What people see after signing in. How each part works inside is described in
 - "Share" above a chat makes a link to a read-only copy. It says what others will see, updates the copy
   and turns the link off. A chat with a link has a small sign in the sidebar. With a domain of your own it
   offers that address too, and a short name for it
-  ([how it works](../../../backend/docs/features/sharing.md#on-a-domain-of-ones-own)).
+  ([how it works](sharing.md#on-a-domain-of-ones-own)).
 - "Export" above a chat saves it as Markdown, or as a PDF through the print window, always in light.
 
 "Add a web page" under the upload box takes an address and adds the text of that page.
@@ -85,7 +85,7 @@ the password field, and leads to `/reset-password`.
 Settings, Security turns two-step login on and off. A change there asks "Confirm it's you" if the sign-in is
 older than ten minutes. New backup codes can be copied, downloaded and printed, and the window closes only
 after "I have saved them". An older account whose address was never checked gets a code by email before its
-first method. "This wasn't me" in an email about a change leads to `/not-me`. What it all does: [Accounts](../../../backend/docs/features/accounts.md#two-step-login).
+first method. "This wasn't me" in an email about a change leads to `/not-me`. What it all does: [Accounts](accounts.md#two-step-login).
 
 ## Connected apps
 
@@ -93,7 +93,7 @@ Settings, Connected apps has the address for Claude, ChatGPT, Cursor and other a
 read the account, and "Make a key". A key is shown once, and the window then closes only with "Done".
 `/connect` is where an app sends people. It shows the app and what it may read, and nothing happens before a
 button is pressed. Someone who is signed out signs in first and comes back, also after signing up.
-How it works: [MCP server](../../../backend/docs/features/mcp.md).
+How it works: [MCP server](mcp.md).
 
 ## Your data
 
@@ -103,4 +103,4 @@ visiting another page of the app. Closing the tab stops it.
 ## Motion
 
 Small and always an answer to something: a question flies up from its box, a source number stamps in,
-a tick pops. It is all CSS. Three.js and GSAP are never loaded here.
+a tick pops. It is all CSS. Three.js, GSAP and Lenis are never loaded here.

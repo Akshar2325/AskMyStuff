@@ -8,9 +8,9 @@ website in `../frontend` is its client. Other AI apps may only read, over MCP (`
 
 ## Read first
 
-- [docs/agents/map.md](docs/agents/map.md): what every file, table and endpoint does
-- [docs/agents/flows.md](docs/agents/flows.md): an upload, a question and a sign-in, step by step
-- [docs/agents/recipes.md](docs/agents/recipes.md): how to add an endpoint, tool, table or setting
+- [docs/agents/api-map.md](../docs/agents/api-map.md): what every file, table and endpoint does
+- [docs/agents/api-flows.md](../docs/agents/api-flows.md): an upload, a question and a sign-in, step by step
+- [docs/agents/api-recipes.md](../docs/agents/api-recipes.md): how to add an endpoint, tool, table or setting
 
 ## Rules that must hold
 
@@ -45,6 +45,6 @@ website in `../frontend` is its client. Other AI apps may only read, over MCP (`
 uv run ruff check . && uv run ruff format --check . && uv run pytest -q && uv run alembic check
 ```
 
-If you changed search or answers, run both evals before and after ([how](docs/guide/develop.md)). If an
-endpoint's answer changed, change `../frontend/lib/types.ts` too. Update the page in `docs/` that
+If you changed search or answers, run both evals before and after ([how](../docs/guide/develop-api.md)). If an
+endpoint's answer changed, change `../frontend/lib/types.ts` too. Update the page in `../docs/` that
 describes what you changed.

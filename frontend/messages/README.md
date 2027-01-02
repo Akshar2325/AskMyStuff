@@ -3,7 +3,7 @@
 One file for each language, named after its code (`hi.json` is Hindi). `en.json` is the original. The
 others have the same keys in the same order. A file that is only `{}` waits for its translation, and the
 site shows English until then. How to add text to a page:
-[recipes](../docs/agents/recipes.md#add-or-change-words).
+[recipes](../../docs/agents/website-recipes.md#add-or-change-words).
 
 ## What the app is
 

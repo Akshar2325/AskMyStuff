@@ -115,6 +115,42 @@ test.describe("intro and footer", () => {
     await expect(html(page)).not.toHaveAttribute("data-intro", "");
   });
 
+  test("the intro moves only what the graphics card can move alone", async ({ page }) => {
+    await page.goto("/", { waitUntil: "commit" });
+    await page.locator(".intro-card").last().waitFor();
+    const moved = await page.evaluate(() =>
+      document
+        .querySelector(".intro")!
+        .getAnimations({ subtree: true })
+        .flatMap(({ effect }) => {
+          const { target, pseudoElement } = effect as KeyframeEffect;
+          const card = [...document.querySelectorAll(".intro-card")].indexOf(target!);
+          const skip = ["offset", "computedOffset", "easing", "composite"];
+          const names = (effect as KeyframeEffect).getKeyframes().flatMap(Object.keys);
+          return [...new Set(names)]
+            .filter((name) => !skip.includes(name))
+            .map((name) => `${card}${pseudoElement ?? ""} ${name}`);
+        }),
+    );
+    expect(moved.length).toBeGreaterThan(30);
+    expect(moved.filter((name) => !/ (transform|translate|opacity)$/.test(name))).toEqual([]);
+    // Two animations of one property on one element would bring the main thread back.
+    expect(new Set(moved).size).toBe(moved.length);
+  });
+
+  test("a link to a section arrives while the page still glides", async ({ page }) => {
+    await page.goto("/privacy");
+    await page.getByRole("banner").getByRole("link", { name: "AskMyStuff" }).click();
+    await page.waitForURL("**/");
+    await page.waitForTimeout(1500); // the effects load after the page
+    for (let step = 0; step < 5; step++) await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(80);
+    await page.getByRole("banner").getByRole("link", { name: "Questions" }).click();
+    const top = () =>
+      page.locator("#questions").evaluate((section) => section.getBoundingClientRect().top);
+    await expect.poll(top, { timeout: 8000 }).toBeCloseTo(80, -1);
+  });
+
   test("the cursor inks the name at the bottom in many colors, and the ink dries", async ({
     page,
   }) => {

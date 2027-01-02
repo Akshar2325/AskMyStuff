@@ -13,7 +13,7 @@
 | Downloads of all data | 3 a minute and one at a time for each person, 5 at a time together. At most 3 to 17 minutes, by size | in `app/api/account_export.py` |
 | Making or updating shared links | 20 a minute for each person | in `app/api/shares.py` |
 | Opening shared chats | 60 a minute for each address | in `app/api/shares.py` |
-| Own domains | One for each person, 40 for all together | in `app/domains/service.py`, `MAX_OWN_DOMAINS` |
+| Own domains | One for each person. For all together 25 through Custom Domain API and 200 through Caddy | in `app/domains/service.py`, `MAX_OWN_DOMAINS`, `MAX_CADDY_DOMAINS` |
 | Connecting a domain | 10 an hour for each person, 12 checks a minute | in `app/api/own_domain.py` |
 | Logo and preview picture | 2 MB and 16 million pixels, 20 changes a minute | in `app/domains/pictures.py` |
 | Connected apps and keys | 30 apps, 10 keys. The other limits are in [MCP server](mcp.md#limits) | in `app/mcp_server/` |
