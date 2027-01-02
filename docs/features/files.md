@@ -12,6 +12,11 @@ them on it. Rename, move to a project, process again, ask about one file, or del
 4. Each passage gets a vector (for meaning) and a word index (for exact terms).
 5. The file shows "Ready". If the API restarts in between, the work starts again by itself.
 
+**Big books.** A PDF can have 700 pages. Passages are saved 50 at a time, and the text of scanned pages 10 at a
+time. So when the AI's quota or a restart stops a book, it goes on from there, and it may be stopped as often as
+it gets further. Nobody finds its passages before it is ready. A summary is made from parts of the whole book, and
+an outline with more than 300 headings loses its smallest ones first, so both cover it to the last page.
+
 **What works:** PDF, Word (`.docx`), Excel (`.xlsx`, `.xls`), `.csv` and `.tsv`, PowerPoint (`.pptx`), `.txt`,
 `.md`, `.html`, and photos (`.png`, `.jpg`, `.webp`).
 

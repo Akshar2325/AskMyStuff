@@ -3,6 +3,7 @@
  * engines and the Markdown versions for AI agents all use these, so they always say the same.
  */
 import type { AllWords } from "@/i18n/messages";
+import { MAX_PAGES } from "./files";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(
   /\/$/,
@@ -55,7 +56,7 @@ export const questions = (t: AllWords) =>
     ] as const
   ).map((item) => ({
     question: t(`questions.${item}.question`),
-    answer: t(`questions.${item}.answer`),
+    answer: t(`questions.${item}.answer`, { pages: MAX_PAGES }),
   }));
 
 export type Article = {

@@ -7,7 +7,7 @@ import { useDropzone } from "react-dropzone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/misc";
-import { fetchSample, PICKER, SAMPLES } from "@/lib/files";
+import { fetchSample, MAX_PAGES, PICKER, SAMPLES } from "@/lib/files";
 import { useAction, useFiles, useUpload, useWebPage } from "@/lib/queries";
 import type { FileStatus, StoredFile } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -47,7 +47,7 @@ export function UploadZone({
         <Upload strokeWidth={1.5} />
         {t("choose")}
       </Button>
-      <p className="text-sm text-quiet">{t("limits")}</p>
+      <p className="text-sm text-quiet">{t("limits", { pages: MAX_PAGES })}</p>
       <WebPage projectId={projectId} onAdded={(file) => onUploaded?.([file])} />
     </div>
   );

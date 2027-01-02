@@ -107,7 +107,7 @@
     "createAccount": "注册账号",
     "signIn": "登录",
     "madeBy": "由 {maker} 制作。",
-    "about": "AskMyStuff 是一款网页应用。它不会搜索网络；如果用户的文件没有涉及某个问题，它会如实告知。它可以读取 PDF、Word、Excel、CSV、PowerPoint、文本、Markdown、HTML 文件和照片，每个文件最大 10 MB、最多 200 页。使用时需要账号，{address} 下的所有内容仅该账号可见。由 {maker} 制作。",
+    "about": "AskMyStuff 是一款网页应用。它不会搜索网络；如果用户的文件没有涉及某个问题，它会如实告知。它可以读取 PDF、Word、Excel、CSV、PowerPoint、文本、Markdown、HTML 文件和照片，每个文件最大 10 MB、最多 {pages} 页。使用时需要账号，{address} 下的所有内容仅该账号可见。由 {maker} 制作。",
     "pages": "页面",
     "home": "首页",
     "homeAbout": "它能做什么、工作原理和常见问题",
@@ -352,7 +352,7 @@
     },
     "files": {
       "question": "可以上传哪些文件？",
-      "answer": "PDF、Word（DOCX）、Excel（XLSX 和 XLS）、CSV 和 TSV、PowerPoint（PPTX）、TXT、MD 和 HTML 文件，PNG、JPG 和 WebP 照片，以及公开的网页。每个文件最大 10 MB、最多 200 页，最多可同时保存 20 个文件。对电子表格求和时，会使用读取到的所有行，而不只是搜索找到的那几行；答案还可以显示您文件中的图片和图表。服务器配置了 Gemini API 密钥时，也可以使用照片和扫描版 PDF。"
+      "answer": "PDF、Word（DOCX）、Excel（XLSX 和 XLS）、CSV 和 TSV、PowerPoint（PPTX）、TXT、MD 和 HTML 文件，PNG、JPG 和 WebP 照片，以及公开的网页。每个文件最大 10 MB、最多 {pages} 页，最多可同时保存 20 个文件。对电子表格求和时，会使用读取到的所有行，而不只是搜索找到的那几行；答案还可以显示您文件中的图片和图表。服务器配置了 Gemini API 密钥时，也可以使用照片和扫描版 PDF。"
     },
     "topics": {
       "question": "可以把不同主题分开吗？",
@@ -1189,7 +1189,7 @@
     "choose": "选择文件",
     "drop": "将文件拖放到这里，或选择文件",
     "dropNow": "松开即可上传",
-    "limits": "PDF、Word、Excel、CSV、PowerPoint、文本、Markdown、HTML 或照片，每个文件最大 10 MB、最多 200 页",
+    "limits": "PDF、Word、Excel、CSV、PowerPoint、文本、Markdown、HTML 或照片，每个文件最大 10 MB、最多 {pages} 页",
     "webPage": "添加网页",
     "webAddress": "网页地址",
     "webAdded": "网页已添加",

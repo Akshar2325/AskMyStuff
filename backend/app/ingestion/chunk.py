@@ -1,5 +1,6 @@
 """Split blocks into passages by heading, and build the section tree (the page index)."""
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from app.ingestion.parse import Block
@@ -15,7 +16,6 @@ class ChunkDraft:
     section: str | None
     page_start: int
     page_end: int
-    figure: dict | None = None
 
 
 def make_chunks(blocks: list[Block]) -> list[ChunkDraft]:
@@ -87,6 +87,29 @@ def _overlap(current: list[tuple[str, int]]) -> list[tuple[str, int]]:
             break
         kept = f"{sentence} {kept}".strip()
     return [(kept, page)] if kept else []
+
+
+def shorten(tree: list[dict], most: int) -> list[dict]:
+    """The outline without its smallest headings, or with some of them, so that an AI can read that
+    of a whole book. What is left still covers the file from its first page to its last."""
+
+    def levels(nodes: list[dict]) -> Iterator[int]:
+        while nodes:
+            yield len(nodes)
+            nodes = [child for node in nodes for child in node["children"]]
+
+    def cut(nodes: list[dict], depth: int) -> list[dict]:
+        return [n | {"children": cut(n["children"], depth - 1) if depth else []} for n in nodes]
+
+    total, depth = 0, -1
+    for count in levels(tree):
+        if total + count > most:
+            break
+        total, depth = total + count, depth + 1
+    if depth < 0:
+        step = max(1, len(tree) / most)
+        return cut([tree[int(i * step)] for i in range(min(most, len(tree)))], 0)
+    return cut(tree, depth)
 
 
 def make_tree(blocks: list[Block], page_count: int) -> list[dict]:
