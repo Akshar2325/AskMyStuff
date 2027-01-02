@@ -310,7 +310,7 @@ kept as published below. Where these notes and the rest differ, these notes win.
   signature cards deepen. Paper and the highlighter stay light in both themes, so put
   `data-theme="light"` on a sheet of paper. Dark values are in `app/design-tokens.css`.
 - **Motion, landing page.** The paper is the one big moment: it follows the scroll through five
-  shapes. Headings, steps and cards move once as they arrive. Three.js and GSAP are used only here.
+  shapes. Headings, steps and cards move once as they arrive. Three.js, GSAP and Lenis are used only here.
 - **Five pens.** Yellow, coral, mint, peach and the info blue, as `--pen-…` tokens that are the same in
   both themes. They are for play: the intro, the big name at the end of the page, the scroll line,
   the loading bar and the 404 game. Each letter of the name keeps its pen. Interface text and buttons never use them.

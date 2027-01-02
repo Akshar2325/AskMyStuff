@@ -1,9 +1,9 @@
 # Deploy the API
 
 The API goes to Render, and the database and files to Supabase. Both have a free plan. The website
-comes after this: [Deploy the website](../../../frontend/docs/guide/deploy.md).
+comes after this: [Deploy the website](deploy-website.md).
 
-Nobody has done these steps with this project yet, so follow the checks.
+Follow the checks: each shows that the part before it works.
 
 ## 1. Supabase
 
@@ -19,7 +19,8 @@ project URL and the secret key at hand.
    - `WEB_URL`: the address the website will have, like `https://askmystuff.vercel.app`
    - `SUPABASE_URL` and `SUPABASE_SECRET_KEY`: needed, because Render wipes its disk on every restart
    - `SECRET_KEY` is made for you. Copy it somewhere safe: authenticator apps stop working without it.
-   - the others if you have them. Leave the rest empty.
+   - the others if you have them. Leave the rest empty. [Every setting](settings.md) explains each.
+   - Leave `CUSTOM_DOMAIN_API_KEY` and `CADDY_HOST` empty until their [guide](../own-domains/README.md) says so.
 4. Check: `https://<your-api>.onrender.com/api/v1/health` says `"status":"ok"`. Tables are created
    when the API starts.
 
@@ -28,8 +29,8 @@ Run **one** copy of the API. The worker that reads files and the rate limits liv
 ## 3. Keep it awake
 
 Free databases pause when nobody uses them. `.github/workflows/keep-alive.yml` calls the API once a day,
-from the `main` branch, at https://askmystuff-api.aksharbhesaniya.com. For another address, add a
-repository **secret** `API_URL` under Settings, Secrets and variables, Actions. The free Render plan still
+from the `main` branch. For your own copy, add a repository **secret** `API_URL` with the address of your API under
+Settings, Secrets and variables, Actions. The free Render plan still
 sleeps between visits, so the first request after a pause takes about a minute.
 
 ## 4. Check the real thing
@@ -48,10 +49,11 @@ After the website is online too:
 ## Deploy a new version
 
 A merge to `main` starts Vercel and Render at the same moment, and either can be first. Usually that does
-not matter. When a version changes both sides, deploy **the website first, then the API**:
+not matter, and you can leave everything on: for a few minutes one side may be older than the other. To be sure when
+a version changes both sides, deploy **the website first, then the API**:
 
 1. In Render, open the service, then Settings, and turn Auto-Deploy off.
-2. Fill in new settings in Render before the new version runs. `.env.example` explains each.
+2. Fill in new settings in Render before the new version runs. [Every setting](settings.md) explains each.
 3. Merge to `main` and wait until Vercel says "Ready".
 4. In Render choose Manual Deploy, then "Deploy latest commit". Watch the log.
 5. Do the checks above, and turn Auto-Deploy on again.

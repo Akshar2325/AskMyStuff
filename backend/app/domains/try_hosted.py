@@ -70,7 +70,7 @@ async def run(name: str) -> bool:
         return False
     finally:
         hosted._call = call
-    print("\nThe API works as expected. See docs/guide/connect-keys.md for what comes next.")
+    print("\nThe API works as expected. What comes next: docs/own-domains/custom-domain-api.md")
     return True
 
 

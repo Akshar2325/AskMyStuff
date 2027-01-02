@@ -9,12 +9,17 @@ kept in the browser.
 
 The sheets of paper follow the scroll: a pile, an open book, paper planes, a spiral and a ring. Turn the
 pages with the arrows or by dragging. Scrolling through the questions turns to the page with each
-answer. Three.js and GSAP load only on this page. People who ask their device for less motion get no
+answer. Three.js, GSAP and Lenis load only on this page. People who ask their device for less motion get no
 scroll effects, and browsers without 3D get a flat page.
+
+**Smooth on slow devices too.** The mouse wheel glides (Lenis), unless the device is too slow for it. Fingers, the keyboard and links scroll the way the
+browser does it. The 3D scene starts after the intro, draws only while it can be seen, and gets a little less sharp when
+a device draws fewer than 42 frames a second.
 
 **Intro.** When the page is loaded or reloaded, ten colored cards tumble in, line up as the name, grow
 until they cover the screen and slide apart. It takes two and a half seconds. A click, a key or
-scrolling skips it. It does not play when you come back by a link or open a section directly.
+scrolling skips it. It does not play when you come back by a link or open a section directly. It only moves
+`transform`, `translate` and `opacity`, which the graphics card does alone, so a busy page does not make it stutter.
 
 **How far down you are.** A thin line along the top grows with the scroll, in the five pen colors. The
 page in the browser tab's icon fills with yellow at the same time. The rest of the browser's own bar is

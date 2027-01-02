@@ -81,7 +81,7 @@ Every page is in `app/[locale]/`, once for all languages. What stands around it 
 | `paper-sheet.tsx`                                                                                           | Flat page for browsers without 3D                                                         |
 | `pile-content.ts`                                                                                           | The five readable pages with question and answer, from `paper` in `messages/`             |
 | `line-breaks.ts`                                                                                            | Where a line can end in Chinese and Japanese, for the pages and the scroll effects        |
-| `scroll-effects.tsx`                                                                                        | GSAP effects, chosen in the markup with `data-fx`: title, words, count, rows, grow, fan   |
+| `scroll-effects.tsx`                                                                                        | GSAP effects, chosen in the markup with `data-fx`: title, words, count, rows, grow, fan. The gliding wheel (Lenis) |
 | `intro.tsx`                                                                                                 | The intro on load. The CSS is in `globals.css`, and `lib/theme-script.ts` switches it on  |
 | `scroll-line.tsx`                                                                                           | The line at the top and the tab icon that show how far down the page you are              |
 | `ink-wordmark.tsx`                                                                                          | The big name at the end of the page that the cursor inks (2D canvas)                      |

@@ -2,7 +2,7 @@
 
 Nothing has to be told to it. Caddy asks `GET /own-domain/allowed` before it gets a certificate, and
 passes each visit on with the name of the domain. So the only thing that a domain needs is DNS that
-leads to the server. How to set one up: deploy/caddy/README.md.
+leads to the server. How to set one up: docs/own-domains/caddy.md.
 """
 
 from dns import asyncresolver

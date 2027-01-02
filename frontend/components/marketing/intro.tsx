@@ -1,10 +1,22 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useRef, useSyncExternalStore } from "react";
 import { LETTERS } from "./letters";
 
 // Not "pointerdown": the page would move before the button comes up, and the click would be lost.
 const SKIP = ["click", "keydown", "wheel", "touchmove"];
+const OVER = "introend";
+
+/** False while the intro plays. Heavy work waits for this, so that it does not disturb the intro. */
+export const useIntroOver = () =>
+  useSyncExternalStore(
+    (notify) => {
+      window.addEventListener(OVER, notify);
+      return () => window.removeEventListener(OVER, notify);
+    },
+    () => document.documentElement.dataset.intro === undefined,
+    () => false,
+  );
 
 /**
  * Plays once when the landing page is loaded or reloaded. The CSS in globals.css does all of it, so
@@ -19,6 +31,7 @@ export function Intro() {
     SKIP.forEach((name) => window.addEventListener(name, skip, { once: true, passive: true }));
     Promise.allSettled(playing.map((animation) => animation.finished)).then(() => {
       delete document.documentElement.dataset.intro;
+      window.dispatchEvent(new Event(OVER));
       SKIP.forEach((name) => window.removeEventListener(name, skip));
     });
   }, []);

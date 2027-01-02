@@ -20,24 +20,34 @@ export function ScrollLine() {
   useEffect(() => {
     const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
     const original = icon?.href ?? "";
+    // Phones show no icon in a tab, so they need not draw one while scrolling.
+    const tabs = window.matchMedia("(hover: hover)").matches;
     let drawn = 0;
+    let way = 1;
 
     const update = () => {
-      const { scrollHeight, clientHeight } = document.documentElement;
-      const part = Math.min(1, Math.max(0, scrollY / Math.max(1, scrollHeight - clientHeight)));
+      const part = Math.min(1, Math.max(0, scrollY / way));
       line.current?.style.setProperty("--part", `${part * 100}%`);
       const step = Math.round(part * STEPS);
-      if (!icon || step === drawn) return;
+      if (!icon || !tabs || step === drawn) return;
       icon.href = step ? tabIcon(step / STEPS) : original;
       drawn = step;
     };
 
-    // The page gets longer or shorter when a question is opened.
-    const resized = new ResizeObserver(update);
+    // Measured only when it can change, such as when a question is opened: it makes the browser lay
+    // out the page.
+    const measure = () => {
+      const { scrollHeight, clientHeight } = document.documentElement;
+      way = Math.max(1, scrollHeight - clientHeight);
+      update();
+    };
+    const resized = new ResizeObserver(measure);
     resized.observe(document.body);
+    window.addEventListener("resize", measure);
     window.addEventListener("scroll", update, { passive: true });
     return () => {
       resized.disconnect();
+      window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", update);
       if (icon) icon.href = original;
     };

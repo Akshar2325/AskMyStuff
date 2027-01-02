@@ -1,6 +1,6 @@
 # Work on the website
 
-You need Node 24, pnpm and a running API: follow [Work on the API](../../../backend/docs/guide/develop.md)
+You need Node 24, pnpm and a running API: follow [Work on the API](develop-api.md)
 first. The browser tests also need Chrome.
 
 ## Run it with live reload
@@ -34,9 +34,5 @@ and every pull request.
 
 ## Settings
 
-Both are read while building, not when the site starts.
-
-| Setting                | What it is                                                  | Without it              |
-| ---------------------- | ----------------------------------------------------------- | ----------------------- |
-| `API_URL`              | Where the API is                                            | `http://localhost:8000` |
-| `NEXT_PUBLIC_SITE_URL` | The public address, for links, the sitemap and share images | `http://localhost:3000` |
+Copy `.env.example` to `.env.local` to change one. Most are read while building, so build again afterwards.
+[Every setting](settings.md#the-website) explains them.

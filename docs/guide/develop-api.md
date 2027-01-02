@@ -16,7 +16,7 @@ uv run uvicorn app.main:app --port 8000 --reload
 ```
 
 API docs you can click through: http://localhost:8000/docs. To see it with the website, follow
-[Work on the website](../../../frontend/docs/guide/develop.md) in a second terminal.
+[Work on the website](develop-website.md) in a second terminal.
 
 ## Check your change
 

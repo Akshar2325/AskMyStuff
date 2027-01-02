@@ -19,7 +19,7 @@ accessibility test in `e2e/projects.spec.ts`. Outside the app, a page with a `[p
 Add its type in `lib/types.ts` and the call in `lib/queries.ts`. Changes go through `useAction` with the
 lists to refresh. Each new error code needs a text in `messages/en.json`: in `errors` if someone can
 meet it before signing in, else in `appErrors`. The endpoint itself:
-[backend recipes](../../../backend/docs/agents/recipes.md).
+[backend recipes](api-recipes.md).
 
 ## Add or change words
 
@@ -38,7 +38,7 @@ meet it before signing in, else in `appErrors`. The endpoint itself:
 4. `pnpm lint` finds text left in a component, `pnpm typecheck` a wrong key or a missing value (after
    `next typegen`, which it runs first), and `pnpm test` a language that lacks the new key.
 5. Put the translation in the other files of `messages/`. A word that can be misread gets a line in
-   [messages/README.md](../../messages/README.md).
+   [messages/README.md](../../frontend/messages/README.md).
 
 ## Add a language
 
@@ -55,6 +55,11 @@ same in both themes and are shared by the intro, the name in the footer, the loa
 
 In the app, add a CSS utility in `app/globals.css`. On the landing page, use a `data-fx` name from
 `scroll-effects.tsx`. Check it with reduced motion switched on: the page must work without it.
+
+Animate only `transform`, `translate`, `rotate`, `scale` and `opacity` when something large moves. Anything else, such as
+`clip-path` or `height`, is drawn again for every frame. Give one element one animation for each property: two
+animations of `transform` also fall back to the main thread. To check, record the page in the Performance panel of Chrome with
+the CPU slowed down 4 times.
 
 ## Change the 404 game
 

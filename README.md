@@ -39,15 +39,18 @@ send to improve its products, so keep private documents out.
 
 ## Read more
 
+All documentation is in [docs/](docs/README.md).
+
 | You want to | Go to |
 |---|---|
-| Change the API | [Work on the API](backend/docs/guide/develop.md) |
-| Change the website | [Work on the website](frontend/docs/guide/develop.md) |
-| Connect Gemini, Supabase, Google sign-in or email | [Connect your keys](backend/docs/guide/connect-keys.md) |
-| Put it online | [The API](backend/docs/guide/deploy.md), then [the website](frontend/docs/guide/deploy.md) |
-| Let people use their own domains for shared chats | [Custom Domain API](backend/docs/guide/connect-keys.md#custom-domain-api-for-peoples-own-domains), or [a server with Caddy](deploy/caddy/README.md) |
-| Know what each feature does | [Backend docs](backend/docs/README.md) and [frontend docs](frontend/docs/README.md) |
-| Fix a problem | [The API](backend/docs/guide/troubleshooting.md) or [the website](frontend/docs/guide/troubleshooting.md) |
+| Change the code | [Work on the API](docs/guide/develop-api.md), [work on the website](docs/guide/develop-website.md) |
+| Connect Gemini, Supabase, Google sign-in or email | [Connect your keys](docs/guide/connect-keys.md) |
+| See every environment variable | [Every setting](docs/guide/settings.md) |
+| Put it online | [The API](docs/guide/deploy-api.md), then [the website](docs/guide/deploy-website.md) |
+| Let people use their own domains for shared chats | [Two ways](docs/own-domains/README.md): [Custom Domain API](docs/own-domains/custom-domain-api.md) or [your own server with Caddy](docs/own-domains/caddy.md) |
+| Know how sign-in works | [Accounts and sign-in](docs/features/accounts.md) |
+| Know what each feature does | [Features](docs/README.md#features-and-how-each-one-works) |
+| Fix a problem | [The API](docs/guide/troubleshooting-api.md) or [the website](docs/guide/troubleshooting-website.md) |
 | Let an AI agent work on it | [AGENTS.md](AGENTS.md) |
 
 Built with Next.js, FastAPI, Pydantic AI and Postgres with pgvector.
