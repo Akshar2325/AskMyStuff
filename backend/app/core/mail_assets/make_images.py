@@ -14,7 +14,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-HERE = Path(__file__).parent
+FOLDER = Path(__file__).parents[4] / "frontend" / "public" / "email"  # the emails link to them
 SIZE = WIDTH, HEIGHT = 560, 216
 SHARP = 2  # pixels in the file for each pixel in the email
 SMOOTH = 3  # drawn this much larger again
@@ -339,9 +339,9 @@ def save_loop(name: str, frames: Iterable[tuple[Image.Image, int]]) -> None:
     palette = strip.quantize(48, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     first, *rest = [p.quantize(palette=palette, dither=Image.Dither.NONE) for p in pictures]
     first.save(
-        HERE / name, save_all=True, append_images=rest, duration=times, loop=0, optimize=True
+        FOLDER / name, save_all=True, append_images=rest, duration=times, loop=0, optimize=True
     )
-    print(name, f"{(HERE / name).stat().st_size / 1024:.0f} KB, {len(times)} frames")
+    print(name, f"{(FOLDER / name).stat().st_size / 1024:.0f} KB, {len(times)} frames")
 
 
 def save_mark() -> None:
@@ -359,7 +359,7 @@ def save_mark() -> None:
     fill([(4.5, 6.75), (9.5, 6.75), (9.5, 8.25), (4.5, 8.25)], INK)
     fill([(4.5, 18.25), (12.5, 18.25), (12.5, 19.75), (4.5, 19.75)], INK)
     image.resize((20 * scale, 24 * scale), Image.Resampling.LANCZOS).save(
-        HERE / "mark.png", optimize=True
+        FOLDER / "mark.png", optimize=True
     )
 
 

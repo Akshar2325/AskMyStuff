@@ -2,11 +2,13 @@
 
 Everything a part shows is escaped. Never put words another person typed into an email, such as a
 name: anyone can sign up with someone else's address, and would be writing to them in our name.
+
+The pictures are on the website, in frontend/public/email. As parts of the email, Gmail listed them
+as attachments called "noname". Everyone gets the same addresses, so they do not tell who reads it.
 """
 
 from dataclasses import dataclass
 from email.message import EmailMessage
-from email.utils import make_msgid
 from html import escape
 from pathlib import Path
 from string import Template
@@ -95,23 +97,16 @@ def compose(
         "GitHub: https://github.com/Akshar2325"
     )
     message.set_content("\n\n".join([title, *(part.text for part in parts), f"-- \n{footer}"]))
-    mark, scene = make_msgid(domain="askmystuff.mail"), make_msgid(domain="askmystuff.mail")
     html = _LAYOUT.substitute(
         title=escape(title),
         preheader=escape(preheader),
         filler=_FILLER,
         font=_FONT,
-        mark=mark[1:-1],
-        picture=scene[1:-1],
+        picture=picture.file,
         surface=picture.surface,
         alt=escape(picture.alt),
         parts="\n".join(part.html for part in parts),
         site=escape(site),
     )
     message.add_alternative(html, subtype="html")
-    body = message.get_body(preferencelist=("html",))
-    for file, cid in (("mark.png", mark), (picture.file, scene)):
-        data = (_ASSETS / file).read_bytes()
-        kind = file.rpartition(".")[2]
-        body.add_related(data, maintype="image", subtype=kind, cid=cid, disposition="inline")
     return message
